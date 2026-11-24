@@ -47,6 +47,14 @@ like input, layout, and text.
 
 <WidgetCatalogCategories />
 
+Widgets such as `ListView.builder` and `StreamBuilder` are
+built to render data as it arrives.
+For an end-to-end example that streams a collection from
+Cloud Firestore into a list, check out the
+[Persist data with Cloud Firestore][] recipe.
+
+[Persist data with Cloud Firestore]: /cookbook/persistence/firestore
+
 ## Widget of the Week
 
 100+ short, 1-minute explainer videos to

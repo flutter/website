@@ -358,3 +358,9 @@ into your assistant's configuration file.
   https://developers.google.com/knowledge/mcp).
 * To explore the official plugins, check out the
   [flutter/agent-plugins](https://github.com/flutter/agent-plugins) repository.
+* To give your agent Firebase know-how, such as Cloud Firestore,
+  Authentication, and Firebase AI Logic, install the
+  [firebase/agent-skills](https://github.com/firebase/agent-skills)
+  skills alongside the Flutter and Dart ones. To learn more, check out
+  [Firebase agent skills](
+  https://firebase.google.com/docs/ai-assistance/agent-skills).

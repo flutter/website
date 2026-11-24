@@ -56,6 +56,9 @@ Skills use **progressive disclosure** to conserve model context:
 * [**dart-lang/skills**](https://github.com/dart-lang/skills): Provides skills
   for Dart development, including unit test authoring, dependency resolution,
   and static analysis remediation.
+* [**firebase/agent-skills**](https://github.com/firebase/agent-skills):
+  Provides skills for building Flutter apps with Firebase, including
+  Cloud Firestore, Authentication, Security Rules, and Firebase AI Logic.
 
 ### Quality assurance and linting
 
