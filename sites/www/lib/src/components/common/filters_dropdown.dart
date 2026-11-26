@@ -162,7 +162,7 @@ class _FiltersDropdownState extends State<FiltersDropdown> {
             ])
           else
             const Icon(
-              symbol: 'expand_more',
+              symbol: 'keyboard_arrow_down',
               size: .md,
             ),
         ],
@@ -219,7 +219,7 @@ class _FiltersDropdownState extends State<FiltersDropdown> {
         [
           .text(type.title),
           const Icon(
-            symbol: 'expand_more',
+            symbol: 'keyboard_arrow_down',
             size: .md,
           ),
         ],

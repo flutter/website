@@ -197,27 +197,6 @@ final class UpdateIconsCommand extends Command<int> {
     Map<String, String> outlinedFilledPaths,
     String weight,
   ) {
-    const aliases = {
-      'expand_more': 'keyboard_arrow_down',
-      'expand_less': 'keyboard_arrow_up',
-    };
-
-    if (!outlinedPaths.containsKey('auto_awesome')) {
-      allIcons.add('auto_awesome');
-      outlinedPaths['auto_awesome'] =
-          'M772-630 728-733 620-781 728-828 772-926 817-828 925-781 817-733Z'
-          'M772-35 728-134 620-181 728-228 772-332 817-228 925-181 817-134Z'
-          'M334-187 240-389 34-481 240-573 334-774 429-573 634-481 429-389Z'
-          'M334-342 382-438 480-481 382-524 334-620 287-524 188-481 287-438Z'
-          'M334-481Z';
-      outlinedFilledPaths['auto_awesome'] =
-          'M772-630 728-733 620-781 728-828 772-926 817-828 925-781 817-733Z'
-          'M772-35 728-134 620-181 728-228 772-332 817-228 925-181 817-134Z'
-          'M334-187 240-389 34-481 240-573 334-774 429-573 634-481 429-389Z';
-    }
-
-    allIcons.addAll(aliases.keys);
-
     final buffer = StringBuffer();
     buffer.writeln('''
 // Copyright 2026 The Flutter Authors. All rights reserved.
@@ -229,23 +208,16 @@ final class UpdateIconsCommand extends Command<int> {
 
 // ignore_for_file: lines_longer_than_80_chars
 
-/// Common Material Symbol aliases (e.g. from the icon font ligature names).
-const Map<String, String> _symbolAliases = {
-  'expand_more': 'keyboard_arrow_down',
-  'expand_less': 'keyboard_arrow_up',
-};
-
 /// Returns the SVG path data for the specified Material Symbol [name],
 /// or `null` if the symbol was not found.
 String? getMaterialSymbolPath(
   String name, {
   bool filled = false,
 }) {
-  final resolvedName = _symbolAliases[name] ?? name;
   if (filled) {
-    return _outlinedFilled[resolvedName] ?? _outlined[resolvedName];
+    return _outlinedFilled[name] ?? _outlined[name];
   }
-  return _outlined[resolvedName];
+  return _outlined[name];
 }
 
 /// All available Material Symbol names.
