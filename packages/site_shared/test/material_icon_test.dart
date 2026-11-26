@@ -89,6 +89,27 @@ void main() {
       expect(html, contains('aria-label="Search Flutter docs"'));
     });
 
+    test('resolves expand_more alias to keyboard_arrow_down', () {
+      expect(
+        getMaterialSymbolPath('expand_more'),
+        getMaterialSymbolPath('keyboard_arrow_down'),
+      );
+      expect(getMaterialSymbolPath('expand_more'), isNotNull);
+      expect(availableMaterialSymbols, contains('expand_more'));
+      expect(availableMaterialSymbols, contains('auto_awesome'));
+    });
+
+    test('MaterialIcon component throws error for unknown icon', () async {
+      final result = await renderComponent(
+        const MaterialIcon('non_existent_icon_xyz'),
+      );
+      expect(result.statusCode, 500);
+      expect(
+        utf8.decode(result.body),
+        contains('Material Symbol "non_existent_icon_xyz" not found'),
+      );
+    });
+
     test('MaterialIcon.fromAttributes parses attributes', () {
       final icon = MaterialIcon.fromAttributes({
         'id': 'arrow_forward',

@@ -44,6 +44,15 @@ class Icon extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     final pathData = getMaterialSymbolPath(symbol, filled: filled);
+    if (pathData == null) {
+      throw ArgumentError.value(
+        symbol,
+        'symbol',
+        'Material Symbol "$symbol"${filled ? ' (filled)' : ''} not found in '
+        'material_symbols_data.dart. Ensure the icon name is a valid '
+        'Material Symbol.',
+      );
+    }
 
     return span(
       classes: [
@@ -59,19 +68,18 @@ class Icon extends StatelessComponent {
           'aria-hidden': 'true',
       },
       [
-        if (pathData != null)
-          svg(
-            viewBox: '0 -960 960 960',
-            attributes: const {
-              'width': '1em',
-              'height': '1em',
-              'fill': 'currentColor',
-              'aria-hidden': 'true',
-            },
-            [
-              path(const [], d: pathData),
-            ],
-          ),
+        svg(
+          viewBox: '0 -960 960 960',
+          attributes: const {
+            'width': '1em',
+            'height': '1em',
+            'fill': 'currentColor',
+            'aria-hidden': 'true',
+          },
+          [
+            path(const [], d: pathData),
+          ],
+        ),
       ],
     );
   }

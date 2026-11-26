@@ -84,11 +84,15 @@ final class AlertBlockSyntax extends md.BlockSyntax {
       // If the type has a corresponding icon, add it to the header.
       if (alertType.iconId case final iconId?) {
         final path = getMaterialSymbolPath(iconId);
-        final svgChildren = <md.Node>[
-          if (path != null)
-            md.Element('path', [])..attributes['d'] = path,
-        ];
-        final svgElement = md.Element('svg', svgChildren)
+        if (path == null) {
+          throw ArgumentError(
+            'Material Symbol "$iconId" for alert type "${alertType.name}" '
+            'not found in material_symbols_data.dart.',
+          );
+        }
+        final svgElement = md.Element('svg', [
+          md.Element('path', [])..attributes['d'] = path,
+        ])
           ..attributes['viewBox'] = '0 -960 960 960'
           ..attributes['width'] = '1em'
           ..attributes['height'] = '1em'
