@@ -4,8 +4,9 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/material_symbols.dart';
 
-/// A Material Symbols icon as a `span`.
+/// A Material Symbols icon as a `span` containing an SVG.
 class Icon extends StatelessComponent {
   const Icon({
     required this.symbol,
@@ -42,9 +43,12 @@ class Icon extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final pathData = getMaterialSymbolPath(symbol, filled: filled);
+
     return span(
       classes: [
         'icon',
+        'material-symbols',
         'material-symbols-rounded',
         'notranslate',
         'icon-${size.name}',
@@ -58,7 +62,21 @@ class Icon extends StatelessComponent {
           'aria-hidden': 'true',
         'translate': 'no',
       },
-      [.text(symbol)],
+      [
+        if (pathData != null)
+          svg(
+            viewBox: '0 -960 960 960',
+            attributes: const {
+              'width': '1em',
+              'height': '1em',
+              'fill': 'currentColor',
+              'aria-hidden': 'true',
+            },
+            [
+              path(const [], d: pathData),
+            ],
+          ),
+      ],
     );
   }
 }

@@ -5,9 +5,12 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../../src/material_symbols_data.dart';
 import '../../util.dart';
 
-/// A Material Symbols icon rendered as a span element.
+export '../../src/material_symbols_data.dart' show getMaterialSymbolPath;
+
+/// A Material Symbols icon rendered as an SVG within a span element.
 class MaterialIcon extends StatelessComponent {
   const MaterialIcon(
     this.id, {
@@ -16,6 +19,7 @@ class MaterialIcon extends StatelessComponent {
     this.size,
     this.filled = false,
     this.classes = const [],
+    super.key,
   });
 
   /// Creates a [MaterialIcon] from a set of attributes parsed from Markdown.
@@ -47,27 +51,45 @@ class MaterialIcon extends StatelessComponent {
   final String? title;
   final String? label;
 
-  /// Optional custom size for the icon in a CSS unit, such as '1.25rem';
+  /// Optional custom size for the icon in a CSS unit, such as '1.25rem'.
   final String? size;
   final bool filled;
   final List<String> classes;
 
   @override
-  Component build(BuildContext _) => span(
-    classes: [
-      'material-symbols',
-      if (filled) 'ms-filled',
-      ...classes,
-    ].toClasses,
-    attributes: {
-      'title': ?title,
-      if (label ?? title case final labelToUse?)
-        'aria-label': labelToUse
-      else
-        'aria-hidden': 'true',
-      'translate': 'no',
-      if (size case final sizeToUse?) 'style': 'font-size: $sizeToUse;',
-    },
-    [.text(id)],
-  );
+  Component build(BuildContext _) {
+    final pathData = getMaterialSymbolPath(id, filled: filled);
+
+    return span(
+      classes: [
+        'material-symbols',
+        if (filled) 'ms-filled',
+        ...classes,
+      ].toClasses,
+      attributes: {
+        'title': ?title,
+        if (label ?? title case final labelToUse?)
+          'aria-label': labelToUse
+        else
+          'aria-hidden': 'true',
+        'translate': 'no',
+        if (size case final sizeToUse?) 'style': 'font-size: $sizeToUse;',
+      },
+      [
+        if (pathData != null)
+          svg(
+            viewBox: '0 -960 960 960',
+            attributes: const {
+              'width': '1em',
+              'height': '1em',
+              'fill': 'currentColor',
+              'aria-hidden': 'true',
+            },
+            [
+              path(const [], d: pathData),
+            ],
+          ),
+      ],
+    );
+  }
 }

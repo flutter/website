@@ -1,0 +1,114 @@
+// Copyright 2026 The Flutter Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+import 'dart:convert';
+
+import 'package:jaspr/server.dart';
+import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
+import 'package:test/test.dart';
+
+void main() {
+  setUpAll(Jaspr.initializeApp);
+
+  group('MaterialSymbolData', () {
+    test('getMaterialSymbolPath returns valid path data for known icons', () {
+      final searchPath = getMaterialSymbolPath('search');
+      expect(searchPath, isNotNull);
+      expect(searchPath, startsWith('M'));
+
+      final checkCircleFilled = getMaterialSymbolPath(
+        'check_circle',
+        filled: true,
+      );
+      expect(checkCircleFilled, isNotNull);
+      expect(checkCircleFilled, startsWith('m'));
+    });
+
+    test('getMaterialSymbolPath returns null for unknown icon', () {
+      expect(getMaterialSymbolPath('non_existent_icon_xyz'), isNull);
+    });
+
+    test('availableMaterialSymbols contains expected core icons', () {
+      expect(availableMaterialSymbols, containsAll([
+        'search',
+        'close',
+        'menu',
+        'arrow_forward',
+        'check',
+        'info',
+        'warning',
+        'error',
+        'dark_mode',
+        'light_mode',
+      ]));
+    });
+  });
+
+  group('MaterialIcon component', () {
+    test('renders span with SVG inside', () async {
+      const icon = MaterialIcon('search');
+      final result = await renderComponent(icon);
+      final html = utf8.decode(result.body);
+
+      expect(html, contains('class="material-symbols"'));
+      expect(html, contains('<svg'));
+      expect(html, contains('viewBox="0 -960 960 960"'));
+      expect(html, contains('fill="currentColor"'));
+      expect(html, contains('<path'));
+    });
+
+    test('supports filled variant and custom classes', () async {
+      const icon = MaterialIcon(
+        'check_circle',
+        filled: true,
+        classes: ['custom-class'],
+      );
+      final result = await renderComponent(icon);
+      final html = utf8.decode(result.body);
+
+      expect(html, contains('material-symbols ms-filled custom-class'));
+      expect(html, contains('<path'));
+    });
+
+    test('supports accessibility label', () async {
+      const icon = MaterialIcon('search', label: 'Search Flutter docs');
+      final result = await renderComponent(icon);
+      final html = utf8.decode(result.body);
+
+      expect(html, contains('aria-label="Search Flutter docs"'));
+    });
+
+    test('MaterialIcon.fromAttributes parses attributes', () {
+      final icon = MaterialIcon.fromAttributes({
+        'id': 'arrow_forward',
+        'label': 'Next step',
+        'size': '1.5rem',
+        'filled': 'true',
+        'class': 'my-icon',
+      });
+
+      expect(icon.id, 'arrow_forward');
+      expect(icon.label, 'Next step');
+      expect(icon.size, '1.5rem');
+      expect(icon.filled, isTrue);
+      expect(icon.classes, ['my-icon']);
+    });
+  });
+
+  group('Alert syntax with SVG icons', () {
+    test('renders alert with inline SVG icon in header', () {
+      final html = parseMarkdownToHtml(':::note\nThis is a note\n:::\n');
+
+      expect(html, contains('<aside class="alert alert-info">'));
+      expect(html, contains('class="material-symbols"'));
+      expect(html, contains('<svg'));
+      expect(html, contains('viewBox="0 -960 960 960"'));
+      expect(html, contains('<path'));
+      expect(html, contains('<span>Note</span>'));
+      expect(html, contains('This is a note'));
+    });
+  });
+}
