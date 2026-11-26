@@ -109,7 +109,7 @@ button {
     background: none;
 
     >span {
-      font-size: 1.75rem;
+      --size: 1.75rem;
     }
 
     &:not(:disabled):hover {
