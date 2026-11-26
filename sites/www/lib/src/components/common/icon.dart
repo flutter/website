@@ -49,10 +49,7 @@ class Icon extends StatelessComponent {
       classes: [
         'icon',
         'material-symbols',
-        'material-symbols-rounded',
-        'notranslate',
         'icon-${size.name}',
-        if (filled) 'icon-filled',
         ...?classes,
       ].join(' '),
       attributes: {
@@ -60,7 +57,6 @@ class Icon extends StatelessComponent {
           'aria-label': label
         else
           'aria-hidden': 'true',
-        'translate': 'no',
       },
       [
         if (pathData != null)

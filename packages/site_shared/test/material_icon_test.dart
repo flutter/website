@@ -69,7 +69,7 @@ void main() {
       final result = await renderComponent(icon);
       final html = utf8.decode(result.body);
 
-      expect(html, contains('material-symbols ms-filled custom-class'));
+      expect(html, contains('material-symbols custom-class'));
       expect(html, contains('<path'));
     });
 

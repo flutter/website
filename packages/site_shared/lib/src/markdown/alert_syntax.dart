@@ -96,7 +96,6 @@ final class AlertBlockSyntax extends md.BlockSyntax {
           ..attributes['aria-hidden'] = 'true';
         final iconElement = md.Element('span', [svgElement])
           ..attributes['class'] = 'material-symbols'
-          ..attributes['translate'] = 'no'
           ..attributes['aria-hidden'] = 'true';
         headerChildren.add(iconElement);
       }

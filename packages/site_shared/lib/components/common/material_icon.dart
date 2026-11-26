@@ -63,7 +63,6 @@ class MaterialIcon extends StatelessComponent {
     return span(
       classes: [
         'material-symbols',
-        if (filled) 'ms-filled',
         ...classes,
       ].toClasses,
       attributes: {
@@ -72,7 +71,6 @@ class MaterialIcon extends StatelessComponent {
           'aria-label': labelToUse
         else
           'aria-hidden': 'true',
-        'translate': 'no',
         if (size case final sizeToUse?) 'style': 'font-size: $sizeToUse;',
       },
       [

@@ -4,13 +4,8 @@
 
 // Render a Material Symbols icon, reserving a 1em square.
 @mixin material-symbol($size: 24px) {
-  font-family: var(--site-icon-fontFamily);
-  font-weight: normal;
-  font-style: normal;
   font-size: $size;
   line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -18,9 +13,6 @@
   height: 1em;
   overflow: hidden;
   box-sizing: content-box;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
   vertical-align: middle;
   user-select: none;
   flex-shrink: 0;
