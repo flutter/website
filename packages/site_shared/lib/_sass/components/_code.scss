@@ -195,7 +195,7 @@ pre {
           z-index: var(--site-z-base);
           left: var(--inset);
           top: 50%;
-          font-size: 1em;
+          --size: 1em;
           user-select: none;
           translate: 0 -50%;
           transition: transform 300ms ease;

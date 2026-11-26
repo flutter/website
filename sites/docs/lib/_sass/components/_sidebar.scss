@@ -112,7 +112,7 @@
           align-items: center;
 
           .material-symbols {
-            font-size: 0.825rem;
+            --size: 0.825rem;
             margin-left: 0.125rem;
             color: var(--site-base-fgColor-alt);
           }
@@ -120,9 +120,8 @@
           .material-symbols.leading {
             margin-right: 0.375rem;
             margin-left: 0;
-            font-size: 1rem;
+            --size: 1rem;
             color: var(--site-base-fgColor-alt);
-            vertical-align: middle;
           }
         }
 
@@ -210,7 +209,7 @@
     }
 
     .material-symbols {
-      font-size: 1.25rem;
+      --size: 1.25rem;
     }
 
     // Hide items from top navbar in wide layout to avoid duplication.

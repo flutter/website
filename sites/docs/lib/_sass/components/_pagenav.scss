@@ -22,7 +22,7 @@
     .material-symbols {
       user-select: none;
       color: var(--site-base-fgColor-alt);
-      font-size: 20px;
+      --size: 20px;
     }
 
     >.material-symbols:first-child {
@@ -124,7 +124,7 @@
       font-weight: 500;
 
       .material-symbols {
-        font-size: 1.5rem;
+        --size: 1.5rem;
         user-select: none;
       }
 

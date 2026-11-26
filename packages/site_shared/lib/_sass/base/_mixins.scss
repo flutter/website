@@ -2,18 +2,15 @@
   background-image: linear-gradient(rgb(var(--site-interaction-base-values) / $percentage) 0 0);
 }
 
-// Render a Material Symbols icon, reserving a 1em square.
+// Render a Material Symbols icon, reserving a square.
 @mixin material-symbol($size: 24px) {
-  font-size: $size;
-  line-height: 1;
+  --size: #{$size};
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1em;
-  height: 1em;
-  overflow: hidden;
+  width: var(--size);
+  height: var(--size);
   box-sizing: content-box;
-  vertical-align: middle;
   user-select: none;
   flex-shrink: 0;
 

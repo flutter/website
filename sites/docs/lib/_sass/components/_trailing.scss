@@ -25,7 +25,7 @@
       padding: 0.25rem 0.5rem;
 
       span.material-symbols {
-        font-size: 18px;
+        --size: 18px;
       }
     }
   }
@@ -36,7 +36,7 @@
     gap: 0.5rem;
 
     span.material-symbols {
-      font-size: 20px;
+      --size: 20px;
     }
   }
 }

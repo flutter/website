@@ -71,7 +71,7 @@ class MaterialIcon extends StatelessComponent {
           'aria-label': labelToUse
         else
           'aria-hidden': 'true',
-        if (size case final sizeToUse?) 'style': 'font-size: $sizeToUse;',
+        if (size case final sizeToUse?) 'style': '--size: $sizeToUse;',
       },
       [
         if (pathData != null)

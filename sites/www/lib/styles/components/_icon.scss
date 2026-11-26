@@ -1,38 +1,22 @@
-.icon {
-  font-size: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1em;
-  height: 1em;
-  overflow: hidden;
-  line-height: 1;
-  vertical-align: middle;
-  user-select: none;
-  flex-shrink: 0;
+@use 'package:site_shared/base/mixins';
 
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    fill: currentColor;
-    pointer-events: none;
-  }
+.icon {
+  @include mixins.material-symbol;
 
   &.icon-xs {
-    font-size: 16px;
+    --size: 16px;
   }
 
   &.icon-sm {
-    font-size: 20px;
+    --size: 20px;
   }
 
   &.icon-md {
-    font-size: 24px;
+    --size: 24px;
   }
 
   &.icon-lg {
-    font-size: 32px;
+    --size: 32px;
   }
 
   &.link-arrow-icon {

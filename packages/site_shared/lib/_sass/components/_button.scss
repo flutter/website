@@ -58,7 +58,7 @@ button {
     user-select: none;
 
     span.material-symbols {
-      font-size: 20px;
+      --size: 20px;
     }
 
     &:not(:disabled):hover {

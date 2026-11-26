@@ -156,7 +156,7 @@ $badge-colors: (
   color: var(--site-base-fgColor-alt);
 
   .material-symbols {
-    font-size: $ide-icon-md;
+    --size: #{$ide-icon-md};
   }
 }
 

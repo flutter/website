@@ -89,7 +89,7 @@
     .material-symbols {
       position: absolute;
       left: 1rem;
-      font-size: 28px;
+      --size: 28px;
       color: var(--site-base-fgColor-alt);
       pointer-events: none;
     }

@@ -19,7 +19,7 @@ aside.alert {
     color: var(--alert-title-color);
 
     .material-symbols {
-      font-size: 1.25em;
+      --size: 1.25em;
       user-select: none;
     }
   }

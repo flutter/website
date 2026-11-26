@@ -73,6 +73,14 @@ void main() {
       expect(html, contains('<path'));
     });
 
+    test('supports custom size via --size CSS variable', () async {
+      const icon = MaterialIcon('search', size: '1.5rem');
+      final result = await renderComponent(icon);
+      final html = utf8.decode(result.body);
+
+      expect(html, contains('style="--size: 1.5rem;"'));
+    });
+
     test('supports accessibility label', () async {
       const icon = MaterialIcon('search', label: 'Search Flutter docs');
       final result = await renderComponent(icon);
