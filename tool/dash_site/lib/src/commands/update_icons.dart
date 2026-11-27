@@ -17,9 +17,9 @@ final class UpdateIconsCommand extends Command<int> {
     argParser.addOption(
       'weight',
       abbr: 'w',
-      defaultsTo: '500',
+      defaultsTo: '600',
       allowed: ['100', '200', '300', '400', '500', '600', '700'],
-      help: 'The stroke weight of Material Symbols to download (default: 500).',
+      help: 'The stroke weight of Material Symbols to download (default: 600).',
     );
   }
 
@@ -33,7 +33,7 @@ final class UpdateIconsCommand extends Command<int> {
 
   @override
   Future<int> run() async {
-    final weight = argResults?['weight'] as String? ?? '500';
+    final weight = argResults?['weight'] as String? ?? '600';
     final registryUrl =
         'https://registry.npmjs.org/@material-symbols/svg-$weight/latest';
 
