@@ -57,7 +57,6 @@ class Icon extends StatelessComponent {
     return span(
       classes: [
         'icon',
-        'material-symbols',
         'icon-${size.name}',
         ...?classes,
       ].join(' '),

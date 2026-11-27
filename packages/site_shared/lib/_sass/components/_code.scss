@@ -189,21 +189,20 @@ pre {
         position: relative;
 
         // Caret at the beginning of the folding range.
-        span.material-symbols {
+        .icon {
           position: absolute;
           cursor: pointer;
           z-index: var(--site-z-base);
           left: var(--inset);
           top: 50%;
-          --size: 1em;
-          user-select: none;
+          --icon-size: 1em;
           translate: 0 -50%;
           transition: transform 300ms ease;
           transform: rotate(0);
           transform-origin: center;
         }
 
-        &:hover>span {
+        &:hover > .icon {
           color: initial;
         }
       }
@@ -226,7 +225,7 @@ pre {
         >summary {
           cursor: auto;
 
-          span.material-symbols {
+          .icon {
             transform: rotate(90deg);
           }
         }
@@ -290,12 +289,12 @@ pre {
     grid-template-rows: min-content 0fr;
     border-bottom-width: 0px;
 
-    .collapse-button>.material-symbols {
+    .collapse-button>.icon {
       transform: rotate(180deg);
     }
   }
 
-  .collapse-button>.material-symbols {
+  .collapse-button>.icon {
     transform: rotate(0deg);
     transform-origin: center;
     transition: transform 0.3s ease;

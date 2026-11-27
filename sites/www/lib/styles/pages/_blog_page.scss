@@ -119,10 +119,7 @@ body.blog {
         padding: 0.25rem;
         color: var(--site-base-fgColor-alt);
         user-select: none;
-
-        > span {
-          --size: 1.75rem;
-        }
+        --icon-size: 1.75rem;
 
         &:not(:disabled):hover {
           color: var(--site-base-fgColor);

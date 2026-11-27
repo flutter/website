@@ -1,6 +1,7 @@
 #page-content p.install-help {
   text-align: right;
   margin-block-start: -2.5rem;
+  --icon-size: 20px;
 
   a {
     display: inline-flex;
@@ -11,10 +12,8 @@
     }
   }
 
-  .material-symbols {
-    --size: 20px;
+  .icon {
     margin-right: 0.125rem;
-    user-select: none;
   }
 }
 

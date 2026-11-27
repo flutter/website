@@ -79,10 +79,6 @@ picture {
   max-height: 100%;
 }
 
-.material-symbols {
-  @include mixins.material-symbol;
-}
-
 .site-mobile-screenshot {
   display: block;
   margin: 0 auto;

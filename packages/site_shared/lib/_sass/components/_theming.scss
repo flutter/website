@@ -11,10 +11,7 @@ body.dark-mode .light-mode-visible {
 
   >.dropdown-content {
     right: -0.5rem;
-
-    .material-symbols {
-      --size: 20px;
-    }
+    --icon-size: 20px;
   }
 
   button[aria-selected="true"] {

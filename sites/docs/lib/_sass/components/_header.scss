@@ -86,15 +86,15 @@
       display: flex;
     }
 
-    .material-symbols {
+    .icon {
       position: absolute;
       left: 1rem;
-      --size: 28px;
+      --icon-size: 28px;
       color: var(--site-base-fgColor-alt);
       pointer-events: none;
     }
 
-    &:hover .material-symbols {
+    &:hover .icon {
       color: var(--site-base-fgColor);
     }
 

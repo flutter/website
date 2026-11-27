@@ -21,7 +21,8 @@
 @use 'components/forms';
 @use 'components/header';
 @use 'components/hero';
-@use 'components/icon';
+@use 'package:site_shared/_sass/components/icon';
+@use 'components/icon' as www-icon;
 @use 'components/image-zoombox';
 @use 'components/insert';
 @use 'components/newsletter';

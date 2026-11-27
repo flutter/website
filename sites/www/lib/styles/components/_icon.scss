@@ -1,22 +1,18 @@
-@use 'package:site_shared/base/mixins';
-
 .icon {
-  @include mixins.material-symbol;
-
   &.icon-xs {
-    --size: 16px;
+    --icon-size: 16px;
   }
 
   &.icon-sm {
-    --size: 20px;
+    --icon-size: 20px;
   }
 
   &.icon-md {
-    --size: 24px;
+    --icon-size: 24px;
   }
 
   &.icon-lg {
-    --size: 32px;
+    --icon-size: 32px;
   }
 
   &.link-arrow-icon {

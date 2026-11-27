@@ -154,10 +154,7 @@ $badge-colors: (
   height: $ide-button-size;
   border-radius: $ide-radius-sm;
   color: var(--site-base-fgColor-alt);
-
-  .material-symbols {
-    --size: #{$ide-icon-md};
-  }
+  --icon-size: #{$ide-icon-md};
 }
 
 .ide-tree {

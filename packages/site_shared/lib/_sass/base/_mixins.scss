@@ -2,27 +2,6 @@
   background-image: linear-gradient(rgb(var(--site-interaction-base-values) / $percentage) 0 0);
 }
 
-// Render a Material Symbols icon, reserving a square.
-@mixin material-symbol($size: 24px) {
-  --size: #{$size};
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size);
-  height: var(--size);
-  box-sizing: content-box;
-  user-select: none;
-  flex-shrink: 0;
-
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    fill: currentColor;
-    pointer-events: none;
-  }
-}
-
 // Hide an element visually while
 // keeping it available to assistive technologies,
 // such as for a live region that announces status updates.

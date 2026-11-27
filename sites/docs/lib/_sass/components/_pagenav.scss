@@ -12,6 +12,7 @@
     width: 100%;
     border-radius: 0;
     margin: 2px;
+    --icon-size: 20px;
 
     >span {
       display: flex;
@@ -19,13 +20,11 @@
       align-items: center;
     }
 
-    .material-symbols {
-      user-select: none;
+    .icon {
       color: var(--site-base-fgColor-alt);
-      --size: 20px;
     }
 
-    >.material-symbols:first-child {
+    >.icon:first-child {
       margin-right: 0.25rem;
     }
   }
@@ -47,7 +46,7 @@
       }
     }
 
-    span:not(.material-symbols) {
+    span:not(.icon) {
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -122,11 +121,7 @@
       gap: 4px;
       color: var(--site-base-fgColor-alt);
       font-weight: 500;
-
-      .material-symbols {
-        --size: 1.5rem;
-        user-select: none;
-      }
+      --icon-size: 1.5rem;
 
       &:hover {
         color: var(--site-link-fgColor);

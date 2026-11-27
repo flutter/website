@@ -21,7 +21,7 @@ import '../material_symbols_data.dart';
 /// ```html
 /// <aside class="alert alert-important">
 ///   <div class="alert-header">
-///     <span class="material-symbols" aria-hidden="true">important_icon</span>
+///     <span class="icon" aria-hidden="true">important_icon</span>
 ///     <span>The title of my alert</span>
 ///   </div>
 ///   <div class="alert-content">
@@ -90,16 +90,17 @@ final class AlertBlockSyntax extends md.BlockSyntax {
             'not found in material_symbols_data.dart.',
           );
         }
-        final svgElement = md.Element('svg', [
-          md.Element('path', [])..attributes['d'] = path,
-        ])
-          ..attributes['viewBox'] = '0 -960 960 960'
-          ..attributes['width'] = '1em'
-          ..attributes['height'] = '1em'
-          ..attributes['fill'] = 'currentColor'
-          ..attributes['aria-hidden'] = 'true';
+        final svgElement =
+            md.Element('svg', [
+                md.Element('path', [])..attributes['d'] = path,
+              ])
+              ..attributes['viewBox'] = '0 -960 960 960'
+              ..attributes['width'] = '1em'
+              ..attributes['height'] = '1em'
+              ..attributes['fill'] = 'currentColor'
+              ..attributes['aria-hidden'] = 'true';
         final iconElement = md.Element('span', [svgElement])
-          ..attributes['class'] = 'material-symbols'
+          ..attributes['class'] = 'icon'
           ..attributes['aria-hidden'] = 'true';
         headerChildren.add(iconElement);
       }

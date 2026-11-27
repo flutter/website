@@ -623,10 +623,10 @@
   justify-content: center;
   position: relative;
   width: 72px;
+  --icon-size: 32px;
 
   .icon {
     color: var(--blue-9);
-    --size: 32px;
   }
 }
 

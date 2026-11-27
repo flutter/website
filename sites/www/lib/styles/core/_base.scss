@@ -92,7 +92,3 @@ p:not(:where(.post-content *)) {
     color: var(--site-paragraph-link-fgColor);
   }
 }
-
-.material-symbols {
-  @include mixins.material-symbol;
-}

@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:jaspr/server.dart';
+import 'package:site_shared/components/common/button.dart';
 import 'package:site_shared/components/common/material_icon.dart';
 import 'package:site_shared/markdown.dart';
 import 'package:site_shared/material_symbols.dart';
@@ -53,7 +54,7 @@ void main() {
       final result = await renderComponent(icon);
       final html = utf8.decode(result.body);
 
-      expect(html, contains('class="material-symbols"'));
+      expect(html, contains('class="icon"'));
       expect(html, contains('<svg'));
       expect(html, contains('viewBox="0 -960 960 960"'));
       expect(html, contains('fill="currentColor"'));
@@ -69,16 +70,16 @@ void main() {
       final result = await renderComponent(icon);
       final html = utf8.decode(result.body);
 
-      expect(html, contains('material-symbols custom-class'));
+      expect(html, contains('icon custom-class'));
       expect(html, contains('<path'));
     });
 
-    test('supports custom size via --size CSS variable', () async {
+    test('supports custom size via --icon-size CSS variable', () async {
       const icon = MaterialIcon('search', size: '1.5rem');
       final result = await renderComponent(icon);
       final html = utf8.decode(result.body);
 
-      expect(html, contains('style="--size: 1.5rem;"'));
+      expect(html, contains('style="--icon-size: 1.5rem;"'));
     });
 
     test('supports accessibility label', () async {
@@ -117,12 +118,57 @@ void main() {
     });
   });
 
+  group('Button with MaterialIcon', () {
+    test('renders filled icon when style is ButtonStyle.filled', () async {
+      const button = Button(
+        icon: 'article',
+        content: 'Read article',
+        style: ButtonStyle.filled,
+      );
+      final result = await renderComponent(button);
+      final html = utf8.decode(result.body);
+
+      final filledPath = getMaterialSymbolPath('article', filled: true);
+      expect(filledPath, isNotNull);
+      expect(html, contains('d="$filledPath"'));
+    });
+
+    test('renders outlined icon by default for text style', () async {
+      const button = Button(
+        icon: 'article',
+        content: 'Read article',
+        style: ButtonStyle.text,
+      );
+      final result = await renderComponent(button);
+      final html = utf8.decode(result.body);
+
+      final outlinedPath = getMaterialSymbolPath('article', filled: false);
+      expect(outlinedPath, isNotNull);
+      expect(html, contains('d="$outlinedPath"'));
+    });
+
+    test('allows overriding iconFilled explicitly', () async {
+      const button = Button(
+        icon: 'article',
+        content: 'Read article',
+        style: ButtonStyle.filled,
+        iconFilled: false,
+      );
+      final result = await renderComponent(button);
+      final html = utf8.decode(result.body);
+
+      final outlinedPath = getMaterialSymbolPath('article', filled: false);
+      expect(outlinedPath, isNotNull);
+      expect(html, contains('d="$outlinedPath"'));
+    });
+  });
+
   group('Alert syntax with SVG icons', () {
     test('renders alert with inline SVG icon in header', () {
       final html = parseMarkdownToHtml(':::note\nThis is a note\n:::\n');
 
       expect(html, contains('<aside class="alert alert-info">'));
-      expect(html, contains('class="material-symbols"'));
+      expect(html, contains('class="icon"'));
       expect(html, contains('<svg'));
       expect(html, contains('viewBox="0 -960 960 960"'));
       expect(html, contains('<path'));

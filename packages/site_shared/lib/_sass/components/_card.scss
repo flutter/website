@@ -145,10 +145,6 @@
     align-items: start;
   }
 
-  .material-symbols {
-    user-select: none;
-  }
-
   .card-image-holder {
     position: relative;
     display: flex;
@@ -181,8 +177,9 @@
         max-height: 54px;
       }
 
-      span.material-symbols {
-        --size: 3rem;
+      --icon-size: 3rem;
+
+      .icon {
         color: var(--site-primary-color);
       }
     }

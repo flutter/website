@@ -32,9 +32,7 @@
       text-decoration: none;
     }
 
-    .material-symbols {
-      --size: 1.25rem;
-    }
+    --icon-size: 1.25rem;
 
     .blog-feed-link-label {
       display: none;
@@ -482,10 +480,10 @@
     }
 
     .dropdown-menu {
+      --icon-size: 20px;
 
       svg,
-      .material-symbols {
-        --size: 20px;
+      .icon {
         fill: currentColor;
       }
     }
@@ -544,13 +542,13 @@
     cursor: pointer;
     list-style: none;
     user-select: none;
+    --icon-size: var(--toc-icon-size);
 
     &::-webkit-details-marker {
       display: none;
     }
 
-    .material-symbols {
-      --size: var(--toc-icon-size);
+    .icon {
       transition: transform 0.15s var(--ui-anim-func);
 
       @media (prefers-reduced-motion: reduce) {
@@ -559,7 +557,7 @@
     }
   }
 
-  details[open] summary .material-symbols {
+  details[open] summary .icon {
     transform: rotate(90deg);
   }
 

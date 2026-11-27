@@ -65,7 +65,7 @@
       cursor: pointer;
       list-style: none;
 
-      >.material-symbols {
+      >.icon {
         transition: transform .25s ease-out;
         transform: rotate(180deg);
         transform-origin: center;
@@ -73,7 +73,7 @@
     }
 
     &[open] {
-      summary>.material-symbols {
+      summary>.icon {
         transform: rotate(0);
       }
     }

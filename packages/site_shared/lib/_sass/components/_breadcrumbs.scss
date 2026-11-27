@@ -38,9 +38,9 @@ nav.breadcrumbs {
       }
     }
 
-    .material-symbols {
-      user-select: none;
-      --size: 1.25rem;
+    --icon-size: 1.25rem;
+
+    .icon {
       color: var(--site-base-fgColor-lighter);
     }
   }
