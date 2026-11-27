@@ -19,6 +19,7 @@ final class VisualDiffCommand extends Command<int> {
   static const String _updateBaselineFlag = 'update-baseline';
   static const String _updateFlag = 'update';
   static const String _fromOption = 'from';
+  static const String _branchOption = 'branch';
   static const String _currentFlag = 'current';
   static const String _buildFlag = 'build';
   static const String _openFlag = 'open';
@@ -60,6 +61,12 @@ final class VisualDiffCommand extends Command<int> {
       help:
           'Git branch or ref to generate baseline snapshots from '
           '(e.g. --from=main).',
+    );
+    argParser.addOption(
+      _branchOption,
+      help:
+          'Git branch or ref to diff against the baseline (defaults to the '
+          'current working copy).',
     );
     argParser.addFlag(
       _currentFlag,
@@ -386,9 +393,24 @@ final class VisualDiffCommand extends Command<int> {
     );
 
     // Build current working copy and capture snapshots eagerly if requested.
-    final currentBuildDir = Directory(
-      path.join(repositoryRoot, site.buildOutputDirectory),
-    );
+    final branchRef = results?.option(_branchOption);
+    GitWorktree? branchWorktree;
+    final Directory currentBuildDir;
+
+    if (branchRef != null) {
+      print('ℹ️  Diffing against branch "$branchRef"...');
+      branchWorktree = await GitWorktree.create(
+        repositoryRoot: repositoryRoot,
+        baseRef: branchRef,
+      );
+      currentBuildDir = Directory(
+        path.join(branchWorktree.directory.path, site.buildOutputDirectory),
+      );
+    } else {
+      currentBuildDir = Directory(
+        path.join(repositoryRoot, site.buildOutputDirectory),
+      );
+    }
     if (!currentBuildDir.existsSync()) {
       currentBuildDir.createSync(recursive: true);
     }
@@ -404,39 +426,81 @@ final class VisualDiffCommand extends Command<int> {
     }
     diffOutputDir.createSync(recursive: true);
 
-    final indexFile = File(path.join(currentBuildDir.path, 'index.html'));
-    final Future<int> buildFuture;
-    final buildStopwatch = Stopwatch();
-    Duration? indexReadyElapsed;
-    Duration? buildElapsed;
+    try {
+      final indexFile = File(path.join(currentBuildDir.path, 'index.html'));
+      final Future<int> buildFuture;
+      final buildStopwatch = Stopwatch();
+      Duration? indexReadyElapsed;
+      Duration? buildElapsed;
 
     if (shouldBuild) {
-      if (isTargeted) {
-        print(
-          '🔨 Building ${site.name} in background while capturing '
-          'snapshots...\n'
-          '   (Tip: Pass --no-build if the site is already built to test '
-          'instantly.)',
+      if (branchWorktree != null) {
+        print('📦 Installing dependencies in branch worktree ($branchRef)...');
+        final pubGetResult = await Process.run(
+          'dart',
+          ['pub', 'get'],
+          workingDirectory: branchWorktree.directory.path,
         );
-      } else {
-        print(
-          '🔨 Building ${site.name} in background while capturing snapshots...',
+        if (pubGetResult.exitCode != 0) {
+          stderr.writeln(
+            'Error: Failed to get dependencies in branch worktree: '
+            '${pubGetResult.stderr}',
+          );
+          await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
+          return pubGetResult.exitCode;
+        }
+
+        print('🔨 Building branch site in worktree ($branchRef)...');
+        buildStopwatch.start();
+        final buildResult = await Process.run(
+          'dart',
+          [
+            'run',
+            'dash_site',
+            '--site=${site.name}',
+            'build',
+          ],
+          workingDirectory: branchWorktree.directory.path,
         );
-      }
-
-      // If rebuilding, delete old index.html to ensure we wait for the fresh
-      // one.
-      if (indexFile.existsSync()) {
-        try {
-          indexFile.deleteSync();
-        } catch (_) {}
-      }
-
-      buildStopwatch.start();
-      buildFuture = buildSite(site, productionRelease: false).then((code) {
         buildElapsed = buildStopwatch.elapsed;
-        return code;
-      });
+        if (buildResult.exitCode != 0) {
+          stderr.writeln(
+            'Error: Failed to build branch site in worktree: '
+            '${buildResult.stderr}',
+          );
+          await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
+          return buildResult.exitCode;
+        }
+        buildFuture = Future.value(0);
+      } else {
+        if (isTargeted) {
+          print(
+            '🔨 Building ${site.name} in background while capturing '
+            'snapshots...\n'
+            '   (Tip: Pass --no-build if the site is already built to test '
+            'instantly.)',
+          );
+        } else {
+          print(
+            '🔨 Building ${site.name} in background while capturing '
+            'snapshots...',
+          );
+        }
+
+        // If rebuilding, delete old index.html to ensure we wait for the fresh
+        // one.
+        if (indexFile.existsSync()) {
+          try {
+            indexFile.deleteSync();
+          } catch (_) {}
+        }
+
+        buildStopwatch.start();
+        buildFuture = buildSite(site, productionRelease: false).then((code) {
+          buildElapsed = buildStopwatch.elapsed;
+          return code;
+        });
+      }
     } else {
       buildFuture = Future.value(0);
     }
@@ -578,7 +642,12 @@ final class VisualDiffCommand extends Command<int> {
     }
 
     return manifest.hasDiff ? 1 : 0;
+  } finally {
+    if (branchWorktree != null) {
+      await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
+    }
   }
+}
 
   Future<int> _startReviewServer({
     required Directory visualDiffDir,
@@ -685,7 +754,6 @@ final class VisualDiffCommand extends Command<int> {
           'dash_site',
           '--site=${site.name}',
           'build',
-          '--no-production',
         ], workingDirectory: worktree.directory.path);
         buildElapsed = buildStopwatch.elapsed;
         if (buildResult.exitCode != 0) {

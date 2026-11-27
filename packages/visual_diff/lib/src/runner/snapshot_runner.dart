@@ -742,6 +742,11 @@ final class SnapshotRunner {
 
       for (var workerIndex = 0; workerIndex < workerCount; workerIndex++) {
         workers.add(() async {
+          if (workerIndex > 0) {
+            await Future<void>.delayed(
+              Duration(milliseconds: 50 * workerIndex),
+            );
+          }
           var session = await daemon.createWorkerSession(
             disableJavaScript: disableJavaScript,
           );

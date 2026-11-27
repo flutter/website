@@ -26,6 +26,7 @@ void main() {
       expect(parser.options.containsKey('update-baseline'), isTrue);
       expect(parser.options.containsKey('update'), isTrue);
       expect(parser.options.containsKey('from'), isTrue);
+      expect(parser.options.containsKey('branch'), isTrue);
       expect(parser.options.containsKey('current'), isTrue);
       expect(parser.options.containsKey('build'), isTrue);
       expect(parser.options.containsKey('open'), isTrue);
