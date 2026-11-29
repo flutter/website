@@ -66,15 +66,16 @@ can also be shortened using [Dart's dot shorthands][] syntax,
 which you can read more about on both the official Dart documentation
 and the [Flutter shorthands overview][].
 
-> [!NOTE]
-> With the addition of the `AppBar` widget, the `MaterialApp` we
-> are building is no longer built entirely of `const` constructed
-> widgets. Even though the `title` within `appBar` is `const`, the
-> `AppBar` itself is not. This breaks `const` propogation, so we
-> must remove the `const` keyword from the `return MaterialApp` line.
->
-> See [Dart's Constant constructors docs][] to learn more, but for now,
-> simply remove `const` from the `return const MaterialApp (` line.
+:::note
+With the addition of the `AppBar` widget, the `MaterialApp` we
+are building is no longer built entirely of `const` constructed
+widgets. Even though the `title` within `appBar` is `const`, the
+`AppBar` itself is not. This breaks `const` propagation, so we
+must remove the `const` keyword from the `return MaterialApp` line.
+
+See [Dart's Constant constructors docs][] to learn more, but for now,
+simply remove `const` from the `return const MaterialApp (` line.
+:::
 
 [Dart's dot shorthands]: https://dart.dev/language/dot-shorthands
 [Flutter shorthands overview]: /ui/dot-shorthands
