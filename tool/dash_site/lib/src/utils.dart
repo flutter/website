@@ -32,28 +32,6 @@ final String repositoryRoot = () {
 
 final bool _runningInCi = Platform.environment['CI'] == 'true';
 
-int installJasprCliIfNecessary() {
-  final activateOutput = Process.runSync(Platform.executable, const [
-    'pub',
-    'global',
-    'activate',
-    'jaspr_cli',
-    '^0.24.0-beta.2',
-  ]);
-
-  if (activateOutput.exitCode != 0) {
-    final normalOutput = activateOutput.stdout.toString();
-    final errorOutput = activateOutput.stderr.toString();
-
-    stderr.write(normalOutput);
-    stderr.write(errorOutput);
-    stderr.writeln('Error: Installing jaspr_cli failed.');
-    return 1;
-  }
-
-  return 0;
-}
-
 void groupStart(String text) {
   if (_runningInCi) {
     print('::group::$text');
