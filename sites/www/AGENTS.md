@@ -33,10 +33,10 @@ you'll need to run when working on the website.
 dart pub get
 
 # Start the Jaspr development server at http://localhost:8080/.
-dart pub global run jaspr_cli:jaspr serve
+dart run jaspr_cli:jaspr serve
 
 # Statically build the production site, output to `build/jaspr/`.
-dart pub global run jaspr_cli:jaspr build
+dart run jaspr_cli:jaspr build
 
 # Run all the tests defined in the `/test` directory.
 dart test
