@@ -239,22 +239,6 @@ Then test both values of `android.builtInKotlin` in
   If the build fails, migrate your plugin by following the
   [built-in Kotlin guide for plugin authors][].
 
-### Bypass the version check
-
-:::caution Unsupported flag
-Bypassing dependency validation is unsupported.
-FGP calls AGP 9 APIs that older versions don't provide,
-so your build can still fail.
-:::
-
-If you can't update your build tools immediately, pass
-`--android-skip-build-dependency-validation` to `flutter run`,
-`flutter build apk`, or `flutter build appbundle`:
-
-```bash
-flutter build apk --android-skip-build-dependency-validation
-```
-
 ## Built-in Kotlin and the new AGP DSL
 
 AGP 9 enables [built-in Kotlin][] by default (rejecting the `kotlin-android`
