@@ -67,8 +67,8 @@ Apply these conventions unless the target project specifies otherwise.
     place `<FragmentTarget id="old-id" />` before the revised heading.
 - For a mid-section target on an element without an `id`,
   set the ID directly on the HTML element, such as `<li id="old-id">`.
-  On `docs.flutter.dev`, you can also apply `{: #old-id }`
-  to a Markdown block.
+  On `docs.flutter.dev` and `dart.dev`,
+  you can also apply `{: #old-id }` to a Markdown block.
 - On `docs.flutter.dev` and `flutter.dev`,
   use `<FragmentTarget id="old-id" />` on its own line
   for an additional ID before a heading or mid-section.
@@ -163,7 +163,7 @@ you can't publish updates to the existing app.
 
 - Use **descriptive link text** that names the destination.
   Never link bare "here", "click here", "this", or a raw URL.
-  See `site-skills-write-technical-docs` for the full rule.
+  Refer to `site-skills-write-technical-docs` for the full rule.
 - Follow the target project's convention for internal links.
   On documentation sites that support root-relative routes,
   use an explicit root-relative path such as `/path/to/page`

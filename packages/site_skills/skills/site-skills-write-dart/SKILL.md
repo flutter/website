@@ -11,7 +11,7 @@ description: >-
 # Write Dart
 
 Produce clear, correct, idiomatic Dart.
-Reference the  `site-skills-write-technical-docs` skill when authoring
+Reference the `site-skills-write-technical-docs` skill when authoring
 explanatory prose and documentation comments.
 Two principles guide the code rules:
 

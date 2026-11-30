@@ -31,21 +31,21 @@ so each skill name begins with `site-skills-`.
 
 To change a shared skill, follow these steps:
 
-1. Edit the files in this package's `skills/` directory.
-   Don't edit the installed copies in `.agents/skills/`,
-   because the next installation overwrites them.
+1.  Edit the files in this package's `skills/` directory.
+    Don't edit the installed copies in `.agents/skills/`,
+    because the next installation overwrites them.
 
-1. Keep the guidance applicable to each website.
-   If a rule only applies to some sites, name the sites it applies to.
-   Add guidance that's specific to one repository to
-   that repository's `AGENTS.md` file or to a skill in that repository.
+1.  Keep the guidance applicable to each website.
+    If a rule only applies to some sites, name the sites it applies to.
+    Add guidance that's specific to one repository to
+    that repository's `AGENTS.md` file or to a skill in that repository.
 
-1. From the root of this repository,
-   update the installed copies and commit the result:
+1.  From the root of this repository,
+    update the installed copies and commit the result:
 
-   ```console
-   dart run skills@ get --package site_skills --all
-   ```
+    ```bash
+    dart run skills@ get --package site_skills --all --agent generic
+    ```
 
 ## Install the skills in another repository
 
@@ -54,32 +54,39 @@ so you must use it as a [git dependency][git-dep].
 
 To install the skills in another repository, follow these steps:
 
-1. Add the package as a development dependency
-   that's pinned to a commit of this repository:
+1.  Add the package as a development dependency
+    that's pinned to a commit of this repository:
 
-   ```yaml
-   dev_dependencies:
-     site_skills:
-       git:
-         url: https://github.com/flutter/website
-         path: packages/site_skills
-         ref: <commit hash>
-   ```
+    ```yaml
+    dev_dependencies:
+      site_skills:
+        git:
+          url: https://github.com/flutter/website
+          path: packages/site_skills
+          ref: <commit hash>
+    ```
 
-1. Install the skills that the repository needs.
-   For example, to install every skill except `site-skills-write-flutter`:
+1.  Fetch dependencies so `package:skills` can resolve the package:
 
-   ```console
-   dart run skills@ get --package site_skills \
-     --skill site-skills-write-technical-docs \
-     --skill site-skills-format-markdown \
-     --skill site-skills-write-dart
-   ```
+    ```bash
+    dart pub get
+    ```
 
-1. Commit the installed skills in `.agents/skills/` and
-   the `.config/dart_skills/skills_config.json` file.
+1.  Install the skills that the repository needs.
+    For example, to install every skill except `site-skills-write-flutter`:
+
+    ```bash
+    dart run skills@ get --package site_skills --agent generic \
+      --skill site-skills-write-technical-docs \
+      --skill site-skills-format-markdown \
+      --skill site-skills-write-dart
+    ```
+
+1.  Commit the installed skills in `.agents/skills/` and
+    the `.config/dart_skills/skills_config.json` file.
 
 To pick up later changes to the skills,
-update the `ref` value and run the installation command again.
+update the `ref` value, run `dart pub get`,
+and run the installation command again.
 
 [git-dep]: https://dart.dev/tools/pub/dependencies#git-packages

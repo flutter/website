@@ -111,7 +111,7 @@ edit the source in `packages/site_skills/skills/`,
 then update the installed copies:
 
 ```bash
-dart run skills@ get --package site_skills --all
+dart run skills@ get --package site_skills --all --agent generic
 ```
 
 Don't edit the installed copies directly.
