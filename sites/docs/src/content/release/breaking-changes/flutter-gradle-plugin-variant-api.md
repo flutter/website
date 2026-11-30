@@ -47,8 +47,9 @@ Flutter 3.50.1 fixes three Android regressions from 3.50.0:
 | Skipped manifest ABI offsets | `flutter build apk --split-per-abi` skipped per-ABI `versionCode` offsets when `android:versionCode` was set only in `src/main/AndroidManifest.xml`. | [Issue 196559][] |
 | Omitted hidden assets | Android builds omitted assets with dot-prefixed filenames (such as `.env`) or underscore-prefixed directory names. | [Issue 196444][] |
 
-Flutter 3.50.1 and later also fail `--split-per-abi` builds that lack a
-positive decimal `versionCode` or overflow `Int`.
+Flutter 3.50.1 and later also fail `--split-per-abi` builds when `android {}`
+omits `versionCode` and `src/main/AndroidManifest.xml` lacks a positive decimal
+`android:versionCode`, or when the offset `versionCode` overflows `Int`.
 Set `versionCode = flutter.versionCode` in `defaultConfig`,
 and refer to [Fix split-per-ABI version code errors][vc-split].
 :::
@@ -151,7 +152,12 @@ androidComponents {
 
 Reading `variant.versionCode` in an unmigrated `applicationVariants` block
 or reading `output.versionCode` in `onVariants` starts from Flutter's
-already-offset value (`1042` on `armeabi-v7a` for `--build-number 42`).
+already-offset value.
+Legacy `variant.versionCode` returns one value per variant from AGP's main
+split output (for example, `1042` from `armeabi-v7a` for `--build-number 42`),
+so every ABI row reuses that same value.
+In `onVariants`, `output.versionCode` returns each ABI output's own
+already-offset value (`1042`, `2042`, or `4042`).
 Compare the resulting `versionCode` values for `--build-number 42`:
 
 | ABI (`abiOffset`) | `flutter.versionCode`: `abiOffset * 1000 + 42 * 10000` | Unmigrated `variant.versionCode`: `abiOffset * 1000 + 1042 * 10000` | `onVariants` scaling `output.versionCode`: `(abiOffset * 1000 + 42) * 10000` |
@@ -203,12 +209,16 @@ the app that has a versionCode. Set versionCode = flutter.versionCode in
 defaultConfig (or on each product flavor).
 ```
 
-Earlier releases built split APKs with an empty `versionCode`,
-which fails updates over a versioned build with
-`INSTALL_FAILED_VERSION_DOWNGRADE`.
-Common triggers include omitting `versionCode` everywhere, setting a value
-`<= 0`, or using `${vc}` placeholders, `@integer/...` resources, or `0x...` hex
-literals.
+In Flutter 3.50.0, omitting `versionCode` in `android {}` left split APKs
+without per-ABI offsets (or with an empty `versionCode` when the manifest
+also omitted it, which fails updates over a versioned build with
+`INSTALL_FAILED_VERSION_DOWNGRADE`).
+In Flutter 3.47 and earlier, `versionCodeOverride` applied per-ABI offsets
+from the legacy `variant.versionCode` instead.
+On the manifest fallback path, common triggers are omitting
+`android:versionCode` in `src/main/AndroidManifest.xml`, setting a manifest
+value `<= 0`, or using `${vc}` placeholders, `@integer/...` resources, or
+`0x...` hex literals.
 Without `-P force-version-code-ignoring-abi=true`, builds also fail if
 `abiOffset * 1000 + versionCode` exceeds 2,147,483,647
 (the highest base `versionCode` across all three ABIs is 2,147,479,647).
@@ -254,7 +264,7 @@ DSL value without registering `resolveManifestVersionCode<Variant>`.
 :::caution Google Play and missing version codes
 Use `force-version-code-ignoring-abi=true` only outside Google Play,
 which rejects multiple split APKs in a release that share a `versionCode`.
-Passing this property doesn't bypass the positive decimal `versionCode` check
+Passing this property doesn't bypass the manifest `android:versionCode` check
 in [Fix split-per-ABI version code errors][vc-split].
 :::
 
