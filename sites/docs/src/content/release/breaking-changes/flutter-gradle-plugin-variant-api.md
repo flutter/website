@@ -10,6 +10,14 @@ description: >-
 
 ## Summary
 
+In Flutter 3.50, the Flutter Gradle Plugin configures Android builds with
+the Android Gradle Plugin (AGP) [Variant API][] instead of
+`android.applicationVariants`, so Flutter apps have the ability to build with
+the [new AGP DSL][] (`android.newDsl=true`).
+Most apps need no changes.
+Builds that customize `versionCode` for `--split-per-abi`, rename APK outputs,
+or hook into Flutter's Gradle tasks might need updates.
+
 Your Gradle scripts need no changes in Flutter 3.50.1 or later
 when your project meets three conditions:
 
@@ -30,8 +38,7 @@ when your project meets three conditions:
   `applicationVariants`, hook into Flutter's Gradle tasks or
   `merge<Variant>Assets/` paths, or use custom add-to-app settings (uncommon).
 
-Flutter 3.50 keeps the Android Gradle Plugin (AGP) property
-`android.newDsl=false` by default,
+Flutter 3.50 keeps the AGP property `android.newDsl=false` by default,
 so `android.applicationVariants` scripts still run,
 except `--split-per-abi` scripts that read `variant.versionCode` or
 `output.versionCode`, and scripts that hook into Flutter's Gradle tasks.
@@ -69,6 +76,19 @@ Match your role, build pattern, or Gradle error to its migration section:
 | App developer | Enables `android.newDsl=true` to test without legacy AGP APIs | [Opt in to the new AGP DSL early][opt-in] |
 | Add-to-app or AAR | Logs a `flutter.hostAppProjectName` warning, uses custom host build types, or runs `flutter build aar --flavor` | [Update add-to-app projects and AAR builds][add-to-app] |
 | Plugin author | Calls `android.libraryVariants`, `android.applicationVariants`, or Flutter's tasks in a plugin | [Migrate Android plugins][plugins] |
+
+## Background
+
+AGP 9 enables the new DSL by default and deprecates the legacy variant APIs
+(`android.applicationVariants`, `android.libraryVariants`,
+and `versionCodeOverride`).
+Those APIs aren't available when `android.newDsl=true`.
+The [AGP 10 roadmap][AGP migration timeline] plans to remove the legacy APIs
+and the `android.newDsl=false` opt-out.
+To build with the new DSL, and on AGP 10, the Flutter Gradle Plugin
+now uses `androidComponents.onVariants`.
+Flutter 3.50 still sets `android.newDsl=false` by default,
+so most of your own scripts can keep using the legacy API until you opt in.
 
 ## Migration guide
 
