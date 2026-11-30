@@ -134,20 +134,8 @@ from the Claude Marketplace:
 claude plugin install dart-and-flutter@anthropic-plugin-directory
 ```
 
-Alternatively, install the plugin directly from the
-[`flutter/agent-plugins`](https://github.com/flutter/agent-plugins) repository:
-
-1. Add the Dart and Flutter marketplace for Claude Code plugins:
-
-   ```bash
-   claude plugin marketplace add flutter/agent-plugins
-   ```
-
-1. Install the Dart and Flutter plugin:
-
-   ```bash
-   claude plugin install dart-flutter@dart-flutter
-   ```
+The plugin's source is available in the
+[`flutter/agent-plugins`](https://github.com/flutter/agent-plugins) repository.
 
 **Configure agent rules**
 
