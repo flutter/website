@@ -37,16 +37,9 @@ final class BuildSiteCommand extends Command<int> {
 }
 
 Future<int> buildSite(Site site, {required bool productionRelease}) async {
-  if (installJasprCliIfNecessary() case final jasprInstallResult
-      when jasprInstallResult != 0) {
-    return jasprInstallResult;
-  }
-
   final process = await Process.start(
     Platform.resolvedExecutable,
     [
-      'pub',
-      'global',
       'run',
       'jaspr_cli:jaspr',
       'build',
