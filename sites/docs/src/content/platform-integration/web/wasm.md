@@ -145,8 +145,8 @@ unless the server is configured to send specific HTTP headers.
 
 Safari (WebKit) doesn't support `Cross-Origin-Embedder-Policy: credentialless`.
 To enable `window.crossOriginIsolated` and `SharedArrayBuffer` in Safari,
-return `Cross-Origin-Embedder-Policy: require-corp` and ensure cross-origin
-subresources include `Cross-Origin-Resource-Policy` or CORS headers.
+return `Cross-Origin-Embedder-Policy: require-corp` and add
+`Cross-Origin-Resource-Policy` or CORS headers to cross-origin subresources.
 
 To learn more about these headers, check out
 [Load cross-origin resources without CORP headers using COEP: credentialless][coep].
@@ -157,10 +157,10 @@ serving, refer to [Deploy WebAssembly in production][deploy-wasm].
 
 When `window.crossOriginIsolated` is `true`, Flutter runs its 2D WebAssembly
 rasterizer on a dedicated Web Worker with an `OffscreenCanvas` object.
-This offloads display-list rasterization from the browser main thread,
+This setup offloads display-list rasterization from the browser main thread,
 while your Dart UI code continues to run on the main isolate.
 
-Keep the following behavior in mind for custom WebGL2 or 3D workloads:
+Keep the following behavior in mind for custom GPU or 3D workloads:
 
 - **Custom GPU contexts stay on their host thread**:
   WebGL2 or WebGPU work that your app runs on its own `<canvas>` element or
@@ -171,8 +171,8 @@ Keep the following behavior in mind for custom WebGL2 or 3D workloads:
   In multi-threaded mode, importing a new `ImageBitmap` object every frame with
   `ui_web.createImageFromImageBitmap` or `ui_web.createImageFromTextureSource`
   transfers handles across Web Worker `postMessage` boundaries.
-  For full-viewport 3D scenes, composite a DOM `<canvas>` element with an
-  `HtmlElementView` widget to avoid per-frame texture copies.
+  To avoid per-frame texture copies in full-viewport 3D scenes,
+  composite a DOM `<canvas>` element with an `HtmlElementView` widget.
   Alternatively, force single-threaded WebAssembly rendering by setting the
   `forceSingleThreadedSkwasm` option to `true` in
   [Flutter web app initialization][force-st-wasm].
