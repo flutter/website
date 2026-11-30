@@ -219,9 +219,10 @@ without per-ABI offsets (or with an empty `versionCode` when the manifest
 also omitted it, which fails updates over a versioned build with
 `INSTALL_FAILED_VERSION_DOWNGRADE`).
 In Flutter 3.47 and earlier, `versionCodeOverride` applied per-ABI offsets
-from the legacy `variant.versionCode`, which defaulted to `-1` when neither
-the DSL nor the main manifest set a valid value (producing `999`, `1999`,
-and `3999` instead of failing).
+from the legacy `variant.versionCode`: omitting `android:versionCode`
+defaulted to `-1` (producing `999`, `1999`, and `3999`), values `<= 0`
+offset that value directly, and non-decimal manifest values failed with a
+`NumberFormatException`.
 Without `-P force-version-code-ignoring-abi=true`, builds also fail if
 `abiOffset * 1000 + versionCode` exceeds 2,147,483,647
 (the highest base `versionCode` across all three ABIs is 2,147,479,647).

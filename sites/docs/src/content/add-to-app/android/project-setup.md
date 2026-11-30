@@ -430,11 +430,11 @@ Flutter SDK to build the host app.
 The following examples assume your host app's Gradle project is `:app`.
 In Flutter 3.50 and later, a host app project of any name can depend on
 `:flutter` without setting `flutter.hostAppProjectName`.
-Setting `flutter.hostAppProjectName` in the host app's `gradle.properties`
-has no effect and logs a warning;
+Setting `flutter.hostAppProjectName` in your host project's root
+`gradle.properties` file has no effect and logs a warning;
 refer to [Remove the hostAppProjectName property][].
-On Flutter 3.47 and earlier, set `flutter.hostAppProjectName` in the host
-app's `gradle.properties` file when your host project isn't named `:app`.
+On Flutter 3.47 and earlier, set `flutter.hostAppProjectName` in your host
+project's root `gradle.properties` file when your host app isn't named `:app`.
 :::
 
 #### Updating `settings.gradle`
