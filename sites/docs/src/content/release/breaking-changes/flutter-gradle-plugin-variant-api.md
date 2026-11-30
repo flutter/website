@@ -18,8 +18,9 @@ Most apps need no changes.
 Builds that customize `versionCode` for `--split-per-abi`, rename APK outputs,
 or hook into Flutter's Gradle tasks might need updates.
 
-Your Gradle scripts need no changes in Flutter 3.50.1 or later
-when your project meets three conditions:
+Assuming you use [supported Flutter 3.50 versions][min-versions] (Gradle 9.3.1,
+AGP 9.1.1, and Kotlin Gradle plugin 2.4.10 if applied), your Gradle scripts need
+no changes in Flutter 3.50.1 or later when your project meets three conditions:
 
 - Uses standard `flutter run`, `flutter build apk`,
   `flutter build appbundle`, `flutter build aar`, or add-to-app builds.
@@ -597,6 +598,7 @@ In stable release: 3.50
 [Issue 196559]: {{site.repo.flutter}}/issues/196559
 [Issue 196696]: {{site.repo.flutter}}/issues/196696
 [Migrating Flutter Android projects to built-in Kotlin]: /release/breaking-changes/migrate-to-built-in-kotlin
+[min-versions]: /release/breaking-changes/android-build-tool-minimum-versions
 [new AGP DSL]: {{site.android-dev}}/build/releases/agp-9-0-0-release-notes#android-gradle-plugin-new-dsl
 [opt-in]: #opt-in-to-the-new-agp-dsl-early
 [plugins]: #migrate-android-plugins
