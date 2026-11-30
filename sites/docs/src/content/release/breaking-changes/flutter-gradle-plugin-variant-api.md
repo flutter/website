@@ -49,7 +49,8 @@ Flutter 3.50.1 fixes three Android regressions from 3.50.0:
 
 Flutter 3.50.1 and later also fail `--split-per-abi` builds when `android {}`
 omits `versionCode` and `src/main/AndroidManifest.xml` lacks a positive decimal
-`android:versionCode`, or when the offset `versionCode` overflows `Int`.
+`android:versionCode` that fits in `Int`, or when the offset `versionCode`
+overflows `Int`.
 Set `versionCode = flutter.versionCode` in `defaultConfig`,
 and refer to [Fix split-per-ABI version code errors][vc-split].
 :::
@@ -153,8 +154,8 @@ androidComponents {
 Reading `variant.versionCode` in an unmigrated `applicationVariants` block
 or reading `output.versionCode` in `onVariants` starts from Flutter's
 already-offset value.
-Legacy `variant.versionCode` returns one value per variant from AGP's main
-split output (for example, `1042` from `armeabi-v7a` for `--build-number 42`),
+Legacy `variant.versionCode` returns a single value that AGP takes from one
+ABI output (for example, `1042` from `armeabi-v7a` for `--build-number 42`),
 so every ABI row reuses that same value.
 In `onVariants`, `output.versionCode` returns each ABI output's own
 already-offset value (`1042`, `2042`, or `4042`).
@@ -209,16 +210,18 @@ the app that has a versionCode. Set versionCode = flutter.versionCode in
 defaultConfig (or on each product flavor).
 ```
 
+When `android {}` omits `versionCode`, common causes of this error are
+omitting `android:versionCode` in `src/main/AndroidManifest.xml`, setting a
+manifest value `<= 0`, or using `${vc}` placeholders, `@integer/...`
+resources, or `0x...` hex literals.
 In Flutter 3.50.0, omitting `versionCode` in `android {}` left split APKs
 without per-ABI offsets (or with an empty `versionCode` when the manifest
 also omitted it, which fails updates over a versioned build with
 `INSTALL_FAILED_VERSION_DOWNGRADE`).
 In Flutter 3.47 and earlier, `versionCodeOverride` applied per-ABI offsets
-from the legacy `variant.versionCode` instead.
-On the manifest fallback path, common triggers are omitting
-`android:versionCode` in `src/main/AndroidManifest.xml`, setting a manifest
-value `<= 0`, or using `${vc}` placeholders, `@integer/...` resources, or
-`0x...` hex literals.
+from the legacy `variant.versionCode`, which defaulted to `-1` when neither
+the DSL nor the main manifest set a valid value (producing `999`, `1999`,
+and `3999` instead of failing).
 Without `-P force-version-code-ignoring-abi=true`, builds also fail if
 `abiOffset * 1000 + versionCode` exceeds 2,147,483,647
 (the highest base `versionCode` across all three ABIs is 2,147,479,647).
