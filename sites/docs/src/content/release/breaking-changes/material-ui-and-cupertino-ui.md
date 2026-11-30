@@ -200,6 +200,61 @@ expecting types from `package:material_ui`.
 Dependencies with API-signature coupling must be migrated to the standalone
 package before your application can pass modern types to them.
 
+The bridge also doesn't provide the ancestor widgets that
+some unmigrated widgets look up in the tree.
+After you migrate, the `Material`, `Scaffold`, and `ScaffoldMessenger`
+widgets in your app come from `package:material_ui`.
+These are different Dart classes than the ones with the same names in
+`package:flutter/material.dart`, so lookups from unmigrated widgets
+don't find them. This affects the following lookups:
+
+* `Material`: required by unmigrated widgets such as `InkWell`,
+  `InkResponse`, `ListTile`, and `TextField`.
+* `Scaffold`: required by unmigrated code that calls `Scaffold.of`.
+* `ScaffoldMessenger`: required by unmigrated code that calls
+  `ScaffoldMessenger.of`.
+
+For example, a dependency that builds an `InkWell` from
+`package:flutter/material.dart` fails in debug mode with a
+"No Material widget found" error, even with the bridge in place.
+
+To work around a missing `Material` ancestor, wrap the unmigrated widget
+in a transparent `Material` from `package:flutter/material.dart`:
+
+```dart
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
+import 'package:material_ui/material_ui.dart';
+import 'package:some_legacy_package/some_legacy_package.dart';
+
+// ...
+legacy.Material(
+  type: legacy.MaterialType.transparency,
+  child: LegacyPackageWidget(),
+)
+```
+
+Wrap each unmigrated widget individually, rather than wrapping your whole app.
+Unmigrated widgets draw their ink effects on the nearest
+`Material` from `package:flutter/material.dart`.
+If that `Material` sits above your app, the opaque surfaces between it and
+the widget, such as a `Scaffold` background, cover those effects.
+
+There's no equivalent workaround for `Scaffold.of` and
+`ScaffoldMessenger.of` lookups that keeps your app's own
+`Scaffold` and `ScaffoldMessenger` in use.
+For those, upgrade to a version of the dependency that
+uses the standalone packages.
+
+:::warning
+Test in debug mode after you migrate.
+Most of these checks are assertions, which release builds skip.
+In a release build, the same problems tend to surface later and with
+less helpful messages, such as a
+"Null check operator used on a null value" error
+when a user taps the affected widget.
+:::
+
 ### Decoupled localizations
 
 As part of this transition, `flutter_localizations` is unbundled
@@ -325,6 +380,63 @@ a breaking change for consumers who haven't updated their dependencies.
 While the symbols and class names remain the same,
 they are technically referenced from an entirely new library.
 Treat this migration as a major version bump for your package.
+
+In your changelog, tell app developers that apps which haven't migrated
+need to follow the steps in
+[Apps that haven't migrated yet](#apps-that-havent-migrated-yet).
+
+### Apps that haven't migrated yet
+
+Your app can be affected before you migrate it.
+If your app still uses `package:flutter/material.dart` and you upgrade a
+dependency to a version that uses `package:material_ui`,
+the dependency's widgets can't find the `MaterialLocalizations` or
+`Theme` that your `MaterialApp` provides, for the same reason described in
+[Bridge capabilities and limitations](#bridge-capabilities-and-limitations).
+The bridge doesn't help here, because it only works in a migrated app.
+
+This causes the following problems:
+
+* **Missing localizations**:
+  any `material_ui` widget that calls `MaterialLocalizations.of`
+  fails, including dialogs opened with `showDialog` from `material_ui`.
+  Debug builds report a "No MaterialLocalizations found" error.
+  Release builds skip that check and instead throw a
+  "Null check operator used on a null value" error that
+  doesn't point to the cause.
+* **Default theme**:
+  `material_ui` widgets ignore your app's theme and use the
+  `material_ui` default theme instead.
+  No error is reported, but colors, shapes, and text styles
+  might not match the rest of your app.
+
+Because a dependency might only show its UI in some situations,
+these problems can be easy to miss during testing.
+
+The complete fix is to [migrate your app](#migration-guide).
+If you can't migrate right away, add the `material_ui` localization
+delegates to your `MaterialApp` to prevent the localization failure.
+Add `material_ui` to your dependencies with `flutter pub add material_ui`,
+then import it with a prefix to avoid conflicts with
+`package:flutter/material.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' as material_ui;
+
+// ...
+MaterialApp(
+  localizationsDelegates: const [
+    ...material_ui.GlobalMaterialLocalizations.delegates,
+    // Keep any delegates your app already lists.
+  ],
+  // ...
+);
+```
+
+This workaround doesn't fix the theme.
+Widgets from the migrated dependency keep the `material_ui` default theme
+until you migrate your app.
 
 ## Timeline
 
