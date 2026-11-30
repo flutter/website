@@ -10,30 +10,30 @@ description: >-
 
 ## Summary
 
-Android Gradle Plugin (AGP) 9 deprecated its legacy variant APIs,
-and the [AGP migration timeline][] targets AGP 10 to remove them.
-To prepare, the Flutter Gradle Plugin (FGP) in Flutter 3.50 uses AGP's public
-[Variant API][] (`androidComponents.onVariants`).
-FGP no longer calls `android.applicationVariants`, `android.libraryVariants`,
-`variant.outputs`, or `versionCodeOverride`.
-
 Your Gradle scripts need no changes in Flutter 3.50.1 or later
 when your project meets three conditions:
 
 - Uses standard `flutter run`, `flutter build apk`,
   `flutter build appbundle`, `flutter build aar`, or add-to-app builds.
   These builds produce the same outputs at the same file paths.
-- Sets `versionCode = flutter.versionCode` in `defaultConfig`
-  (the Flutter template default),
-  or sets a positive decimal integer `android:versionCode` in
-  `src/main/AndroidManifest.xml`.
+- Sets `versionCode` in one of these ways:
+  - Sets a positive decimal integer `android:versionCode` in the main source
+    set's manifest (`src/main/AndroidManifest.xml` by default).
+    Build-type, flavor, and generated overlay manifests don't count.
+  - Or sets `versionCode` in `android {}`,
+    such as `versionCode = flutter.versionCode` in `defaultConfig`
+    (the Flutter template default) or a `versionCode` on each product flavor.
+    When `android {}` sets `versionCode`,
+    you don't need `android:versionCode` in any `AndroidManifest.xml`.
 - Doesn't read or customize `versionCode` in `onVariants` or
   `applicationVariants`, hook into Flutter's Gradle tasks or
-  `merge<Variant>Assets/` paths, or use custom add-to-app settings.
+  `merge<Variant>Assets/` paths, or use custom add-to-app settings (uncommon).
 
-Flutter 3.50 keeps `android.newDsl=false` by default,
-so `android.applicationVariants` still works except in `--split-per-abi`
-scripts that read `variant.versionCode` or `output.versionCode`.
+Flutter 3.50 keeps the Android Gradle Plugin (AGP) property
+`android.newDsl=false` by default,
+so apps that depend on `android.applicationVariants` still work except in
+`--split-per-abi` scripts that read `variant.versionCode` or
+`output.versionCode`.
 Refer to [Customize version codes in Gradle build scripts][vc-custom] or
 [Opt in to the new AGP DSL early][opt-in].
 
@@ -72,7 +72,8 @@ Match your role, build pattern, or Gradle error to its migration section:
 
 The following examples use the Kotlin DSL (`build.gradle.kts`),
 which Flutter's project templates generate.
-The same `androidComponents` API works in Groovy (`build.gradle`).
+The same AGP [Variant API][] (`androidComponents`) works in Groovy
+(`build.gradle`).
 In Groovy, append `.INSTANCE` to Kotlin `object` references
 such as `SingleArtifact.APK.INSTANCE`.
 
@@ -83,9 +84,9 @@ With `flutter build apk --split-per-abi`, Flutter sets each ABI output's
 (`1` for `armeabi-v7a`, `2` for `arm64-v8a`, and `4` for `x86_64`).
 If that default numbering fits your app,
 you don't need a custom `versionCode` block.
-When you apply FGP in `plugins {}`, Flutter's `androidComponents.onVariants`
-callback runs before both your app's `onVariants` block and legacy
-`android.applicationVariants` callbacks.
+When you apply the Flutter Gradle Plugin in `plugins {}`,
+Flutter's `androidComponents.onVariants` callback runs before both your app's
+`onVariants` block and legacy `android.applicationVariants` callbacks.
 By the time your build script runs, `output.versionCode` and legacy
 `variant.versionCode` already include the per-ABI offset.
 
@@ -180,17 +181,21 @@ apkanalyzer manifest version-code build/app/outputs/flutter-apk/app-arm64-v8a-re
 
 ### Fix split-per-ABI version code errors
 
-You need no changes here if `defaultConfig` sets
-`versionCode = flutter.versionCode`, or if `src/main/AndroidManifest.xml` sets
-a positive decimal integer `android:versionCode` ([Issue 196559][]).
+You need no changes here if `android {}` sets `versionCode` in `defaultConfig`
+(such as `versionCode = flutter.versionCode`) or on each product flavor,
+or if the main source set's manifest
+(`src/main/AndroidManifest.xml` by default)
+sets a positive decimal integer `android:versionCode` ([Issue 196559][]).
+When `android {}` sets `versionCode`,
+Flutter uses that DSL value and doesn't read any `AndroidManifest.xml`.
 Non-split APKs, `flutter build appbundle`, and `flutter run` don't run this
 check.
-If you set `android:versionCode` only in `src/main/AndroidManifest.xml`,
+If you set `android:versionCode` only in the main manifest,
 `--build-number` has no effect because that flag updates `flutter.versionCode`
 only.
 
 When `android {}` omits `versionCode`, Flutter matches AGP and reads
-`android:versionCode` only from the main manifest
+`android:versionCode` only from the main source set's manifest
 (`src/main/AndroidManifest.xml` by default),
 ignoring build-type, product-flavor, and generated overlay manifests.
 In Flutter 3.50.1 and later, `--split-per-abi` (or `-Psplit-per-abi=true`)
@@ -346,9 +351,9 @@ Otherwise, Gradle fails the build with an error naming `SingleArtifact.APK`.
 
 ### Configure Flutter Gradle tasks in build scripts
 
-FGP registers tasks such as `copyFlutterAssets<Variant>` lazily inside
-`androidComponents.onVariants`, after Gradle evaluates the top level of your
-build script.
+The Flutter Gradle Plugin registers tasks such as `copyFlutterAssets<Variant>`
+lazily inside `androidComponents.onVariants`,
+after Gradle evaluates the top level of your build script.
 Those tasks use `CopyFlutterAssetsTask` instead of `org.gradle.api.tasks.Copy`.
 When a single `assemble<Variant>` task runs in an app project,
 Flutter registers tasks only for the requested variant,
@@ -514,9 +519,9 @@ androidComponents {
 
 ### Opt in to the new AGP DSL early
 
-AGP 9 enables the [new AGP DSL][] by default,
-and the [AGP migration timeline][] targets AGP 10 to remove
-`android.newDsl=false`.
+AGP 9 deprecated its legacy variant APIs and enables the [new AGP DSL][] by
+default, and the [AGP migration timeline][] targets AGP 10 to remove them
+along with `android.newDsl=false`.
 Flutter 3.50 sets `android.newDsl=false` by default.
 For `--split-per-abi` scripts affected under that default,
 refer to [Customize version codes in Gradle build scripts][vc-custom].
