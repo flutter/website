@@ -17,25 +17,27 @@ when your project meets three conditions:
   `flutter build appbundle`, `flutter build aar`, or add-to-app builds.
   These builds produce the same outputs at the same file paths.
 - Sets `versionCode` in one of these ways:
-  - Sets a positive decimal integer `android:versionCode` in the main source
-    set's manifest (`src/main/AndroidManifest.xml` by default).
-    Build-type, flavor, and generated overlay manifests don't count.
-  - Or sets `versionCode` in `android {}`,
-    such as `versionCode = flutter.versionCode` in `defaultConfig`
-    (the Flutter template default) or a `versionCode` on each product flavor.
+  - In `android {}`, such as `versionCode = flutter.versionCode` in
+    `defaultConfig` (the Flutter template default) or a `versionCode` on
+    each product flavor.
     When `android {}` sets `versionCode`,
     you don't need `android:versionCode` in any `AndroidManifest.xml`.
+  - In the main manifest (`src/main/AndroidManifest.xml` by default),
+    as a positive decimal integer `android:versionCode`.
+    Manifests in other source sets (build type, flavor, or variant) and
+    generated manifests don't count.
 - Doesn't read or customize `versionCode` in `onVariants` or
   `applicationVariants`, hook into Flutter's Gradle tasks or
   `merge<Variant>Assets/` paths, or use custom add-to-app settings (uncommon).
 
 Flutter 3.50 keeps the Android Gradle Plugin (AGP) property
 `android.newDsl=false` by default,
-so apps that depend on `android.applicationVariants` still work except in
-`--split-per-abi` scripts that read `variant.versionCode` or
-`output.versionCode`.
-Refer to [Customize version codes in Gradle build scripts][vc-custom] or
-[Opt in to the new AGP DSL early][opt-in].
+so `android.applicationVariants` scripts still run,
+except `--split-per-abi` scripts that read `variant.versionCode` or
+`output.versionCode`, and scripts that hook into Flutter's Gradle tasks.
+Refer to [Customize version codes in Gradle build scripts][vc-custom],
+[Configure Flutter Gradle tasks in build scripts][flutter-tasks],
+or [Opt in to the new AGP DSL early][opt-in].
 
 :::important Use Flutter 3.50.1 or later
 Upgrade directly to Flutter 3.50.1 or later when adopting Flutter 3.50.
@@ -183,8 +185,7 @@ apkanalyzer manifest version-code build/app/outputs/flutter-apk/app-arm64-v8a-re
 
 You need no changes here if `android {}` sets `versionCode` in `defaultConfig`
 (such as `versionCode = flutter.versionCode`) or on each product flavor,
-or if the main source set's manifest
-(`src/main/AndroidManifest.xml` by default)
+or if the main manifest (`src/main/AndroidManifest.xml` by default)
 sets a positive decimal integer `android:versionCode` ([Issue 196559][]).
 When `android {}` sets `versionCode`,
 Flutter uses that DSL value and doesn't read any `AndroidManifest.xml`.
@@ -195,9 +196,9 @@ If you set `android:versionCode` only in the main manifest,
 only.
 
 When `android {}` omits `versionCode`, Flutter matches AGP and reads
-`android:versionCode` only from the main source set's manifest
-(`src/main/AndroidManifest.xml` by default),
-ignoring build-type, product-flavor, and generated overlay manifests.
+`android:versionCode` only from the main manifest.
+Manifests in other source sets (build type, flavor, or variant) and
+generated manifests don't count.
 In Flutter 3.50.1 and later, `--split-per-abi` (or `-Psplit-per-abi=true`)
 fails in `resolveManifestVersionCode<Variant>` when `android {}` omits
 `versionCode` and the main manifest lacks a positive decimal
