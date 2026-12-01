@@ -229,23 +229,24 @@ class _HeroCard extends StatelessComponent {
 class _About extends StatelessComponent {
   const _About();
 
-  static const List<({IconData icon, String label, String tone})> _highlights = [
-    (
-      icon: MaterialSymbols.live_tv,
-      label: 'Single-day global livestream',
-      tone: 'yellow',
-    ),
-    (
-      icon: MaterialSymbols.rocket_launch,
-      label: 'Launches alongside the next release',
-      tone: 'coral',
-    ),
-    (
-      icon: MaterialSymbols.diversity_3,
-      label: 'Co-hosted with partners and community',
-      tone: 'teal',
-    ),
-  ];
+  static const List<({IconData icon, String label, String tone})> _highlights =
+      [
+        (
+          icon: MaterialSymbols.live_tv,
+          label: 'Single-day global livestream',
+          tone: 'yellow',
+        ),
+        (
+          icon: MaterialSymbols.rocket_launch,
+          label: 'Launches alongside the next release',
+          tone: 'coral',
+        ),
+        (
+          icon: MaterialSymbols.diversity_3,
+          label: 'Co-hosted with partners and community',
+          tone: 'teal',
+        ),
+      ];
 
   @override
   Component build(BuildContext context) {

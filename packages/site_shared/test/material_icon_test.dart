@@ -15,17 +15,19 @@ void main() {
   setUpAll(Jaspr.initializeApp);
 
   group('MaterialSymbols', () {
-    test('static const IconData provides outlined and filled paths', () {
+    test('static const IconData provides outlined and filled constants', () {
       expect(
-        MaterialSymbols.search.path(),
+        MaterialSymbols.search.path,
         anyOf(startsWith('M'), startsWith('m')),
       );
 
-      final checkCircleFilled = MaterialSymbols.check_circle.path(filled: true);
-      expect(checkCircleFilled, anyOf(startsWith('M'), startsWith('m')));
       expect(
-        checkCircleFilled,
-        isNot(equals(MaterialSymbols.check_circle.path())),
+        MaterialSymbols.check_circle_filled.path,
+        anyOf(startsWith('M'), startsWith('m')),
+      );
+      expect(
+        MaterialSymbols.check_circle_filled.path,
+        isNot(equals(MaterialSymbols.check_circle.path)),
       );
     });
 
@@ -38,6 +40,14 @@ void main() {
         same(MaterialSymbols.arrow_forward),
       );
       expect(MaterialSymbols.byName('10k'), same(MaterialSymbols.icon_10k));
+      expect(
+        MaterialSymbols.byName('check_circle', filled: true),
+        same(MaterialSymbols.check_circle_filled),
+      );
+      expect(
+        MaterialSymbols.byName('search', filled: true),
+        same(MaterialSymbols.search),
+      );
     });
 
     test('byName returns null for unknown icon', () {
@@ -60,8 +70,7 @@ void main() {
 
     test('supports filled variant and custom classes', () async {
       const icon = Icon(
-        MaterialSymbols.check_circle,
-        filled: true,
+        MaterialSymbols.check_circle_filled,
         classes: ['custom-class'],
       );
       final result = await renderComponent(icon);
@@ -70,7 +79,7 @@ void main() {
       expect(html, contains('icon custom-class'));
       expect(
         html,
-        contains('d="${MaterialSymbols.check_circle.path(filled: true)}"'),
+        contains('d="${MaterialSymbols.check_circle_filled.path}"'),
       );
     });
 
@@ -102,8 +111,8 @@ void main() {
       final component = const IconMarkdownComponent().apply(
         'Icon',
         {
-          'id': 'arrow_forward',
-          'label': 'Next step',
+          'id': 'check_circle',
+          'label': 'Done',
           'size': '1.5rem',
           'filled': 'true',
           'class': 'my-icon',
@@ -113,10 +122,9 @@ void main() {
 
       expect(component, isA<Icon>());
       final icon = component as Icon;
-      expect(icon.data, same(MaterialSymbols.arrow_forward));
-      expect(icon.label, 'Next step');
+      expect(icon.data, same(MaterialSymbols.check_circle_filled));
+      expect(icon.label, 'Done');
       expect(icon.size, '1.5rem');
-      expect(icon.filled, isTrue);
       expect(icon.classes, ['my-icon']);
     });
 
@@ -139,44 +147,16 @@ void main() {
   });
 
   group('Button with Icon', () {
-    test('renders filled icon when style is ButtonStyle.filled', () async {
+    test('renders provided icon path', () async {
       const button = Button(
-        icon: MaterialSymbols.article,
+        icon: MaterialSymbols.article_filled,
         content: 'Read article',
         style: ButtonStyle.filled,
       );
       final result = await renderComponent(button);
       final html = utf8.decode(result.body);
 
-      final filledPath = MaterialSymbols.article.path(filled: true);
-      expect(html, contains('d="$filledPath"'));
-    });
-
-    test('renders outlined icon by default for text style', () async {
-      const button = Button(
-        icon: MaterialSymbols.article,
-        content: 'Read article',
-        style: ButtonStyle.text,
-      );
-      final result = await renderComponent(button);
-      final html = utf8.decode(result.body);
-
-      final outlinedPath = MaterialSymbols.article.path();
-      expect(html, contains('d="$outlinedPath"'));
-    });
-
-    test('allows overriding iconFilled explicitly', () async {
-      const button = Button(
-        icon: MaterialSymbols.article,
-        content: 'Read article',
-        style: ButtonStyle.filled,
-        iconFilled: false,
-      );
-      final result = await renderComponent(button);
-      final html = utf8.decode(result.body);
-
-      final outlinedPath = MaterialSymbols.article.path();
-      expect(html, contains('d="$outlinedPath"'));
+      expect(html, contains('d="${MaterialSymbols.article_filled.path}"'));
     });
   });
 

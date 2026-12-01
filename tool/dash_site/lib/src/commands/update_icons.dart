@@ -246,7 +246,7 @@ import 'icon_data.dart';
 abstract final class MaterialSymbols {''');
 
     final sortedIcons = allIcons.toList()..sort();
-    final identifierByName = <String, String>{};
+    final byNameEntries = <String, String>{};
     final usedIdentifiers = <String>{'byName'};
 
     for (final icon in sortedIcons) {
@@ -254,21 +254,26 @@ abstract final class MaterialSymbols {''');
       while (!usedIdentifiers.add(identifier)) {
         identifier = '${identifier}_';
       }
-      identifierByName[icon] = identifier;
+      byNameEntries[icon] = identifier;
 
       final outlined = _escapeDartString(
         outlinedPaths[icon] ?? outlinedFilledPaths[icon] ?? '',
       );
+      buffer.writeln(
+        "  static const IconData $identifier = IconData('$outlined');",
+      );
+
       final filled = outlinedFilledPaths[icon];
       if (filled != null && filled != outlinedPaths[icon]) {
+        var filledIdentifier = _toDartIdentifier('${icon}_filled');
+        while (!usedIdentifiers.add(filledIdentifier)) {
+          filledIdentifier = '${filledIdentifier}_';
+        }
+        byNameEntries['${icon}_filled'] = filledIdentifier;
         final escapedFilled = _escapeDartString(filled);
         buffer.writeln(
-          '  static const IconData $identifier = '
-          "IconData('$outlined', filledPath: '$escapedFilled');",
-        );
-      } else {
-        buffer.writeln(
-          "  static const IconData $identifier = IconData('$outlined');",
+          '  static const IconData $filledIdentifier = '
+          "IconData('$escapedFilled');",
         );
       }
     }
@@ -278,15 +283,22 @@ abstract final class MaterialSymbols {''');
   /// Looks up a Material Symbol by its canonical [name],
   /// or returns `null` if not found.
   ///
+  /// When [filled] is `true`, returns the filled variant if available,
+  /// falling back to the outlined variant.
+  ///
   /// Prefer using the static `const` properties on [MaterialSymbols] directly
   /// so unused icons can be tree-shaken.
-  static IconData? byName(String name) => _byName[name];
+  static IconData? byName(String name, {bool filled = false}) {
+    if (filled) {
+      return _byName['\${name}_filled'] ?? _byName[name];
+    }
+    return _byName[name];
+  }
 
   static const Map<String, IconData> _byName = {''');
 
-    for (final icon in sortedIcons) {
-      final identifier = identifierByName[icon]!;
-      buffer.writeln("    '$icon': $identifier,");
+    for (final entry in byNameEntries.entries) {
+      buffer.writeln("    '${entry.key}': ${entry.value},");
     }
 
     buffer.writeln('  };');

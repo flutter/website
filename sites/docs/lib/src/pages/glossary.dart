@@ -27,14 +27,14 @@ enum ResourceType {
 
   /// The Material Symbols icon associated with each resource type.
   IconData get icon => switch (this) {
-    term => MaterialSymbols.dictionary,
-    tutorial => MaterialSymbols.school,
-    apiDoc => MaterialSymbols.description,
-    video => MaterialSymbols.play_arrow,
-    code => MaterialSymbols.code_blocks,
-    diagnostic => MaterialSymbols.lightbulb,
+    term => MaterialSymbols.dictionary_filled,
+    tutorial => MaterialSymbols.school_filled,
+    apiDoc => MaterialSymbols.description_filled,
+    video => MaterialSymbols.play_arrow_filled,
+    code => MaterialSymbols.code_blocks_filled,
+    diagnostic => MaterialSymbols.lightbulb_filled,
     external => MaterialSymbols.open_in_new,
-    _ => MaterialSymbols.article,
+    _ => MaterialSymbols.article_filled,
   };
 
   /// Retrieve the most relevant [ResourceType] that

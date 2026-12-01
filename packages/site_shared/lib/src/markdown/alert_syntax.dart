@@ -85,7 +85,7 @@ final class AlertBlockSyntax extends md.BlockSyntax {
       if (alertType.icon case final icon?) {
         final svgElement =
             md.Element('svg', [
-                md.Element('path', [])..attributes['d'] = icon.path(),
+                md.Element('path', [])..attributes['d'] = icon.path,
               ])
               ..attributes['viewBox'] = '0 -960 960 960'
               ..attributes['width'] = '1em'

@@ -29,18 +29,18 @@ final class IconMarkdownComponent extends CustomComponentBase {
         (throw ArgumentError(
           'The "id" attribute is required for the Icon component.',
         ));
+    final filled = attributes['filled'] == 'true';
     final data =
-        MaterialSymbols.byName(id) ??
+        MaterialSymbols.byName(id, filled: filled) ??
         (throw ArgumentError.value(
           id,
           'id',
           'Material Symbol "$id" not found in MaterialSymbols. '
-          'Ensure the icon name is a valid Material Symbol.',
+              'Ensure the icon name is a valid Material Symbol.',
         ));
     final title = attributes['title'];
     final label = attributes['label'];
     final size = attributes['size'];
-    final filled = attributes['filled'] == 'true';
     final classes = attributes['class']?.split(' ') ?? const [];
 
     return Icon(
@@ -48,7 +48,6 @@ final class IconMarkdownComponent extends CustomComponentBase {
       title: title,
       label: label,
       size: size,
-      filled: filled,
       classes: classes,
     );
   }
