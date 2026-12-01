@@ -97,7 +97,9 @@ class _CapabilityChip extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     return div(classes: 'why-flutter-chip', [
-      const div(classes: 'why-flutter-chip-check', [Icon(MaterialSymbols.check)]),
+      const div(classes: 'why-flutter-chip-check', [
+        Icon(MaterialSymbols.check),
+      ]),
       span([.text(label)]),
     ]);
   }

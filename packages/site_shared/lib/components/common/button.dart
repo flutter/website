@@ -14,7 +14,6 @@ class Button extends StatelessComponent {
   const Button({
     super.key,
     this.icon,
-    this.iconFilled,
     this.trailingIcon,
     this.href,
     this.content,
@@ -34,7 +33,6 @@ class Button extends StatelessComponent {
   final ButtonStyle style;
   final ButtonSize size;
   final IconData? icon;
-  final bool? iconFilled;
   final IconData? trailingIcon;
   final String? id;
   final String? href;
@@ -60,14 +58,11 @@ class Button extends StatelessComponent {
       ...?classes,
     ].toClasses;
 
-    final isIconFilled = iconFilled ?? (style == ButtonStyle.filled);
-
     final children = <Component>[
-      if (icon case final iconData?) Icon(iconData, filled: isIconFilled),
+      if (icon case final iconData?) Icon(iconData),
       if (content case final contentText?)
         if (asRaw) RawText(contentText) else .text(contentText),
-      if (trailingIcon case final iconData?)
-        Icon(iconData, filled: isIconFilled),
+      if (trailingIcon case final iconData?) Icon(iconData),
     ];
 
     if (href case final href?) {

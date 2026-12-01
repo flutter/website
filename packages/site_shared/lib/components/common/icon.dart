@@ -20,7 +20,6 @@ class Icon extends StatelessComponent {
     this.title,
     this.label,
     this.size,
-    this.filled = false,
     this.classes = const [],
     super.key,
   });
@@ -31,7 +30,6 @@ class Icon extends StatelessComponent {
 
   /// Optional custom size for the icon in a CSS unit, such as '1.25rem'.
   final String? size;
-  final bool filled;
   final List<String> classes;
 
   @override
@@ -62,7 +60,7 @@ class Icon extends StatelessComponent {
             'aria-hidden': 'true',
           },
           [
-            path(const [], d: data.path(filled: filled)),
+            path(const [], d: data.path),
           ],
         ),
       ],

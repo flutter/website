@@ -240,30 +240,38 @@ import 'icon_data.dart';
 /// For dynamic lookups by string name, use [MaterialSymbols.byName].
 abstract final class MaterialSymbols {''');
 
-    final sortedIcons = outlinedPaths.keys.toList()..sort();
-    final identifierByName = <String, String>{};
+    final sortedIcons = {
+      ...outlinedPaths.keys,
+      ...outlinedFilledPaths.keys,
+    }.toList()..sort();
+    final byNameEntries = <String, String>{};
     final usedIdentifiers = <String>{'byName'};
 
     for (final icon in sortedIcons) {
-      var identifier = _toDartIdentifier(icon);
-      while (!usedIdentifiers.add(identifier)) {
-        identifier = '${identifier}_';
+      final outlined = outlinedPaths[icon];
+      if (outlined != null) {
+        var identifier = _toDartIdentifier(icon);
+        while (!usedIdentifiers.add(identifier)) {
+          identifier = '${identifier}_';
+        }
+        byNameEntries[icon] = identifier;
+        final escapedOutlined = _escapeDartString(outlined);
+        buffer.writeln(
+          "  static const IconData $identifier = IconData('$escapedOutlined');",
+        );
       }
-      identifierByName[icon] = identifier;
 
-      final outlined = _escapeDartString(
-        outlinedPaths[icon] ?? outlinedFilledPaths[icon] ?? '',
-      );
       final filled = outlinedFilledPaths[icon];
-      if (filled != null && filled != outlinedPaths[icon]) {
+      if (filled != null && filled != outlined) {
+        var filledIdentifier = _toDartIdentifier('${icon}_filled');
+        while (!usedIdentifiers.add(filledIdentifier)) {
+          filledIdentifier = '${filledIdentifier}_';
+        }
+        byNameEntries['${icon}_filled'] = filledIdentifier;
         final escapedFilled = _escapeDartString(filled);
         buffer.writeln(
-          '  static const IconData $identifier = '
-          "IconData('$outlined', filledPath: '$escapedFilled');",
-        );
-      } else {
-        buffer.writeln(
-          "  static const IconData $identifier = IconData('$outlined');",
+          '  static const IconData $filledIdentifier = '
+          "IconData('$escapedFilled');",
         );
       }
     }
@@ -273,15 +281,22 @@ abstract final class MaterialSymbols {''');
   /// Looks up a Material Symbol by its canonical [name],
   /// or returns `null` if not found.
   ///
+  /// When [filled] is `true`, returns the filled variant if available,
+  /// falling back to the outlined variant.
+  ///
   /// Prefer using the static `const` properties on [MaterialSymbols] directly
   /// so unused icons can be tree-shaken.
-  static IconData? byName(String name) => _byName[name];
+  static IconData? byName(String name, {bool filled = false}) {
+    if (filled) {
+      return _byName['\${name}_filled'] ?? _byName[name];
+    }
+    return _byName[name];
+  }
 
   static const Map<String, IconData> _byName = {''');
 
-    for (final icon in sortedIcons) {
-      final identifier = identifierByName[icon]!;
-      buffer.writeln("    '$icon': $identifier,");
+    for (final entry in byNameEntries.entries) {
+      buffer.writeln("    '${entry.key}': ${entry.value},");
     }
 
     buffer.writeln('  };');

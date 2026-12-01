@@ -212,7 +212,7 @@ class _FlutterCreateSignupState extends State<FlutterCreateSignup> {
         ]),
         const div(classes: 'fc-swap-done', [
           div(classes: 'fc-hero-signup-done', [
-            Icon(MaterialSymbols.check_circle, filled: true),
+            Icon(MaterialSymbols.check_circle_filled),
             span([
               .text("We'll keep you updated with the latest from Flutter."),
             ]),

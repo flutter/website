@@ -202,7 +202,8 @@ class _CarouselState extends State<CarouselBase> {
               },
             },
             [
-              component.prevBtn ?? const Icon(MaterialSymbols.arrow_circle_left),
+              component.prevBtn ??
+                  const Icon(MaterialSymbols.arrow_circle_left),
             ],
           ),
           a(
@@ -217,7 +218,8 @@ class _CarouselState extends State<CarouselBase> {
               },
             },
             [
-              component.nextBtn ?? const Icon(MaterialSymbols.arrow_circle_right),
+              component.nextBtn ??
+                  const Icon(MaterialSymbols.arrow_circle_right),
             ],
           ),
         ]),
