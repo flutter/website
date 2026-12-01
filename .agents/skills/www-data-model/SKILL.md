@@ -1,16 +1,16 @@
 ---
-name: data-model
+name: www-data-model
 description: >-
-  Add or update a dart_mappable data model in lib/src/models/content/,
-  including adding format validation, regenerating code, and adding tests.
-  Use when adding a new content type or modifying an existing model's fields.
-argument-hint: [data-model-description or existing-data-model]
+  Add or update dart_mappable content models for
+  the Flutter marketing site in sites/www.
+  Use when a YAML or JSON content type changes and its
+  Dart model, field validation, generated mapper, or tests need updating.
 ---
 
-# Data model skill
+# Model marketing site content
 
-Add or update a typed content model in this project.
-Follow the established conventions below as much as possible.
+The marketing site loads structured data from `sites/www/content/`
+using typed models in `sites/www/lib/src/models/content/`.
 
 ## Before starting
 
@@ -23,8 +23,8 @@ Follow the established conventions below as much as possible.
 
 ## Model file conventions
 
-All data models live in the `lib/src/models/content` directory and
-should roughly follow this general structure:
+Use an existing content model as a starting point.
+The following example shows the model structure.
 
 ```dart
 import 'package:dart_mappable/dart_mappable.dart';
@@ -67,14 +67,8 @@ class ModelName with ModelNameMappable {
 }
 ```
 
-When adding a new data model,
-consider checking the format of one or more existing models
-in the `lib/src/models/content/` directory.
-
 ### Key guidelines
 
-- The Dart code you write for the models should follow
-  Effective Dart and other Dart best practices and standards.
 - Import the `content_validation.dart` library and
   use its helper functions to validate the contents of each field.
 - The `part` directive must point to `<filename>.mapper.dart`.
@@ -102,7 +96,7 @@ fields should be validated in the constructor body,
 not just by Dart's type system.
 
 Validation helpers are defined in
-the `lib/src/models/content/content_validation.dart` library.
+the `sites/www/lib/src/models/content/content_validation.dart` library.
 Some common validations include:
 
 | Field type       | Validation                                                           |
@@ -127,13 +121,16 @@ If you think any other validation is needed or might be helpful:
 
 ## After creating or modifying the model file
 
+Run the Dart commands in this section from `sites/www/`.
+
 1. **Run code generation** to produce or update the `.mapper.dart` file:
 
    ```bash
-   dart run build_runner build --delete-conflicting-outputs
+   dart run build_runner build
    ```
 
-2. **Add or update tests** in `test/models/content/content_models_test.dart`.
+2. **Add or update tests** in
+   `sites/www/test/models/content/content_models_test.dart`.
 
    Read the file to understand the existing testing patterns,
    import the new model, and add a test group following a similar pattern.
@@ -152,16 +149,11 @@ If you think any other validation is needed or might be helpful:
    dart test test/models/content/content_models_test.dart
    ```
 
-4. **Run analysis** to catch any lint issues:
-
-   ```bash
-   dart analyze lib/src/models/content/
-   ```
-
 ## Use the data model from a page
 
 If you already are or want to use the data in a page, access the data using
-the `decodeJsonList` and `decodeJsonObject` extension methods on `BuildContext`.
+the `decodeJsonList` and `decodeJsonObject` extension methods on `BuildContext`
+from `sites/www/lib/src/utils/data_utils.dart`.
 At the beginning of a page component's `build` method,
 use the extension methods and store the data in a variable for reuse.
 
@@ -173,5 +165,6 @@ final items = context.decodeJsonList('page_name.data_key', ModelName.fromJson);
 final item = context.decodeJsonObject('page_name.data_key', ModelName.fromJson);
 ```
 
-The dot-notation path maps to the content directory structure. For example,
-`page_name.data_key` resolves to `content/page_name/data_key.yaml`.
+The dot-notation path maps to the marketing site's content directory.
+For example, `home.latest_news` resolves to
+`sites/www/content/home/latest_news.yaml`.

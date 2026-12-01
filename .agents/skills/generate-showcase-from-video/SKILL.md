@@ -1,22 +1,25 @@
 ---
 name: generate-showcase-from-video
-description: Extracts YouTube transcripts and generates professional Flutter showcase blog posts in Markdown format. Use when you need to create a technical marketing case study from a video success story.
+description: >-
+  Create a Flutter marketing site case study from a YouTube video.
+  Use for flutter.dev/showcase stories in sites/www/content/showcase,
+  including their Markdown, images, and company listing.
 ---
 
-# Generate showcase from video
+# Create a Flutter showcase story from a video
 
-## Overview
-
-This skill automates the creation of high-quality Flutter case studies from video interviews or presentations. It fetches the transcript, analyzes the business and technical impact, and formats a blog post suitable for the official Flutter showcase.
+Use the interview or presentation transcript to write a case study for
+`flutter.dev/showcase`.
 
 ## Workflow
 
 ### 1. Extract transcript
 
 - Prompt the user for a YouTube URL if one hasn't been provided.
-- Execute the transcript extraction script:
+- From the repository root, run the marketing site's transcript tool.
+
   ```bash
-  dart run tool/get_video_transcript.dart "<youtube_url>"
+  dart run sites/www/tool/get_video_transcript.dart "<youtube_url>"
   ```
 
 ### 2. Analyze & generate
@@ -35,24 +38,32 @@ This skill automates the creation of high-quality Flutter case studies from vide
 - **MANDATORY**: Request an image (logo or app icon) from the user directly using the chat UI. The user can drag and drop or attach the image to the chat.
 - **PROHIBITION**: **DO NOT** use browser tools, search engines, or external websites to find the logo yourself. You must always wait for the user to provide the official asset.
 - **Image naming**: Image filenames (logo and card) MUST use underscores to separate words, even if the directory or slug uses hyphens (e.g., `global_citizen_logo.png`).
-- Once the image is attached, copy it to `content/showcase/images/third_party/case_studies/<customer_name>/<customer_name_underscored>_logo.png` and `content/showcase/images/third_party/case_studies/<customer_name>/<customer_name_underscored>_card.png`.
+- Place the supplied image in
+  `sites/www/content/showcase/images/third_party/case_studies/<customer_name>/`
+  as both `<customer_name_underscored>_logo.png` and
+  `<customer_name_underscored>_card.png`.
 
 ### 4. Output Markdown & update YAML
 
-- Create the final Markdown file directly in the `content/showcase/` directory. **DO NOT** create any standalone blog draft files or scratch `.md` files anywhere else in the project. The only markdown output should be the final showcase file.
-- **Filename**: `content/showcase/<customer_name>.md` (e.g., `content/showcase/bmw.md`, `content/showcase/nubank.md`).
-- **Strict frontmatter schema**: Ensure the output follows the professional, data-driven tone specified in the guidelines. **MANDATORY**: You MUST follow the exact YAML frontmatter schema defined in [references/blog-format.md](references/blog-format.md).  
+- Write the story directly to `sites/www/content/showcase/<customer_name>.md`.
+  For example, the BMW story is `sites/www/content/showcase/bmw.md`.
+- Use the YAML front matter from the
+  [showcase format reference](references/blog-format.md).
   - **YAML safety**: Always quote values that contain colons.
   - **Headline**: The `headline` field MUST be exactly the `company_name` (e.g., `headline: "BMW"`). Do NOT add descriptions or slogans to the headline.
   - Specifically, `successMetrics` must include `perc` and `desc`.
   - Include the date field: `publishDate`.
 - Include the `videoEmbedUrl` in the frontmatter if provided, formatting standard YouTube links as `/embed/` links (e.g., `https://www.youtube.com/embed/A3ApoV_QRio`).
-- Make sure to map `logo:` and `card:` in the frontmatter to the newly generated `content/showcase/images/third_party/case_studies/<customer_name>/` images.
-- Ensure the company is added to `content/showcase/data/companies.yaml` if it doesn't already exist.
+- Set `logo` and `card` to paths relative to the story, starting with
+  `images/third_party/case_studies/<customer_name>/`.
+- Add the company to `sites/www/content/showcase/data/companies.yaml`
+  if it doesn't already have an entry,
+  using a root-relative `logo` path
+  (for example, `/images/third_party/logos/<company>.png`).
 
 ## Best practices
 
-- **Human-like tone**: Avoid robotic phrasing. The blog should feel authentic and well-reasoned.
+- **Human-like tone**: Avoid robotic phrasing. The story should feel authentic and well-reasoned.
 - **Metrics focus**: Always look for numbers. If the video mentions "shipped in 4 months," include it.
 - **Safety**: Do not exaggerate claims beyond what is explicitly stated or strongly implied in the transcript.
 - **Logos**: Never "guess" or search for a logo online. Brands are very specific about their visual identity; using an incorrect or low-quality logo from the web can damage the professional look of the showcase.

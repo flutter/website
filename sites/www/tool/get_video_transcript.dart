@@ -9,7 +9,7 @@ import 'package:youtube_transcript_api/youtube_transcript_api.dart';
 void main(List<String> args) async {
   if (args.isEmpty) {
     stderr.writeln(
-      'Usage: dart run tool/get_video_transcript.dart <youtube_url>',
+      'Usage: dart run sites/www/tool/get_video_transcript.dart <youtube_url>',
     );
     exit(1);
   }
