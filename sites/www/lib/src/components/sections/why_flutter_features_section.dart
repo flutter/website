@@ -37,7 +37,7 @@ class WhyFlutterFeaturesSection extends StatefulComponent {
           '120 FPS across phones, tablets, desktops, and embedded devices.',
     ),
     (
-      symbol: 'insights',
+      symbol: 'animation',
       tint: 'smooth',
       title: 'Smooth experiences',
       body:
