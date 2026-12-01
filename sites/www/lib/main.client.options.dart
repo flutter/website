@@ -54,6 +54,8 @@ import 'package:site_shared/components/dartpad/dartpad_injector.dart'
     deferred as _dartpad_injector;
 import 'package:site_shared/components/layout/theme_switcher.dart'
     deferred as _theme_switcher;
+import 'package:site_shared/src/components/search/site_search_dialog.dart'
+    deferred as _site_search_dialog;
 
 /// Default [ClientOptions] for use with your Jaspr project.
 ///
@@ -249,6 +251,26 @@ ClientOptions get defaultClientOptions => ClientOptions(
     'site_shared:theme_switcher': ClientLoader(
       (p) => _theme_switcher.ThemeSwitcher(),
       loader: _theme_switcher.loadLibrary,
+    ),
+    'site_shared:site_search_dialog': ClientLoader(
+      (p) => _site_search_dialog.SiteSearchDialog(
+        bundlePath: p.get<String>('bundlePath'),
+        mergedIndexes: p
+            .get<List<Object?>>('mergedIndexes')
+            .cast<Map<String, Object?>>(),
+        triggerLabel: p.get<String>('triggerLabel'),
+        triggerAriaLabel: p.get<String>('triggerAriaLabel'),
+        placeholder: p.get<String>('placeholder'),
+        allSitesSearchUrl: p.get<String?>('allSitesSearchUrl'),
+        allSitesSearchLabel: p.get<String>('allSitesSearchLabel'),
+        enableSlashShortcut: p.get<bool>('enableSlashShortcut'),
+        openFromQueryParam: p.get<bool>('openFromQueryParam'),
+        maxResults: p.get<int>('maxResults'),
+        visibleFilterKeys: p
+            .get<List<Object?>?>('visibleFilterKeys')
+            ?.cast<String>(),
+      ),
+      loader: _site_search_dialog.loadLibrary,
     ),
   },
 );

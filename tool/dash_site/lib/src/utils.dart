@@ -99,10 +99,22 @@ String? nonEmpty(String? value) {
 
 /// Additional `--dart-define` arguments forwarded from process environment
 /// variables for non-production site builds and local dev servers.
-List<String> nonProductionDartDefines() => [
-  if (nonEmpty(Platform.environment['GDP_OAUTH_CLIENT_ID']) case final value?)
-    '--dart-define=GDP_OAUTH_CLIENT_ID=$value',
-];
+List<String> nonProductionDartDefines() {
+  final docsBaseUrl =
+      nonEmpty(Platform.environment['DOCS_BASE_URL']) ??
+      (_runningInCi ? null : 'http://localhost:${Site.docs.jasprPort}');
+  final docsPagefindUrl =
+      nonEmpty(Platform.environment['DOCS_PAGEFIND_URL']) ??
+      (docsBaseUrl != null ? '$docsBaseUrl/pagefind/' : null);
+
+  return [
+    if (nonEmpty(Platform.environment['GDP_OAUTH_CLIENT_ID']) case final value?)
+      '--dart-define=GDP_OAUTH_CLIENT_ID=$value',
+    if (docsBaseUrl != null) '--dart-define=DOCS_BASE_URL=$docsBaseUrl',
+    if (docsPagefindUrl != null)
+      '--dart-define=DOCS_PAGEFIND_URL=$docsPagefindUrl',
+  ];
+}
 
 extension ArgResultExtensions on ArgResults? {
   /// Assuming its type is [T], get the value specified for

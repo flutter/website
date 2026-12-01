@@ -982,6 +982,13 @@
     ],
     "headers": [
       {
+        "source": "/pagefind/**",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "max-age=3600" }
+        ]
+      },
+      {
         "source": "/f/*.json",
         "headers": [
           {"key": "Access-Control-Allow-Origin", "value": "*"}

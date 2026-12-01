@@ -50,6 +50,8 @@ import 'package:site_shared/components/dartpad/dartpad_injector.dart'
     as _dartpad_injector;
 import 'package:site_shared/components/layout/theme_switcher.dart'
     as _theme_switcher;
+import 'package:site_shared/src/components/search/site_search_dialog.dart'
+    as _site_search_dialog;
 
 /// Default [ServerOptions] for use with your Jaspr project.
 ///
@@ -167,6 +169,11 @@ ServerOptions get defaultServerOptions => ServerOptions(
     _theme_switcher.ThemeSwitcher: ClientTarget<_theme_switcher.ThemeSwitcher>(
       'site_shared:theme_switcher',
     ),
+    _site_search_dialog.SiteSearchDialog:
+        ClientTarget<_site_search_dialog.SiteSearchDialog>(
+          'site_shared:site_search_dialog',
+          params: __site_search_dialogSiteSearchDialog,
+        ),
   },
   styles: () => [..._file_tree.FileTree.styles],
 );
@@ -242,4 +249,19 @@ Map<String, Object?> __dartpad_injectorDartPadInjector(
   'theme': c.theme,
   'height': c.height,
   'runAutomatically': c.runAutomatically,
+};
+Map<String, Object?> __site_search_dialogSiteSearchDialog(
+  _site_search_dialog.SiteSearchDialog c,
+) => {
+  'bundlePath': c.bundlePath,
+  'mergedIndexes': c.mergedIndexes,
+  'triggerLabel': c.triggerLabel,
+  'triggerAriaLabel': c.triggerAriaLabel,
+  'placeholder': c.placeholder,
+  'allSitesSearchUrl': c.allSitesSearchUrl,
+  'allSitesSearchLabel': c.allSitesSearchLabel,
+  'enableSlashShortcut': c.enableSlashShortcut,
+  'openFromQueryParam': c.openFromQueryParam,
+  'maxResults': c.maxResults,
+  'visibleFilterKeys': c.visibleFilterKeys,
 };

@@ -187,6 +187,11 @@
     }
   }
 
+  .site-search-trigger {
+    color: white;
+    margin-inline-end: 0.75rem;
+  }
+
   .search {
     display: none;
     align-items: center;
@@ -661,6 +666,10 @@ body.in-content {
       &.active {
         background-color: rgb(var(--site-interaction-base-values) / 5%);
       }
+    }
+
+    .site-search-trigger {
+      color: var(--site-base-fgColor-lighter);
     }
 
     .search {

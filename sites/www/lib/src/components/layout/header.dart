@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/components/layout/theme_switcher.dart';
+import 'package:site_shared/search.dart';
 import 'package:site_shared/util.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -16,6 +17,15 @@ import '../../models/layout/nav_content.dart';
 import '../../utils/scroll_spy.dart';
 import '../common/icon.dart';
 import 'banner.dart';
+
+const String _docsBaseUrl = String.fromEnvironment(
+  'DOCS_BASE_URL',
+  defaultValue: 'https://docs.flutter.dev',
+);
+const String _docsPagefindUrl = String.fromEnvironment(
+  'DOCS_PAGEFIND_URL',
+  defaultValue: '$_docsBaseUrl/pagefind/',
+);
 
 @client
 class Header extends StatefulComponent {
@@ -48,7 +58,6 @@ class _HeaderState extends State<Header> {
   //  and handled with CSS.
   bool _inHomeHero = false;
   bool _navOpen = false;
-  bool _searchActive = false;
   bool _isMobile = false;
   String? _expandedMenuKey;
   StreamSubscription<void>? _resizeSubscription;
@@ -57,25 +66,8 @@ class _HeaderState extends State<Header> {
     setState(() {
       _navOpen = !_navOpen;
 
-      // Close the search field when toggling nav.
-      _searchActive = false;
       if (kIsWeb) {
         web.document.body?.style.overflow = _navOpen ? 'hidden' : 'auto';
-      }
-    });
-  }
-
-  void _toggleSearch() {
-    setState(() {
-      _searchActive = !_searchActive;
-      if (_searchActive) {
-        // Focus search input after small delay
-        if (kIsWeb) {
-          Future<void>.delayed(const Duration(milliseconds: 100), () {
-            (web.document.getElementById('q') as web.HTMLInputElement?)
-                ?.focus();
-          });
-        }
       }
     });
   }
@@ -152,7 +144,6 @@ class _HeaderState extends State<Header> {
       if (!_navOpen && _inHomeHero) 'hide',
       if (_isMobile) 'mobile',
       if (_isMobile && _navOpen) 'mobile-nav-open',
-      if (_searchActive) 'searching',
       'site-header',
     ].toClasses;
 
@@ -223,36 +214,20 @@ class _HeaderState extends State<Header> {
                 ]),
               ],
             ),
-            div(
-              classes: [
-                'icon-btn',
-                'search',
-                if (_navOpen || _searchActive) 'active',
-              ].toClasses,
-              [
-                span(
-                  events: {'click': (_) => _toggleSearch()},
-                  const [
-                    Icon(symbol: 'search'),
-                  ],
+            const SiteSearchDialogView(
+              triggerLabel: 'Search',
+              triggerAriaLabel: 'Search Flutter and Flutter docs',
+              placeholder: 'Search Flutter & Docs…',
+              allSitesSearchUrl: '$_docsBaseUrl/search-all',
+              allSitesSearchLabel: 'Search across all Flutter and Dart sites',
+              visibleFilterKeys: ['site'],
+              mergedIndexes: [
+                SearchIndexSource(
+                  bundlePath: _docsPagefindUrl,
+                  baseUrl: _docsBaseUrl,
+                  label: 'Docs',
+                  mergeFilter: {'site': 'Docs'},
                 ),
-                const form(action: 'https://docs.flutter.dev/search', [
-                  input(
-                    type: InputType.text,
-                    attributes: {
-                      'placeholder': 'Search...',
-                      'aria-label': 'Search',
-                      'name': 'q',
-                      'id': 'q',
-                      'autocomplete': 'off',
-                    },
-                  ),
-                ]),
-                if (_searchActive)
-                  span(
-                    events: {'click': (_) => _toggleSearch()},
-                    const [Icon(symbol: 'close')],
-                  ),
               ],
             ),
             if (component.supportsDarkMode) const NestedThemeSwitcher(),

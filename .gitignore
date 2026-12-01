@@ -24,3 +24,6 @@ tmp/
 
 # Temporary as site-shared used to be a submodule.
 site-shared/
+
+# Generated Pagefind search bundles for local dev serving
+sites/*/web/pagefind/
