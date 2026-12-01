@@ -6,9 +6,10 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/common/button.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/common/tags.dart';
 import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
 
 class PlatformsGrid extends CustomComponentBase {
   const PlatformsGrid();
@@ -79,9 +80,17 @@ class PlatformCard extends CustomComponentBase {
 
     final deployTo = attributes['deploy-to'] ?? name;
 
+    final iconData =
+        MaterialSymbols.byName(icon) ??
+        (throw ArgumentError.value(
+          icon,
+          'icon',
+          'Material Symbol "$icon" not found in MaterialSymbols.',
+        ));
+
     return div(classes: 'platform-card', [
       div(classes: 'platform-card-header', [
-        MaterialIcon(icon),
+        Icon(iconData),
         h3([.text(name)]),
         Button(
           content: 'Deploy to $deployTo',

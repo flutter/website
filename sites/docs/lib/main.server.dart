@@ -10,7 +10,6 @@ import 'package:path/path.dart' as path;
 import 'package:site_shared/components/common/card.dart';
 import 'package:site_shared/components/common/fragment_target.dart';
 import 'package:site_shared/components/common/ide_explorer/markdown_component.dart';
-import 'package:site_shared/components/common/material_icon.dart';
 import 'package:site_shared/components/common/tabs.dart';
 import 'package:site_shared/components/common/youtube_embed.dart';
 import 'package:site_shared/components/tutorial/downloadable_snippet.dart';
@@ -116,7 +115,7 @@ List<CustomComponent> get _embeddableComponents => [
   const PlatformsGrid(),
   const PlatformCard(),
   const FragmentTargetMarkdownComponent(),
-  defineComponentWithAttrs('Icon', MaterialIcon.fromAttributes),
+  const IconMarkdownComponent(),
   defineComponent('OSSelector', const OsSelector()),
   defineComponentWithChild('Card', Card.fromAttributes),
   defineComponent('LearningResourceIndex', const LearningResourceIndex()),

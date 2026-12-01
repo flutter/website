@@ -125,6 +125,7 @@ final class UpdateIconsCommand extends Command<int> {
       final dartFilePath = path.join(
         siteSharedLib,
         'src',
+        'icon',
         'material_symbols_data.dart',
       );
 
@@ -232,44 +233,149 @@ final class UpdateIconsCommand extends Command<int> {
 // SVG geometry derived from Google's Apache-2.0 licensed Material Symbols.
 // License can be found at: lib/assets/material-symbols.txt
 
-// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: constant_identifier_names, lines_longer_than_80_chars
 // dart format off
 
-/// Returns the SVG path data for the specified Material Symbol [name],
-/// or `null` if the symbol was not found.
-String? getMaterialSymbolPath(
-  String name, {
-  bool filled = false,
-}) {
-  if (filled) {
-    return _outlinedFilled[name] ?? _outlined[name];
-  }
-  return _outlined[name];
-}
+import 'icon_data.dart';
 
-/// All available Material Symbol names.
-const Set<String> availableMaterialSymbols = {''');
+/// Material Symbols icon definitions (weight $weight, outlined and filled).
+///
+/// Access icons via their static properties (for example,
+/// `MaterialSymbols.search`) so unused icons can be tree-shaken.
+/// For dynamic lookups by string name, use [MaterialSymbols.byName].
+abstract final class MaterialSymbols {''');
 
-    for (final icon in allIcons.toList()..sort()) {
-      buffer.writeln("  '$icon',");
-    }
-    buffer.writeln('};');
-    buffer.writeln();
+    final sortedIcons = allIcons.toList()..sort();
+    final identifierByName = <String, String>{};
+    final usedIdentifiers = <String>{'byName'};
 
-    void writeMap(String name, Map<String, String> map) {
-      buffer.writeln('const Map<String, String> $name = {');
-      final sortedKeys = map.keys.toList()..sort();
-      for (final key in sortedKeys) {
-        final d = map[key]!.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
-        buffer.writeln("  '$key': '$d',");
+    for (final icon in sortedIcons) {
+      var identifier = _toDartIdentifier(icon);
+      while (!usedIdentifiers.add(identifier)) {
+        identifier = '${identifier}_';
       }
-      buffer.writeln('};');
-      buffer.writeln();
+      identifierByName[icon] = identifier;
+
+      final outlined = _escapeDartString(
+        outlinedPaths[icon] ?? outlinedFilledPaths[icon] ?? '',
+      );
+      final filled = outlinedFilledPaths[icon];
+      if (filled != null && filled != outlinedPaths[icon]) {
+        final escapedFilled = _escapeDartString(filled);
+        buffer.writeln(
+          '  static const IconData $identifier = '
+          "IconData('$outlined', filledPath: '$escapedFilled');",
+        );
+      } else {
+        buffer.writeln(
+          "  static const IconData $identifier = IconData('$outlined');",
+        );
+      }
     }
 
-    writeMap('_outlined', outlinedPaths);
-    writeMap('_outlinedFilled', outlinedFilledPaths);
+    buffer.writeln('''
+
+  /// Looks up a Material Symbol by its canonical [name],
+  /// or returns `null` if not found.
+  ///
+  /// Prefer using the static `const` properties on [MaterialSymbols] directly
+  /// so unused icons can be tree-shaken.
+  static IconData? byName(String name) => _byName[name];
+
+  static const Map<String, IconData> _byName = {''');
+
+    for (final icon in sortedIcons) {
+      final identifier = identifierByName[icon]!;
+      buffer.writeln("    '$icon': $identifier,");
+    }
+
+    buffer.writeln('  };');
+    buffer.writeln('}');
 
     File(filePath).writeAsStringSync('${buffer.toString().trimRight()}\n');
   }
+
+  static String _escapeDartString(String value) =>
+      value.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
+
+  static String _toDartIdentifier(String name) {
+    var sanitized = name.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
+    if (sanitized.isEmpty || RegExp(r'^[0-9]').hasMatch(sanitized)) {
+      sanitized = 'icon_$sanitized';
+    }
+    if (_dartKeywords.contains(sanitized)) {
+      sanitized = '${sanitized}_';
+    }
+    return sanitized;
+  }
+
+  static const Set<String> _dartKeywords = {
+    'abstract',
+    'as',
+    'assert',
+    'async',
+    'await',
+    'base',
+    'break',
+    'case',
+    'catch',
+    'class',
+    'const',
+    'continue',
+    'covariant',
+    'default',
+    'deferred',
+    'do',
+    'dynamic',
+    'else',
+    'enum',
+    'export',
+    'extends',
+    'extension',
+    'external',
+    'factory',
+    'false',
+    'final',
+    'finally',
+    'for',
+    'Function',
+    'get',
+    'hide',
+    'if',
+    'implements',
+    'import',
+    'in',
+    'interface',
+    'is',
+    'late',
+    'library',
+    'mixin',
+    'new',
+    'null',
+    'of',
+    'on',
+    'operator',
+    'part',
+    'required',
+    'rethrow',
+    'return',
+    'sealed',
+    'set',
+    'show',
+    'static',
+    'super',
+    'switch',
+    'sync',
+    'this',
+    'throw',
+    'true',
+    'try',
+    'typedef',
+    'var',
+    'void',
+    'when',
+    'while',
+    'with',
+    'yield',
+  };
 }

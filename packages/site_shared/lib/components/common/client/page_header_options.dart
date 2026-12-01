@@ -11,6 +11,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../../../material_symbols.dart';
 import '../button.dart';
 import '../dropdown.dart';
 
@@ -140,7 +141,10 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
   @override
   Component build(BuildContext _) => Dropdown(
     id: _optionsId,
-    toggle: const Button(icon: 'more_vert', title: 'View page options.'),
+    toggle: const Button(
+      icon: MaterialSymbols.more_vert,
+      title: 'View page options.',
+    ),
     content: nav(
       classes: 'dropdown-menu',
       attributes: const {
@@ -153,7 +157,7 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
               [
                 if (_isShareSupported)
                   Button(
-                    icon: 'share',
+                    icon: MaterialSymbols.share,
                     content: 'Share page',
                     onClick: () {
                       web.window.navigator.share(_shareData).toDart.ignore();
@@ -161,7 +165,7 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
                   )
                 else
                   Button(
-                    icon: 'link',
+                    icon: MaterialSymbols.link,
                     content: 'Copy link',
                     onClick: () {
                       web.window.navigator.clipboard
@@ -204,7 +208,7 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
               li(
                 [
                   Button(
-                    icon: 'markdown',
+                    icon: MaterialSymbols.markdown,
                     content: 'View as Markdown',
                     href: markdownUrl,
                     attributes: const {
@@ -220,7 +224,7 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
               li(
                 [
                   Button(
-                    icon: 'docs',
+                    icon: MaterialSymbols.docs,
                     content: 'Open on GitHub',
                     href: sourceUrl,
                     attributes: const {
@@ -234,7 +238,7 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
               li(
                 [
                   Button(
-                    icon: 'bug_report',
+                    icon: MaterialSymbols.bug_report,
                     content: 'Report an issue',
                     href: issueUrl,
                     attributes: const {
@@ -254,21 +258,21 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
 /// The current UI state of the "Copy as Markdown" action.
 enum _MarkdownCopyState {
   /// The action is ready to copy Markdown.
-  idle('content_copy', ''),
+  idle(MaterialSymbols.content_copy, ''),
 
   /// The Markdown is being loaded and copied.
-  copying('progress_activity', 'Copying Markdown.'),
+  copying(MaterialSymbols.progress_activity, 'Copying Markdown.'),
 
   /// The Markdown was copied successfully.
-  copied('check', 'Markdown copied.'),
+  copied(MaterialSymbols.check, 'Markdown copied.'),
 
   /// Loading or copying the Markdown failed.
-  failed('error', "Couldn't copy Markdown.");
+  failed(MaterialSymbols.error, "Couldn't copy Markdown.");
 
   const _MarkdownCopyState(this.icon, this.announcement);
 
   /// The button icon to display for this state.
-  final String icon;
+  final IconData icon;
 
   /// The status to announce to assistive technologies for this state.
   final String announcement;

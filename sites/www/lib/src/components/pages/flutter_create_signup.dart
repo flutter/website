@@ -7,7 +7,8 @@ import 'dart:convert';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -211,7 +212,7 @@ class _FlutterCreateSignupState extends State<FlutterCreateSignup> {
         ]),
         const div(classes: 'fc-swap-done', [
           div(classes: 'fc-hero-signup-done', [
-            MaterialIcon('check_circle', filled: true),
+            Icon(MaterialSymbols.check_circle, filled: true),
             span([
               .text("We'll keep you updated with the latest from Flutter."),
             ]),
@@ -234,7 +235,10 @@ class _FlutterCreateSignupState extends State<FlutterCreateSignup> {
         const GdpSignInDisclosure(classes: 'fc-fine-print'),
       ]),
       div(classes: 'fc-swap-done fc-signup-success', [
-        const span(classes: 'fc-success-icon', [MaterialIcon('celebration')]),
+        const span(
+          classes: 'fc-success-icon',
+          [Icon(MaterialSymbols.celebration)],
+        ),
         const h3([.text("You're on the list!")]),
         p([
           .text(

@@ -5,7 +5,8 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/analytics.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 
 import '../../utils/visibility_observer.dart';
 
@@ -131,7 +132,10 @@ class _HeroCopy extends StatelessComponent {
             });
           },
         },
-        const [MaterialIcon('download'), .text('Download 2026 Whitepaper')],
+        const [
+          Icon(MaterialSymbols.download),
+          .text('Download 2026 Whitepaper'),
+        ],
       ),
     ]);
   }
@@ -230,7 +234,7 @@ class _ProductivityChart extends StatelessComponent {
             .text('Productivity'),
           ]),
           const div(classes: 'why-flutter-chart-badge', [
-            MaterialIcon('arrow_upward'),
+            Icon(MaterialSymbols.arrow_upward),
           ]),
         ]),
       ]),

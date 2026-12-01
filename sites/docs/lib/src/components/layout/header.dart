@@ -5,10 +5,11 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/layout/menu_toggle.dart';
 import 'package:site_shared/components/layout/site_switcher.dart';
 import 'package:site_shared/components/layout/theme_switcher.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 
 import '../../utils/active_nav.dart';
@@ -81,7 +82,7 @@ class DashHeader extends StatelessComponent {
               action: '/search/',
               id: 'header-search',
               [
-                MaterialIcon('search'),
+                Icon(MaterialSymbols.search),
                 input(
                   classes: 'search-field',
                   type: InputType.search,
@@ -104,7 +105,7 @@ class DashHeader extends StatelessComponent {
                 'title': 'Navigate to the docs.flutter.dev search page.',
               },
               [
-                MaterialIcon('search'),
+                Icon(MaterialSymbols.search),
               ],
             ),
             const ThemeSwitcher(),
