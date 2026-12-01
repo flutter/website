@@ -178,7 +178,9 @@ final class UpdateIconsCommand extends Command<int> {
       final content = entity.readAsStringSync();
       final matches = pathRegex.allMatches(content).toList();
       if (matches.isEmpty) continue;
-      final d = matches.map((m) => m.group(1)!).join(' ');
+      final d = matches
+          .map((m) => m.group(1)!.replaceAll(RegExp(r'\s+'), ' ').trim())
+          .join(' ');
 
       allIcons.add(iconName);
       if (isFill) {
@@ -233,7 +235,7 @@ const Set<String> availableMaterialSymbols = {''');
       buffer.writeln('const Map<String, String> $name = {');
       final sortedKeys = map.keys.toList()..sort();
       for (final key in sortedKeys) {
-        final d = map[key]!.replaceAll(r'\', r'\\').replaceAll("'", r"\'");
+        final d = map[key]!.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
         buffer.writeln("  '$key': '$d',");
       }
       buffer.writeln('};');
