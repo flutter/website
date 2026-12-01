@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
-          sdk: 3.14.0-315.3.beta
+          sdk: 3.14.2
       - name: Fetch Dart dependencies
         run: dart pub get
       - name: Install firebase-tools
@@ -82,7 +82,7 @@ jobs:
           persist-credentials: false
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
         with:
-          sdk: 3.14.0-315.3.beta
+          sdk: 3.14.2
       - name: Fetch Dart dependencies
         run: dart pub get
       - name: Validate the firebase.json file
