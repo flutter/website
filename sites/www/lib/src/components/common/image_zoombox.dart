@@ -6,7 +6,8 @@ import 'dart:async';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -547,7 +548,7 @@ final class _ZoomboxToolbar extends StatelessComponent {
         'title': 'Close (Esc)',
       },
       onClick: onClose,
-      const [MaterialIcon('close')],
+      const [Icon(MaterialSymbols.close)],
     ),
   ]);
 }

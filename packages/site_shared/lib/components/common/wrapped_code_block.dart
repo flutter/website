@@ -5,10 +5,11 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../../material_symbols.dart';
 import '../../util.dart';
 import 'client/collapse_button.dart';
 import 'code_block_copy_button.dart';
-import 'material_icon.dart';
+import 'icon.dart';
 
 /// A rendered code block with support for syntax highlighting,
 /// line highlighting, filenames, language specifying,
@@ -69,7 +70,7 @@ final class WrappedCodeBlock extends StatelessComponent {
           summary(
             classes: 'fold-summary',
             [
-              const MaterialIcon('keyboard_arrow_right'),
+              const Icon(MaterialSymbols.keyboard_arrow_right),
               foldingSummary ?? const .text('...'),
             ],
           ),

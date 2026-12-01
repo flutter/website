@@ -39,6 +39,6 @@ Browse Google's [Material Symbols catalog][] for a preview,
 then choose an identifier from the site's [supported icon list][].
 
 [Material Symbols catalog]: https://fonts.google.com/icons
-[supported icon list]: https://raw.githubusercontent.com/flutter/website/main/packages/site_shared/lib/src/material_symbols_data.dart
+[supported icon list]: https://raw.githubusercontent.com/flutter/website/main/packages/site_shared/lib/src/icon/material_symbols_data.dart
 
 ## Infrastructure

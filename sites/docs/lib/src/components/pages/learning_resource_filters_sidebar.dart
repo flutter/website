@@ -6,6 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/analytics.dart';
 import 'package:site_shared/components/common/button.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 
 import '../../models/learning_resource_model.dart';
@@ -62,8 +63,8 @@ class LearningResourceFiltersSidebar extends StatelessComponent {
                 classes: const ['filter-expansion-button'],
                 size: ButtonSize.compact,
                 trailingIcon: filters.tagsExpanded
-                    ? 'keyboard_arrow_up'
-                    : 'keyboard_arrow_down',
+                    ? MaterialSymbols.keyboard_arrow_up
+                    : MaterialSymbols.keyboard_arrow_down,
                 onClick: filters.toggleTagsExpanded,
               ),
               const h4([.text('Type')]),

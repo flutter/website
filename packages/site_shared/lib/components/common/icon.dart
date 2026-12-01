@@ -5,18 +5,18 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import '../../src/material_symbols_data.dart';
+import '../../src/icon/icon_data.dart';
 import '../../util.dart';
 
-export '../../src/material_symbols_data.dart' show getMaterialSymbolPath;
+export '../../src/icon/icon_data.dart';
 
 /// A Material Symbols icon rendered as an SVG within a span element.
 ///
 /// Uses [label] as the accessible name, falling back to [title].
 /// If both are missing or blank, the icon is decorative.
-class MaterialIcon extends StatelessComponent {
-  const MaterialIcon(
-    this.id, {
+class Icon extends StatelessComponent {
+  const Icon(
+    this.data, {
     this.title,
     this.label,
     this.size,
@@ -25,32 +25,7 @@ class MaterialIcon extends StatelessComponent {
     super.key,
   });
 
-  /// Creates a [MaterialIcon] from a set of attributes parsed from Markdown.
-  factory MaterialIcon.fromAttributes(
-    Map<String, String> attributes,
-  ) {
-    final id =
-        attributes['id'] ??
-        (throw ArgumentError(
-          'The "id" attribute is required for the Icon component.',
-        ));
-    final title = attributes['title'];
-    final label = attributes['label'];
-    final size = attributes['size'];
-    final filled = attributes['filled'] == 'true';
-    final classes = attributes['class']?.split(' ') ?? const [];
-
-    return MaterialIcon(
-      id,
-      title: title,
-      label: label,
-      size: size,
-      filled: filled,
-      classes: classes,
-    );
-  }
-
-  final String id;
+  final IconData data;
   final String? title;
   final String? label;
 
@@ -61,17 +36,6 @@ class MaterialIcon extends StatelessComponent {
 
   @override
   Component build(BuildContext _) {
-    final pathData = getMaterialSymbolPath(id, filled: filled);
-    if (pathData == null) {
-      throw ArgumentError.value(
-        id,
-        'id',
-        'Material Symbol "$id"${filled ? ' (filled)' : ''} not '
-            'found in material_symbols_data.dart. '
-            'Choose a name from availableMaterialSymbols.',
-      );
-    }
-
     final explicitLabel = label?.trim() ?? '';
     final accessibleName = explicitLabel.isNotEmpty
         ? explicitLabel
@@ -98,7 +62,7 @@ class MaterialIcon extends StatelessComponent {
             'aria-hidden': 'true',
           },
           [
-            path(const [], d: pathData),
+            path(const [], d: data.path(filled: filled)),
           ],
         ),
       ],

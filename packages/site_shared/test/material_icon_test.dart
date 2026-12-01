@@ -8,7 +8,7 @@ import 'package:html/dom.dart' as html;
 import 'package:html/parser.dart' as html;
 import 'package:jaspr/server.dart';
 import 'package:site_shared/components/common/button.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/markdown.dart';
 import 'package:site_shared/material_symbols.dart';
 import 'package:test/test.dart';
@@ -16,45 +16,39 @@ import 'package:test/test.dart';
 void main() {
   setUpAll(Jaspr.initializeApp);
 
-  group('MaterialSymbolData', () {
-    test('getMaterialSymbolPath returns valid path data for known icons', () {
-      final searchPath = getMaterialSymbolPath('search');
-      expect(searchPath, isNotNull);
-      expect(searchPath, anyOf(startsWith('M'), startsWith('m')));
-
-      final checkCircleFilled = getMaterialSymbolPath(
-        'check_circle',
-        filled: true,
-      );
-      expect(checkCircleFilled, isNotNull);
-      expect(checkCircleFilled, anyOf(startsWith('M'), startsWith('m')));
-    });
-
-    test('getMaterialSymbolPath returns null for unknown icon', () {
-      expect(getMaterialSymbolPath('non_existent_icon_xyz'), isNull);
-    });
-
-    test('availableMaterialSymbols contains expected core icons', () {
+  group('MaterialSymbols', () {
+    test('static const IconData provides outlined and filled paths', () {
       expect(
-        availableMaterialSymbols,
-        containsAll([
-          'search',
-          'close',
-          'menu',
-          'arrow_forward',
-          'check',
-          'info',
-          'warning',
-          'error',
-          'dark_mode',
-          'light_mode',
-        ]),
+        MaterialSymbols.search.path(),
+        anyOf(startsWith('M'), startsWith('m')),
       );
+
+      final checkCircleFilled = MaterialSymbols.check_circle.path(filled: true);
+      expect(checkCircleFilled, anyOf(startsWith('M'), startsWith('m')));
+      expect(
+        checkCircleFilled,
+        isNot(equals(MaterialSymbols.check_circle.path())),
+      );
+    });
+
+    test('byName returns IconData for known icons', () {
+      expect(MaterialSymbols.byName('search'), same(MaterialSymbols.search));
+      expect(MaterialSymbols.byName('close'), same(MaterialSymbols.close));
+      expect(MaterialSymbols.byName('menu'), same(MaterialSymbols.menu));
+      expect(
+        MaterialSymbols.byName('arrow_forward'),
+        same(MaterialSymbols.arrow_forward),
+      );
+      expect(MaterialSymbols.byName('10k'), same(MaterialSymbols.icon_10k));
+    });
+
+    test('byName returns null for unknown icon', () {
+      expect(MaterialSymbols.byName('non_existent_icon_xyz'), isNull);
     });
   });
 
-  group('MaterialIcon component', () {
-    Future<html.Element> renderIcon(MaterialIcon icon) async {
+  group('Icon component', () {
+    Future<html.Element> renderIcon(Icon icon) async {
       final result = await renderComponent(icon);
       expect(result.statusCode, 200);
       return html
@@ -63,7 +57,7 @@ void main() {
     }
 
     test('renders span with SVG inside', () async {
-      const icon = MaterialIcon('search');
+      const icon = Icon(MaterialSymbols.search);
       final result = await renderComponent(icon);
       final html = utf8.decode(result.body);
 
@@ -75,8 +69,8 @@ void main() {
     });
 
     test('supports filled variant and custom classes', () async {
-      const icon = MaterialIcon(
-        'check_circle',
+      const icon = Icon(
+        MaterialSymbols.check_circle,
         filled: true,
         classes: ['custom-class'],
       );
@@ -84,11 +78,14 @@ void main() {
       final html = utf8.decode(result.body);
 
       expect(html, contains('icon custom-class'));
-      expect(html, contains('<path'));
+      expect(
+        html,
+        contains('d="${MaterialSymbols.check_circle.path(filled: true)}"'),
+      );
     });
 
     test('supports custom size via --icon-size CSS variable', () async {
-      const icon = MaterialIcon('search', size: '1.5rem');
+      const icon = Icon(MaterialSymbols.search, size: '1.5rem');
       final result = await renderComponent(icon);
       final html = utf8.decode(result.body);
 
@@ -98,7 +95,11 @@ void main() {
     test('uses the explicit label as the image name', () async {
       for (final title in [null, 'Search']) {
         final icon = await renderIcon(
-          MaterialIcon('search', label: 'Search Flutter docs', title: title),
+          Icon(
+            MaterialSymbols.search,
+            label: 'Search Flutter docs',
+            title: title,
+          ),
         );
 
         expect(icon.attributes['role'], 'img');
@@ -114,7 +115,7 @@ void main() {
       () async {
         for (final label in [null, '  ']) {
           final icon = await renderIcon(
-            MaterialIcon('search', label: label, title: 'Search'),
+            Icon(MaterialSymbols.search, label: label, title: 'Search'),
           );
 
           expect(icon.attributes['role'], 'img');
@@ -126,8 +127,8 @@ void main() {
 
     test('hides icons with no accessible name', () async {
       for (final decorative in const [
-        MaterialIcon('search'),
-        MaterialIcon('search', label: ' ', title: ' '),
+        Icon(MaterialSymbols.search),
+        Icon(MaterialSymbols.search, label: ' ', title: ' '),
       ]) {
         final icon = await renderIcon(decorative);
 
@@ -137,66 +138,82 @@ void main() {
       }
     });
 
-    test('MaterialIcon component throws error for unknown icon', () async {
-      final result = await renderComponent(
-        const MaterialIcon('non_existent_icon_xyz'),
-      );
-      expect(result.statusCode, 500);
-      expect(
-        utf8.decode(result.body),
-        contains('Material Symbol "non_existent_icon_xyz" not found'),
-      );
+    test('IconMarkdownComponent matches lowercase and mixed-case tags', () {
+      const component = IconMarkdownComponent();
+      expect(component.pattern.matchAsPrefix('icon'), isNotNull);
+      expect(component.pattern.matchAsPrefix('Icon'), isNotNull);
     });
 
-    test('MaterialIcon.fromAttributes parses attributes', () {
-      final icon = MaterialIcon.fromAttributes({
-        'id': 'arrow_forward',
-        'label': 'Next step',
-        'size': '1.5rem',
-        'filled': 'true',
-        'class': 'my-icon',
-      });
+    test('IconMarkdownComponent parses attributes', () {
+      final component = const IconMarkdownComponent().apply(
+        'Icon',
+        {
+          'id': 'arrow_forward',
+          'label': 'Next step',
+          'size': '1.5rem',
+          'filled': 'true',
+          'class': 'my-icon',
+        },
+        null,
+      );
 
-      expect(icon.id, 'arrow_forward');
+      expect(component, isA<Icon>());
+      final icon = component as Icon;
+      expect(icon.data, same(MaterialSymbols.arrow_forward));
       expect(icon.label, 'Next step');
       expect(icon.size, '1.5rem');
       expect(icon.filled, isTrue);
       expect(icon.classes, ['my-icon']);
     });
+
+    test('IconMarkdownComponent throws error for unknown icon', () {
+      expect(
+        () => const IconMarkdownComponent().apply(
+          'Icon',
+          {'id': 'non_existent_icon_xyz'},
+          null,
+        ),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('Material Symbol "non_existent_icon_xyz" not found'),
+          ),
+        ),
+      );
+    });
   });
 
-  group('Button with MaterialIcon', () {
+  group('Button with Icon', () {
     test('renders filled icon when style is ButtonStyle.filled', () async {
       const button = Button(
-        icon: 'article',
+        icon: MaterialSymbols.article,
         content: 'Read article',
         style: ButtonStyle.filled,
       );
       final result = await renderComponent(button);
       final html = utf8.decode(result.body);
 
-      final filledPath = getMaterialSymbolPath('article', filled: true);
-      expect(filledPath, isNotNull);
+      final filledPath = MaterialSymbols.article.path(filled: true);
       expect(html, contains('d="$filledPath"'));
     });
 
     test('renders outlined icon by default for text style', () async {
       const button = Button(
-        icon: 'article',
+        icon: MaterialSymbols.article,
         content: 'Read article',
         style: ButtonStyle.text,
       );
       final result = await renderComponent(button);
       final html = utf8.decode(result.body);
 
-      final outlinedPath = getMaterialSymbolPath('article', filled: false);
-      expect(outlinedPath, isNotNull);
+      final outlinedPath = MaterialSymbols.article.path();
       expect(html, contains('d="$outlinedPath"'));
     });
 
     test('allows overriding iconFilled explicitly', () async {
       const button = Button(
-        icon: 'article',
+        icon: MaterialSymbols.article,
         content: 'Read article',
         style: ButtonStyle.filled,
         iconFilled: false,
@@ -204,8 +221,7 @@ void main() {
       final result = await renderComponent(button);
       final html = utf8.decode(result.body);
 
-      final outlinedPath = getMaterialSymbolPath('article', filled: false);
-      expect(outlinedPath, isNotNull);
+      final outlinedPath = MaterialSymbols.article.path();
       expect(html, contains('d="$outlinedPath"'));
     });
   });

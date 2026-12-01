@@ -5,6 +5,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../../material_symbols.dart';
 import '../../util.dart';
 import '../common/button.dart';
 import '../common/dropdown.dart';
@@ -19,7 +20,10 @@ final class SiteSwitcher extends StatelessComponent {
   Component build(BuildContext _) {
     return Dropdown(
       id: 'site-switcher',
-      toggle: const Button(icon: 'apps', title: 'Visit related sites.'),
+      toggle: const Button(
+        icon: MaterialSymbols.apps,
+        title: 'Visit related sites.',
+      ),
       content: nav(
         classes: 'dropdown-menu',
         attributes: const {'role': 'menu'},
