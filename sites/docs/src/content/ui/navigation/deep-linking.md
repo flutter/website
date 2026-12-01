@@ -6,33 +6,36 @@ description: >-
 ---
 
 Deep links open your app and take users directly to a specific screen instead
-of the home screen. For example, a link in an email, website, or advertisement
-for a pair of sneakers can open a shopping app directly to that product page.
+of the home screen.
+For example, a link in an email, website, or advertisement for a pair of
+sneakers can open a shopping app directly to that product page.
 
-Verified HTTP and HTTPS deep links—Android App Links and iOS universal
-links—skip the mobile browser and app-chooser dialog, giving users a reliable
-path into your app. They're also required for accurate ad attribution and
-conversion measurement when you run app campaigns that link into your Flutter
-app.
+Verified HTTP and HTTPS deep links (Android App Links and iOS universal links)
+open your app directly instead of showing a mobile browser or app-chooser
+dialog.
+Verification is also required for accurate ad attribution and conversion
+measurement when you run app campaigns that link into your Flutter app.
 
 ## How Flutter handles deep links
 
-Flutter supports deep linking on Android, iOS, and the web. To handle incoming
-URLs, use a declarative routing package built on the [`Router`][] widget, such
-as [`go_router`][]. When the platform delivers a URL, `Router` parses the path
-and updates the navigation stack to display the matching screen.
+Flutter supports deep linking on Android, iOS, and the web.
+To handle incoming URLs, use a declarative routing package built on the
+[`Router`][] widget, such as [`go_router`][].
+When the platform delivers a URL, `Router` parses the path and updates the
+navigation stack to display the matching screen.
 
 :::note
-You can also handle deep links with named routes (`routes` or
-`onGenerateRoute` on `MaterialApp`), but named routes aren't recommended for
-most applications. For details, check out [Limitations][] on the
-[Navigation and routing][] page.
+You can also handle deep links with named routes
+(`routes` or `onGenerateRoute` on `MaterialApp`),
+but named routes aren't recommended for most applications.
+For details, check out [Limitations][] on the [Navigation and routing][] page.
 :::
 
-On the web, no extra platform configuration is required—route paths work the
-same way as mobile deep links. By default, Flutter web apps read the path from
-the URL fragment (for example, `/#/path/to/app/screen`), which you can change
-by [configuring the URL strategy][].
+On the web, no extra platform configuration is required.
+Route paths work the same way as mobile deep links.
+By default, Flutter web apps read the path from the URL fragment
+(for example, `/#/path/to/app/screen`),
+which you can change by [configuring the URL strategy][].
 
 For a short overview of deep linking in Flutter, watch this video:
 
@@ -40,8 +43,8 @@ For a short overview of deep linking in Flutter, watch this video:
 
 ## Set up and validate deep links
 
-To configure mobile deep links and verify your domain and app setup, follow
-these guides:
+To configure mobile deep links and verify your domain and app setup,
+follow these guides:
 
 <div class="card-grid">
   <a class="card outlined-card" href="/cookbook/navigation/set-up-app-links">
@@ -64,9 +67,10 @@ these guides:
 ## Opt out of Flutter's default deep link handler
 
 Starting in Flutter 3.27, Flutter's default deep link handler is enabled
-automatically. If your app uses a third-party plugin to handle deep links (such
-as [`app_links`][]), disable Flutter's default handler so the two don't
-conflict:
+automatically.
+If your app uses a third-party plugin to handle deep links
+(such as [`app_links`][]),
+disable Flutter's default handler so the two don't conflict:
 
 * **Android**: add
   `<meta-data android:name="flutter_deeplinking_enabled" android:value="false" />`
@@ -80,8 +84,9 @@ For full migration details, refer to the [deep links flag change][] guide.
 ## Platform behavior
 
 Deep link delivery varies slightly depending on the platform and whether the
-app is already running. The following table summarizes how `Navigator` and
-`Router` respond in each scenario:
+app is already running.
+The following table summarizes how `Navigator` and `Router` respond in each
+scenario:
 
 | Platform / Scenario | Using `Navigator` | Using `Router` |
 |---|---|---|
@@ -93,22 +98,20 @@ app is already running. The following table summarizes how `Navigator` and
 {:.table .table-striped}
 
 When you use [`Router`][] (or [`go_router`][]), your app can replace the
-current set of pages cleanly when a new deep link arrives while the app is
-already open.
+current set of pages when a new deep link arrives while the app is already
+open.
 
 ## Learn more
 
-To explore routing, validation, and platform verification in more detail, check
-out these resources:
+To learn more about routing and platform verification, check out these
+resources:
 
-* [Validate deep links][]: inspect Android App Links and iOS universal links in
-  Flutter DevTools.
 * [Navigation and routing][]: learn how `Router`, `go_router`, and `Navigator`
   work together.
 * [No more broken links: Deep linking success in Flutter][]: watch the Google
   I/O 2024 session on configuring and validating Flutter deep links.
-* [Verify Android App Links][]: review Android's Digital Asset Links
-  verification requirements.
+* [Verify App Links][]: review Android's Digital Asset Links verification
+  requirements.
 * [Supporting universal links in your app][]: review Apple's associated domains
   and `apple-app-site-association` requirements.
 
@@ -121,5 +124,4 @@ out these resources:
 [No more broken links: Deep linking success in Flutter]: {{site.yt.watch}}?v=d7sZL6h1Elw
 [`Router`]: {{site.api}}/flutter/widgets/Router-class.html
 [Supporting universal links in your app]: {{site.apple-dev}}/documentation/xcode/supporting-universal-links-in-your-app
-[Validate deep links]: /tools/devtools/deep-links
-[Verify Android App Links]: {{site.android-dev}}/training/app-links/verify-android-applinks
+[Verify App Links]: {{site.android-dev}}/training/app-links/verify-applinks

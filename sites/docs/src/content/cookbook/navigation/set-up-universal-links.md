@@ -5,26 +5,29 @@ description: >-
   using go_router, Xcode Associated Domains, and apple-app-site-association.
 ---
 
-Deep linking launches your app from a URI—containing a scheme, host, and
-path—and opens directly to a specific screen.
+Deep linking opens a specific screen in your app from a URL containing a
+scheme, host, and path.
 
 A _universal link_ is a verified `http` or `https` deep link exclusive to Apple
-platforms. Because iOS verifies ownership of your web domain, universal links
-open your app directly instead of falling back to Safari.
+platforms.
+Because iOS verifies ownership of your web domain, universal links open your
+app directly instead of falling back to Safari.
 
-To set up universal links, you need to own a web domain. If you don't have one
-yet, consider using [Firebase Hosting][] or [GitHub Pages][] while testing.
+To set up universal links, you need to own a web domain.
+If you don't have one yet, consider using [Firebase Hosting][] or
+[GitHub Pages][] while testing.
 
 After configuring your app and domain, verify your setup with the DevTools
-Deep Links validator. To learn more, check out [Validate deep links][].
+Deep Links validator.
+To learn more, check out [Validate deep links][].
 
 {% render "docs/cookbook/material-ui-dependency.md", site: site %}
 
 ## Create or modify a Flutter app
 
-Write a Flutter app that routes incoming URLs to screens. This example uses the
-[`go_router`][] package, which the Flutter team maintains to handle declarative
-routing and deep links.
+Write a Flutter app that routes incoming URLs to screens.
+This example uses the [`go_router`][] package,
+which the Flutter team maintains for declarative routing and deep links.
 
 1. Create a new Flutter application:
 
@@ -70,10 +73,7 @@ routing and deep links.
 
 ## Adjust iOS build settings
 
-Open your Flutter project's iOS workspace so you can enable Associated Domains:
-
-1. Launch Xcode.
-2. Open `ios/Runner.xcworkspace` inside your Flutter project's `ios` folder.
+Enable Associated Domains for your Flutter project's iOS target.
 
 :::version-note
 If you use a Flutter version earlier than 3.27, manually opt in to deep linking
@@ -93,15 +93,16 @@ To opt out of Flutter's default deep link handler, add
 ### Add associated domains
 
 :::warning
-Personal development teams don't support the Associated Domains capability. To
-add associated domains, use a paid Apple Developer account and follow the steps
-for your editor below.
+Personal development teams don't support the Associated Domains capability.
+To add associated domains, use a paid Apple Developer account and follow the
+steps for your editor below.
 :::
 
 <Tabs key="darwin-editors">
 <Tab name="Xcode">
 
-1. Launch Xcode if it isn't already open.
+1. Launch Xcode and open `ios/Runner.xcworkspace` inside your Flutter project's
+   `ios` folder.
 2. Select the top-level **Runner** project in the navigator.
 3. In the editor, select the **Runner** target.
 4. Select **Signing & Capabilities**.
@@ -126,6 +127,9 @@ for your editor below.
 <Tab name="Other editors">
 
 1. Open `ios/Runner/Runner.entitlements` in your preferred editor.
+   If your project doesn't have a `Runner.entitlements` file yet, add the
+   Associated Domains capability in Xcode first so Xcode generates and links
+   the entitlements file for the **Runner** target.
 2. Add an associated domain inside the `<dict>` tag:
 
    ```xml title="ios/Runner/Runner.entitlements"
@@ -143,10 +147,9 @@ for your editor below.
 
 3. Save `ios/Runner/Runner.entitlements`.
 
-To confirm that Xcode recognizes the associated domains you added, complete
-these steps:
+To confirm that Xcode recognizes the associated domains you added:
 
-1. Launch Xcode if it isn't already open.
+1. Launch Xcode and open `ios/Runner.xcworkspace`.
 2. Select the top-level **Runner** project.
 3. In the editor, select the **Runner** target.
 4. Select **Signing & Capabilities** and confirm the domain appears under
@@ -165,16 +168,16 @@ You've finished configuring the iOS project for universal links.
 ## Associate your app with your web domain
 
 Host an `apple-app-site-association` (AASA) file on your web domain so iOS can
-verify that your app owns the domain. To create this file, find your app's
-`appID`.
+verify that your app owns the domain.
+To create this file, find your app's `appID`.
 
 ### Locate components of the `appID`
 
-Apple formats the `appID` as `<team-id>.<bundle-id>`. Gather both values from
-your Apple setup:
+Apple formats the `appID` as `<team-id>.<bundle-id>`.
+Gather both values from your Apple setup:
 
-* **Bundle ID**: find it in your Xcode project under **Runner** > **Signing &
-  Capabilities** (or **General**).
+* **Bundle ID**: find it in your Xcode project under **Runner** >
+  **Signing & Capabilities** (or **General**).
 * **Team ID**: find it in your Apple [developer account][].
 
 For example, given a team ID of `S8QB4VV633` and a bundle ID of
@@ -184,8 +187,9 @@ For example, given a team ID of `S8QB4VV633` and a bundle ID of
 ### Create and host `apple-app-site-association`
 
 Create a JSON file named `apple-app-site-association` without a `.json` file
-extension. Following [Apple's documentation][apple-app-site-assoc], structure
-the file as follows:
+extension.
+Following [Apple's documentation][apple-app-site-assoc], structure the file as
+follows:
 
 ```json title=".well-known/apple-app-site-association"
 {
@@ -206,13 +210,13 @@ the file as follows:
 }
 ```
 
-To publish the file on your domain, complete the following steps:
+To publish the file on your domain:
 
 1. Add your `<team-id>.<bundle-id>` entry to the `appIDs` array.
-2. Configure the `components` array to specify allowed paths. In this example,
-   the `/` key represents the URL path, and `/*` matches every path on your
-   domain. Customize `components` to restrict routing to specific paths as
-   needed.
+2. Configure the `components` array to specify allowed paths.
+   In this example, the `/` key represents the URL path,
+   and `/*` matches every path on your domain.
+   Customize `components` to restrict routing to specific paths as needed.
 3. Host the file at
    `https://<web-domain>/.well-known/apple-app-site-association` over HTTPS
    with no redirects.
@@ -228,19 +232,19 @@ entries in the `appIDs` array.
 
 Before testing on a device, run the [DevTools Deep Links validator][] to check
 your Xcode associated domains, AASA file hosting, `appIDs` match, and JSON
-format. If the AASA file is missing, DevTools generates a copy-ready template
-populated with your team ID and bundle ID.
+format.
+If the AASA file is missing, DevTools generates a template pre-filled with your
+team ID and bundle ID that you can copy and publish.
 
 :::note
 It might take up to 24 hours before Apple's [Content Delivery Network][] (CDN)
-requests the `apple-app-site-association` file from your web domain. Until the
-CDN caches the file, universal links won't open your app on a device. To bypass
-Apple's CDN during development, check out Apple's [alternate mode][]
+requests the `apple-app-site-association` file from your web domain.
+Until the CDN caches the file, universal links won't open your app on a device.
+To bypass Apple's CDN during development, check out Apple's [alternate mode][]
 documentation.
 :::
 
-To test a universal link on a physical iOS device or Simulator, complete these
-steps:
+To test a universal link on a physical iOS device or Simulator:
 
 1. Install the Flutter app on your iOS device or Simulator by running
    `flutter run`.
@@ -269,7 +273,7 @@ steps:
 
    <img
       src="/assets/images/docs/cookbook/set-up-universal-links-simulator-deeplinked.png"
-      alt="Simulator screenshot showing the Flutter app opened to the Details Screen via universal link"
+      alt="Simulator screenshot showing the Flutter app opened to the details screen via universal link"
       width="50%" />
 
 ## Find the source code

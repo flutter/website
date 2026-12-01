@@ -5,26 +5,29 @@ description: >-
   go_router, AndroidManifest.xml, and Digital Asset Links.
 ---
 
-Deep linking launches your app from a URI—containing a scheme, host, and
-path—and opens directly to a specific screen.
+Deep linking opens a specific screen in your app from a URL containing a
+scheme, host, and path.
 
 An _Android App Link_ is a verified `http` or `https` deep link exclusive to
-Android devices. Because Android verifies ownership of your web domain, App
-Links open your app directly without showing an app-chooser dialog.
+Android devices.
+Because Android verifies ownership of your web domain, App Links open your app
+directly without showing an app-chooser dialog.
 
-To set up Android App Links, you need to own a web domain. If you don't have
-one yet, consider using [Firebase Hosting][] or [GitHub Pages][] while testing.
+To set up Android App Links, you need to own a web domain.
+If you don't have one yet, consider using [Firebase Hosting][] or
+[GitHub Pages][] while testing.
 
 After configuring your app and domain, verify your setup with the DevTools
-Deep Links validator. To learn more, check out [Validate deep links][].
+Deep Links validator.
+To learn more, check out [Validate deep links][].
 
 {% render "docs/cookbook/material-ui-dependency.md", site: site %}
 
-## Customize a Flutter application
+## Create or modify a Flutter app
 
-Write a Flutter app that routes incoming URLs to screens. This example uses the
-[`go_router`][] package, which the Flutter team maintains to handle declarative
-routing and deep links.
+Write a Flutter app that routes incoming URLs to screens.
+This example uses the [`go_router`][] package,
+which the Flutter team maintains for declarative routing and deep links.
 
 1. Create a new Flutter application:
 
@@ -99,8 +102,9 @@ links to your app:
    :::
 
    :::note
-   If you use a third-party plugin to handle deep links, such as
-   [`app_links`][], Flutter's default deep link handler conflicts with it.
+   If you use a third-party plugin to handle deep links,
+   such as [`app_links`][],
+   Flutter's default deep link handler conflicts with it.
 
    To opt out of Flutter's default deep link handler, add the following
    metadata tag inside `<activity>`:
@@ -113,15 +117,16 @@ links to your app:
 ## Host the `assetlinks.json` file
 
 Host a Digital Asset Links file (`assetlinks.json`) on your web domain so
-Android can verify that your app owns the domain. To create this file, gather
-your app's Android application ID and the SHA-256 fingerprint of your signing
-certificate.
+Android can verify that your app owns the domain.
+To create this file, gather your app's Android application ID and the SHA-256
+fingerprint of your signing certificate.
 
 ### Find your application ID
 
-Open `android/app/build.gradle.kts` (or `android/app/build.gradle` in older
-Groovy-based projects) and locate `applicationId` inside the `defaultConfig`
-block. Application IDs typically follow reverse-domain format, such as
+Open `android/app/build.gradle.kts`
+(or `android/app/build.gradle` in older Groovy-based projects)
+and locate `applicationId` inside the `defaultConfig` block.
+Application IDs typically follow reverse-domain format, such as
 `com.example.deeplink_cookbook`.
 
 ### Find your SHA-256 certificate fingerprint
@@ -131,22 +136,21 @@ app.
 
 #### Using Google Play App Signing
 
-If you publish through Google Play with Play App Signing enabled, retrieve the
-production signing key fingerprint from the Google Play Console:
+If you publish through Google Play with Play App Signing enabled,
+retrieve the production signing key fingerprint from the Google Play Console:
 
 1. Open your app in the [Google Play Console][].
-2. Navigate to **Test and release** > **Setup** > **App integrity**, then open
-   the **App signing** tab.
-3. Under **App signing key certificate**, copy the **SHA-256 certificate
-   fingerprint**. Use the app signing key certificate rather than the upload
-   key certificate for Play Store builds.
-
-<img src="/assets/images/docs/cookbook/set-up-app-links-pdc-signing-key.png" alt="Screenshot of the SHA-256 certificate fingerprint in Google Play Console" width="50%" />
+2. Navigate to **Protected with Play** > **Play Store protection** >
+   **Manage Play app signing**.
+3. Under **App signing key certificate**, copy the
+   **SHA-256 certificate fingerprint**.
+   Use the app signing key certificate rather than the upload key certificate
+   for Play Store builds.
 
 #### Using a local keystore
 
-If you sign the app locally (for example, during local debug testing), run the
-following command to display the SHA-256 fingerprint:
+If you sign the app locally (for example, during local debug testing),
+run the following command to display the SHA-256 fingerprint:
 
 ```console
 $ keytool -list -v -keystore <path-to-keystore>
@@ -154,7 +158,7 @@ $ keytool -list -v -keystore <path-to-keystore>
 
 ### Create and host `assetlinks.json`
 
-Create an `assetlinks.json` file that resembles the following example:
+Create an `assetlinks.json` file with the following structure:
 
 ```json title=".well-known/assetlinks.json"
 [{
@@ -169,7 +173,7 @@ Create an `assetlinks.json` file that resembles the following example:
 }]
 ```
 
-To publish the file on your domain, complete the following steps:
+To publish the file on your domain:
 
 1. Set `package_name` to the `applicationId` from your Gradle build file.
 2. Add your SHA-256 certificate fingerprint to `sha256_cert_fingerprints`.
@@ -180,19 +184,20 @@ To publish the file on your domain, complete the following steps:
    `https://<web-domain>/.well-known/assetlinks.json`.
 
 :::note
-You can include multiple fingerprints in the `sha256_cert_fingerprints` array—
-for example, your Play App Signing fingerprint for production alongside your
-local debug keystore fingerprint or additional build flavors.
+You can include multiple fingerprints in the `sha256_cert_fingerprints` array.
+For example, list your Play App Signing fingerprint for production alongside
+your local debug keystore fingerprint or additional build flavors.
 :::
 
-## Validate and test app links
+## Validate and test App Links
 
 Before testing on a device, run the [DevTools Deep Links validator][] to check
 your `AndroidManifest.xml`, `assetlinks.json` syntax, HTTPS hosting, and
-signing fingerprints. If any check fails, DevTools can generate a copy-ready
-`assetlinks.json` file for your domain.
+signing fingerprints.
+If a check fails, DevTools generates an `assetlinks.json` file you can copy and
+publish to your domain.
 
-To test app links on a physical Android device or emulator, first run
+To test App Links on a physical Android device or emulator, first run
 `flutter run` at least once so your Flutter app is installed on the device:
 
 <img src="/assets/images/docs/cookbook/set-up-app-links-emulator-installed.png" alt="Emulator screenshot showing the installed Flutter app" width="50%" />
@@ -200,48 +205,51 @@ To test app links on a physical Android device or emulator, first run
 ### Test the app configuration with `adb`
 
 To test **only** your app's manifest and routing configuration, run the
-following `adb` command:
+following `adb` command, replacing `<application-id>` with your app's
+`applicationId`:
 
 ```console
 $ adb shell 'am start -a android.intent.action.VIEW \
     -c android.intent.category.BROWSABLE \
     -d "https://<web-domain>/details"' \
-    <package-name>
+    <application-id>
 ```
 
 :::note
-This command doesn't verify that `assetlinks.json` is hosted correctly—it
-launches your app even if the web file is missing.
+This command doesn't verify that `assetlinks.json` is hosted correctly.
+It launches your app even if the web file is missing.
 :::
 
 ### Test domain verification end to end
 
 To verify **both** your web file and app setup:
 
-1. Check Android's domain verification status for your installed package:
+1. On Android 12 (API level 31) or higher, wait about 20 seconds after
+   installing the app for asynchronous verification to finish, then check the
+   domain verification status:
 
    ```console
-   $ adb shell pm get-app-links <package-name>
+   $ adb shell pm get-app-links <application-id>
    ```
 
    Confirm your domain reports `verified`.
 
-2. Tap a link to `https://<web-domain>/details` from another app—such as a note,
-   message, or Google Doc.
+2. Tap a link to `https://<web-domain>/details` from another app
+   (such as a note, message, or Google Doc).
 
 :::note
-When debugging a locally signed build (not downloaded from Google Play), you
-might need to enable **Supported web addresses** manually in the app's Android
-system settings unless your local keystore's SHA-256 fingerprint is also listed
-in `assetlinks.json`.
+When debugging a locally signed build (not downloaded from Google Play),
+you might need to enable **Supported web addresses** manually in the app's
+Android system settings unless your local keystore's SHA-256 fingerprint is
+also listed in `assetlinks.json`.
 :::
 
 If everything is configured correctly, the Flutter app launches directly to the
 details screen:
 
-<img src="/assets/images/docs/cookbook/set-up-app-links-emulator-deeplinked.png" alt="Emulator screenshot showing the Flutter app opened to the Details Screen via deep link" width="50%" />
+<img src="/assets/images/docs/cookbook/set-up-app-links-emulator-deeplinked.png" alt="Emulator screenshot showing the Flutter app opened to the details screen via deep link" width="50%" />
 
-## Appendix
+## Find the source code
 
 View the complete sample project in the [deeplink_cookbook][] repository.
 
