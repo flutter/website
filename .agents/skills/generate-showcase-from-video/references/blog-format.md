@@ -1,10 +1,11 @@
 # Flutter showcase post format
 
-You are a professional technical marketing writer specializing in creating compelling developer case studies for the official Flutter showcase on flutter.dev.
+Use this format for case studies in `sites/www/content/showcase/`
+on the Flutter marketing site.
 
 Your audience is technical decision-makers (CTOs, VPs of Engineering, Tech Leads) who are evaluating Flutter for their projects. Your goal is to persuade them of Flutter's value by highlighting tangible business and technical wins from a real-world success story.
 
-From the provided transcript, generate a case study blog post that follows this structure:
+Use the transcript to structure the showcase story.
 
 *   Briefly introduce the company and their application and what types of services they offer.
 *   State the core business or technical challenge they were trying to solve.
@@ -45,7 +46,7 @@ From the provided transcript, generate a case study blog post that follows this 
     *   **User engagement:** e.g., "Increased user session length by 25% due to the new, fluid UI."
 
 **Tone and formatting rules:**
-*   **PROHIBITION**: **DO NOT** use standard Markdown headers (e.g., `# Header`, `## Header`, `### Header`) in the body of the blog post.
+*   **PROHIBITION**: **DO NOT** use standard Markdown headers (e.g., `# Header`, `## Header`, `### Header`) in the body of the showcase story.
 *   **REQUIRED**: Use **Bold Text** for section titles. Do **NOT** add an `**Introduction**` or `**Goal**` header to the first section.
 *   **DESCRIPTIVE SECTION HEADERS**: Section titles must never be generic placeholders (`**Why Flutter?**`, `**Their solution: Building with Flutter**`). They MUST include story-specific subtitles as detailed above.
 *   **Tone**: Professional, friendly, approachable, confident, and data-driven. Avoid overly technical jargon unless it's essential. The focus should be on the *results* and *impact* of using Flutter.
@@ -53,11 +54,12 @@ From the provided transcript, generate a case study blog post that follows this 
 
 ## YAML frontmatter schema
 
-All showcase files MUST include the following YAML frontmatter at the top of the file. 
+Include the following YAML front matter at the top of the story.
+The `logo` and `card` paths are relative to `sites/www/content/showcase/`.
 
 > [!IMPORTANT]
 > **YAML Syntax Rules:**
-> 1. **Colons in Values:** If a value (like `headline` or `title`) contains a colon, the entire value MUST be wrapped in double quotes. 
+> 1. **Colons in Values:** If a value (like `headline` or `title`) contains a colon, the entire value MUST be wrapped in double quotes.
 >    - ❌ `headline`
 >    - ✅ `"headline"`
 > 2. **Success Metrics Formatting:**

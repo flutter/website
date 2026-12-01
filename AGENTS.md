@@ -12,7 +12,7 @@ the Flutter framework's documentation and marketing websites:
 - `docs.flutter.dev`:
   The Flutter framework's documentation website.
 - `flutter.dev`:
-  Flutter's homepage and marketing website.
+  Flutter's homepage, marketing website, and blog.
 
 The API docs at `api.flutter.dev` are embedded in the Flutter SDK source
 and are maintained in the <https://github.com/flutter/flutter> repository.
@@ -36,6 +36,8 @@ they use [Jaspr Content](https://docs.jaspr.site/content).
       for the sidenav, glossary, and various indices.
     - `sites/docs/src/_includes/`:
       Liquid partial files written in Markdown.
+    - `sites/docs/lib/`:
+      Dart source code for the site.
     - `sites/docs/firebase.json`:
       Firebase Hosting configuration for docs.flutter.dev.
   - `sites/www/`:
@@ -47,6 +49,13 @@ they use [Jaspr Content](https://docs.jaspr.site/content).
       Dart source code for the site.
     - `sites/www/firebase.json`:
       Firebase Hosting configuration for flutter.dev.
+  - `sites/blog_redirects/`:
+    Firebase Hosting redirects from legacy `blog.flutter.dev` URLs
+    to `flutter.dev/blog`.
+- `packages/`:
+  Shared Dart packages used across the sites and tooling,
+  including `packages/site_shared/` for shared Jaspr components,
+  Markdown extensions, and utilities.
 - `examples/`:
   A pub workspace containing Dart and Flutter code examples,
   referenced by code excerpts in the docs Markdown files.
@@ -72,6 +81,9 @@ dart run dash_site --site=www build
 
 # Sync docs code excerpts to Markdown files:
 dart run dash_site --site=docs refresh-excerpts
+
+# Check Dart formatting, analysis, and tests (and docs code excerpts):
+dart run dash_site check-all
 
 # Convert PNG and JPEG images,
 # specified relative to the repository root, to WebP.
