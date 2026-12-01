@@ -2,11 +2,11 @@
 title: Champslig
 description: >-
   Learn how Champslig built its fan app and Champslig Club across Android,
-  iOS, Web, Windows, and macOS with Flutter, cutting UI engineering effort by
+  iOS, web, Windows, and macOS with Flutter, cutting UI engineering effort by
   60% and building the first version in three months.
 headline: Champslig
 summary: >-
-  Champslig connects football fans, clubs, and stadiums across six platforms
+  Champslig connects football fans, clubs, and stadiums across five platforms
   with Flutter
 appName: Champslig
 companyName: Champslig
@@ -159,7 +159,7 @@ Google Analytics, [Google AdMob][admob], Google Play Billing,
 Google Play In-App Review, Google Play Services Location,
 and the YouTube Data API.
 
-Now serving 25K monthly active users, Champslig is continuing
+Now serving 25,000 monthly active users, Champslig is continuing
 to expand its Flutter ecosystem:
 rolling out Champslig Club globally with a model that directs 100%
 of Club Premium subscription revenue to participating football clubs,
@@ -180,7 +180,7 @@ multiplatform sports technology ecosystem:
 - **From scratch to three-platform app in three months:**
   Built the first version of Champslig across Android, iOS, and the web
   in approximately three months with one CTO and three engineers,
-  growing to 25K monthly active users.
+  growing to 25,000 monthly active users.
 - **Two to three times faster web performance:**
   Accelerated load and runtime performance on [champslig.com][champslig]
   with Flutter web's WebAssembly support and Cloudflare edge caching.
