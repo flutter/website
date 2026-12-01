@@ -57,9 +57,11 @@ Use the interview or presentation transcript to write a case study for
 - Set `logo` and `card` to paths relative to the story, starting with
   `images/third_party/case_studies/<customer_name>/`.
 - Add the company to `sites/www/content/showcase/data/companies.yaml`
-  if it doesn't already have an entry,
-  using a root-relative `logo` path
-  (for example, `/images/third_party/logos/<company>.png`).
+  if it doesn't already have an entry.
+  If the company has a logo under `sites/www/content/images/third_party/logos/`,
+  use its root-relative path starting with `/images/third_party/logos/`.
+  Otherwise, prefix the story's `logo` value with `/showcase/`
+  to reference the file saved in step 3.
 
 ## Best practices
 
