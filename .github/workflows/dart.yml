@@ -47,10 +47,10 @@ jobs:
         include:
           - name: "Beta channel"
             branch: beta
-            experimental: false
+            experimental: true
           - name: "Stable channel"
             branch: stable
-            experimental: true
+            experimental: false
     continue-on-error: ${{ matrix.experimental }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -62,11 +62,9 @@ jobs:
       - name: Fetch Dart dependencies
         run: dart pub get
         continue-on-error: ${{ matrix.experimental }}
-# Disabled for now due to non-language versioned formatting changes.
-# TODO(parlough): Revisit this once standardized on 3.13 beta or newer.
-#      - name: Check Dart code formatting
-#        run: dart run dash_site format-dart --check
-#        continue-on-error: ${{ matrix.experimental }}
+      - name: Check Dart code formatting
+        run: dart run dash_site format-dart --check
+        continue-on-error: ${{ matrix.experimental }}
       - name: Analyze Dart code
         run: dart run dash_site analyze-dart
         continue-on-error: ${{ matrix.experimental }}

@@ -71,17 +71,3 @@ Get started by installing Flutter and setting up your development environment:
 [Start with Step 1: Quick Install →](/learn/pathway/quick-install)
 
 <img src="/assets/images/docs/learn/beginner.jpg" alt="Dash with question marks around her; looking curious." class="image-wrapper learn-image-wrapper">
-
-
-
-<Card title="Feedback" additional-classes="display-card">
-
-We're always looking for ways to improve the Getting Started experience.
-Moving forward, we plan to add more resources to this section of the website.
-We'd love to know what you think and what you'd like to see.
-
-Please take a moment to share your feedback with us.
-
-<a href="https://google.qualtrics.com/jfe/form/SV_6A9KxXR7XmMrNsy?page='index'" class="outlined-button">Leave feedback</a>
-
-</Card>
