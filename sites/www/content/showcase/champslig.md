@@ -9,7 +9,7 @@ summary: >-
   Champslig connects football fans, clubs, and stadiums across six platforms
   with Flutter
 appName: Champslig
-companyName: EFHA Technology
+companyName: Champslig
 logo: images/third_party/case_studies/champslig/champslig_logo.webp
 card: images/third_party/case_studies/champslig/champslig_card.webp
 locations:
