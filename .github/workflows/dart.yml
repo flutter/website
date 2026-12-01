@@ -49,7 +49,7 @@ jobs:
             branch: beta
             experimental: true
           - name: "Stable channel"
-            branch: 3.50.1
+            branch: stable
             experimental: false
     continue-on-error: ${{ matrix.experimental }}
     steps:
