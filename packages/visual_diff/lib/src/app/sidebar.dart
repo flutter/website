@@ -22,6 +22,8 @@ class SidebarComponent extends StatefulComponent {
   final ValueChanged<String> onSearchChanged;
   final String statusFilter;
   final ValueChanged<String> onStatusFilterChanged;
+  final bool sortByChange;
+  final VoidCallback onToggleSortByChange;
   final Map<String, DiffRoute> allRoutes;
 
   const SidebarComponent({
@@ -33,6 +35,8 @@ class SidebarComponent extends StatefulComponent {
     required this.onSearchChanged,
     required this.statusFilter,
     required this.onStatusFilterChanged,
+    required this.sortByChange,
+    required this.onToggleSortByChange,
     required this.allRoutes,
     super.key,
   });
@@ -62,7 +66,10 @@ class _SidebarComponentState extends State<SidebarComponent> {
   }
 
   void _autoExpandChangedNodes() {
-    final root = RouteTreeNode.buildTree(component.filteredRoutes);
+    final root = RouteTreeNode.buildTree(
+      component.filteredRoutes,
+      sortByChange: component.sortByChange,
+    );
     void collectExpanded(RouteTreeNode node) {
       if (node.isExpanded ||
           node.changedCount > 0 ||
@@ -125,7 +132,10 @@ class _SidebarComponentState extends State<SidebarComponent> {
         .where((r) => r.status == DiffStatus.unchanged)
         .length;
 
-    final treeRoot = RouteTreeNode.buildTree(component.filteredRoutes);
+    final treeRoot = RouteTreeNode.buildTree(
+      component.filteredRoutes,
+      sortByChange: component.sortByChange,
+    );
 
     // Synchronize tree node expansion with state set
     void applyExpansionState(RouteTreeNode node) {
@@ -167,18 +177,34 @@ class _SidebarComponentState extends State<SidebarComponent> {
               classes: 'vd-icon-btn',
               attributes: const {
                 'style':
-                    'position: absolute; right: 60px; '
+                    'position: absolute; right: 86px; '
                     'width: 20px; height: 20px; border: none; font-size: 11px;',
               },
               events: {'click': (_) => component.onSearchChanged('')},
               const [.text('✕')],
             ),
-          // Tree actions: Expand / Collapse all
+          // Tree actions: Sort toggle & Expand / Collapse all
           div(
             attributes: const {
               'style': 'display: flex; gap: 2px; margin-left: 6px;',
             },
             [
+              button(
+                classes: [
+                  'vd-icon-btn',
+                  if (component.sortByChange) 'active',
+                ].join(' '),
+                attributes: {
+                  'title': component.sortByChange
+                      ? 'Sorting by diff % (highest first) — '
+                            'click to sort alphabetically'
+                      : 'Sorting alphabetically by route — '
+                            'click to sort by diff %',
+                  'style': 'font-size: 13px; width: 24px; height: 24px;',
+                },
+                events: {'click': (_) => component.onToggleSortByChange()},
+                const [.text('⇅')],
+              ),
               button(
                 classes: 'vd-icon-btn',
                 attributes: const {

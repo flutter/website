@@ -35,6 +35,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
   String statusFilter = 'all';
   String activeViewport = 'desktop';
   ReviewMode currentMode = ReviewMode.swipe;
+  bool sortByChange = true;
   bool isDarkMode = true;
   bool showShortcuts = false;
   bool isLoading = true;
@@ -227,22 +228,39 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
       return true;
     }).toList();
 
-    // Sort routes: changed first (highest max diff % first),
-    // then added, removed, then unchanged.
     routes.sort((routeA, routeB) {
-      if (routeA.status != routeB.status) {
-        final order = {
-          DiffStatus.changed: 0,
-          DiffStatus.added: 1,
-          DiffStatus.removed: 2,
-          DiffStatus.unchanged: 3,
-        };
-        return (order[routeA.status] ?? 4).compareTo(order[routeB.status] ?? 4);
+      if (sortByChange) {
+        if (routeA.status != routeB.status) {
+          const order = {
+            DiffStatus.changed: 0,
+            DiffStatus.added: 1,
+            DiffStatus.removed: 2,
+            DiffStatus.unchanged: 3,
+          };
+          return (order[routeA.status] ?? 4).compareTo(
+            order[routeB.status] ?? 4,
+          );
+        }
+        final diffCmp = routeB.maxDiffPercentage.compareTo(
+          routeA.maxDiffPercentage,
+        );
+        if (diffCmp != 0) return diffCmp;
       }
-      return routeB.maxDiffPercentage.compareTo(routeA.maxDiffPercentage);
+      return _compareRouteSegments(routeA.route, routeB.route);
     });
 
     return routes;
+  }
+
+  static int _compareRouteSegments(String a, String b) {
+    final segsA = a.split('/').where((seg) => seg.isNotEmpty).toList();
+    final segsB = b.split('/').where((seg) => seg.isNotEmpty).toList();
+    final minLen = segsA.length < segsB.length ? segsA.length : segsB.length;
+    for (var i = 0; i < minLen; i++) {
+      final cmp = segsA[i].compareTo(segsB[i]);
+      if (cmp != 0) return cmp;
+    }
+    return segsA.length.compareTo(segsB.length);
   }
 
   @override
@@ -308,6 +326,9 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
             onSearchChanged: (q) => setState(() => searchQuery = q),
             statusFilter: statusFilter,
             onStatusFilterChanged: (f) => setState(() => statusFilter = f),
+            sortByChange: sortByChange,
+            onToggleSortByChange: () =>
+                setState(() => sortByChange = !sortByChange),
           ),
           CanvasComponent(
             route: selectedRoute,

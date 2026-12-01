@@ -52,6 +52,18 @@ final class RouteTreeNode {
     return count;
   }
 
+  /// Maximum diff percentage of this node or any descendant route.
+  double get maxDiffPercentage {
+    var max = route?.maxDiffPercentage ?? 0.0;
+    for (final child in children.values) {
+      final childMax = child.maxDiffPercentage;
+      if (childMax > max) {
+        max = childMax;
+      }
+    }
+    return max;
+  }
+
   /// Total number of distinct routes represented in this subtree.
   int get totalRouteCount {
     var count = route != null ? 1 : 0;
@@ -78,7 +90,14 @@ final class RouteTreeNode {
   }
 
   /// Builds a tree of [RouteTreeNode]s from a list of [DiffRoute]s.
-  static RouteTreeNode buildTree(List<DiffRoute> routes) {
+  ///
+  /// When [sortByChange] is true, sibling nodes are ordered by status
+  /// (changed, added, removed, unchanged) and descending [maxDiffPercentage].
+  /// When false, sibling nodes are sorted alphabetically by [segment].
+  static RouteTreeNode buildTree(
+    List<DiffRoute> routes, {
+    bool sortByChange = true,
+  }) {
     final root = RouteTreeNode(
       segment: '',
       path: '/',
@@ -127,6 +146,43 @@ final class RouteTreeNode {
     }
 
     autoExpandChanges(root);
+
+    void sortChildren(RouteTreeNode node) {
+      if (node.children.isEmpty) return;
+
+      for (final child in node.children.values) {
+        sortChildren(child);
+      }
+
+      const statusOrder = {
+        DiffStatus.changed: 0,
+        DiffStatus.added: 1,
+        DiffStatus.removed: 2,
+        DiffStatus.unchanged: 3,
+      };
+
+      final entries = node.children.entries.toList()
+        ..sort((a, b) {
+          if (sortByChange) {
+            final statusCmp = (statusOrder[a.value.status] ?? 4).compareTo(
+              statusOrder[b.value.status] ?? 4,
+            );
+            if (statusCmp != 0) return statusCmp;
+
+            final diffCmp = b.value.maxDiffPercentage.compareTo(
+              a.value.maxDiffPercentage,
+            );
+            if (diffCmp != 0) return diffCmp;
+          }
+          return a.key.compareTo(b.key);
+        });
+
+      node.children
+        ..clear()
+        ..addEntries(entries);
+    }
+
+    sortChildren(root);
 
     return root;
   }

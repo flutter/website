@@ -148,5 +148,53 @@ void main() {
       expect(design.status, equals(DiffStatus.unchanged));
       expect(design.changedCount, equals(0));
     });
+
+    test('RouteTreeNode sorts by diff % when sortByChange is true '
+        'and alphabetically when false', () {
+      DiffRoute makeChanged(String route, double pct) => DiffRoute(
+        route: route,
+        viewports: {
+          'desktop': DiffEntry(
+            id: '$route@desktop',
+            route: route,
+            viewport: 'desktop',
+            filename: 'snap.png',
+            status: DiffStatus.changed,
+            diffPercentage: pct,
+            diffPixels: (pct * 100).round(),
+            totalPixels: 10000,
+            width: 1280,
+            height: 800,
+          ),
+        },
+      );
+
+      final routes = [
+        makeChanged('/alpha/low', 1.2),
+        makeChanged('/zeta/high', 15.8),
+        makeChanged('/beta/mid', 5.4),
+        makeChanged('/beta/top', 9.1),
+      ];
+
+      final byChange = RouteTreeNode.buildTree(routes, sortByChange: true);
+      expect(
+        byChange.children.keys.toList(),
+        equals(['zeta', 'beta', 'alpha']),
+      );
+      expect(
+        byChange.children['beta']!.children.keys.toList(),
+        equals(['top', 'mid']),
+      );
+
+      final alphabetical = RouteTreeNode.buildTree(routes, sortByChange: false);
+      expect(
+        alphabetical.children.keys.toList(),
+        equals(['alpha', 'beta', 'zeta']),
+      );
+      expect(
+        alphabetical.children['beta']!.children.keys.toList(),
+        equals(['mid', 'top']),
+      );
+    });
   });
 }

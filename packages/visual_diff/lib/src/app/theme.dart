@@ -215,6 +215,12 @@ body {
   border-color: var(--vd-text-muted);
 }
 
+.vd-icon-btn.active {
+  background: var(--vd-accent-subtle);
+  color: var(--vd-accent);
+  border-color: var(--vd-accent);
+}
+
 /* Main Body Layout */
 .vd-body {
   display: flex;
