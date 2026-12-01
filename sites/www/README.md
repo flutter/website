@@ -35,27 +35,17 @@ built using [Google Cloud Build][] and deployed to [Firebase][].
   flutter --version
   ```
 
-- [Jaspr CLI][]
-
-  Ensure the latest version of the Jaspr CLI is installed by
-  running `dart pub global activate jaspr_cli`.
-
-  To directly use the `jaspr` CLI command,
-  the pub system cache's `bin` directory must be on your PATH.
-  If running `jaspr --help` doesn't work, follow the
-  instructions on [Running a script from your PATH][pub-global-run].
+- Fetch Dart workspace dependencies by running `dart pub get`.
 
 [Install Flutter]: https://docs.flutter.dev/install
 [Upgrade Flutter]: https://docs.flutter.dev/install/upgrade
-[Jaspr CLI]: https://pub.dev/packages/jaspr_cli
-[pub-global-run]: https://dart.dev/tools/pub/cmd/pub-global#running-a-script-from-your-path
 
 ### Develop
 
 Run the development server with hot-reloading:
 
 ```bash
-jaspr serve
+dart run jaspr_cli:jaspr serve
 ```
 
 The site will be available at `http://localhost:8080`.
@@ -65,7 +55,7 @@ The site will be available at `http://localhost:8080`.
 Generate the static site:
 
 ```bash
-jaspr build
+dart run jaspr_cli:jaspr build
 ```
 
 The output will be in the `build/jaspr/` directory.
