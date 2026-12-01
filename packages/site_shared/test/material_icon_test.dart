@@ -142,6 +142,8 @@ void main() {
       const component = IconMarkdownComponent();
       expect(component.pattern.matchAsPrefix('icon'), isNotNull);
       expect(component.pattern.matchAsPrefix('Icon'), isNotNull);
+      expect(component.pattern.allMatches('IconButton'), isEmpty);
+      expect(component.pattern.allMatches('Favicon'), isEmpty);
     });
 
     test('IconMarkdownComponent parses attributes', () {

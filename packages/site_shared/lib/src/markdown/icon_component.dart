@@ -16,7 +16,7 @@ final class IconMarkdownComponent extends CustomComponentBase {
   const IconMarkdownComponent();
 
   @override
-  Pattern get pattern => RegExp('Icon', caseSensitive: false);
+  Pattern get pattern => RegExp(r'^Icon$', caseSensitive: false);
 
   @override
   Component apply(
