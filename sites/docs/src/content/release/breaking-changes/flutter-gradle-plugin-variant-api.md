@@ -43,7 +43,8 @@ Refer to [Fix split-per-ABI version code errors][vc-split] for the fix.
 
 ### Check whether your app needs updates
 
-Jump to any matching section below, or skip the rest of this page.
+Jump to any section below that matches your project.
+If none match, your app needs no migration changes for Flutter 3.50.
 
 #### Split-per-ABI version codes
 
@@ -56,7 +57,8 @@ Jump to any matching section below, or skip the rest of this page.
 
 #### Uncommon build patterns
 
-Skip these unless your Gradle scripts or error logs match:
+Most apps don't use these patterns; skip the sections below unless your Gradle
+scripts or error logs match:
 
 - Setting `outputFileName`, copying APKs, or errors naming `SingleArtifact.APK`:
   [Rename, copy, or transform APK outputs][apk-outputs].
@@ -202,7 +204,11 @@ When an unmigrated build succeeds for build number 42, legacy
 In `onVariants`, `output.versionCode` returns each ABI's own offset of 1042,
 2042, or 4042:
 
-| ABI (`abiOffset`) | `flutter.versionCode`: `abiOffset * 1000 + 42 * 10000` | Unmigrated `variant.versionCode`: `abiOffset * 1000 + 1042 * 10000` | `onVariants` scaling `output.versionCode`: `(abiOffset * 1000 + 42) * 10000` |
+For build number 42, the table below compares the expected version codes
+against the inflated values produced when a script reads `variant.versionCode`
+or `output.versionCode` instead of `flutter.versionCode`:
+
+| ABI (offset) | Expected (`flutter.versionCode`) | Unmigrated (`variant.versionCode`) | Double-offset (`output.versionCode`) |
 | :--- | :--- | :--- | :--- |
 | `armeabi-v7a` (1) | 421000 | 10421000 | 10420000 |
 | `arm64-v8a` (2) | 422000 | 10422000 | 20420000 |
@@ -495,7 +501,7 @@ Verify two prerequisites before enabling `android.newDsl=true`:
   Because `kotlin-android` rejects `android.newDsl=true`, keep both properties
   `false` if any plugin still applies it.
 
-Once both hold, enable the new DSL in `android/gradle.properties` (Flutter's
+Once both are true, enable the new DSL in `android/gradle.properties` (Flutter's
 migrator preserves an existing `android.newDsl` setting):
 
 ```properties title="<flutter-project>/android/gradle.properties"
