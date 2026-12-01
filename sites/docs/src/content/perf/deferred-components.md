@@ -41,12 +41,18 @@ Android app for deferred loading.
 
 ### Step 1: Dependencies and initial project setup
 
-**Flutter SDK compatibility:** Play Feature Delivery 2.1.0 must be compatible
-with the Play APIs used by the Flutter Android embedding. Flutter SDK releases
-whose embedding was built against Play Core 1.x are incompatible and can fail
-with a `NoSuchMethodError` at runtime. Update to a Flutter release that
-includes the corresponding embedding migration before applying these
-instructions. Track the migration in [Flutter issue #195160][].
+{% comment %}
+  TODO(camsim99): Replace X.Y with the first stable release that includes
+  https://github.com/flutter/flutter/pull/195272 and link the
+  breaking change page for the Play Feature Delivery migration.
+{% endcomment %}
+
+**Flutter SDK compatibility:** Flutter X.Y and later require
+Play Feature Delivery for deferred components.
+If you use an earlier version of Flutter,
+use `com.google.android.play:core:1.8.0` instead.
+Using the wrong library for your Flutter version
+fails at runtime with a `NoSuchMethodError`.
 
 <ol>
 <li>
@@ -689,7 +695,6 @@ Play store's delivery feature.
 [dynamic feature modules]: {{site.android-dev}}/guide/playcore/feature-delivery
 [Flutter Gallery's `lib/deferred_widget.dart`]: {{site.repo.gallery-archive}}/blob/main/lib/deferred_widget.dart
 [Flutter wiki]: {{site.repo.flutter}}/tree/main/docs
-[Flutter issue #195160]: https://github.com/flutter/flutter/issues/195160
 [github.com/google/bundletool/releases]: https://github.com/google/bundletool/releases
 [lazily loading a library]: {{site.dart-site}}/language/libraries#lazily-loading-a-library
 [release or profile mode]: /testing/build-modes
