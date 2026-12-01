@@ -59,13 +59,58 @@ and configure tools for Flutter development.
 
 [Antigravity](
 https://antigravity.google/docs/build-with-google/#dart-and-flutter)
-is an agentic development platform by Google that includes the Antigravity
-IDE, IDE extensions (for VS Code and other editors), and the Antigravity CLI.
+is an agentic development platform by Google that includes the
+Antigravity App, the Antigravity CLI, and Antigravity extensions for
+VS Code and other editors.
 
-**Antigravity IDE and extensions**
+In the Antigravity App and the Antigravity CLI, install the official
+Dart and Flutter plugin from the Antigravity
+[Plugin Marketplace](https://antigravity.google/docs/marketplace).
+The plugin bundles Flutter and Dart skills, rules, custom agents, and the
+Dart and Flutter MCP server, so you don't need to configure each tool
+separately.
 
-Equip the Antigravity IDE or Antigravity extension (such as in VS Code)
-with official Dart and Flutter tools:
+**Antigravity App**
+
+Add the Dart and Flutter plugin from the Marketplace:
+
+1. In the left sidebar, click **Customizations**.
+1. Click the **Marketplace** tab.
+1. Find and click the **Dart and Flutter** plugin card.
+1. Click **Add**.
+
+To verify the installation, start a new conversation and ask the agent:
+
+```text
+Summarize the Dart and Flutter tools and skills available in this project.
+```
+
+**Antigravity CLI**
+
+The Antigravity CLI runs as the `agy` command in your terminal.
+
+1. After you sign in to `agy`, install the Dart and Flutter plugin:
+
+   ```bash
+   agy plugin install flutter
+   ```
+
+1. Verify that the plugin is installed and enabled:
+
+   ```bash
+   agy plugin list
+   ```
+
+1. Start an interactive session in your project root:
+
+   ```bash
+   agy
+   ```
+
+**Antigravity extensions**
+
+Equip an Antigravity extension (such as in VS Code) with official
+Dart and Flutter tools:
 
 1. Open **Settings** in Antigravity by clicking the gear icon or pressing
    <kbd class="special-key">Cmd/Ctrl</kbd> + <kbd>,</kbd>.
@@ -79,41 +124,6 @@ To verify the installation, open the **Agent** panel
 ```text
 Summarize the Dart and Flutter tools and skills available in this project.
 ```
-
-**Antigravity CLI**
-
-The Antigravity CLI runs as the `agy` command in your terminal.
-
-1. Configure the Dart and Flutter MCP server in your project's
-   `.agents/mcp_config.json` file (or globally in
-   `~/.gemini/config/mcp_config.json`):
-
-   ```json
-   {
-     "mcpServers": {
-       "dart": {
-         "command": "dart",
-         "args": ["mcp-server"]
-       }
-     }
-   }
-   ```
-
-1. Install official Flutter and Dart skills into your workspace:
-
-   ```bash
-   # Install Flutter skills
-   npx skills add flutter/agent-plugins --skill '*' --agent universal --yes
-
-   # Install Dart skills
-   npx skills add dart-lang/skills --skill '*' --agent universal --yes
-   ```
-
-1. Start an interactive session in your project root:
-
-   ```bash
-   agy
-   ```
 
 </Tab>
 
