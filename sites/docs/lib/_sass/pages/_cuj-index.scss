@@ -128,7 +128,20 @@ $transition-normal: 0.2s ease;
         &:last-child {
           margin-block-end: 0;
         }
+
+        &.evaluated .material-symbols {
+          margin-inline-start: $spacing-xs;
+          font-size: 1rem;
+          vertical-align: text-bottom;
+          color: var(--site-tag-green-bgColor);
+        }
       }
+    }
+
+    .cuj-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: $spacing-xs;
     }
   }
 }
