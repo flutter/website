@@ -1,17 +1,17 @@
 ---
-title: EFHA Technology
+title: Champslig
 description: >-
-  Learn how EFHA Technology built Champslig and Champslig Club across Android,
+  Learn how Champslig built its fan app and Champslig Club across Android,
   iOS, Web, Windows, and macOS with Flutter, cutting UI engineering effort by
   60% and building the first version in three months.
-headline: EFHA Technology
+headline: Champslig
 summary: >-
-  EFHA Technology connects football fans, clubs, and stadiums across six
-  platforms with Flutter
+  Champslig connects football fans, clubs, and stadiums across six platforms
+  with Flutter
 appName: Champslig
 companyName: EFHA Technology
-logo: images/third_party/case_studies/efha-technology/efha_technology_logo.webp
-card: images/third_party/case_studies/efha-technology/efha_technology_card.webp
+logo: images/third_party/case_studies/champslig/champslig_logo.webp
+card: images/third_party/case_studies/champslig/champslig_card.webp
 locations:
   - Europe
   - Asia
@@ -47,9 +47,9 @@ checking live scores on the train,
 debating starting lineups with friends online,
 or standing shoulder to shoulder inside a roaring stadium
 where tens of thousands of phones bring mobile networks to a crawl.
-[EFHA Technology][efha] created [Champslig][champslig] to bring fans,
-football clubs, and stadiums together into a single sports technology
-ecosystem.
+[Champslig][champslig], created by [EFHA Technology][efha],
+brings fans, football clubs, and stadiums together into a single
+sports technology ecosystem.
 Available on [iOS][champslig-ios], [Android][champslig-android],
 and the [web][champslig], Champslig tracks roughly 1,300 football matches
 every day across 134 global competitions,
@@ -60,19 +60,19 @@ targeting the web, Windows, and macOS to give clubs direct fan-engagement
 tools, club-specific subscriptions, and stadium-wide choreography controls.
 
 For a small, close-knit team of one CTO and three software engineers,
-turning that vision into reality meant solving a daunting multi-platform
+turning that vision into reality meant solving a daunting multiplatform
 puzzle.
 They needed to launch quickly across mobile and web,
 extend to desktop, and integrate with device hardware,
 all without splintering their lean team across separate codebases.
 
 <Image
-  src="images/third_party/case_studies/efha-technology/efha_technology_body_1.webp"
+  src="images/third_party/case_studies/champslig/champslig_body_1.webp"
   format="fullwidth"
   alt="Champslig desktop web app with live goal ticker and mobile live scores"
 />
 
-**Why EFHA Technology chose Flutter**
+**Why Champslig chose Flutter**
 
 Before starting Champslig, CTO Hüseyin Aykut Uludağ drew on years of
 hands-on experience with native Android in Java, React Native,
@@ -93,14 +93,14 @@ and Flutter's widget-based architecture intuitive, predictable,
 and enjoyable to build with every day.
 
 <Image
-  src="images/third_party/case_studies/efha-technology/efha_technology_body_2.webp"
+  src="images/third_party/case_studies/champslig/champslig_body_2.webp"
   format="fullwidth"
   alt="Champslig Club desktop and web platform overview and feature suite"
 />
 
-**Building a multi-platform sports ecosystem with Flutter**
+**Building a multiplatform sports ecosystem with Flutter**
 
-EFHA Technology built the first version of Champslig from scratch
+The Champslig team built the first version of the app from scratch
 in approximately three months
 (followed by 25 to 30 days for Google Play and Apple App Store review).
 While one backend engineer built the C# REST API, PostgreSQL database,
@@ -122,7 +122,7 @@ the rest of the team used Flutter to unify fan, club, and game experiences:
 - **Offline stadium choreography with Champslig Synchronizer:**
   Inside a packed football stadium, cellular data and Wi-Fi regularly stall
   right when crowd energy peaks.
-  EFHA Technology is developing Champslig Synchronizer,
+  The team is developing Champslig Synchronizer,
   an experimental matchday feature that connects the
   [Champslig Club][champslig-club] control console directly
   with fans' phones in the stands.
@@ -144,33 +144,33 @@ the rest of the team used Flutter to unify fan, club, and game experiences:
   match scores, and rewards without leaving the app.
 
 <Image
-  src="images/third_party/case_studies/efha-technology/efha_technology_body_3.webp"
+  src="images/third_party/case_studies/champslig/champslig_body_3.webp"
   format="fullwidth"
   alt="Champslig Synchronizer mobile screens for offline stadium choreography"
 />
 
-Across every platform, EFHA Technology relies on [Firebase][firebase]
+Across every platform, Champslig relies on [Firebase][firebase]
 and Google tools to keep releases measurable and reliable from day one.
 Firebase Crashlytics and Firebase Analytics give the team live visibility
-into stability, memory health, and user engagement,
-while Firebase Cloud Messaging and Firebase Authentication handle
+into stability, memory health, and user engagement.
+Firebase Cloud Messaging and Firebase Authentication handle
 cross-platform push alerts and sign-in alongside Google Sign-In,
 Google Analytics, [Google AdMob][admob], Google Play Billing,
 Google Play In-App Review, Google Play Services Location,
 and the YouTube Data API.
 
-Now serving 25K monthly active users, EFHA Technology is continuing
+Now serving 25K monthly active users, Champslig is continuing
 to expand its Flutter ecosystem:
 rolling out Champslig Club globally with a model that directs 100%
 of Club Premium subscription revenue to participating football clubs,
 and researching AI-powered live match commentary in more than 30 languages
 using stadium-mounted cameras.
 
-**Key results and business impact**
+**Results and business impact**
 
 By standardizing on Flutter across mobile, web, and desktop,
-EFHA Technology turned a four-person engineering team into a
-multi-platform sports technology studio:
+the four-person engineering team behind Champslig built a
+multiplatform sports technology ecosystem:
 
 - **60% reduction in UI engineering effort:**
   Just two Flutter engineers develop and maintain both Champslig
@@ -187,7 +187,7 @@ multi-platform sports technology studio:
 - **Three embedded Unity games in one month:**
   Integrated three interactive hypercasual football games inside the Flutter
   app with continuous two-way syncing of profiles, XP, scores, and rewards
-  via [`flutter_embed_unity`][flutter-embed-unity].
+  through [`flutter_embed_unity`][flutter-embed-unity].
 - **Hardware-driven stadium experiences:**
   Bridged raw microphone acoustics, BLE broadcasts, GPS geofencing,
   and barometer sensors in Flutter.
