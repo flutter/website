@@ -61,6 +61,57 @@ class _HeaderState extends State<Header> {
   bool _isMobile = false;
   String? _expandedMenuKey;
   StreamSubscription<void>? _resizeSubscription;
+  late final String _effectiveDocsBaseUrl = _resolveDocsPreviewUrl();
+
+  static const String _previewStorageKey = 'docs_preview_url';
+
+  static String _resolveDocsPreviewUrl() {
+    if (!kIsWeb) return _docsBaseUrl;
+
+    final host = Uri.base.host;
+    final isPreviewHost =
+        !productionBuild ||
+        host.endsWith('.web.app') ||
+        host.endsWith('.firebaseapp.com');
+    if (!isPreviewHost) return _docsBaseUrl;
+
+    final queryValue = Uri.base.queryParameters['docs_preview'];
+    if (queryValue != null) {
+      final trimmed = queryValue.trim();
+      if (trimmed.isEmpty) {
+        web.window.sessionStorage.removeItem(_previewStorageKey);
+        return _docsBaseUrl;
+      }
+      if (_isAllowedPreviewOrigin(trimmed) case final normalized?) {
+        web.window.sessionStorage.setItem(_previewStorageKey, normalized);
+        return normalized;
+      }
+    }
+
+    final stored = web.window.sessionStorage.getItem(_previewStorageKey);
+    if (stored != null) {
+      if (_isAllowedPreviewOrigin(stored) case final normalized?) {
+        return normalized;
+      }
+    }
+    return _docsBaseUrl;
+  }
+
+  static String? _isAllowedPreviewOrigin(String raw) {
+    final uri = Uri.tryParse(raw);
+    if (uri == null || !uri.hasAuthority) return null;
+    final validScheme =
+        uri.scheme == 'https' ||
+        (uri.scheme == 'http' &&
+            (uri.host == 'localhost' || uri.host == '127.0.0.1'));
+    final validHost =
+        uri.host.endsWith('.web.app') ||
+        uri.host.endsWith('.firebaseapp.com') ||
+        uri.host == 'localhost' ||
+        uri.host == '127.0.0.1';
+    if (!validScheme || !validHost) return null;
+    return uri.origin;
+  }
 
   void _toggleMobileNav() {
     setState(() {
@@ -214,19 +265,21 @@ class _HeaderState extends State<Header> {
                 ]),
               ],
             ),
-            const SiteSearchDialogView(
+            SiteSearchDialogView(
               triggerLabel: 'Search',
               triggerAriaLabel: 'Search Flutter and Flutter docs',
               placeholder: 'Search Flutter & Docs…',
-              allSitesSearchUrl: '$_docsBaseUrl/search-all',
+              allSitesSearchUrl: '$_effectiveDocsBaseUrl/search-all',
               allSitesSearchLabel: 'Search across all Flutter and Dart sites',
-              visibleFilterKeys: ['site'],
+              visibleFilterKeys: const ['site'],
               mergedIndexes: [
                 SearchIndexSource(
-                  bundlePath: _docsPagefindUrl,
-                  baseUrl: _docsBaseUrl,
+                  bundlePath: _effectiveDocsBaseUrl == _docsBaseUrl
+                      ? _docsPagefindUrl
+                      : '$_effectiveDocsBaseUrl/pagefind/',
+                  baseUrl: _effectiveDocsBaseUrl,
                   label: 'Docs',
-                  mergeFilter: {'site': 'Docs'},
+                  mergeFilter: const {'site': 'Docs'},
                 ),
               ],
             ),
