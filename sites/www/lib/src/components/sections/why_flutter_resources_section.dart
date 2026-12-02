@@ -4,9 +4,9 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/material_icon.dart';
 
 import '../../utils/asset_utils.dart';
-import '../common/icon.dart';
 
 /// Describes a single third-party research report.
 typedef _Resource = ({
@@ -85,11 +85,11 @@ class _ResourceRow extends StatelessComponent {
           p(classes: 'why-flutter-body', [.text(resource.summary)]),
         ]),
         const div(classes: 'why-flutter-resource-tile', [
-          Icon(symbol: 'arrow_outward'),
+          MaterialIcon('arrow_outward'),
         ]),
         const div(classes: 'why-flutter-resource-button', [
           span([.text('Read more')]),
-          Icon(symbol: 'north_east'),
+          MaterialIcon('north_east'),
         ]),
       ],
     );

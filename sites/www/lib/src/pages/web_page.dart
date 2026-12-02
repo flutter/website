@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../components/common/feature_grid.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/sections/case_studies.dart';
 import '../components/sections/feature_columns_section.dart';
 import '../components/sections/hero_section.dart';
@@ -200,7 +200,7 @@ class WebPage extends StatelessComponent {
                     [
                       .text('Get started'),
                       RawText('&nbsp;'),
-                      Icon.linkArrow(),
+                      LinkArrowIcon(),
                     ],
                   ),
                 ]),

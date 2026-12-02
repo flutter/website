@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import '../components/common/carousel.dart';
 import '../components/common/feature_grid.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/common/tabs.dart';
 import '../components/common/video_carousel.dart';
 import '../components/pages/games_adaptive_media.dart';
@@ -216,7 +216,7 @@ class GamesPage extends StatelessComponent {
                     [
                       .text('Get the code '),
                       RawText('&nbsp;'),
-                      Icon.linkArrow(),
+                      LinkArrowIcon(),
                     ],
                   ),
                 ]),
@@ -322,7 +322,7 @@ class GamesPage extends StatelessComponent {
                 [
                   .text('Read story '),
                   RawText('&nbsp;'),
-                  Icon.linkArrow(),
+                  LinkArrowIcon(),
                 ],
               ),
             ]),

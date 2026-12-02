@@ -4,8 +4,8 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/material_icon.dart';
 
-import '../components/common/icon.dart';
 import '../components/pages/flutter_create_countdown.dart';
 import '../components/pages/flutter_create_signup.dart';
 import '../utils/asset_utils.dart';
@@ -206,7 +206,7 @@ class _HeroCard extends StatelessComponent {
             [
               span(classes: 'fc-live-dot', []),
               span([.text('Flutter Create livestream')]),
-              Icon(symbol: 'open_in_new', size: .xs),
+              MaterialIcon('open_in_new'),
             ],
           ),
           div(classes: 'fc-countdown-circled', [
@@ -279,7 +279,7 @@ class _About extends StatelessComponent {
             ul(classes: 'fc-chips', [
               for (final highlight in _highlights)
                 li(classes: 'fc-chip fc-chip-${highlight.tone}', [
-                  span(classes: 'fc-chip-icon', [Icon(symbol: highlight.icon)]),
+                  span(classes: 'fc-chip-icon', [MaterialIcon(highlight.icon)]),
                   span(classes: 'fc-chip-text', [.text(highlight.label)]),
                 ]),
             ]),

@@ -7,12 +7,12 @@ import 'dart:convert';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/material_icon.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../utils/gdp_signin.dart';
 import 'gdp_signin_elements.dart';
-import 'icon.dart';
 
 /// A sign-up component that uses Google Sign-In to create or update the
 /// user's Google Developer profile, enrolling them in the Flutter Developer
@@ -219,7 +219,7 @@ class _NewsletterSignupState extends State<NewsletterSignup> {
       div(classes: 'newsletter-swap-done newsletter-signup-success', [
         const div(classes: 'newsletter-success-header', [
           span(classes: 'newsletter-success-icon', [
-            Icon(symbol: 'celebration'),
+            MaterialIcon('celebration'),
           ]),
           h3([.text("You're in!")]),
         ]),

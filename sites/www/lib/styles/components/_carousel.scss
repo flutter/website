@@ -309,6 +309,7 @@
         display: inline-block;
         margin-left: var(--spacer-sm);
         transition: opacity 200ms ease;
+        --icon-size: 32px;
 
         &.disabled {
           opacity: 0.5;

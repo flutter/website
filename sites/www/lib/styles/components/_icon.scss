@@ -1,21 +1,8 @@
-.icon {
-  &.icon-xs {
-    --icon-size: 16px;
-  }
+.icon.link-arrow-icon {
+  position: relative;
+  --icon-size: 16px;
 
-  &.icon-sm {
+  &.link-arrow-icon-large {
     --icon-size: 20px;
-  }
-
-  &.icon-md {
-    --icon-size: 24px;
-  }
-
-  &.icon-lg {
-    --icon-size: 32px;
-  }
-
-  &.link-arrow-icon {
-    position: relative;
   }
 }
