@@ -1,139 +1,143 @@
 ---
 title: Flutter Gradle Plugin uses the Android Gradle Plugin Variant API
 description: >-
-  The Flutter Gradle Plugin configures Android builds with public
-  Android Gradle Plugin APIs.
-  Learn whether your Flutter 3.50 Android build needs updates.
+  The Flutter Gradle Plugin configures Android builds using AGP's public
+  Variant API instead of legacy variant callbacks.
+  Learn what changed in Flutter 3.50 and whether your Android build needs updates.
 ---
 
 {% render "docs/breaking-changes.md" %}
 
 ## Summary
 
-In Flutter 3.50, the Flutter Gradle Plugin configures Android builds with the
-Android Gradle Plugin (AGP) [Variant API][] instead of
+Starting in Flutter 3.50, the Flutter Gradle Plugin configures Android builds
+through the Android Gradle Plugin (AGP) [Variant API][] instead of
 `android.applicationVariants`.
-Apps can now build with the [new AGP DSL][] when `android.newDsl=true`, and
-most projects need no changes.
+This unblocks building with the [new AGP DSL][] (`android.newDsl=true`),
+and most projects need no changes.
 
-First ensure your project uses [supported Flutter 3.50 versions][min-versions]:
-Gradle 9.3.1, AGP 9.1.1, and Kotlin Gradle plugin 2.4.10 if applied.
-Standard `flutter run`, APK, app bundle, AAR, and add-to-app builds keep the
-same outputs and file paths.
-Flutter 3.50 keeps `android.newDsl=false` by default, so most legacy
-`applicationVariants` scripts keep running.
-Exceptions are `--split-per-abi` version-code scripts and scripts configuring
-Flutter's Gradle tasks.
+Before upgrading, make sure your project uses
+[supported Flutter 3.50 versions][min-versions]
+(Gradle 9.3.1, AGP 9.1.1, and Kotlin Gradle plugin 2.4.10 if applied).
+Standard `flutter run`, APK, app bundle, AAR, and add-to-app builds
+produce the same outputs at the same file paths.
+Because Flutter 3.50 still defaults to `android.newDsl=false`,
+most existing `applicationVariants` scripts continue to run unchanged.
+The main exceptions are scripts that compute custom `--split-per-abi`
+version codes or look up Flutter's Gradle tasks directly.
 
 :::important Use Flutter 3.50.1 or later
-Upgrade directly to Flutter 3.50.1 or later, which fixes three Android
-regressions from 3.50.0:
+Upgrade straight to Flutter 3.50.1 or later.
+It fixes three Android regressions from 3.50.0:
 
 | 3.50.0 regression | Symptom | Issue |
 | :--- | :--- | :--- |
-| Plugin build-type failure | Setting `applicationIdSuffix`, `isShrinkResources`, `buildConfigField`, or `resValue` on `profile` or custom build types failed plugins with `Library projects cannot set applicationIdSuffix` or `Resource shrinker cannot be used for libraries`. | [Issue 196412][], [Issue 196696][] |
+| Plugin build-type failure | Setting `applicationIdSuffix`, `isShrinkResources`, `buildConfigField`, or `resValue` on `profile` or custom build types broke plugins with `Library projects cannot set applicationIdSuffix` or `Resource shrinker cannot be used for libraries`. | [Issue 196412][], [Issue 196696][] |
 | Skipped manifest ABI offsets | `flutter build apk --split-per-abi` skipped per-ABI `versionCode` offsets when `android:versionCode` was set only in `src/main/AndroidManifest.xml`. | [Issue 196559][] |
-| Omitted hidden assets | Android builds omitted dot-prefixed asset files (such as `.env`) and underscore-prefixed asset directories. | [Issue 196444][] |
+| Omitted hidden assets | Android builds dropped dot-prefixed asset files (such as `.env`) and underscore-prefixed asset directories. | [Issue 196444][] |
 
-Flutter 3.50.1 or later also fails `--split-per-abi` builds without a positive
-32-bit decimal `versionCode` in Gradle or the main manifest, or on offset
-overflow.
-Refer to [Fix split-per-ABI version code errors][vc-split] for the fix.
+Starting in 3.50.1, `--split-per-abi` builds also fail without a positive
+32-bit decimal `versionCode` in Gradle or the main manifest,
+or when adding the ABI offset overflows.
+Refer to [Fix split-per-ABI version code errors][vc-split] if you hit this.
 :::
 
 ### Check whether your app needs updates
 
-Jump to any section below that matches your project.
-If none match, your app needs no migration changes for Flutter 3.50.
+If any of the cases below match your project or build errors,
+jump straight to that section.
+If none apply, your app needs no migration changes for Flutter 3.50.
 
 #### Split-per-ABI version codes
 
-- Custom version codes in variant callbacks, or `resolveManifestVersionCode` /
-  `CircularEvaluationException` errors:
-  [Customize version codes in Gradle build scripts][vc-custom].
-- Missing `versionCode` error or circular dependency on
-  `resolveManifestVersionCode<Variant>` during `--split-per-abi` builds:
-  [Fix split-per-ABI version code errors][vc-split].
+- Your Gradle script computes custom version codes in variant callbacks,
+  or hits `resolveManifestVersionCode` or `CircularEvaluationException` errors:
+  refer to [Customize version codes in Gradle build scripts][vc-custom].
+- `--split-per-abi` fails with a missing `versionCode` error or a circular
+  dependency on `resolveManifestVersionCode<Variant>`:
+  refer to [Fix split-per-ABI version code errors][vc-split].
 
 #### Uncommon build patterns
 
-Most apps don't use these patterns; skip the sections below unless your Gradle
-scripts or error logs match:
+Most apps don't use these patterns; skip the sections below unless your
+Gradle scripts or error logs match:
 
-- Setting `outputFileName`, copying APKs, or errors naming `SingleArtifact.APK`:
-  [Rename, copy, or transform APK outputs][apk-outputs].
+- Setting `outputFileName`, copying built APKs, or hitting errors mentioning
+  `SingleArtifact.APK`:
+  refer to [Rename, copy, or transform APK outputs][apk-outputs].
 - `UnknownTaskException` or `ClassCastException` on
-  `copyFlutterAssets<Variant>`, or reading intermediate merge-assets
-  directories: [Configure Flutter Gradle tasks in build scripts][flutter-tasks].
-- `flutter.hostAppProjectName` warning, custom host build types, or
+  `copyFlutterAssets<Variant>`, or reading intermediate
+  `merge<Variant>Assets` directories:
+  refer to [Configure Flutter Gradle tasks in build scripts][flutter-tasks].
+- Warnings about `flutter.hostAppProjectName`, custom host build types, or
   `flutter build aar --flavor`:
-  [Update add-to-app projects and AAR builds][add-to-app].
+  refer to [Update add-to-app projects and AAR builds][add-to-app].
 - Testing `android.newDsl=true` early:
-  [Opt in to the new AGP DSL early][opt-in].
+  refer to [Opt in to the new AGP DSL early][opt-in].
 
 ### For plugin authors
 
-Plugin authors calling legacy variant APIs or Flutter tasks can skip the app
-sections and go straight to [Migrate Android plugins][plugins].
+If you maintain an Android plugin that uses legacy variant APIs or references
+Flutter's Gradle tasks, skip the app sections and jump straight to
+[Migrate Android plugins][plugins].
 
 ## Background
 
-AGP 9 enables the new DSL by default and deprecates legacy variant APIs, which
-aren't available under `android.newDsl=true`.
-The [AGP 10 roadmap][AGP migration timeline] plans to remove those legacy APIs
-and the `android.newDsl=false` opt-out.
-To support the new DSL and AGP 10, the Flutter Gradle Plugin now configures
-Android builds through `androidComponents.onVariants`.
+AGP 9 turns on the new DSL by default and deprecates the legacy variant APIs,
+which aren't available once `android.newDsl=true` is set.
+On the [AGP 10 roadmap][AGP migration timeline], those legacy APIs and the
+`android.newDsl=false` opt-out are scheduled for removal.
+Moving the Flutter Gradle Plugin to `androidComponents.onVariants` prepares
+Flutter for the new DSL and AGP 10.
 
 ## Migration guide
 
-The examples below use Kotlin DSL (`build.gradle.kts`), though the same AGP
-[Variant API][] works in Groovy `build.gradle` files.
-In Groovy, append `.INSTANCE` to Kotlin object references such as
-`SingleArtifact.APK.INSTANCE`.
+The examples below use Kotlin DSL (`build.gradle.kts`),
+though the same AGP [Variant API][] works in Groovy `build.gradle` files.
+In Groovy, append `.INSTANCE` to Kotlin object references
+(for example, `SingleArtifact.APK.INSTANCE`).
 
 ### Customize version codes in Gradle build scripts
 
-**Applies only if** your Gradle script computes custom `versionCode` values for
-`--split-per-abi` APKs; skip this section if Flutter's default split numbering
-fits your app.
-
 In Flutter 3.47 and earlier, Flutter applied per-ABI offsets by setting
 `output.versionCodeOverride` inside `applicationVariants`.
-That left `variant.versionCode` unchanged, so custom app callbacks still
-received the un-offset base number.
+That left `variant.versionCode` untouched, so custom app callbacks still saw
+the un-offset base number.
 In Flutter 3.50, Flutter writes each ABI's offset directly to
-`output.versionCode` inside `androidComponents.onVariants` before app callbacks
-run.
-Because Flutter runs first in `plugins {}`, reading `output.versionCode` or
-legacy `variant.versionCode` returns Flutter's already-offset value.
-Flutter computes each ABI's code as `abiOffset * 1000 + versionCode`.
-The ABI multipliers are 1 for `armeabi-v7a`, 2 for `arm64-v8a`, and 4 for
-`x86_64`.
+`output.versionCode` inside `androidComponents.onVariants`.
+Because Flutter's plugin runs first in `plugins {}`, your callbacks run after
+that, so reading `output.versionCode` or legacy `variant.versionCode` returns
+Flutter's already-offset value (`abiOffset * 1000 + versionCode`, where
+`abiOffset` is 1 for `armeabi-v7a`, 2 for `arm64-v8a`, and 4 for `x86_64`).
 
-Scripts that add to or multiply that offset ship inflated version codes.
-Google Play accepts higher numbers as valid upgrades, so a broken formula can
-ship unnoticed.
-Reverting to your intended numbering later lowers `versionCode`, which Google
-Play rejects.
+This is easy to miss because scripts that add to or multiply that value
+silently produce inflated version codes.
+Multiplying an already-offset value (for example, by `1000` or `10000`)
+can also overflow a 32-bit signed integer (`2,147,483,647`),
+failing the build or wrapping to an invalid code.
+Even when the result fits in 32 bits, Google Play treats higher numbers as
+valid upgrades, so a broken formula can ship without an error, and you can't
+roll back to your intended numbering later because Play rejects lower
+`versionCode` values.
 
-To check your app, build `--split-per-abi` release APKs with the same
-`--build-number` on Flutter 3.47 and 3.50, then compare them with
-`apkanalyzer`:
+A quick way to check your app is to build `--split-per-abi` release APKs with
+the same `--build-number` on Flutter 3.47 and 3.50,
+then compare them with `apkanalyzer`:
 
 ```bash
 apkanalyzer manifest version-code build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
-Update your script if Flutter 3.50 reports a higher code than 3.47, or if
-Gradle fails with `resolveManifestVersionCode` or
-`CircularEvaluationException`.
+If Flutter 3.50 reports a higher code than 3.47, or if Gradle fails with
+`resolveManifestVersionCode` or `CircularEvaluationException`,
+update your build script.
 
-Compute custom codes from a base you control: `flutter.versionCode`, a flavor's
-version code, or your own Gradle `Provider`.
-Don't read or map `output.versionCode` or legacy `variant.versionCode`.
+Instead of reading or mapping `output.versionCode` or legacy
+`variant.versionCode`, compute your custom codes from a base you control
+(such as `flutter.versionCode`, a flavor's version code, or your own Gradle
+`Provider`).
 
-Here is a typical legacy `applicationVariants` version-code block:
+For example, a typical legacy `applicationVariants` block looks like this:
 
 ```groovy title="<flutter-project>/android/app/build.gradle"
 def abiCodes = ['armeabi-v7a': 1, 'arm64-v8a': 2, 'x86_64': 4]
@@ -148,10 +152,10 @@ android.applicationVariants.all { variant ->
 }
 ```
 
-Replace it with an `androidComponents.onVariants` block that computes from
-`flutter.versionCode`.
-Place the import at the top of `build.gradle.kts` and add `androidComponents {}`
-next to `android {}`:
+Replace it with an `androidComponents.onVariants` block that calculates from
+`flutter.versionCode` directly.
+Put the import at the top of `build.gradle.kts` and add `androidComponents {}`
+alongside `android {}`:
 
 ```kotlin title="<flutter-project>/android/app/build.gradle.kts"
 import com.android.build.api.variant.FilterConfiguration
@@ -181,8 +185,8 @@ androidComponents {
 }
 ```
 
-Re-run `apkanalyzer manifest version-code` before publishing to confirm your
-expected sequence.
+Before publishing, re-run `apkanalyzer manifest version-code` to confirm the
+numbers match your expected sequence.
 
 <details>
 <summary><strong>Technical details: configuration errors and double-offset math</strong></summary>
@@ -192,41 +196,38 @@ Reading or mapping variant version codes can also fail at configuration time:
 - On manifest-only split-per-ABI builds, `output.versionCode.get()` and
   `output.versionCode.orNull` fail with a "Querying the mapped value" error on
   `resolveManifestVersionCode<Variant>`.
-- Mapping `output.versionCode` onto itself via
-  `output.versionCode.set(output.versionCode.map { it + 1 })` throws
+- Mapping `output.versionCode` onto itself (for example,
+  `output.versionCode.set(output.versionCode.map { it + 1 })`) throws
   `CircularEvaluationException`.
-- Disabling `android.compatibility.enableLegacyApi` blocks configuration-time
+- Turning off `android.compatibility.enableLegacyApi` blocks configuration-time
   `output.versionCode` reads even when `defaultConfig` sets a version code.
 
-When an unmigrated build succeeds for build number 42, legacy
-`variant.versionCode` reuses a single value AGP picks from one ABI output
-(1042 from `armeabi-v7a`), so every ABI starts from 1042.
-In `onVariants`, `output.versionCode` returns each ABI's own offset of 1042,
-2042, or 4042:
-
-For build number 42, the table below compares the expected version codes
-against the inflated values produced when a script reads `variant.versionCode`
-or `output.versionCode` instead of `flutter.versionCode`:
+When an unmigrated build succeeds, the math still comes out wrong.
+For example, with build number 42, legacy `variant.versionCode` reuses a single
+value AGP picks from one ABI output (1042 from `armeabi-v7a`),
+so every ABI starts from 1042.
+In `onVariants`, `output.versionCode` returns each ABI's own offset
+(1042, 2042, or 4042).
+Using the `abiOffset * 1000 + versionCode * 10000` formula above,
+here is how the expected values compare against the inflated values when a
+script reads `variant.versionCode` or `output.versionCode` instead of
+`flutter.versionCode`:
 
 | ABI (offset) | Expected (`flutter.versionCode`) | Unmigrated (`variant.versionCode`) | Double-offset (`output.versionCode`) |
 | :--- | :--- | :--- | :--- |
-| `armeabi-v7a` (1) | 421000 | 10421000 | 10420000 |
-| `arm64-v8a` (2) | 422000 | 10422000 | 20420000 |
-| `x86_64` (4) | 424000 | 10424000 | 40420000 |
+| `armeabi-v7a` (1) | 421000 | 10421000 | 10421000 |
+| `arm64-v8a` (2) | 422000 | 10422000 | 20422000 |
+| `x86_64` (4) | 424000 | 10424000 | 40424000 |
 
 </details>
 
 ### Fix split-per-ABI version code errors
 
-**Applies only if** `flutter build apk --split-per-abi` fails with a
-`versionCode` error.
-Skip this section if `android {}` sets `versionCode` (the template default), or
-if you only build app bundles and universal APKs.
-
-In Flutter 3.50.1 or later, `--split-per-abi` needs a positive decimal base
-`versionCode` to offset each ABI.
-When `android {}` omits `versionCode` and the main manifest lacks a positive
-integer `android:versionCode`, the build fails:
+Starting in Flutter 3.50.1, `--split-per-abi` requires a positive decimal base
+`versionCode` so Flutter can compute per-ABI offsets.
+If `android {}` doesn't set `versionCode` and your main manifest doesn't set a
+positive integer `android:versionCode`, the build fails with an error like
+this:
 
 ```plaintext noHighlight
 Flutter cannot give the split APKs of variant 'release' a versionCode: its
@@ -238,8 +239,9 @@ the app that has a versionCode. Set versionCode = flutter.versionCode in
 defaultConfig (or on each product flavor).
 ```
 
-Set `versionCode = flutter.versionCode` in `defaultConfig` (or per product
-flavor) and remove `android:versionCode` from your manifests:
+The simplest fix is to set `versionCode = flutter.versionCode` in
+`defaultConfig` (or on each product flavor) and remove `android:versionCode`
+from your manifests:
 
 ```kotlin title="<flutter-project>/android/app/build.gradle.kts" diff
   android {
@@ -252,100 +254,107 @@ flavor) and remove `android:versionCode` from your manifests:
   }
 ```
 
-Flutter then reads `versionCode` from `android {}` and applies `--build-number`
-automatically.
-To manage a static code in the main manifest instead, set a positive decimal
-`android:versionCode` in `src/main/AndroidManifest.xml`.
-`--build-number` updates `flutter.versionCode` only.
+With that in place, Flutter reads `versionCode` from `android {}` and applies
+`--build-number` automatically.
+If you prefer a static code in the main manifest instead, set a positive
+decimal `android:versionCode` in `src/main/AndroidManifest.xml`
+(note that `--build-number` updates `flutter.versionCode` only).
 
-Verify the fix by building split APKs and inspecting an output APK with
-`apkanalyzer`:
+Verify the fix by building split APKs and checking one with `apkanalyzer`:
 
 ```bash
 flutter build apk --split-per-abi --build-number 42
 apkanalyzer manifest version-code build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
-Confirm each ABI reports a distinct positive code: 1042 for `armeabi-v7a`, 2042
-for `arm64-v8a`, and 4042 for `x86_64`.
-To share one `versionCode` across split APKs outside Google Play, see
+Each ABI reports its own positive code: 1042 for `armeabi-v7a`, 2042 for
+`arm64-v8a`, and 4042 for `x86_64`.
+If you distribute outside Google Play and want all split APKs to share one
+`versionCode`, refer to
 [Keep a single version code across split APKs][vc-single].
 
 <details>
 <summary><strong>Technical details: error causes, older Flutter behavior, overflow limits, and circular dependencies</strong></summary>
 
-- **Manifest rules:** When Gradle omits `versionCode`, Flutter matches AGP by
-  reading `android:versionCode` only from the main manifest
-  (`src/main/AndroidManifest.xml`), ignoring build-type, flavor, variant, and
-  generated manifests.
-  The `resolveManifestVersionCode<Variant>` task rejects missing, zero, or
-  negative values, `${vc}` placeholders, `@integer/...` resources, and 0x hex
-  literals.
-  This check runs for `--split-per-abi` and `-Psplit-per-abi=true`, even with
-  `-P force-version-code-ignoring-abi=true`.
-- **32-bit overflow limit:** Without `-P force-version-code-ignoring-abi=true`,
-  builds fail if `abiOffset * 1000 + versionCode` exceeds 2,147,483,647 (max
-  base `versionCode` for all three ABIs: 2,147,479,647).
-- **Flutter 3.50.0 and 3.47 behavior:** In 3.50.0 ([Issue 196559][]), omitting
-  `versionCode` in `android {}` skipped per-ABI offsets; when the manifest also
-  omitted it, empty codes caused `INSTALL_FAILED_VERSION_DOWNGRADE`.
-  In 3.47 and earlier, `versionCodeOverride` offset legacy
-  `variant.versionCode`: missing values defaulted to -1 (999, 1999, 3999), 0
-  gave 1000, 2000, and 4000, and non-decimal values threw
-  `NumberFormatException`.
-- **Circular dependency with generated manifests:** If a task added via
-  `variant.sources.manifests.addGeneratedManifestFile` reads
-  `output.versionCode`, manifest-only split builds fail with a
-  `Circular dependency` error.
-  The error names `resolveManifestVersionCode<Variant>` even with
-  `-P force-version-code-ignoring-abi=true`.
-  Setting `versionCode = flutter.versionCode` in `defaultConfig` avoids
-  registering that task.
+When Gradle omits `versionCode`, Flutter matches AGP by reading
+`android:versionCode` only from the main manifest
+(`src/main/AndroidManifest.xml`), ignoring build-type, flavor, variant, and
+generated manifests.
+The `resolveManifestVersionCode<Variant>` task rejects missing, zero, or
+negative values, as well as `${vc}` placeholders, `@integer/...` resources,
+and `0x` hex literals.
+This check runs for both `--split-per-abi` and `-Psplit-per-abi=true`,
+even when `-P force-version-code-ignoring-abi=true` is set.
+
+Unless `-P force-version-code-ignoring-abi=true` is set, builds also fail if
+`abiOffset * 1000 + versionCode` overflows a 32-bit signed integer
+(2,147,483,647).
+Across all three ABIs, that puts the maximum base `versionCode` at
+2,147,479,647.
+
+This differs from earlier releases.
+In 3.50.0 ([Issue 196559][]), omitting `versionCode` in `android {}` skipped
+per-ABI offsets, and when the manifest omitted it too, the empty codes caused
+`INSTALL_FAILED_VERSION_DOWNGRADE`.
+In 3.47 and earlier, `versionCodeOverride` offset legacy `variant.versionCode`:
+missing values defaulted to -1 (giving 999, 1999, and 3999),
+0 gave 1000, 2000, and 4000, and non-decimal values threw
+`NumberFormatException`.
+
+Finally, if a task registered via
+`variant.sources.manifests.addGeneratedManifestFile` reads
+`output.versionCode`, manifest-only split builds fail with a
+`Circular dependency` error mentioning `resolveManifestVersionCode<Variant>`
+(even with `-P force-version-code-ignoring-abi=true`).
+Setting `versionCode = flutter.versionCode` in `defaultConfig` avoids
+registering that task altogether.
 
 </details>
 
 #### Keep a single version code across split APKs
 
 :::caution Google Play and missing version codes
-Use `force-version-code-ignoring-abi=true` only outside Google Play, which
-rejects split APKs in the same release that share a `versionCode`.
+Use `force-version-code-ignoring-abi=true` only when distributing outside
+Google Play, which rejects split APKs in the same release that share a
+`versionCode`.
 This property doesn't bypass the manifest check in
 [Fix split-per-ABI version code errors][vc-split].
 :::
 
-To skip per-ABI offsets across split APKs, set
-`force-version-code-ignoring-abi=true`:
+To skip per-ABI offsets across split APKs, pass
+`-P force-version-code-ignoring-abi=true` on the command line:
 
-- **Command line:** Pass `-P force-version-code-ignoring-abi=true`:
+```bash
+flutter build apk --split-per-abi -P force-version-code-ignoring-abi=true
+```
 
-  ```bash
-  flutter build apk --split-per-abi -P force-version-code-ignoring-abi=true
-  ```
+Or set it persistently in `android/gradle.properties`:
 
-- **Project configuration:** Add the property to `android/gradle.properties`:
-
-  ```properties title="<flutter-project>/android/gradle.properties"
-  # Keep a single versionCode across --split-per-abi outputs.
-  force-version-code-ignoring-abi=true
-  ```
+```properties title="<flutter-project>/android/gradle.properties"
+# Keep a single versionCode across --split-per-abi outputs.
+force-version-code-ignoring-abi=true
+```
 
 ## Uncommon app build customizations
 
-Skip this section unless your Gradle scripts rename APKs, configure Flutter
+Most apps need nothing in this section.
+Skip it unless your Gradle scripts rename APKs, configure Flutter's Gradle
 tasks, customize add-to-app or AAR builds, or opt in to the new AGP DSL early.
 
 ### Rename, copy, or transform APK outputs
 
-**Applies only if** your Gradle script sets `outputFileName`, copies built
-APKs, or transforms `SingleArtifact.APK`.
-
-AGP's Variant API doesn't expose `outputFileName`.
-To create renamed copies, register a `Copy` task reading `SingleArtifact.APK`
+Because Flutter 3.50 keeps `android.newDsl=false` by default,
+existing `applicationVariants` scripts that only set `outputFileName` continue
+to run until you enable `android.newDsl=true` or upgrade to AGP 10.
+AGP's Variant API doesn't expose `outputFileName`, so when you migrate off
+`applicationVariants` (or if your script also reads `variant.versionCode`),
+register a `Copy` task that reads `SingleArtifact.APK`
 (or `SingleArtifact.APK.INSTANCE` in Groovy).
-If your script also reads `variant.versionCode` or `output.versionCode`, see
-[Customize version codes in Gradle build scripts][vc-custom].
+If your script also reads `variant.versionCode` or `output.versionCode`,
+refer to [Customize version codes in Gradle build scripts][vc-custom].
 
-Here is a typical legacy `outputFileName` block in `applicationVariants`:
+A typical legacy `outputFileName` setup in `applicationVariants` looks like
+this:
 
 ```groovy title="<flutter-project>/android/app/build.gradle"
 android {
@@ -358,7 +367,7 @@ android {
 ```
 
 Replace it with a `Copy` task wired to `SingleArtifact.APK`.
-Place the import at the top of `android/app/build.gradle.kts` and add
+Put the import at the top of `android/app/build.gradle.kts` and add
 `androidComponents {}` next to `android {}`:
 
 ```kotlin title="<flutter-project>/android/app/build.gradle.kts"
@@ -382,26 +391,25 @@ androidComponents {
 }
 ```
 
-Flutter still writes standard APKs (`app-release.apk`,
-`app-arm64-v8a-release.apk`) to `build/app/outputs/flutter-apk/`.
-Existing `flutter build apk` workflows keep working.
+Flutter still writes the standard APKs (`app-release.apk`,
+`app-arm64-v8a-release.apk`) to `build/app/outputs/flutter-apk/`,
+so existing `flutter build apk` workflows keep working unchanged.
 
 If a custom task transforms `SingleArtifact.APK` in place, preserve
-`output-metadata.json` and emit one APK per variant output with its ABI filter;
-otherwise Gradle fails with an error naming `SingleArtifact.APK`.
+`output-metadata.json` and emit one APK per variant output with its ABI
+filter.
+Otherwise Gradle fails with an error mentioning `SingleArtifact.APK`.
 
 ### Configure Flutter Gradle tasks in build scripts
 
-**Applies only if** your Gradle script configures Flutter tasks such as
-`copyFlutterAssets<Variant>` or reads `merge<Variant>Assets/` directories.
-
-Flutter registers `copyFlutterAssets<Variant>` lazily in
-`androidComponents.onVariants` after evaluating your top-level script, and only
-for the requested `assemble<Variant>` variant.
-Calling `tasks.named` therefore throws `UnknownTaskException`, even inside
-`onVariants`.
-Those tasks also use `CopyFlutterAssetsTask` instead of
-`org.gradle.api.tasks.Copy`, so casting them throws `ClassCastException`.
+Flutter registers `copyFlutterAssets<Variant>` lazily inside
+`androidComponents.onVariants`, which runs after your top-level build script is
+evaluated, and only for the requested `assemble<Variant>` variant.
+Because of that, calling `tasks.named` throws `UnknownTaskException`
+(even inside `onVariants`).
+Those tasks also use `CopyFlutterAssetsTask` rather than
+`org.gradle.api.tasks.Copy`, so casting them to `Copy` throws
+`ClassCastException`.
 
 Match Flutter's tasks lazily with `tasks.matching` and drop any `Copy` cast:
 
@@ -415,14 +423,14 @@ Match Flutter's tasks lazily with `tasks.matching` and drop any `Copy` cast:
 
 #### Read merged assets from Variant API artifacts
 
-In Flutter 3.50.1 or later, `CopyFlutterAssetsTask` transforms
+Starting in Flutter 3.50.1, `CopyFlutterAssetsTask` transforms
 `SingleArtifact.ASSETS` after AGP merges Android assets ([Issue 196444][]).
-As a result, `merge<Variant>Assets/` under `build/app/intermediates/` no longer
-holds `flutter_assets/`.
-Read `SingleArtifact.ASSETS` (or `SingleArtifact.ASSETS.INSTANCE` in Groovy),
-or inspect the built APK or AAB instead.
+That means `merge<Variant>Assets/` under `build/app/intermediates/` no longer
+contains `flutter_assets/`.
+Instead, read `SingleArtifact.ASSETS` (or `SingleArtifact.ASSETS.INSTANCE` in
+Groovy), or inspect the built APK or AAB directly.
 
-Legacy scripts often read the intermediate merge directory directly:
+Legacy scripts often point directly at the intermediate merge directory:
 
 ```kotlin title="<flutter-project>/android/app/build.gradle.kts"
 tasks.register("inspectDebugAssets") {
@@ -430,7 +438,8 @@ tasks.register("inspectDebugAssets") {
 }
 ```
 
-Replace that task with a Variant API task wired to `SingleArtifact.ASSETS`:
+Replace that with a task registered inside `onVariants` that reads
+`SingleArtifact.ASSETS`:
 
 ```kotlin title="<flutter-project>/android/app/build.gradle.kts"
 import com.android.build.api.artifact.SingleArtifact
@@ -447,16 +456,14 @@ androidComponents {
 
 ### Update add-to-app projects and AAR builds
 
-**Applies only if** you embed a Flutter module in an Android host app or run
-`flutter build aar`.
-
 #### Remove the hostAppProjectName property
 
-Because `:flutter` attaches assets and JNI libraries in `onVariants`, host apps
-of any name need no cross-project configuration.
-Leaving `flutter.hostAppProjectName` logs a warning without failing the build.
-Remove it from the host app's `gradle.properties` and, if present, the module's
-`.android/gradle.properties`:
+Because `:flutter` now attaches assets and JNI libraries in `onVariants`,
+host apps of any name work without cross-project configuration.
+Leaving `flutter.hostAppProjectName` in place doesn't break the build,
+though it logs a warning.
+Remove it from your host app's `gradle.properties`
+(and from the module's `.android/gradle.properties` if present):
 
 ```properties title="<host-app>/gradle.properties" diff
   org.gradle.jvmargs=-Xmx4G
@@ -465,9 +472,9 @@ Remove it from the host app's `gradle.properties` and, if present, the module's
 
 #### Set matchingFallbacks on custom host build types
 
-For custom host build types such as `staging`, set `matchingFallbacks` so AGP
-and Flutter pick the same mode.
-List `debug`, `profile`, or `release` first:
+If your host app defines custom build types (such as `staging`),
+set `matchingFallbacks` so AGP and Flutter resolve to the same mode,
+with `debug`, `profile`, or `release` listed first:
 
 ```kotlin title="<host-app>/app/build.gradle.kts" diff
   android {
@@ -483,26 +490,26 @@ List `debug`, `profile`, or `release` first:
 
 #### Match product flavors in AAR builds
 
-When running `flutter build aar --flavor <name>`, define that flavor in the
-Flutter module and every Android plugin it uses.
-Missing plugin variants fail the build; custom
-`android.publishing.singleVariant` calls keep working.
+When you run `flutter build aar --flavor <name>`, define that flavor in the
+Flutter module and in every Android plugin it depends on.
+Missing plugin variants fail the build, though custom
+`android.publishing.singleVariant` calls still work as before.
 
 ### Opt in to the new AGP DSL early
 
-**Applies only if** you want to test `android.newDsl=true` ahead of AGP 10.
+Before turning on `android.newDsl=true`, make sure two things are true:
 
-Verify two prerequisites before enabling `android.newDsl=true`:
+1. Your app and its plugins use `androidComponents.onVariants` instead of
+   legacy variant APIs.
+2. Your app and every Android plugin have migrated off `kotlin-android` to
+   [built-in Kotlin][Migrating Flutter Android projects to built-in Kotlin]
+   (`android.builtInKotlin=true`).
+   Because `kotlin-android` rejects `android.newDsl=true`, keep both
+   `android.newDsl` and `android.builtInKotlin` set to `false` if any plugin
+   still applies `kotlin-android`.
 
-- Your app and plugins use `androidComponents.onVariants` instead of legacy
-  variant APIs.
-- Your app and every Android plugin have migrated off `kotlin-android` to
-  [built-in Kotlin][Migrating Flutter Android projects to built-in Kotlin].
-  Because `kotlin-android` rejects `android.newDsl=true`, keep both properties
-  `false` if any plugin still applies it.
-
-Once both are true, enable the new DSL in `android/gradle.properties` (Flutter's
-migrator preserves an existing `android.newDsl` setting):
+Once both are true, enable the new DSL in `android/gradle.properties`
+(Flutter's migrator preserves an existing `android.newDsl` setting):
 
 ```properties title="<flutter-project>/android/gradle.properties"
 # Opt in to the new AGP DSL after migrating off legacy variant APIs and KGP.
@@ -512,19 +519,18 @@ android.builtInKotlin=true
 
 ## Migrate Android plugins
 
-**Applies only if** you maintain a Flutter Android plugin.
-
-Update your plugin's Gradle build script for AGP's public Variant API:
+If you maintain a Flutter Android plugin, update its Gradle build script for
+AGP's public Variant API:
 
 - Replace `android.libraryVariants` and `android.applicationVariants` with
   `androidComponents.onVariants`.
-- Don't look up Flutter's tasks at top level or cast
-  `copyFlutterAssets<Variant>` to `Copy`; see
-  [Configure Flutter Gradle tasks in build scripts][flutter-tasks].
+- Avoid looking up Flutter's tasks at top level or casting
+  `copyFlutterAssets<Variant>` to `Copy`
+  (refer to [Configure Flutter Gradle tasks in build scripts][flutter-tasks]).
 - Test your example app on AGP 9.1.1 or later with `android.newDsl=true` and
   `android.builtInKotlin=true` in `gradle.properties`.
 
-Legacy plugin build scripts often iterate over `libraryVariants`:
+Legacy plugin build scripts typically iterate over `libraryVariants`:
 
 ```groovy title="<flutter-plugin>/android/build.gradle"
 android.libraryVariants.all { variant ->
@@ -532,8 +538,8 @@ android.libraryVariants.all { variant ->
 }
 ```
 
-Replace that callback with an `androidComponents.onVariants` block to configure
-library variants through AGP's public API:
+Replace that callback with `androidComponents.onVariants` to configure library
+variants through AGP's public API:
 
 ```kotlin title="<flutter-plugin>/android/build.gradle.kts"
 androidComponents {
