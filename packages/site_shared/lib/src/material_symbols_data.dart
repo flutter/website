@@ -10,6 +10,7 @@
 // License can be found at: lib/assets/material-symbols.txt
 
 // ignore_for_file: lines_longer_than_80_chars
+// dart format off
 
 /// Returns the SVG path data for the specified Material Symbol [name],
 /// or `null` if the symbol was not found.

@@ -72,12 +72,8 @@ final class UpdateIconsCommand extends Command<int> {
       ]);
       _runGit(['-C', tempDir.path, 'checkout']);
 
-      final commitSha = _runGit([
-        '-C',
-        tempDir.path,
-        'rev-parse',
-        'HEAD',
-      ]).trim();
+      final commitSha = _runGit(['-C', tempDir.path, 'rev-parse', 'HEAD'])
+          .trim();
       stdout.writeln('Checked out commit $commitSha.');
 
       final webSymbolsDir = Directory(
@@ -237,6 +233,7 @@ final class UpdateIconsCommand extends Command<int> {
 // License can be found at: lib/assets/material-symbols.txt
 
 // ignore_for_file: lines_longer_than_80_chars
+// dart format off
 
 /// Returns the SVG path data for the specified Material Symbol [name],
 /// or `null` if the symbol was not found.

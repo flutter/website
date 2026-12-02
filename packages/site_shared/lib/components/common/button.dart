@@ -63,8 +63,7 @@ class Button extends StatelessComponent {
     final isIconFilled = iconFilled ?? (style == ButtonStyle.filled);
 
     final children = <Component>[
-      if (icon case final iconId?)
-        MaterialIcon(iconId, filled: isIconFilled),
+      if (icon case final iconId?) MaterialIcon(iconId, filled: isIconFilled),
       if (content case final contentText?)
         if (asRaw) RawText(contentText) else .text(contentText),
       if (trailingIcon case final iconId?)

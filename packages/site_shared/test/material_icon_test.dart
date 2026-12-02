@@ -33,18 +33,21 @@ void main() {
     });
 
     test('availableMaterialSymbols contains expected core icons', () {
-      expect(availableMaterialSymbols, containsAll([
-        'search',
-        'close',
-        'menu',
-        'arrow_forward',
-        'check',
-        'info',
-        'warning',
-        'error',
-        'dark_mode',
-        'light_mode',
-      ]));
+      expect(
+        availableMaterialSymbols,
+        containsAll([
+          'search',
+          'close',
+          'menu',
+          'arrow_forward',
+          'check',
+          'info',
+          'warning',
+          'error',
+          'dark_mode',
+          'light_mode',
+        ]),
+      );
     });
   });
 
