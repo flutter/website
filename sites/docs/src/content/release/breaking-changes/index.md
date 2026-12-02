@@ -36,9 +36,9 @@ They're sorted by release and listed in alphabetical order:
 
 ### Not yet released to stable
 
-* [Deferred components require Play Feature Delivery][]
+* [Android deferred components require Play Feature Delivery][]
 
-[Deferred components require Play Feature Delivery]: /release/breaking-changes/deferred-components-play-feature-delivery
+[Android deferred components require Play Feature Delivery]: /release/breaking-changes/deferred-components-play-feature-delivery
 
 <FragmentTarget id="released-in-flutter-350" />
 

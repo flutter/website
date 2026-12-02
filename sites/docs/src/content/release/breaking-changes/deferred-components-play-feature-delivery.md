@@ -1,8 +1,8 @@
 ---
-title: Deferred components require Play Feature Delivery
+title: Android deferred components require Play Feature Delivery
 description: >-
   The Flutter Android embedding now uses Play Feature Delivery
-  instead of the deprecated Play Core library for deferred components.
+  instead of the Play Core library for deferred components.
 ---
 
 {% render "docs/breaking-changes.md" %}
@@ -12,8 +12,9 @@ description: >-
 Android apps that use deferred components must depend on
 `com.google.android.play:feature-delivery` instead of
 `com.google.android.play:core`.
-Apps that still depend on Play Core crash with a
-`NoSuchMethodError` when they load a deferred component.
+Apps that still depend on Play Core build successfully,
+but crash with a `java.lang.NoSuchMethodError`
+when they load a deferred component.
 
 ## Background
 
@@ -24,9 +25,10 @@ The Flutter Android embedding was previously compiled against
 the monolithic Play Core library (`com.google.android.play:core`),
 and the [deferred components guide][] told apps to add it.
 
-Google Play rejects Play Core 1.x for apps that target
-Android 14 (API 34) or later.
-Google replaced it with standalone libraries,
+Play Core 1.x is incompatible with apps that target
+Android 14 (API 34) or later,
+and Google Play Console flags apps that include it.
+Google split Play Core into standalone libraries,
 such as Play Feature Delivery.
 Play Feature Delivery returns
 `com.google.android.gms.tasks.Task` from its APIs
@@ -36,12 +38,20 @@ embedding crashing ([Issue 195160][]).
 
 The Flutter Android embedding is now compiled against
 Play Feature Delivery 2.1.0.
-The embedding doesn't bundle the library,
-so apps that use deferred components must still add it.
+The embedding doesn't declare Play Feature Delivery as a dependency,
+so apps that use deferred components must add it themselves.
 
-Apps that haven't migrated crash with a
-`java.lang.NoSuchMethodError` when they call `loadLibrary()`
-on a deferred import.
+Apps that haven't migrated still build successfully,
+but crash when they call `loadLibrary()` on a deferred import
+with an error like the following:
+
+```plaintext
+java.lang.NoSuchMethodError: No interface method startInstall(Lcom/google/android/play/core/splitinstall/SplitInstallRequest;)Lcom/google/android/gms/tasks/Task; in class Lcom/google/android/play/core/splitinstall/SplitInstallManager;
+```
+
+Because `loadLibrary()` reaches the embedding through native code,
+crash reports can show this as a native crash (`SIGABRT`)
+with the Java error logged right before it.
 
 ## Migration guide
 
@@ -50,23 +60,17 @@ replace the Play Core dependency with Play Feature Delivery.
 
 Code before migration:
 
+<Tabs key="android-build-language">
+<Tab name="Kotlin">
+
 ```kotlin title="android/app/build.gradle.kts"
 dependencies {
     implementation("com.google.android.play:core:1.8.0")
 }
 ```
 
-Code after migration:
-
-```kotlin title="android/app/build.gradle.kts"
-dependencies {
-    implementation("com.google.android.play:feature-delivery:2.1.0")
-}
-```
-
-If you use Groovy:
-
-Code before migration:
+</Tab>
+<Tab name="Groovy">
 
 ```groovy title="android/app/build.gradle"
 dependencies {
@@ -74,7 +78,22 @@ dependencies {
 }
 ```
 
+</Tab>
+</Tabs>
+
 Code after migration:
+
+<Tabs key="android-build-language">
+<Tab name="Kotlin">
+
+```kotlin title="android/app/build.gradle.kts"
+dependencies {
+    implementation("com.google.android.play:feature-delivery:2.1.0")
+}
+```
+
+</Tab>
+<Tab name="Groovy">
 
 ```groovy title="android/app/build.gradle"
 dependencies {
@@ -82,9 +101,23 @@ dependencies {
 }
 ```
 
-Remove the Play Core dependency instead of keeping both.
+</Tab>
+</Tabs>
+
+The same applies to any other Play Core version, such as `1.10.3`.
+Remove Play Core instead of keeping both libraries.
 The two libraries contain many of the same classes,
 so keeping both causes duplicate class build errors.
+
+Play Core can also come in through other dependencies.
+If you use `com.google.android.play:core-ktx`,
+replace it with `com.google.android.play:feature-delivery-ktx:2.1.0`.
+If you still see duplicate class errors,
+run `./gradlew :app:dependencies` from your `android` directory
+to find which dependency brings in Play Core,
+and migrate it as described in Android's [Play Core migration guide][].
+If your own Android code imports `com.google.android.play.core.tasks.*`,
+change those imports to `com.google.android.gms.tasks.*`.
 
 Play Feature Delivery keeps the same package names as Play Core
 for its split install classes, such as
@@ -92,6 +125,10 @@ for its split install classes, such as
 If your app uses `FlutterPlayStoreSplitApplication`,
 `SplitCompatApplication`, or `SplitCompat`,
 you don't need to change your `AndroidManifest.xml` or app code.
+
+If your ProGuard rules include `-dontwarn` rules for
+`com.google.android.play.core.tasks` classes,
+you can remove them.
 
 ## Timeline
 
@@ -111,3 +148,4 @@ Relevant PRs:
 [deferred components guide]: /perf/deferred-components
 [Issue 195160]: {{site.repo.flutter}}/issues/195160
 [Migrate deferred components to Play Feature Delivery]: {{site.repo.flutter}}/pull/195272
+[Play Core migration guide]: {{site.android-dev}}/guide/playcore#playcore-migration
