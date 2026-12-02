@@ -1,8 +1,7 @@
 // Copyright 2026, the Flutter authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that
-// can be found in the LICENSE file.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
@@ -10,84 +9,84 @@ import 'package:path/path.dart' as path;
 
 import '../utils.dart';
 
-/// A command to download Material Symbols Outlined SVG icons, extract the path
-/// data, and generate the Dart symbol data file for server-side prerendering.
+/// A command to download Material Symbols Outlined SVG icons from
+/// `google/material-design-icons`, extract the path data, and generate the
+/// Dart symbol data file and license notice.
 final class UpdateIconsCommand extends Command<int> {
   UpdateIconsCommand() {
     argParser.addOption(
       'weight',
       abbr: 'w',
-      defaultsTo: '600',
+      defaultsTo: '400',
       allowed: ['100', '200', '300', '400', '500', '600', '700'],
-      help: 'The stroke weight of Material Symbols to download (default: 600).',
+      help: 'The stroke weight of Material Symbols to download (default: 400).',
     );
   }
+
+  static const String _repoUrl =
+      'https://github.com/google/material-design-icons.git';
 
   @override
   String get name => 'update-icons';
 
   @override
   String get description =>
-      'Download Material Symbols Outlined SVGs into a temporary directory and '
-      'generate the Dart symbol data file with all icons.';
+      'Download Material Symbols Outlined SVGs from google/material-design-icons '
+      'and generate the Dart symbol data file with all icons.';
 
   @override
   Future<int> run() async {
-    final weight = argResults?['weight'] as String? ?? '600';
-    final registryUrl =
-        'https://registry.npmjs.org/@material-symbols/svg-$weight/latest';
-
-    final client = HttpClient();
-    client.userAgent = 'FlutterWebsiteTool/1.0';
-
+    final weight = argResults?['weight'] as String? ?? '400';
     final tempDir = Directory.systemTemp.createTempSync('material_symbols_');
     stdout.writeln('Using temporary directory: ${tempDir.path}');
 
     try {
+      final outlinedSuffix = weight == '400'
+          ? '24px.svg'
+          : 'wght${weight}_24px.svg';
+      final filledSuffix = weight == '400'
+          ? 'fill1_24px.svg'
+          : 'wght${weight}fill1_24px.svg';
+
       stdout.writeln(
-        'Resolving Material Symbols SVGs package (weight: $weight)...',
+        'Cloning $_repoUrl (weight: $weight) via sparse checkout...',
       );
-      final tarballUrl = await _resolveTarballUrl(client, registryUrl);
-      stdout.writeln('Downloading tarball from $tarballUrl...');
-
-      final tarballFile = File(path.join(tempDir.path, 'symbols.tgz'));
-      await _downloadFile(client, tarballUrl, tarballFile);
-
-      stdout.writeln('Extracting icons archive...');
-      final tarResult = Process.runSync('tar', [
-        '-xzf',
-        tarballFile.path,
-        '-C',
+      _runGit([
+        'clone',
+        '--depth',
+        '1',
+        '--filter=blob:none',
+        '--no-checkout',
+        _repoUrl,
         tempDir.path,
       ]);
+      _runGit(['-C', tempDir.path, 'sparse-checkout', 'init', '--no-cone']);
+      _runGit([
+        '-C',
+        tempDir.path,
+        'sparse-checkout',
+        'set',
+        '/LICENSE',
+        '/symbols/web/*/materialsymbolsoutlined/*_$outlinedSuffix',
+        '/symbols/web/*/materialsymbolsoutlined/*_$filledSuffix',
+      ]);
+      _runGit(['-C', tempDir.path, 'checkout']);
 
-      if (tarResult.exitCode != 0) {
-        stderr.writeln('Failed to extract tarball: ${tarResult.stderr}');
-        return tarResult.exitCode;
-      }
+      final commitSha = _runGit([
+        '-C',
+        tempDir.path,
+        'rev-parse',
+        'HEAD',
+      ]).trim();
+      stdout.writeln('Checked out commit $commitSha.');
 
-      final outlinedDir = Directory(
-        path.join(tempDir.path, 'package', 'outlined'),
+      final webSymbolsDir = Directory(
+        path.join(tempDir.path, 'symbols', 'web'),
       );
-
-      if (!outlinedDir.existsSync()) {
-        stderr.writeln('Outlined icon directory not found in tarball.');
+      if (!webSymbolsDir.existsSync()) {
+        stderr.writeln('symbols/web directory not found in repository.');
         return 1;
       }
-
-      stdout.writeln('Parsing SVG path data for outlined icons...');
-      final outlinedPaths = <String, String>{};
-      final outlinedFilledPaths = <String, String>{};
-      final allIcons = <String>{};
-
-      _processIconDirectory(
-        outlinedDir,
-        outlinedPaths,
-        outlinedFilledPaths,
-        allIcons,
-      );
-
-      stdout.writeln('Successfully parsed ${allIcons.length} unique icons.');
 
       final siteSharedLib = path.join(
         repositoryRoot,
@@ -95,6 +94,38 @@ final class UpdateIconsCommand extends Command<int> {
         'site_shared',
         'lib',
       );
+
+      final sourceLicense = File(path.join(tempDir.path, 'LICENSE'));
+      if (!sourceLicense.existsSync()) {
+        stderr.writeln('LICENSE file not found in repository.');
+        return 1;
+      }
+      final targetLicensePath = path.join(
+        siteSharedLib,
+        'assets',
+        'material-symbols.txt',
+      );
+      File(targetLicensePath)
+        ..createSync(recursive: true)
+        ..writeAsStringSync(sourceLicense.readAsStringSync());
+      stdout.writeln('Copied license to $targetLicensePath.');
+
+      stdout.writeln('Parsing SVG path data for outlined icons...');
+      final outlinedPaths = <String, String>{};
+      final outlinedFilledPaths = <String, String>{};
+      final allIcons = <String>{};
+
+      _processSymbolsDirectory(
+        webSymbolsDir,
+        outlinedSuffix: outlinedSuffix,
+        filledSuffix: filledSuffix,
+        baseMap: outlinedPaths,
+        fillMap: outlinedFilledPaths,
+        allIcons: allIcons,
+      );
+
+      stdout.writeln('Successfully parsed ${allIcons.length} unique icons.');
+
       final dartFilePath = path.join(
         siteSharedLib,
         'src',
@@ -107,13 +138,13 @@ final class UpdateIconsCommand extends Command<int> {
         allIcons,
         outlinedPaths,
         outlinedFilledPaths,
-        weight,
+        weight: weight,
+        commitSha: commitSha,
       );
 
       stdout.writeln('Completed generating $dartFilePath.');
       return 0;
     } finally {
-      client.close();
       if (tempDir.existsSync()) {
         stdout.writeln('Cleaning up temporary directory...');
         tempDir.deleteSync(recursive: true);
@@ -121,74 +152,66 @@ final class UpdateIconsCommand extends Command<int> {
     }
   }
 
-  /// Resolves the latest tarball URL from the npm registry.
-  Future<String> _resolveTarballUrl(
-    HttpClient client,
-    String registryUrl,
-  ) async {
-    final request = await client.getUrl(Uri.parse(registryUrl));
-    final response = await request.close();
-    if (response.statusCode != HttpStatus.ok) {
-      throw StateError(
-        'Failed to fetch package metadata: HTTP ${response.statusCode}',
+  String _runGit(List<String> args) {
+    final result = Process.runSync('git', args);
+    if (result.exitCode != 0) {
+      throw ProcessException(
+        'git',
+        args,
+        '${result.stderr}'.trim(),
+        result.exitCode,
       );
     }
-    final content = await response.transform(utf8.decoder).join();
-    final json = jsonDecode(content) as Map<String, Object?>;
-    final dist = json['dist'] as Map<String, Object?>?;
-    final tarball = dist?['tarball'] as String?;
-    if (tarball == null) {
-      throw StateError('Tarball URL not found in package metadata.');
-    }
-    return tarball;
+    return result.stdout as String;
   }
 
-  /// Downloads a file from [url] to [destination].
-  Future<void> _downloadFile(
-    HttpClient client,
-    String url,
-    File destination,
-  ) async {
-    final request = await client.getUrl(Uri.parse(url));
-    final response = await request.close();
-    if (response.statusCode != HttpStatus.ok) {
-      throw StateError('Download failed: HTTP ${response.statusCode}');
-    }
-    final sink = destination.openWrite();
-    await response.pipe(sink);
-  }
-
-  /// Processes all `.svg` files in [dir] and populates the path maps.
-  void _processIconDirectory(
-    Directory dir,
-    Map<String, String> baseMap,
-    Map<String, String> fillMap,
-    Set<String> allIcons,
-  ) {
+  /// Processes all icon subdirectories in [webSymbolsDir].
+  void _processSymbolsDirectory(
+    Directory webSymbolsDir, {
+    required String outlinedSuffix,
+    required String filledSuffix,
+    required Map<String, String> baseMap,
+    required Map<String, String> fillMap,
+    required Set<String> allIcons,
+  }) {
     final pathRegex = RegExp(r'<path\s+[^>]*d="([^"]+)"');
 
-    for (final entity in dir.listSync()) {
-      if (entity is! File || !entity.path.endsWith('.svg')) continue;
-      final fileName = path.basename(entity.path);
-      final isFill = fileName.endsWith('-fill.svg');
-      final iconName = isFill
-          ? fileName.substring(0, fileName.length - '-fill.svg'.length)
-          : fileName.substring(0, fileName.length - '.svg'.length);
+    for (final entity in webSymbolsDir.listSync()) {
+      if (entity is! Directory) continue;
+      final iconName = path.basename(entity.path);
+      final outlinedDir = path.join(entity.path, 'materialsymbolsoutlined');
 
-      final content = entity.readAsStringSync();
-      final matches = pathRegex.allMatches(content).toList();
-      if (matches.isEmpty) continue;
-      final d = matches
-          .map((m) => m.group(1)!.replaceAll(RegExp(r'\s+'), ' ').trim())
-          .join(' ');
+      final outlinedFile = File(
+        path.join(outlinedDir, '${iconName}_$outlinedSuffix'),
+      );
+      if (outlinedFile.existsSync()) {
+        final d = _extractPathData(outlinedFile, pathRegex);
+        if (d != null) {
+          allIcons.add(iconName);
+          baseMap[iconName] = d;
+        }
+      }
 
-      allIcons.add(iconName);
-      if (isFill) {
-        fillMap[iconName] = d;
-      } else {
-        baseMap[iconName] = d;
+      final filledFile = File(
+        path.join(outlinedDir, '${iconName}_$filledSuffix'),
+      );
+      if (filledFile.existsSync()) {
+        final d = _extractPathData(filledFile, pathRegex);
+        if (d != null) {
+          allIcons.add(iconName);
+          fillMap[iconName] = d;
+        }
       }
     }
+  }
+
+  String? _extractPathData(File svgFile, RegExp pathRegex) {
+    final content = svgFile.readAsStringSync();
+    final matches = pathRegex.allMatches(content).toList();
+    if (matches.isEmpty) return null;
+    return matches
+        .map((m) => m.group(1)!.replaceAll(RegExp(r'\s+'), ' ').trim())
+        .join(' ');
   }
 
   /// Generates the Dart source file containing all symbol path data.
@@ -196,9 +219,10 @@ final class UpdateIconsCommand extends Command<int> {
     String filePath,
     Set<String> allIcons,
     Map<String, String> outlinedPaths,
-    Map<String, String> outlinedFilledPaths,
-    String weight,
-  ) {
+    Map<String, String> outlinedFilledPaths, {
+    required String weight,
+    required String commitSha,
+  }) {
     final buffer = StringBuffer();
     buffer.writeln('''
 // Copyright 2026 The Flutter Authors. All rights reserved.
@@ -206,7 +230,11 @@ final class UpdateIconsCommand extends Command<int> {
 // found in the LICENSE file.
 
 // GENERATED FILE - DO NOT EDIT MANUALLY.
-// Generated by `dart run dash_site update-icons --weight=$weight`.
+// Generated by `dart run dash_site update-icons --weight=$weight`
+// from $_repoUrl at commit $commitSha.
+//
+// SVG geometry derived from Google's Apache-2.0 licensed Material Symbols.
+// License can be found at: lib/assets/material-symbols.txt
 
 // ignore_for_file: lines_longer_than_80_chars
 

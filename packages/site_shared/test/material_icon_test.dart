@@ -18,14 +18,14 @@ void main() {
     test('getMaterialSymbolPath returns valid path data for known icons', () {
       final searchPath = getMaterialSymbolPath('search');
       expect(searchPath, isNotNull);
-      expect(searchPath, startsWith('M'));
+      expect(searchPath, anyOf(startsWith('M'), startsWith('m')));
 
       final checkCircleFilled = getMaterialSymbolPath(
         'check_circle',
         filled: true,
       );
       expect(checkCircleFilled, isNotNull);
-      expect(checkCircleFilled, startsWith('m'));
+      expect(checkCircleFilled, anyOf(startsWith('M'), startsWith('m')));
     });
 
     test('getMaterialSymbolPath returns null for unknown icon', () {
@@ -57,7 +57,7 @@ void main() {
       expect(html, contains('class="icon"'));
       expect(html, contains('<svg'));
       expect(html, contains('viewBox="0 -960 960 960"'));
-      expect(html, contains('fill="currentColor"'));
+      expect(html, contains('aria-hidden="true"'));
       expect(html, contains('<path'));
     });
 
