@@ -58,7 +58,7 @@ fails at runtime with a `NoSuchMethodError`.
 <li>
 
 Add Play Feature Delivery 2.1.0 to the Android app's
-dependencies. Play Core 1.x is rejected for apps targeting
+dependencies. Play Core 1.x is incompatible with apps that target
 Android 14 (API 34) or later. In the app-level
 `build.gradle` or `build.gradle.kts` file, add the following:
 
