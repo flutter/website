@@ -10,7 +10,7 @@ import 'package:github/github.dart' as github;
 import 'sites.dart';
 
 /// Marker prefix used to identify staging preview comments.
-const previewCommentMarker = '<!-- flutter-preview -->';
+const String previewCommentMarker = '<!-- flutter-preview -->';
 
 /// The deployment and build status of a preview.
 enum PreviewStatus {
@@ -38,12 +38,19 @@ final class PreviewEntry {
   /// The commit SHA for which this preview was built or deployed.
   final String commitSha;
 
+  /// Returns a JSON-encodable representation of this entry,
+  /// suitable for parsing with [fromJson].
   Map<String, Object?> toJson() => {
     'status': status.name,
-    if (url != null) 'url': url,
+    'url': ?url,
     'commitSha': commitSha,
   };
 
+  /// Parses a [PreviewEntry] from decoded [json] as produced by [toJson].
+  ///
+  /// Also accepts the legacy format without a `status`,
+  /// treating it as [PreviewStatus.ready].
+  /// Returns `null` if [json] isn't a valid entry.
   static PreviewEntry? fromJson(Object? json) {
     if (json
         case final Map<String, Object?> map &&
@@ -126,8 +133,8 @@ Map<Site, PreviewEntry> parsePreviewCommentEntries(String commentBody) {
 
 /// Generates the Markdown body for the combined staging preview comment.
 ///
-/// Formats a table dashboard with status emojis, preview links, and commit
-/// links for all staged sites.
+/// Formats a table dashboard with status emojis, preview links, and
+/// commit links for all staged sites.
 String buildPreviewCommentBody(
   Map<Site, PreviewEntry> previews, {
   String? repoFullName,
@@ -140,9 +147,9 @@ String buildPreviewCommentBody(
       key.name: value.toJson(),
   };
   buffer.writeln('<!-- flutter-preview-data: ${jsonEncode(data)} -->');
-  buffer.writeln('### 🚀 Staged Previews');
+  buffer.writeln('### 🚀 Staged previews');
   buffer.writeln();
-  buffer.writeln('| Site | Status | Preview Link | Commit |');
+  buffer.writeln('| Site | Status | Preview link | Commit |');
   buffer.writeln('| :--- | :--- | :--- | :--- |');
 
   final sortedSites = previews.keys.toList()
@@ -155,13 +162,14 @@ String buildPreviewCommentBody(
         : entry.commitSha;
 
     final commitDisplay = repoFullName != null
-        ? '[`$shortSha`](https://github.com/$repoFullName/commit/${entry.commitSha})'
+        ? '[`$shortSha`]'
+              '(https://github.com/$repoFullName/commit/${entry.commitSha})'
         : '`$shortSha`';
 
     final previewLink = switch (entry.status) {
-      _ when entry.url != null => '[Visit Preview ↗](${entry.url})',
-      PreviewStatus.pending || PreviewStatus.rebuilding => '_Deploying..._',
-      PreviewStatus.failed => '_Failed_',
+      _ when entry.url != null => '[Visit preview ↗](${entry.url})',
+      .pending || .rebuilding => '_Deploying..._',
+      .failed => '_Failed_',
       _ => '—',
     };
 
@@ -175,7 +183,7 @@ String buildPreviewCommentBody(
 }
 
 /// Finds an existing preview comment on [issueNumber], if present.
-Future<github.IssueComment?> findExistingPreviewComment({
+Future<github.IssueComment?> _findExistingPreviewComment({
   required github.GitHub gitHub,
   required github.RepositorySlug repository,
   required int issueNumber,
@@ -190,20 +198,6 @@ Future<github.IssueComment?> findExistingPreviewComment({
     }
   }
   return null;
-}
-
-/// Finds the ID of an existing preview comment on [issueNumber], if present.
-Future<int?> findExistingPreviewCommentId({
-  required github.GitHub gitHub,
-  required github.RepositorySlug repository,
-  required int issueNumber,
-}) async {
-  final comment = await findExistingPreviewComment(
-    gitHub: gitHub,
-    repository: repository,
-    issueNumber: issueNumber,
-  );
-  return comment?.id;
 }
 
 /// Updates or creates the staged preview comment on the pull request.
@@ -227,7 +221,7 @@ Future<int> updatePreviewCommentOnGitHub({
   try {
     final repository = github.RepositorySlug.full(repoFullName);
 
-    final existingComment = await findExistingPreviewComment(
+    final existingComment = await _findExistingPreviewComment(
       gitHub: gitHub,
       repository: repository,
       issueNumber: prNumber,
