@@ -57,26 +57,25 @@ and configure tools for Flutter development.
 
 <Tab name="Antigravity">
 
-[Antigravity](
-https://antigravity.google/docs/build-with-google/#dart-and-flutter)
-is an agentic development platform by Google that includes the
-Antigravity App, the Antigravity CLI, and Antigravity extensions for
+[Antigravity](https://antigravity.google/) is an agentic development platform
+by Google, available as a desktop app, a CLI (`agy`), and extensions for
 VS Code and other editors.
 
-In the Antigravity App and the Antigravity CLI, install the official
-Dart and Flutter plugin from the Antigravity
-[Plugin Marketplace](https://antigravity.google/docs/marketplace).
-The plugin bundles Flutter and Dart skills, rules, custom agents, and the
-Dart and Flutter MCP server, so you don't need to configure each tool
-separately.
+Install the official [Dart and Flutter plugin](
+https://antigravity.google/docs/build-with-google/#dart-and-flutter)
+from the [Plugin Marketplace](https://antigravity.google/docs/marketplace).
+It bundles Flutter and Dart skills, hot reload rules,
+the Flutter Accessibility agent, and the Dart and Flutter MCP server.
+Installed plugins sync across the desktop app, CLI, and IDE extensions,
+so you only need to install the plugin once.
 
 **Antigravity App**
 
-Add the Dart and Flutter plugin from the Marketplace:
+Add the plugin from the Marketplace:
 
 1. In the left sidebar, click **Customizations**.
 1. Click the **Marketplace** tab.
-1. Find and click the **Dart and Flutter** plugin card.
+1. Search for **Dart and Flutter** and click the plugin card.
 1. Click **Add**.
 
 To verify the installation, start a new conversation and ask the agent:
@@ -88,14 +87,18 @@ Summarize the Dart and Flutter tools and skills available in this project.
 **Antigravity CLI**
 
 The Antigravity CLI runs as the `agy` command in your terminal.
+If you haven't signed in yet, run `agy` once to authenticate in your browser
+(or sign in through the Antigravity App first).
 
-1. After you sign in to `agy`, install the Dart and Flutter plugin:
+Install and verify the plugin from your terminal:
+
+1. Install the Dart and Flutter plugin:
 
    ```bash
    agy plugin install flutter
    ```
 
-1. Verify that the plugin is installed and enabled:
+1. Check that the plugin is installed and enabled:
 
    ```bash
    agy plugin list
@@ -109,21 +112,17 @@ The Antigravity CLI runs as the `agy` command in your terminal.
 
 **Antigravity extensions**
 
-Equip an Antigravity extension (such as in VS Code) with official
-Dart and Flutter tools:
+Antigravity extensions for VS Code, Visual Studio, Eclipse, JetBrains IDEs,
+Android Studio, Zed, and Xcode automatically pick up plugins installed
+through the Antigravity App or CLI.
 
-1. Open **Settings** in Antigravity by clicking the gear icon or pressing
-   <kbd class="special-key">Cmd/Ctrl</kbd> + <kbd>,</kbd>.
-1. Click the **Customizations** tab.
-1. In the **Build with Google Plugins** section, click **Customize**.
-1. Click **Download** next to the **Dart and Flutter** integration.
+In the VS Code, Visual Studio, and Eclipse extensions,
+you can also install the plugin from the Antigravity panel:
 
-To verify the installation, open the **Agent** panel
-(<kbd class="special-key">Cmd/Ctrl</kbd> + <kbd>L</kbd>) and ask the agent:
-
-```text
-Summarize the Dart and Flutter tools and skills available in this project.
-```
+1. Open the sidebar inside the Antigravity panel and click **Customizations**.
+1. Click the **Marketplace** tab.
+1. Search for **Dart and Flutter** and click the plugin card.
+1. Click **Add**.
 
 </Tab>
 
