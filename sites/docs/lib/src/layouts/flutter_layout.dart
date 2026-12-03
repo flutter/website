@@ -40,6 +40,10 @@ abstract class FlutterDocsLayout extends DashLayout {
   @override
   String get tagManagerId => 'GTM-ND4LWWZ';
 
+  @override
+  String? get googleSiteVerification =>
+      'HFqxhSbf9YA_0rBglNLzDiWnrHiK_w4cqDh2YD2GEY4';
+
   String get defaultSidenav => 'default';
 
   bool get allowBreadcrumbs => true;
@@ -87,11 +91,6 @@ abstract class FlutterDocsLayout extends DashLayout {
           );
         },
       ),
-      if (productionBuild)
-        const meta(
-          name: 'google-site-verification',
-          content: 'HFqxhSbf9YA_0rBglNLzDiWnrHiK_w4cqDh2YD2GEY4',
-        ),
     ];
   }
 

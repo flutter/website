@@ -18,9 +18,31 @@ abstract class DashLayout implements PageLayout {
   const DashLayout();
 
   @override
-  String get name;
+  Pattern get name;
 
-  List<String> get defaultBodyClasses => [];
+  List<String> get defaultBodyClasses => const [];
+
+  /// Whether pages using this layout support switching to a dark theme.
+  ///
+  /// When `true`, the saved theme preference is applied before the page paints.
+  bool get supportsDarkMode => true;
+
+  /// Whether to render the `#skip-to-main` link at the top of `<body>`.
+  bool get includeSkipToMain => true;
+
+  /// Whether to include the `<noscript>` GTM fallback iframe in `<body>`.
+  bool get includeGtmNoscript => false;
+
+  /// Whether to omit the `twitter:image` meta tag when no page-specific
+  /// social image (`socialImage`, `coverImage.url`, or `image`) is set.
+  bool get omitDefaultTwitterImage => false;
+
+  /// The cookie notification bar category passed to the Glue cookie script.
+  String get cookieNotificationCategory => '2B';
+
+  /// Optional Google Search Console site verification token emitted in
+  /// production builds.
+  String? get googleSiteVerification => null;
 
   String? get titleBase => null;
   String get siteHost;
@@ -34,6 +56,13 @@ abstract class DashLayout implements PageLayout {
   String get twitterDefaultImageUrl;
 
   String get tagManagerId;
+
+  /// Resolves a build-time asset URL (such as an icon or default sharing image)
+  /// using the active [BuildContext].
+  ///
+  /// Subclasses that hash or transform assets via `BuildContext` can override
+  /// this to resolve paths dynamically.
+  String resolveAssetUrl(BuildContext context, String url) => url;
 
   /// Returns page-specific URLs to eagerly speculate on, in addition to
   /// the document-level rules that match all internal links.
@@ -55,7 +84,8 @@ abstract class DashLayout implements PageLayout {
 
   Iterable<Component> buildExtraHead(Page page) => const [];
 
-  Iterable<Component> _buildHead(Page page) {
+  @mustCallSuper
+  Iterable<Component> buildHead(Page page) {
     final pageData = page.data.page;
     final siteData = page.data.site;
 
@@ -65,12 +95,34 @@ abstract class DashLayout implements PageLayout {
     }
     final siteBaseUrl = Uri.parse(siteUrl);
 
-    final pageTitle = (pageData['title'] ?? siteData['title']) as String;
-    final pageDescription = pageData['description'] as String?;
-    final pageImage = pageData['image'] as String?;
+    final pageTitle = ((pageData['title'] ?? siteData['title']) as String)
+        .trim();
+    final pageDescription = (pageData['description'] as String?)?.trim();
+    final coverImage = pageData['coverImage'];
+    final coverImageUrl = switch (coverImage) {
+      {'url': final String url} when url.isNotEmpty => url,
+      _ => null,
+    };
+    final explicitSocialImage = switch (pageData['socialImage']) {
+      final String url when url.isNotEmpty => url,
+      _ => null,
+    };
+    final fallbackImage = switch (pageData['image']) {
+      final String url when url.isNotEmpty => url,
+      _ => null,
+    };
+    final pageImage = explicitSocialImage ?? coverImageUrl ?? fallbackImage;
+    final socialImageAlt = switch (pageData) {
+      {'socialImage': final String url} when url.isNotEmpty => null,
+      {'coverImage': {'alt': final String alt}} when alt.isNotEmpty => alt,
+      _ => null,
+    };
 
-    final windowTitle = titleBase != null
-        ? '$pageTitle | $titleBase'
+    final resolvedTitleBase =
+        (pageData['titleBase'] ?? titleBase ?? siteData['titleBase'])
+            as String?;
+    final windowTitle = resolvedTitleBase != null
+        ? '$pageTitle | $resolvedTitleBase'
         : pageTitle;
 
     final noIndex =
@@ -85,61 +137,104 @@ abstract class DashLayout implements PageLayout {
       _ => noIndex ? null : pageUrl,
     };
     final socialPageUrl = canonicalUrl ?? pageUrl;
-    final socialImageUrl = _absoluteUrl(
-      siteBaseUrl,
-      pageImage ?? twitterDefaultImageUrl,
-    );
 
     return [
       Component.element(tag: 'title', children: [.text(windowTitle)]),
-      if (pageDescription case final String desc)
+      if (pageDescription case final String desc when desc.isNotEmpty)
         meta(name: 'description', content: desc),
 
       // Set indexing and canonical URL configuration.
       if (noIndex) const meta(name: 'robots', content: 'noindex'),
       if (canonicalUrl != null) link(rel: 'canonical', href: canonicalUrl),
+      if (pageData['alternateJson'] case final String alternateJson
+          when alternateJson.trim().isNotEmpty)
+        link(
+          rel: 'alternate',
+          type: 'application/json',
+          href: alternateJson.trim(),
+          attributes: const {'title': 'JSON'},
+        ),
       if (pageData['redirectTo'] case final String redirectTo
           when redirectTo.isNotEmpty)
         RawText('<script>window.location.replace("$redirectTo");</script>'),
 
-      // Set site icons.
-      link(rel: 'icon', href: iconUrl, attributes: {'sizes': '64x64'}),
-      link(rel: 'apple-touch-icon', href: iconUrlApple),
-      if (iconUrlApple152 case final url?)
-        link(
-          rel: 'apple-touch-icon',
-          href: url,
-          attributes: {'sizes': '152x152'},
-        ),
-      if (iconUrlApple180 case final url?)
-        link(
-          rel: 'apple-touch-icon',
-          href: url,
-          attributes: {'sizes': '180x180'},
-        ),
-      if (iconUrlApple167 case final url?)
-        link(
-          rel: 'apple-touch-icon',
-          href: url,
-          attributes: {'sizes': '167x167'},
-        ),
+      // Set site icons and social media metadata, resolving asset URLs with
+      // BuildContext when overridden by subclasses.
+      Builder(
+        builder: (context) {
+          final resolvedIconUrl = resolveAssetUrl(context, iconUrl);
+          final resolvedIconUrlApple = resolveAssetUrl(context, iconUrlApple);
+          final resolvedDefaultSocialImage = resolveAssetUrl(
+            context,
+            twitterDefaultImageUrl,
+          );
+          final socialImageUrl = _absoluteUrl(
+            siteBaseUrl,
+            pageImage ?? resolvedDefaultSocialImage,
+          );
 
-      // Set social media metadata.
-      meta(
-        name: 'twitter:card',
-        content: pageImage != null ? 'summary_large_image' : 'summary',
+          return .fragment([
+            link(
+              rel: 'icon',
+              href: resolvedIconUrl,
+              attributes: const {'sizes': '64x64'},
+            ),
+            link(rel: 'apple-touch-icon', href: resolvedIconUrlApple),
+            if (iconUrlApple152 case final url?)
+              link(
+                rel: 'apple-touch-icon',
+                href: resolveAssetUrl(context, url),
+                attributes: const {'sizes': '152x152'},
+              ),
+            if (iconUrlApple180 case final url?)
+              link(
+                rel: 'apple-touch-icon',
+                href: resolveAssetUrl(context, url),
+                attributes: const {'sizes': '180x180'},
+              ),
+            if (iconUrlApple167 case final url?)
+              link(
+                rel: 'apple-touch-icon',
+                href: resolveAssetUrl(context, url),
+                attributes: const {'sizes': '167x167'},
+              ),
+
+            meta(
+              name: 'twitter:card',
+              content: pageImage != null ? 'summary_large_image' : 'summary',
+            ),
+            meta(name: 'twitter:site', content: twitterSiteTag),
+            meta(name: 'twitter:title', content: pageTitle),
+            if (pageDescription case final String desc when desc.isNotEmpty)
+              meta(name: 'twitter:description', content: desc),
+            if (pageImage != null || !omitDefaultTwitterImage)
+              meta(name: 'twitter:image', content: socialImageUrl),
+            if (socialImageAlt != null)
+              meta(name: 'twitter:image:alt', content: socialImageAlt),
+
+            meta(attributes: {'property': 'og:title', 'content': pageTitle}),
+            if (pageDescription case final String desc when desc.isNotEmpty)
+              meta(attributes: {'property': 'og:description', 'content': desc}),
+            meta(attributes: {'property': 'og:url', 'content': socialPageUrl}),
+            meta(
+              attributes: {'property': 'og:image', 'content': socialImageUrl},
+            ),
+            if (socialImageAlt != null)
+              meta(
+                attributes: {
+                  'property': 'og:image:alt',
+                  'content': socialImageAlt,
+                },
+              ),
+          ]);
+        },
       ),
-      meta(name: 'twitter:site', content: twitterSiteTag),
-      meta(name: 'twitter:title', content: pageTitle),
-      if (pageDescription case final String desc)
-        meta(name: 'twitter:description', content: desc),
-      meta(name: 'twitter:image', content: socialImageUrl),
 
-      meta(attributes: {'property': 'og:title', 'content': pageTitle}),
-      if (pageDescription case final String desc)
-        meta(attributes: {'property': 'og:description', 'content': desc}),
-      meta(attributes: {'property': 'og:url', 'content': socialPageUrl}),
-      meta(attributes: {'property': 'og:image', 'content': socialImageUrl}),
+      if (productionBuild && googleSiteVerification != null)
+        meta(
+          name: 'google-site-verification',
+          content: googleSiteVerification!,
+        ),
 
       // Set site fonts and related preconnection information.
       const link(rel: 'preconnect', href: 'https://fonts.googleapis.com'),
@@ -193,7 +288,8 @@ function glueCookieNotificationBarLoaded() {
             'https://www.gstatic.com/glue/cookienotificationbar/'
             'cookienotificationbar.min.js',
         attributes: {
-          'data-glue-cookie-notification-bar-category': '2B',
+          'data-glue-cookie-notification-bar-category':
+              cookieNotificationCategory,
           'data-glue-cookie-notification-bar-site-id': siteHost,
         },
         defer: true,
@@ -231,6 +327,13 @@ function glueCookieNotificationBarLoaded() {
   Component buildLayout(Page page, Component child) {
     final pageData = page.data.page;
     final bodyClass = pageData['bodyClass'] as String?;
+    final bodyTags = pageData['bodyTags'] as String?;
+    final classes = [
+      if (bodyClass != null && bodyClass.isNotEmpty) bodyClass,
+      if (bodyTags != null && bodyTags.isNotEmpty)
+        ...bodyTags.split(' ').where((t) => t.isNotEmpty),
+      ...defaultBodyClasses,
+    ];
 
     return Component.element(
       tag: 'html',
@@ -244,23 +347,28 @@ function glueCookieNotificationBarLoaded() {
               name: 'viewport',
               content: 'width=device-width, initial-scale=1',
             ),
-            ..._buildHead(page),
+            ...buildHead(page),
           ],
         ),
         Component.element(
           tag: 'body',
-          classes: [?bodyClass, ...defaultBodyClasses].toClasses,
+          classes: classes.isEmpty ? null : classes.toClasses,
           children: [
             // The theme setting logic should remain before other scripts to
             // avoid a flash of the initial theme on load.
-            themeInitScript,
-            const a(
-              id: 'skip-to-main',
-              classes: 'filled-button',
-              href: '#site-content-title',
-              attributes: {'tabindex': '1'},
-              [.text('Skip to main content')],
-            ),
+            if (supportsDarkMode) themeInitScript,
+            if (includeGtmNoscript && productionBuild)
+              RawText(
+                '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=$tagManagerId" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>',
+              ),
+            if (includeSkipToMain)
+              const a(
+                id: 'skip-to-main',
+                classes: 'filled-button',
+                href: '#site-content-title',
+                attributes: {'tabindex': '1'},
+                [.text('Skip to main content')],
+              ),
             buildBody(page, child),
           ],
         ),
