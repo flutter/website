@@ -48,7 +48,7 @@ final class SiteSwitcher extends StatelessComponent {
               const _SiteWordMarkListEntry(
                 name: 'Flutter',
                 subtype: 'Blog',
-                href: 'https://blog.flutter.dev',
+                href: 'https://flutter.dev/blog',
               ),
               const DropdownDivider(),
             ],
