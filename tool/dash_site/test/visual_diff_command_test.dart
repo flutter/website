@@ -41,6 +41,7 @@ void main() {
       expect(parser.options.containsKey('max-height'), isTrue);
       expect(parser.options.containsKey('javascript'), isTrue);
       expect(parser.options.containsKey('min-diff-pixels'), isTrue);
+      expect(parser.options.containsKey('retry-failed'), isTrue);
 
       // Verify removed / deprecated flags
       expect(parser.options.containsKey('base'), isFalse);

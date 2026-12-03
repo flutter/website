@@ -38,6 +38,10 @@ const String visualDiffStyles = r'''
   --vd-badge-removed-text: #f85149;
   --vd-badge-removed-border: rgba(248, 81, 73, 0.4);
 
+  --vd-badge-failed-bg: rgba(249, 115, 22, 0.15);
+  --vd-badge-failed-text: #fb923c;
+  --vd-badge-failed-border: rgba(249, 115, 22, 0.4);
+
   --vd-badge-unchanged-bg: rgba(110, 118, 129, 0.15);
   --vd-badge-unchanged-text: #8b949e;
   --vd-badge-unchanged-border: rgba(110, 118, 129, 0.3);
@@ -76,6 +80,10 @@ const String visualDiffStyles = r'''
   --vd-badge-removed-bg: #ffebe9;
   --vd-badge-removed-text: #cf222e;
   --vd-badge-removed-border: rgba(255, 129, 130, 0.4);
+
+  --vd-badge-failed-bg: #fff1e5;
+  --vd-badge-failed-text: #c2410c;
+  --vd-badge-failed-border: rgba(249, 115, 22, 0.4);
 
   --vd-badge-unchanged-bg: #f3f4f6;
   --vd-badge-unchanged-text: #656d76;
@@ -396,6 +404,10 @@ body {
   color: #f85149;
 }
 
+.vd-status-dot.failed {
+  color: #f97316;
+}
+
 .vd-status-dot.unchanged {
   color: var(--vd-text-muted);
   opacity: 0.7;
@@ -480,6 +492,12 @@ body {
   background: var(--vd-badge-removed-bg);
   color: var(--vd-badge-removed-text);
   border: 1px solid var(--vd-badge-removed-border);
+}
+
+.vd-badge-failed {
+  background: var(--vd-badge-failed-bg);
+  color: var(--vd-badge-failed-text);
+  border: 1px solid var(--vd-badge-failed-border);
 }
 
 .vd-badge-unchanged {

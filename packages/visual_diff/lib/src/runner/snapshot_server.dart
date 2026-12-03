@@ -47,14 +47,21 @@ final class SnapshotServer {
             request.response.headers.add('Access-Control-Allow-Origin', '*');
             final content = file.readAsStringSync();
             // Strip tracking/noscript iframes (e.g. Google Tag Manager ns.html)
-            // that cause headless Chrome to hang on frame lifecycle events when
-            // JavaScript is disabled.
-            final sanitized = content.replaceAll(
+            // and neutralize external embed iframes (e.g. YouTube) so headless
+            // Chrome never hangs on cross-origin frame lifecycle events.
+            var sanitized = content.replaceAll(
               RegExp(
                 r'<noscript[^>]*>[\s\S]*?<iframe[\s\S]*?</iframe>[\s\S]*?</noscript>',
                 caseSensitive: false,
               ),
               '',
+            );
+            sanitized = sanitized.replaceAllMapped(
+              RegExp(
+                r'''(<iframe\b[^>]*?\bsrc\s*=\s*)(["'])(?:https?:)?//[^"']*\2''',
+                caseSensitive: false,
+              ),
+              (m) => '${m[1]}${m[2]}about:blank${m[2]}',
             );
 
             const injectedStyle =

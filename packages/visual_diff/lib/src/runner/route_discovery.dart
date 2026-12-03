@@ -75,17 +75,9 @@ List<String> discoverRoutes(
   }
 
   if (config != null) {
-    final effectiveChanged = <String>{
-      ...changedHtmlRoutes,
-      if (baselineHashes != null)
-        ...baselineHashes.findChangedRoutes(
-          buildDir: buildDirectory,
-          routes: sortedRoutes,
-        ),
-    };
     sortedRoutes = config.filterRoutes(
       allRoutes: sortedRoutes,
-      changedHtmlRoutes: effectiveChanged,
+      changedHtmlRoutes: changedHtmlRoutes,
       disableLimits: disableLimits,
     );
   }

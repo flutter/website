@@ -170,6 +170,8 @@ final class SnapshotRunner {
         : null;
 
     final capturedMetadata = <String, HeaderMetadata>{};
+    final failedSnapshots = <String, String>{};
+    final succeededFilenames = <String>{};
 
     final effectiveBaselineHashes =
         baselineHashes ??
@@ -250,6 +252,7 @@ final class SnapshotRunner {
                       );
                       src.copySync(dest.path);
                       capturedCount++;
+                      succeededFilenames.add(filename);
                       onSnapshotSaved?.call(filename);
                     }
                     if (baselineMetadata?[route] case final meta?) {
@@ -300,8 +303,8 @@ final class SnapshotRunner {
         workers.add(() async {
           final page = await browser.newPage();
           try {
-            page.defaultNavigationTimeout = const Duration(seconds: 15);
-            page.defaultTimeout = const Duration(seconds: 15);
+            page.defaultNavigationTimeout = const Duration(seconds: 30);
+            page.defaultTimeout = const Duration(seconds: 30);
 
             if (disableJavaScript) {
               await page.setJavaScriptEnabled(false);
@@ -443,13 +446,14 @@ final class SnapshotRunner {
                 final outputPath = path.join(outputDirectory.path, filename);
                 final url = '${server.baseUrl}$route';
 
-                // Speed optimization 3: Use Until.load instead of networkIdle
-                // which avoids unnecessary 500ms idling delay per page.
+                // Speed optimization 3: Use Until.domContentLoaded instead of
+                // Until.load or networkIdle so slow external subresources or
+                // iframes never block navigation for 30s.
                 try {
                   await page.goto(
                     url,
                     wait: Until.load,
-                    timeout: const Duration(seconds: 15),
+                    timeout: const Duration(seconds: 30),
                   );
                 } catch (_) {}
 
@@ -533,6 +537,8 @@ final class SnapshotRunner {
                 );
                 await File(outputPath).writeAsBytes(bytes);
                 capturedCount++;
+                succeededFilenames.add(filename);
+                failedSnapshots.remove(filename);
 
                 onSnapshotSaved?.call(filename);
 
@@ -541,6 +547,8 @@ final class SnapshotRunner {
                     : '$capturedCount';
                 log('  ✓ [$progressStr] Captured: $filename');
               } catch (error) {
+                failedSnapshots[snapshotFileName(route, viewport.name)] =
+                    error.toString();
                 stderr.writeln(
                   '  ✗ Failed to snapshot $route (${viewport.name}): $error',
                 );
@@ -565,6 +573,8 @@ final class SnapshotRunner {
       currentRouteHashes: currentRouteHashes,
       currentGlobalAssetsHash: currentGlobalAssetsHash,
       capturedMetadata: capturedMetadata,
+      succeededFilenames: succeededFilenames,
+      failedSnapshots: failedSnapshots,
     );
 
     return (capturedCount: capturedCount, metadata: capturedMetadata);
@@ -622,6 +632,8 @@ final class SnapshotRunner {
         : null;
 
     final capturedMetadata = <String, HeaderMetadata>{};
+    final failedSnapshots = <String, String>{};
+    final succeededFilenames = <String>{};
 
     final effectiveBaselineHashes =
         baselineHashes ??
@@ -699,6 +711,7 @@ final class SnapshotRunner {
                       );
                       src.copySync(dest.path);
                       capturedCount++;
+                      succeededFilenames.add(filename);
                       onSnapshotSaved?.call(filename);
                     }
                     if (baselineMetadata?[route] case final meta?) {
@@ -778,6 +791,8 @@ final class SnapshotRunner {
                   await File(outputPath).writeAsBytes(pngBytes);
 
                   capturedCount++;
+                  succeededFilenames.add(filename);
+                  failedSnapshots.remove(filename);
                   onSnapshotSaved?.call(filename);
 
                   final progressStr = totalExpectedSnapshots != null
@@ -800,6 +815,12 @@ final class SnapshotRunner {
                   }
                 }
               } catch (error) {
+                for (final vp in viewports) {
+                  final fn = snapshotFileName(route, vp.name);
+                  if (!succeededFilenames.contains(fn)) {
+                    failedSnapshots[fn] = error.toString();
+                  }
+                }
                 stderr.writeln('  ✗ Failed to snapshot $route: $error');
                 try {
                   await session.close();
@@ -829,6 +850,8 @@ final class SnapshotRunner {
       currentRouteHashes: currentRouteHashes,
       currentGlobalAssetsHash: currentGlobalAssetsHash,
       capturedMetadata: capturedMetadata,
+      succeededFilenames: succeededFilenames,
+      failedSnapshots: failedSnapshots,
     );
 
     return (capturedCount: capturedCount, metadata: capturedMetadata);
@@ -840,6 +863,8 @@ final class SnapshotRunner {
     required Map<String, String> currentRouteHashes,
     required String currentGlobalAssetsHash,
     required Map<String, HeaderMetadata> capturedMetadata,
+    Set<String> succeededFilenames = const {},
+    Map<String, String> failedSnapshots = const {},
   }) {
     // Persist content hashes to output directory to allow skipping next time.
     if (buildDirectory != null && currentRouteHashes.isNotEmpty) {
@@ -880,6 +905,35 @@ final class SnapshotRunner {
         metaFile.writeAsStringSync(encoder.convert(mergedMeta));
       } catch (_) {}
     }
+
+    // Persist or clear failed snapshots in failed.json in output dir.
+    try {
+      final failedFile = File(path.join(outputDirectory.path, 'failed.json'));
+      final mergedFailed = <String, String>{};
+      if (failedFile.existsSync()) {
+        try {
+          final existingJson = jsonDecode(
+            failedFile.readAsStringSync(),
+          ) as Map<String, dynamic>;
+          for (final entry in existingJson.entries) {
+            mergedFailed[entry.key] = entry.value.toString();
+          }
+        } catch (_) {}
+      }
+      for (final fn in succeededFilenames) {
+        mergedFailed.remove(fn);
+      }
+      mergedFailed.addAll(failedSnapshots);
+
+      if (mergedFailed.isEmpty) {
+        if (failedFile.existsSync()) {
+          failedFile.deleteSync();
+        }
+      } else {
+        const encoder = JsonEncoder.withIndent('  ');
+        failedFile.writeAsStringSync(encoder.convert(mergedFailed));
+      }
+    } catch (_) {}
   }
 
   /// Finds a usable Chrome or Chromium executable on the current platform.

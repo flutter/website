@@ -62,7 +62,7 @@ class CanvasComponent extends StatelessComponent {
                   [.text('🔍')],
                 ),
                 .text(
-                  'Select a route from the tree to inspect diffs.',
+                  'Select a route from the list to inspect diffs.',
                 ),
               ],
             ),

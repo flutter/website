@@ -43,7 +43,9 @@ class SideBySideViewer extends StatelessComponent {
       div(classes: 'vd-2up-pane', [
         div(classes: 'vd-pane-header', [
           const span([.text('Current (After)')]),
-          if (entry.currentRelativePath == null)
+          if (entry.status == DiffStatus.failed)
+            const span([.text('Failed')])
+          else if (entry.currentRelativePath == null)
             const span([.text('Deleted')])
           else
             span([.text('${entry.width}x${entry.height}')]),
@@ -55,13 +57,33 @@ class SideBySideViewer extends StatelessComponent {
             alt: 'Current snapshot of ${entry.route}',
           )
         else
-          const div(
-            attributes: {
+          div(
+            attributes: const {
               'style':
                   'padding: 80px 40px; text-align: center; '
                   'color: var(--vd-text-muted); font-size: 13px;',
             },
-            [.text('This route was removed in the current branch.')],
+            [
+              if (entry.status == DiffStatus.failed) ...[
+                const div(
+                  attributes: {
+                    'style':
+                        'color: #f97316; font-weight: 600; margin-bottom: 8px;',
+                  },
+                  [.text('Failed to capture snapshot in the current branch.')],
+                ),
+                if (entry.errorMessage != null)
+                  div(
+                    attributes: const {
+                      'style':
+                          'font-family: var(--vd-mono); font-size: 11px; '
+                          'word-break: break-word;',
+                    },
+                    [.text(entry.errorMessage!)],
+                  ),
+              ] else
+                const .text('This route was removed in the current branch.'),
+            ],
           ),
       ]),
     ]);

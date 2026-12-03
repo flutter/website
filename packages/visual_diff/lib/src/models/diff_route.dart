@@ -27,9 +27,13 @@ final class DiffRoute {
 
   /// The aggregate diff status across all viewports for this route.
   ///
-  /// If ANY viewport has differences, the route is detected as
+  /// If ANY viewport failed, the route is reported as [DiffStatus.failed].
+  /// Otherwise, if ANY viewport has differences, the route is detected as
   /// [DiffStatus.changed].
   DiffStatus get status {
+    if (viewports.values.any((e) => e.status == DiffStatus.failed)) {
+      return DiffStatus.failed;
+    }
     if (viewports.values.any((e) => e.status == DiffStatus.changed)) {
       return DiffStatus.changed;
     }
@@ -40,6 +44,14 @@ final class DiffRoute {
       return DiffStatus.removed;
     }
     return DiffStatus.unchanged;
+  }
+
+  /// The first captured error message across viewports, if any.
+  String? get errorMessage {
+    for (final e in viewports.values) {
+      if (e.errorMessage != null) return e.errorMessage;
+    }
+    return null;
   }
 
   /// Whether any viewport has visual differences or metadata changes.

@@ -232,10 +232,11 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
       if (sortByChange) {
         if (routeA.status != routeB.status) {
           const order = {
-            DiffStatus.changed: 0,
-            DiffStatus.added: 1,
-            DiffStatus.removed: 2,
-            DiffStatus.unchanged: 3,
+            DiffStatus.failed: 0,
+            DiffStatus.changed: 1,
+            DiffStatus.added: 2,
+            DiffStatus.removed: 3,
+            DiffStatus.unchanged: 4,
           };
           return (order[routeA.status] ?? 4).compareTo(
             order[routeB.status] ?? 4,

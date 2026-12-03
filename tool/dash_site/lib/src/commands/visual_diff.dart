@@ -39,6 +39,7 @@ final class VisualDiffCommand extends Command<int> {
   static const String _obscuraPathOption = 'obscura-path';
   static const String _configOption = 'config';
   static const String _allRoutesFlag = 'all-routes';
+  static const String _retryFailedFlag = 'retry-failed';
 
   VisualDiffCommand() {
     argParser.addFlag(
@@ -172,6 +173,12 @@ final class VisualDiffCommand extends Command<int> {
       negatable: false,
       help: 'Snapshot all routes, bypassing visual_diff.yaml limits.',
     );
+    argParser.addFlag(
+      _retryFailedFlag,
+      defaultsTo: false,
+      negatable: false,
+      help: 'Re-run only routes that failed in the previous diff run.',
+    );
   }
 
   @override
@@ -221,6 +228,7 @@ final class VisualDiffCommand extends Command<int> {
         (backend == SnapshotBackend.chrome ? customRendererPath : null);
     final configPath = results?.option(_configOption);
     final allRoutes = results.get<bool>(_allRoutesFlag, false);
+    final retryFailed = results.get<bool>(_retryFailedFlag, false);
     final maxHeight =
         int.tryParse(results?.option(_maxHeightOption) ?? '4500') ?? 4500;
     final enableJavaScript = results.get<bool>(_javascriptFlag, false);
@@ -269,11 +277,6 @@ final class VisualDiffCommand extends Command<int> {
         viewports = SnapshotViewport.all;
     }
 
-    final isTargeted =
-        (explicitRoutes != null && explicitRoutes.isNotEmpty) ||
-        filterPattern != null ||
-        limit != null;
-
     final customOutputDir = results?.option(_outputDirOption);
     final visualDiffDir = Directory(
       customOutputDir ?? path.join(repositoryRoot, '.visual-diff', site.name),
@@ -281,6 +284,52 @@ final class VisualDiffCommand extends Command<int> {
     final baselineDir = Directory(path.join(visualDiffDir.path, 'baseline'));
     final currentDir = Directory(path.join(visualDiffDir.path, 'current'));
     final diffOutputDir = Directory(path.join(visualDiffDir.path, 'diff'));
+
+    var effectiveExplicitRoutes = explicitRoutes;
+    if (retryFailed) {
+      final manifestFile = File(
+        path.join(visualDiffDir.path, 'diff_manifest.json'),
+      );
+      final failedFile = File(path.join(currentDir.path, 'failed.json'));
+      final failedRoutes = <String>{};
+
+      if (manifestFile.existsSync()) {
+        try {
+          final prevManifest = DiffManifest.loadFromFile(manifestFile);
+          for (final entry in prevManifest.entries) {
+            if (entry.status == DiffStatus.failed) {
+              failedRoutes.add(entry.route);
+            }
+          }
+        } catch (_) {}
+      }
+      if (failedFile.existsSync()) {
+        try {
+          final json = jsonDecode(
+            failedFile.readAsStringSync(),
+          ) as Map<String, dynamic>;
+          for (final filename in json.keys) {
+            failedRoutes.add(parseSnapshotName(filename).route);
+          }
+        } catch (_) {}
+      }
+
+      if (failedRoutes.isEmpty) {
+        print('✅ No failed routes found to retry.');
+        return 0;
+      }
+
+      effectiveExplicitRoutes = failedRoutes.toList()..sort();
+      print(
+        '🔁 Retrying ${effectiveExplicitRoutes.length} failed route(s)...\n',
+      );
+    }
+
+    final isTargeted =
+        (effectiveExplicitRoutes != null &&
+            effectiveExplicitRoutes.isNotEmpty) ||
+        filterPattern != null ||
+        limit != null;
 
     if (!visualDiffDir.existsSync()) {
       visualDiffDir.createSync(recursive: true);
@@ -316,7 +365,7 @@ final class VisualDiffCommand extends Command<int> {
           fromBranch: fromBranch,
           baselineDir: baselineDir,
           isTargeted: isTargeted,
-          explicitRoutes: explicitRoutes,
+          explicitRoutes: effectiveExplicitRoutes,
           filterRegex: filterRegex,
           limit: limit,
           config: config,
@@ -330,7 +379,7 @@ final class VisualDiffCommand extends Command<int> {
           site: site,
           baselineDir: baselineDir,
           isTargeted: isTargeted,
-          explicitRoutes: explicitRoutes,
+          explicitRoutes: effectiveExplicitRoutes,
           filterRegex: filterRegex,
           limit: limit,
           config: config,
@@ -347,7 +396,7 @@ final class VisualDiffCommand extends Command<int> {
           diffOutputDir: diffOutputDir,
           visualDiffDir: visualDiffDir,
           isTargeted: isTargeted,
-          explicitRoutes: explicitRoutes,
+          explicitRoutes: effectiveExplicitRoutes,
           viewports: viewports,
           minDiffPixels: minDiffPixels,
         );
@@ -534,7 +583,7 @@ final class VisualDiffCommand extends Command<int> {
       final routeStream = watchBuildRoutes(
         currentBuildDir,
         buildFuture: buildFuture,
-        explicitRoutes: explicitRoutes,
+        explicitRoutes: effectiveExplicitRoutes,
         filter: filterRegex,
         limit: limit,
         config: config,

@@ -9,11 +9,9 @@ import 'package:universal_web/web.dart' as web;
 import '../models/diff_entry.dart';
 import '../models/diff_manifest.dart';
 import '../models/diff_route.dart';
-import '../models/route_tree_node.dart';
 
-/// The sidebar containing the search bar, status filters, and the VS Code
-/// inspired route tree.
-class SidebarComponent extends StatefulComponent {
+/// The sidebar containing the search bar, status filters, and flat route list.
+class SidebarComponent extends StatelessComponent {
   final DiffManifest manifest;
   final List<DiffRoute> filteredRoutes;
   final DiffRoute? selectedRoute;
@@ -42,82 +40,8 @@ class SidebarComponent extends StatefulComponent {
   });
 
   @override
-  State<SidebarComponent> createState() => _SidebarComponentState();
-}
-
-class _SidebarComponentState extends State<SidebarComponent> {
-  final Set<String> _expandedPaths = {};
-  bool _initialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _autoExpandChangedNodes();
-  }
-
-  @override
-  void didUpdateComponent(SidebarComponent oldComponent) {
-    super.didUpdateComponent(oldComponent);
-    if (oldComponent.searchQuery != component.searchQuery ||
-        oldComponent.statusFilter != component.statusFilter ||
-        oldComponent.filteredRoutes.length != component.filteredRoutes.length) {
-      _autoExpandChangedNodes();
-    }
-  }
-
-  void _autoExpandChangedNodes() {
-    final root = RouteTreeNode.buildTree(
-      component.filteredRoutes,
-      sortByChange: component.sortByChange,
-    );
-    void collectExpanded(RouteTreeNode node) {
-      if (node.isExpanded ||
-          node.changedCount > 0 ||
-          component.searchQuery.isNotEmpty) {
-        _expandedPaths.add(node.path);
-      }
-      for (final child in node.children.values) {
-        collectExpanded(child);
-      }
-    }
-
-    collectExpanded(root);
-    _initialized = true;
-  }
-
-  void _expandAll(RouteTreeNode root) {
-    setState(() {
-      void collectAll(RouteTreeNode node) {
-        _expandedPaths.add(node.path);
-        for (final child in node.children.values) {
-          collectAll(child);
-        }
-      }
-
-      collectAll(root);
-    });
-  }
-
-  void _collapseAll() {
-    setState(() {
-      _expandedPaths.clear();
-      _expandedPaths.add('/');
-    });
-  }
-
-  void _toggleExpand(String path) {
-    setState(() {
-      if (_expandedPaths.contains(path)) {
-        _expandedPaths.remove(path);
-      } else {
-        _expandedPaths.add(path);
-      }
-    });
-  }
-
-  @override
   Component build(BuildContext context) {
-    final allRoutesList = component.allRoutes.values.toList();
+    final allRoutesList = allRoutes.values.toList();
     final totalUniqueRoutes = allRoutesList.length;
     final changedRoutes = allRoutesList
         .where((r) => r.status == DiffStatus.changed)
@@ -128,28 +52,12 @@ class _SidebarComponentState extends State<SidebarComponent> {
     final removedRoutes = allRoutesList
         .where((r) => r.status == DiffStatus.removed)
         .length;
+    final failedRoutes = allRoutesList
+        .where((r) => r.status == DiffStatus.failed)
+        .length;
     final unchangedRoutes = allRoutesList
         .where((r) => r.status == DiffStatus.unchanged)
         .length;
-
-    final treeRoot = RouteTreeNode.buildTree(
-      component.filteredRoutes,
-      sortByChange: component.sortByChange,
-    );
-
-    // Synchronize tree node expansion with state set
-    void applyExpansionState(RouteTreeNode node) {
-      if (_expandedPaths.contains(node.path)) {
-        node.isExpanded = true;
-      } else if (_initialized) {
-        node.isExpanded = false;
-      }
-      for (final child in node.children.values) {
-        applyExpansionState(child);
-      }
-    }
-
-    applyExpansionState(treeRoot);
 
     return aside(classes: 'vd-sidebar', [
       // Search and Filter controls
@@ -162,28 +70,28 @@ class _SidebarComponentState extends State<SidebarComponent> {
             type: InputType.text,
             attributes: {
               'placeholder': 'Search routes (Press /)...',
-              'value': component.searchQuery,
+              'value': searchQuery,
             },
             events: {
               'input': (e) {
                 if (e.target case final web.HTMLInputElement inputEl) {
-                  component.onSearchChanged(inputEl.value);
+                  onSearchChanged(inputEl.value);
                 }
               },
             },
           ),
-          if (component.searchQuery.isNotEmpty)
+          if (searchQuery.isNotEmpty)
             button(
               classes: 'vd-icon-btn',
               attributes: const {
                 'style':
-                    'position: absolute; right: 86px; '
+                    'position: absolute; right: 34px; '
                     'width: 20px; height: 20px; border: none; font-size: 11px;',
               },
-              events: {'click': (_) => component.onSearchChanged('')},
+              events: {'click': (_) => onSearchChanged('')},
               const [.text('✕')],
             ),
-          // Tree actions: Sort toggle & Expand / Collapse all
+          // Sort toggle
           div(
             attributes: const {
               'style': 'display: flex; gap: 2px; margin-left: 6px;',
@@ -192,36 +100,18 @@ class _SidebarComponentState extends State<SidebarComponent> {
               button(
                 classes: [
                   'vd-icon-btn',
-                  if (component.sortByChange) 'active',
+                  if (sortByChange) 'active',
                 ].join(' '),
                 attributes: {
-                  'title': component.sortByChange
+                  'title': sortByChange
                       ? 'Sorting by diff % (highest first) — '
                             'click to sort alphabetically'
                       : 'Sorting alphabetically by route — '
                             'click to sort by diff %',
                   'style': 'font-size: 13px; width: 24px; height: 24px;',
                 },
-                events: {'click': (_) => component.onToggleSortByChange()},
+                events: {'click': (_) => onToggleSortByChange()},
                 const [.text('⇅')],
-              ),
-              button(
-                classes: 'vd-icon-btn',
-                attributes: const {
-                  'title': 'Expand all folders',
-                  'style': 'font-size: 13px; width: 24px; height: 24px;',
-                },
-                events: {'click': (_) => _expandAll(treeRoot)},
-                const [.text('⊞')],
-              ),
-              button(
-                classes: 'vd-icon-btn',
-                attributes: const {
-                  'title': 'Collapse all folders',
-                  'style': 'font-size: 13px; width: 24px; height: 24px;',
-                },
-                events: {'click': (_) => _collapseAll()},
-                const [.text('⊟')],
               ),
             ],
           ),
@@ -232,6 +122,7 @@ class _SidebarComponentState extends State<SidebarComponent> {
           for (final filter in [
             ('all', 'All', totalUniqueRoutes),
             ('changed', 'Changed', changedRoutes),
+            ('failed', 'Failed', failedRoutes),
             ('added', 'Added', addedRoutes),
             ('removed', 'Removed', removedRoutes),
             ('unchanged', 'Unchanged', unchangedRoutes),
@@ -240,10 +131,10 @@ class _SidebarComponentState extends State<SidebarComponent> {
               button(
                 classes: [
                   'vd-filter-pill',
-                  if (component.statusFilter == filter.$1) 'active',
+                  if (statusFilter == filter.$1) 'active',
                 ].join(' '),
                 events: {
-                  'click': (_) => component.onStatusFilterChanged(filter.$1),
+                  'click': (_) => onStatusFilterChanged(filter.$1),
                 },
                 [
                   .text(filter.$2),
@@ -253,9 +144,9 @@ class _SidebarComponentState extends State<SidebarComponent> {
         ]),
       ]),
 
-      // Scrollable route tree list
+      // Scrollable flat route list
       div(classes: 'vd-route-list', [
-        if (component.filteredRoutes.isEmpty)
+        if (filteredRoutes.isEmpty)
           const div(
             attributes: {
               'style':
@@ -266,163 +157,76 @@ class _SidebarComponentState extends State<SidebarComponent> {
           )
         else
           div(classes: 'vd-tree-container', [
-            // Render root if it has a route
-            if (treeRoot.route != null)
-              _buildTreeNodeRow(
-                node: treeRoot,
-                depth: 0,
-                selectedRoute: component.selectedRoute,
-                onSelectRoute: component.onSelectRoute,
-                onToggleExpand: _toggleExpand,
-              ),
-            // Render all children recursively
-            for (final child in treeRoot.children.values)
-              ..._renderSubtree(
-                node: child,
-                depth: 0,
-                selectedRoute: component.selectedRoute,
-                onSelectRoute: component.onSelectRoute,
-                onToggleExpand: _toggleExpand,
-              ),
+            for (final route in filteredRoutes)
+              _buildRouteRow(route),
           ]),
       ]),
     ]);
   }
 
-  List<Component> _renderSubtree({
-    required RouteTreeNode node,
-    required int depth,
-    required DiffRoute? selectedRoute,
-    required ValueChanged<DiffRoute> onSelectRoute,
-    required ValueChanged<String> onToggleExpand,
-  }) {
-    final rows = <Component>[
-      _buildTreeNodeRow(
-        node: node,
-        depth: depth,
-        selectedRoute: selectedRoute,
-        onSelectRoute: onSelectRoute,
-        onToggleExpand: onToggleExpand,
-      ),
-    ];
-
-    if (node.isFolder && node.isExpanded) {
-      for (final child in node.children.values) {
-        rows.addAll(
-          _renderSubtree(
-            node: child,
-            depth: depth + 1,
-            selectedRoute: selectedRoute,
-            onSelectRoute: onSelectRoute,
-            onToggleExpand: onToggleExpand,
-          ),
-        );
-      }
-    }
-
-    return rows;
-  }
-
-  Component _buildTreeNodeRow({
-    required RouteTreeNode node,
-    required int depth,
-    required DiffRoute? selectedRoute,
-    required ValueChanged<DiffRoute> onSelectRoute,
-    required ValueChanged<String> onToggleExpand,
-  }) {
+  Component _buildRouteRow(DiffRoute route) {
     final isSelected =
-        selectedRoute != null && selectedRoute.route == node.path;
-    final isFolder = node.isFolder;
-    final hasRoute = node.route != null;
-    final nodeStatus = node.status;
-    final changedCount = node.changedCount;
+        selectedRoute != null && selectedRoute!.route == route.route;
+    final routeStatus = route.status;
 
     return div(
       classes: [
         'vd-tree-node',
         if (isSelected) 'selected',
-        if (isFolder) 'is-folder',
       ].join(' '),
-      attributes: {
-        'style': 'padding-left: ${6 + depth * 14}px;',
+      attributes: const {
+        'style': 'padding-left: 8px;',
       },
       events: {
-        'click': (_) {
-          if (isFolder) {
-            onToggleExpand(node.path);
-          }
-          if (hasRoute) {
-            onSelectRoute(node.route!);
-          }
-        },
+        'click': (_) => onSelectRoute(route),
       },
       [
-        // Chevron (for folders)
-        if (isFolder)
-          span(
-            classes: 'vd-tree-chevron',
-            events: {
-              'click': (e) {
-                if (e case final web.MouseEvent me) {
-                  me.stopPropagation();
-                }
-                onToggleExpand(node.path);
-              },
-            },
-            [.text(node.isExpanded ? '▾' : '▸')],
-          )
-        else
-          const span(
-            classes: 'vd-tree-spacer',
-            attributes: {'style': 'width: 20px; display: inline-block;'},
-            [],
-          ),
-
-        // Status circle dot icon (inspired by VS Code test tree)
+        // Status circle dot icon
         span(
-          classes: 'vd-status-dot ${nodeStatus.name}',
+          classes: 'vd-status-dot ${routeStatus.name}',
           attributes: {
-            'title': 'Status: ${nodeStatus.name}',
+            'title': 'Status: ${routeStatus.name}',
           },
           [
-            .text(nodeStatus == DiffStatus.unchanged ? '○' : '●'),
+            .text(
+              routeStatus == DiffStatus.failed
+                  ? '⚠'
+                  : (routeStatus == DiffStatus.unchanged ? '○' : '●'),
+            ),
           ],
         ),
 
-        // Concise label (segment name)
+        // Full route path label
         span(
           classes: 'vd-tree-label',
-          attributes: {'title': node.path},
+          attributes: {'title': route.route},
           [
-            .text(node.segment.isEmpty ? '/ (home)' : node.segment),
+            .text(route.route == '/' ? '/ (home)' : route.route),
           ],
         ),
 
-        // Changed badge or diff percentage
-        if (isFolder && changedCount > 0)
+        // Failed or diff percentage badge
+        if (routeStatus == DiffStatus.failed)
           span(
-            classes: 'vd-badge vd-badge-changed',
-            attributes: const {
+            classes: 'vd-badge vd-badge-failed',
+            attributes: {
               'style': 'font-size: 9px; padding: 1px 5px; margin-left: 4px;',
+              if (route.errorMessage != null) 'title': route.errorMessage!,
             },
-            [.text('$changedCount')],
+            const [.text('FAILED')],
           )
-        else if (hasRoute &&
-            node.route!.hasDiff &&
-            node.route!.status != DiffStatus.unchanged)
+        else if (route.hasDiff && routeStatus != DiffStatus.unchanged)
           span(
-            classes: 'vd-badge vd-badge-${node.route!.status.name}',
+            classes: 'vd-badge vd-badge-${routeStatus.name}',
             attributes: const {
               'style': 'font-size: 9px; padding: 1px 5px; margin-left: 4px;',
             },
             [
-              .text(
-                '${node.route!.maxDiffPercentage.toStringAsFixed(1)}%',
-              ),
+              .text('${route.maxDiffPercentage.toStringAsFixed(1)}%'),
             ],
           ),
 
-        if (hasRoute && node.route!.hasHeaderDiff)
+        if (route.hasHeaderDiff)
           const span(
             classes: 'vd-badge',
             attributes: {

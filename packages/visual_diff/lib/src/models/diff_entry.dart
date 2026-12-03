@@ -18,6 +18,9 @@ enum DiffStatus {
   /// The screenshot only exists in the baseline build (deleted route).
   removed,
 
+  /// Capturing the screenshot in the current build failed (e.g. timeout).
+  failed,
+
   /// The screenshot exists in both baseline and current with zero or
   /// sub-threshold differences.
   unchanged;
@@ -27,6 +30,7 @@ enum DiffStatus {
     'changed' => DiffStatus.changed,
     'added' => DiffStatus.added,
     'removed' => DiffStatus.removed,
+    'failed' => DiffStatus.failed,
     _ => DiffStatus.unchanged,
   };
 }
@@ -121,6 +125,9 @@ final class DiffEntry {
   /// Diff summary of header metadata between baseline and current.
   final HeaderDiff? headerDiff;
 
+  /// Error message if capturing this screenshot failed.
+  final String? errorMessage;
+
   const DiffEntry({
     required this.id,
     required this.route,
@@ -139,6 +146,7 @@ final class DiffEntry {
     this.currentMetadata,
     this.baselineMetadata,
     this.headerDiff,
+    this.errorMessage,
   });
 
   /// Whether any visual or header metadata differences were detected.
@@ -166,6 +174,7 @@ final class DiffEntry {
     if (baselineMetadata != null)
       'baselineMetadata': baselineMetadata!.toJson(),
     if (headerDiff != null) 'headerDiff': headerDiff!.toJson(),
+    if (errorMessage != null) 'errorMessage': errorMessage,
   };
 
   factory DiffEntry.fromJson(Map<String, dynamic> json) => DiffEntry(
@@ -200,5 +209,6 @@ final class DiffEntry {
     headerDiff: json['headerDiff'] != null
         ? HeaderDiff.fromJson(json['headerDiff'] as Map<String, dynamic>)
         : null,
+    errorMessage: json['errorMessage'] as String?,
   );
 }

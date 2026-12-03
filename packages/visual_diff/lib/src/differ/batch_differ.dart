@@ -192,9 +192,25 @@ final class BatchDiffer {
       } catch (_) {}
     }
 
+    // Load persisted failed snapshots map (filename -> errorMessage) if
+    // present.
+    final failedMap = <String, String>{};
+    final failedFile = File(path.join(currentDir.path, 'failed.json'));
+    if (failedFile.existsSync()) {
+      try {
+        final json = jsonDecode(
+          failedFile.readAsStringSync(),
+        ) as Map<String, dynamic>;
+        for (final entry in json.entries) {
+          failedMap[entry.key] = entry.value.toString();
+        }
+      } catch (_) {}
+    }
+
     final allFilenames = <String>{
       ...baselineFiles.keys,
       ...currentFiles.keys,
+      ...failedMap.keys,
     }.toList()..sort();
 
     final normalizedTargets = targetRoutes?.map(_normalizeTargetRoute).toSet();
@@ -248,7 +264,45 @@ final class BatchDiffer {
       final cMeta = currentMetaMap[parsed.route];
       final headerDiff = HeaderDiff.compare(bMeta, cMeta);
 
-      if (baselineFile == null && currentFile != null) {
+      if (currentFile == null && failedMap.containsKey(filename)) {
+        // Failed screenshot capture in current build.
+        var w = 0;
+        var h = 0;
+        if (baselineFile != null) {
+          final bytes = baselineFile.readAsBytesSync();
+          final dims = _readPngDimensions(bytes);
+          if (dims.width > 0 && dims.height > 0) {
+            w = dims.width;
+            h = dims.height;
+          } else {
+            final baselineImg = img.decodePng(bytes);
+            w = baselineImg?.width ?? 0;
+            h = baselineImg?.height ?? 0;
+          }
+        }
+
+        entries.add(
+          DiffEntry(
+            id: id,
+            route: parsed.route,
+            viewport: parsed.viewport,
+            filename: filename,
+            status: DiffStatus.failed,
+            diffPercentage: 100.0,
+            diffPixels: w * h,
+            totalPixels: w * h,
+            width: w,
+            height: h,
+            baselineRelativePath:
+                baselineFile != null ? path.join('baseline', filename) : null,
+            baselineMetadata: bMeta,
+            currentMetadata: cMeta,
+            headerDiff: headerDiff,
+            errorMessage: failedMap[filename],
+          ),
+        );
+        log('  ⚠️ [${i + 1}/${filenamesToDiff.length}] Failed: $filename');
+      } else if (baselineFile == null && currentFile != null) {
         // Newly added screenshot.
         final bytes = currentFile.readAsBytesSync();
         final dims = _readPngDimensions(bytes);
@@ -547,7 +601,7 @@ final class BatchDiffer {
         'in ${elapsed}s: ${manifest.changedCount} changed, '
         '${manifest.metadataChangedCount} meta changed, '
         '${manifest.addedCount} added, ${manifest.removedCount} removed, '
-        '${manifest.unchangedCount} unchanged.',
+        '${manifest.failedCount} failed, ${manifest.unchangedCount} unchanged.',
       );
     } else {
       log(
@@ -555,7 +609,7 @@ final class BatchDiffer {
         '${manifest.changedCount} changed, '
         '${manifest.metadataChangedCount} meta changed, '
         '${manifest.addedCount} added, ${manifest.removedCount} removed, '
-        '${manifest.unchangedCount} unchanged.',
+        '${manifest.failedCount} failed, ${manifest.unchangedCount} unchanged.',
       );
     }
 

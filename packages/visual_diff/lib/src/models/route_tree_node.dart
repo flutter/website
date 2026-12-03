@@ -28,6 +28,10 @@ final class RouteTreeNode {
     if (children.isEmpty) {
       return route?.status ?? DiffStatus.unchanged;
     }
+    if (route?.status == DiffStatus.failed ||
+        children.values.any((c) => c.status == DiffStatus.failed)) {
+      return DiffStatus.failed;
+    }
     if (route?.status == DiffStatus.changed ||
         children.values.any((c) => c.status == DiffStatus.changed)) {
       return DiffStatus.changed;
@@ -155,10 +159,11 @@ final class RouteTreeNode {
       }
 
       const statusOrder = {
-        DiffStatus.changed: 0,
-        DiffStatus.added: 1,
-        DiffStatus.removed: 2,
-        DiffStatus.unchanged: 3,
+        DiffStatus.failed: 0,
+        DiffStatus.changed: 1,
+        DiffStatus.added: 2,
+        DiffStatus.removed: 3,
+        DiffStatus.unchanged: 4,
       };
 
       final entries = node.children.entries.toList()

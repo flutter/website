@@ -37,18 +37,22 @@ final class DiffManifest {
   /// Number of removed screenshots.
   final int removedCount;
 
+  /// Number of screenshots that failed to capture.
+  final int failedCount;
+
   /// Number of identical screenshots.
   final int unchangedCount;
 
   /// All compared screenshot entries.
   final List<DiffEntry> entries;
 
-  /// Whether any visual differences, metadata changes, additions, or removals
-  /// were detected.
+  /// Whether any visual differences, metadata changes, additions, removals,
+  /// or failures were detected.
   bool get hasDiff =>
       changedCount > 0 ||
       addedCount > 0 ||
       removedCount > 0 ||
+      failedCount > 0 ||
       metadataChangedCount > 0;
 
   const DiffManifest({
@@ -60,6 +64,7 @@ final class DiffManifest {
     this.metadataChangedCount = 0,
     required this.addedCount,
     required this.removedCount,
+    this.failedCount = 0,
     required this.unchangedCount,
     required this.entries,
   });
@@ -74,6 +79,7 @@ final class DiffManifest {
     var metadataChanged = 0;
     var added = 0;
     var removed = 0;
+    var failed = 0;
     var unchanged = 0;
 
     for (final entry in entries) {
@@ -87,6 +93,8 @@ final class DiffManifest {
           added++;
         case DiffStatus.removed:
           removed++;
+        case DiffStatus.failed:
+          failed++;
         case DiffStatus.unchanged:
           unchanged++;
       }
@@ -101,6 +109,7 @@ final class DiffManifest {
       metadataChangedCount: metadataChanged,
       addedCount: added,
       removedCount: removed,
+      failedCount: failed,
       unchangedCount: unchanged,
       entries: entries,
     );
@@ -115,6 +124,7 @@ final class DiffManifest {
     'metadataChangedCount': metadataChangedCount,
     'addedCount': addedCount,
     'removedCount': removedCount,
+    'failedCount': failedCount,
     'unchangedCount': unchangedCount,
     'entries': entries.map((e) => e.toJson()).toList(),
   };
@@ -130,6 +140,7 @@ final class DiffManifest {
     metadataChangedCount: json['metadataChangedCount'] as int? ?? 0,
     addedCount: json['addedCount'] as int? ?? 0,
     removedCount: json['removedCount'] as int? ?? 0,
+    failedCount: json['failedCount'] as int? ?? 0,
     unchangedCount: json['unchangedCount'] as int? ?? 0,
     entries:
         (json['entries'] as List<dynamic>?)
