@@ -13,10 +13,8 @@ import 'package:site_shared/util.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../data/nav_items.dart';
-import '../../models/content/banner_content.dart';
 import '../../models/layout/nav_content.dart';
 import '../../utils/scroll_spy.dart';
-import 'banner.dart';
 
 @client
 class Header extends StatefulComponent {
@@ -25,7 +23,7 @@ class Header extends StatefulComponent {
     required this.contrastLogoSrc,
     required this.defaultLogoSrc,
     required this.darkLogoSrc,
-    required this.banner,
+    this.banner,
     required this.pageUrl,
     required this.supportsDarkMode,
   });
@@ -33,7 +31,7 @@ class Header extends StatefulComponent {
   final String contrastLogoSrc;
   final String defaultLogoSrc;
   final String darkLogoSrc;
-  final BannerContent banner;
+  final Component? banner;
   final String pageUrl;
 
   /// Whether the current page supports a dark theme,
@@ -163,7 +161,7 @@ class _HeaderState extends State<Header> {
       classes: headerClasses,
       attributes: const {'role': 'banner'},
       [
-        Banner(banner: component.banner),
+        ?component.banner,
         div(classes: 'content', [
           div([
             div(classes: 'logo logo-contrast', [

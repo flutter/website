@@ -4,8 +4,8 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/layout/banner.dart';
 
-import '../../models/content/banner_content.dart';
 import '../common/link_arrow_icon.dart';
 
 class Banner extends StatelessComponent {
@@ -15,6 +15,13 @@ class Banner extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final link = banner.link;
+    if (link == null || link.trim().isEmpty) {
+      throw const FormatException(
+        'Banner link must be a non-empty URL or path.',
+      );
+    }
+
     final mobileText = switch (banner.mobileText) {
       final mobileText? when mobileText != banner.text => mobileText,
       _ => null,
@@ -22,7 +29,7 @@ class Banner extends StatelessComponent {
 
     return a(
       classes: 'event-bar',
-      href: banner.link,
+      href: link,
       target: Target.blank,
       id: 'event-bar',
       [

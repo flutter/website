@@ -4,7 +4,6 @@
 
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flutter_website/src/models/content/ai_content.dart';
-import 'package:flutter_website/src/models/content/banner_content.dart';
 import 'package:flutter_website/src/models/content/community_content.dart';
 import 'package:flutter_website/src/models/content/consultants_content.dart';
 import 'package:flutter_website/src/models/content/events_content.dart';
@@ -462,43 +461,6 @@ void main() {
     test('throws when href is not a URL or root-relative path', () {
       final invalid = {...valid}..['href'] = 'showcase/alibaba-group';
       expect(() => IosTopBrand.fromJson(invalid), _throwsValidationError);
-    });
-  });
-
-  group('BannerContent.fromJson', () {
-    final valid = <String, Object?>{
-      'text': 'Flutter 3.41 is here',
-      'mobileText': 'Flutter 3.41 is here',
-      'link': 'https://blog.flutter.dev',
-    };
-
-    test('decodes valid data', () {
-      final decoded = BannerContent.fromJson(valid);
-      expect(decoded.text, 'Flutter 3.41 is here');
-      expect(decoded.mobileText, 'Flutter 3.41 is here');
-      expect(decoded.toMap()['text'], 'Flutter 3.41 is here');
-      expect(decoded.toMap()['mobileText'], 'Flutter 3.41 is here');
-    });
-
-    test('decodes without optional mobileText', () {
-      final minimal = {...valid}..remove('mobileText');
-      final decoded = BannerContent.fromJson(minimal);
-      expect(decoded.mobileText, isNull);
-    });
-
-    test('throws when required field is missing', () {
-      final invalid = {...valid}..remove('link');
-      expect(() => BannerContent.fromJson(invalid), _throwsMapperException);
-    });
-
-    test('throws when mobileText is blank', () {
-      final invalid = {...valid}..['mobileText'] = ' ';
-      expect(() => BannerContent.fromJson(invalid), _throwsValidationError);
-    });
-
-    test('throws when link is not a URL or root-relative path', () {
-      final invalid = {...valid}..['link'] = 'blog/flutter';
-      expect(() => BannerContent.fromJson(invalid), _throwsValidationError);
     });
   });
 
