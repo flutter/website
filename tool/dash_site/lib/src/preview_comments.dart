@@ -9,7 +9,7 @@ import 'package:github/github.dart' as github;
 
 import 'sites.dart';
 
-/// Marker prefix used to identify staging preview comments.
+/// Marker used to identify the combined staging preview comment.
 const String previewCommentMarker = '<!-- flutter-preview -->';
 
 /// The deployment and build status of a preview.
@@ -32,7 +32,7 @@ final class PreviewEntry {
   /// The build and deployment status of this preview.
   final PreviewStatus status;
 
-  /// The public staging URL for this preview, if ready.
+  /// The public staging URL of the most recent successful deploy, if any.
   final String? url;
 
   /// The commit SHA for which this preview was built or deployed.
@@ -85,7 +85,6 @@ final class PreviewEntry {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is PreviewEntry &&
-          other.runtimeType == runtimeType &&
           other.status == status &&
           other.url == url &&
           other.commitSha == commitSha;
@@ -105,27 +104,25 @@ final class PreviewEntry {
 Map<Site, PreviewEntry> parsePreviewCommentEntries(String commentBody) {
   final entries = <Site, PreviewEntry>{};
 
-  final dataMatch = RegExp(r'<!--\s*flutter-preview-data:\s*(\{.*?\})\s*-->')
-      .firstMatch(commentBody);
+  final jsonStr = RegExp(r'<!--\s*flutter-preview-data:\s*(\{.*?\})\s*-->')
+      .firstMatch(commentBody)
+      ?.group(1);
+  if (jsonStr == null) return entries;
 
-  if (dataMatch != null) {
-    try {
-      final jsonStr = dataMatch.group(1);
-      final decoded = jsonDecode(jsonStr!) as Object?;
-      if (decoded case final Map<String, Object?> map) {
-        final siteMap = Site.values.asNameMap();
-        for (final MapEntry(:key, :value) in map.entries) {
-          final site = siteMap[key];
-          if (site == null) continue;
-          final entry = PreviewEntry.fromJson(value);
-          if (entry != null) {
-            entries[site] = entry;
-          }
-        }
+  try {
+    final decoded = jsonDecode(jsonStr) as Object?;
+    if (decoded is! Map<String, Object?>) return entries;
+
+    final siteMap = Site.values.asNameMap();
+    for (final MapEntry(:key, :value) in decoded.entries) {
+      final site = siteMap[key];
+      if (site == null) continue;
+      if (PreviewEntry.fromJson(value) case final entry?) {
+        entries[site] = entry;
       }
-    } catch (_) {
-      // Ignore malformed JSON metadata.
     }
+  } catch (_) {
+    // Ignore malformed JSON metadata.
   }
 
   return entries;
@@ -152,11 +149,12 @@ String buildPreviewCommentBody(
   buffer.writeln('| Site | Status | Preview link | Commit |');
   buffer.writeln('| :--- | :--- | :--- | :--- |');
 
-  final sortedSites = previews.keys.toList()
-    ..sort((a, b) => a.index.compareTo(b.index));
+  // Iterate over all sites rather than the map's keys
+  // so the rows are always in declaration order.
+  for (final site in Site.values) {
+    final entry = previews[site];
+    if (entry == null) continue;
 
-  for (final site in sortedSites) {
-    final entry = previews[site]!;
     final shortSha = entry.commitSha.length > 7
         ? entry.commitSha.substring(0, 7)
         : entry.commitSha;
@@ -166,11 +164,11 @@ String buildPreviewCommentBody(
               '(https://github.com/$repoFullName/commit/${entry.commitSha})'
         : '`$shortSha`';
 
-    final previewLink = switch (entry.status) {
-      _ when entry.url != null => '[Visit preview ↗](${entry.url})',
-      .pending || .rebuilding => '_Deploying..._',
-      .failed => '_Failed_',
-      _ => '—',
+    final previewLink = switch (entry) {
+      PreviewEntry(:final url?) => '[Visit preview ↗]($url)',
+      PreviewEntry(status: .pending || .rebuilding) => '_Deploying..._',
+      PreviewEntry(status: .failed) => '_Failed_',
+      PreviewEntry(status: .ready) => '—',
     };
 
     buffer.writeln(
@@ -227,10 +225,7 @@ Future<int> updatePreviewCommentOnGitHub({
       issueNumber: prNumber,
     );
 
-    final previews = <Site, PreviewEntry>{};
-    if (existingComment?.body case final body?) {
-      previews.addAll(parsePreviewCommentEntries(body));
-    }
+    final previews = parsePreviewCommentEntries(existingComment?.body ?? '');
 
     final existingEntry = previews[site];
     final resolvedStatus =

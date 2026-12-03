@@ -164,44 +164,37 @@ final class StagePreviewCommand extends Command<int> {
       return 0;
     }
 
-    if (prContext != null) {
-      await updatePreviewCommentOnGitHub(
-        site: selectedSite,
-        status: PreviewStatus.pending,
-        prNumber: prContext.prNumber,
-        repoFullName: prContext.repoFullName,
-        commitSha: prContext.commitSha,
-        githubToken: prContext.githubToken,
-      );
+    /// Records [status] for the selected site in the pull request's
+    /// preview comment, if there is a pull request to comment on.
+    Future<int> updatePreviewComment(
+      PreviewStatus status, {
+      String? stagingUrl,
+    }) async {
+      if (prContext case final context?) {
+        return await updatePreviewCommentOnGitHub(
+          site: selectedSite,
+          status: status,
+          stagingUrl: stagingUrl,
+          prNumber: context.prNumber,
+          repoFullName: context.repoFullName,
+          commitSha: context.commitSha,
+          githubToken: context.githubToken,
+        );
+      }
+      return 0;
     }
+
+    await updatePreviewComment(PreviewStatus.pending);
 
     final firebaseToolsVersion = await validateFirebaseCli();
     if (firebaseToolsVersion == null) {
-      if (prContext != null) {
-        await updatePreviewCommentOnGitHub(
-          site: selectedSite,
-          status: PreviewStatus.failed,
-          prNumber: prContext.prNumber,
-          repoFullName: prContext.repoFullName,
-          commitSha: prContext.commitSha,
-          githubToken: prContext.githubToken,
-        );
-      }
+      await updatePreviewComment(PreviewStatus.failed);
       return 1;
     }
 
     if (await buildSite(selectedSite, productionRelease: false)
         case final buildResult when buildResult != 0) {
-      if (prContext != null) {
-        await updatePreviewCommentOnGitHub(
-          site: selectedSite,
-          status: PreviewStatus.failed,
-          prNumber: prContext.prNumber,
-          repoFullName: prContext.repoFullName,
-          commitSha: prContext.commitSha,
-          githubToken: prContext.githubToken,
-        );
-      }
+      await updatePreviewComment(PreviewStatus.failed);
       return buildResult;
     }
 
@@ -220,16 +213,7 @@ final class StagePreviewCommand extends Command<int> {
       expires: expires,
     );
     if (stagingUrl == null) {
-      if (prContext != null) {
-        await updatePreviewCommentOnGitHub(
-          site: selectedSite,
-          status: PreviewStatus.failed,
-          prNumber: prContext.prNumber,
-          repoFullName: prContext.repoFullName,
-          commitSha: prContext.commitSha,
-          githubToken: prContext.githubToken,
-        );
-      }
+      await updatePreviewComment(PreviewStatus.failed);
       return 1;
     }
 
@@ -239,14 +223,9 @@ final class StagePreviewCommand extends Command<int> {
       return 0;
     }
 
-    return await updatePreviewCommentOnGitHub(
-      site: selectedSite,
-      status: PreviewStatus.ready,
+    return await updatePreviewComment(
+      PreviewStatus.ready,
       stagingUrl: stagingUrl,
-      prNumber: prContext.prNumber,
-      repoFullName: prContext.repoFullName,
-      commitSha: prContext.commitSha,
-      githubToken: prContext.githubToken,
     );
   }
 }
