@@ -6,12 +6,18 @@ import 'package:collection/collection.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:liquify/liquify.dart';
 import 'package:path/path.dart' as path;
-import 'package:site_shared/util.dart';
+
+import '../../util.dart';
 
 /// A template engine for Jaspr Content that
 /// uses `package:liquify` to parse and render Liquid templates.
 final class DashTemplateEngine implements TemplateEngine {
-  DashTemplateEngine({required this.partialDirectoryPath});
+  DashTemplateEngine({
+    required this.partialDirectoryPath,
+    void Function(Environment)? configureEnvironment,
+  }) {
+    configureEnvironment?.call(_renderEnvironment);
+  }
 
   /// The path to the directory containing partial files.
   final String partialDirectoryPath;
@@ -49,6 +55,30 @@ final class DashTemplateEngine implements TemplateEngine {
 
         return compareResult;
       });
+    })
+    ..registerFilter('arrayToSentenceString', (value, _, _) {
+      if (value is! List) return value;
+
+      if (value.isEmpty) {
+        return '';
+      }
+
+      if (value.length == 1) {
+        return value[0];
+      }
+
+      final result = StringBuffer();
+
+      for (var i = 0; i < value.length; i++) {
+        final item = value[i].toString();
+        if (i == value.length - 1) {
+          result.write('and $item');
+        } else {
+          result.write('$item, ');
+        }
+      }
+
+      return result.toString();
     });
 
   @override

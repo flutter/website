@@ -10,7 +10,6 @@ import 'package:site_shared/components/common/client/page_header_options.dart';
 import 'package:site_shared/markdown.dart';
 import 'package:site_shared/util.dart';
 
-import '../../pages/markdown.dart';
 import '../../utils/page_source_info.dart';
 
 final class PageHeader extends StatelessComponent {
@@ -26,6 +25,9 @@ final class PageHeader extends StatelessComponent {
   final String? description;
   final bool wrap;
   final bool showBreadcrumbs;
+
+  static final CanonicalMarkdownOutput _canonicalMarkdownOutput =
+      CanonicalMarkdownOutput();
 
   @override
   Component build(BuildContext context) {
@@ -49,7 +51,7 @@ final class PageHeader extends StatelessComponent {
           ),
         PageHeaderOptions(
           title: title,
-          markdownUrl: canonicalMarkdownOutput.routeForPage(page),
+          markdownUrl: _canonicalMarkdownOutput.routeForPage(page),
           sourceUrl: sourceInfo.sourceUrl,
           issueUrl: sourceInfo.issueUrl,
         ),

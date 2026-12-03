@@ -6,9 +6,9 @@ import 'dart:convert';
 
 import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
+import 'package:site_shared/glossary.dart';
 
 import '../components/pages/devtools_release_notes_index.dart';
-import 'glossary.dart';
 import 'widget_catalog.dart';
 
 /// All pages that should be loaded from memory rather than

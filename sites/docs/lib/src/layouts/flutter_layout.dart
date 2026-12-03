@@ -7,6 +7,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/common/breadcrumbs.dart';
 import 'package:site_shared/layouts.dart';
+import 'package:site_shared/markdown.dart';
 import 'package:site_shared/structured_data.dart';
 import 'package:site_shared/util.dart';
 
@@ -14,7 +15,6 @@ import '../components/layout/footer.dart';
 import '../components/layout/header.dart';
 import '../components/layout/sidenav.dart';
 import '../models/sidenav_model.dart';
-import '../pages/markdown.dart';
 
 /// The base Jaspr Content layout for wrapping site content.
 abstract class FlutterDocsLayout extends DashLayout {
@@ -49,11 +49,14 @@ abstract class FlutterDocsLayout extends DashLayout {
   bool showBreadcrumbsFor(Page page) =>
       allowBreadcrumbs && (page.data.page['showBreadcrumbs'] as bool? ?? true);
 
+  static final CanonicalMarkdownOutput _canonicalMarkdownOutput =
+      CanonicalMarkdownOutput();
+
   @override
   Iterable<Component> buildExtraHead(Page page) {
     return [
       const link(rel: 'describedby', type: 'text/plain', href: '/llms.txt'),
-      if (canonicalMarkdownOutput.routeForPage(page) case final markdownRoute?)
+      if (_canonicalMarkdownOutput.routeForPage(page) case final markdownRoute?)
         link(
           rel: 'alternate',
           type: 'text/markdown',
