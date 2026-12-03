@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:args/command_runner.dart';
 import 'package:path/path.dart' as path;
+import 'package:xml/xml.dart';
 
 import '../utils.dart';
 
@@ -32,7 +33,7 @@ final class UpdateIconsCommand extends Command<int> {
   @override
   String get description =>
       'Download Material Symbols Outlined SVGs from google/material-design-icons '
-      'and generate the Dart symbol data file with all icons.';
+      'and generate the Dart symbol data file for supported icons.';
 
   @override
   Future<int> run() async {
@@ -109,7 +110,6 @@ final class UpdateIconsCommand extends Command<int> {
       stdout.writeln('Parsing SVG path data for outlined icons...');
       final outlinedPaths = <String, String>{};
       final outlinedFilledPaths = <String, String>{};
-      final allIcons = <String>{};
 
       _processSymbolsDirectory(
         webSymbolsDir,
@@ -117,10 +117,11 @@ final class UpdateIconsCommand extends Command<int> {
         filledSuffix: filledSuffix,
         baseMap: outlinedPaths,
         fillMap: outlinedFilledPaths,
-        allIcons: allIcons,
       );
 
-      stdout.writeln('Successfully parsed ${allIcons.length} unique icons.');
+      stdout.writeln(
+        'Parsed ${outlinedPaths.length} supported outlined icons.',
+      );
 
       final dartFilePath = path.join(
         siteSharedLib,
@@ -132,7 +133,6 @@ final class UpdateIconsCommand extends Command<int> {
       stdout.writeln('Generating $dartFilePath...');
       _generateDartFile(
         dartFilePath,
-        allIcons,
         outlinedPaths,
         outlinedFilledPaths,
         weight: weight,
@@ -169,10 +169,7 @@ final class UpdateIconsCommand extends Command<int> {
     required String filledSuffix,
     required Map<String, String> baseMap,
     required Map<String, String> fillMap,
-    required Set<String> allIcons,
   }) {
-    final pathRegex = RegExp(r'<path\s+[^>]*d="([^"]+)"');
-
     for (final entity in webSymbolsDir.listSync()) {
       if (entity is! Directory) continue;
       final iconName = path.basename(entity.path);
@@ -181,40 +178,38 @@ final class UpdateIconsCommand extends Command<int> {
       final outlinedFile = File(
         path.join(outlinedDir, '${iconName}_$outlinedSuffix'),
       );
-      if (outlinedFile.existsSync()) {
-        final d = _extractPathData(outlinedFile, pathRegex);
-        if (d != null) {
-          allIcons.add(iconName);
-          baseMap[iconName] = d;
-        }
+      if (_readPathData(outlinedFile) case final data?) {
+        baseMap[iconName] = data;
       }
 
       final filledFile = File(
         path.join(outlinedDir, '${iconName}_$filledSuffix'),
       );
-      if (filledFile.existsSync()) {
-        final d = _extractPathData(filledFile, pathRegex);
-        if (d != null) {
-          allIcons.add(iconName);
-          fillMap[iconName] = d;
-        }
+      if (_readPathData(filledFile) case final data?) {
+        fillMap[iconName] = data;
       }
     }
   }
 
-  String? _extractPathData(File svgFile, RegExp pathRegex) {
-    final content = svgFile.readAsStringSync();
-    final matches = pathRegex.allMatches(content).toList();
-    if (matches.isEmpty) return null;
-    return matches
-        .map((m) => m.group(1)!.replaceAll(RegExp(r'\s+'), ' ').trim())
-        .join(' ');
+  /// Returns the path data from [svgFile], or `null` if the variant is skipped.
+  ///
+  /// Skips missing files silently and reports SVGs that
+  /// lack a path in the supported view box.
+  String? _readPathData(File svgFile) {
+    if (!svgFile.existsSync()) return null;
+    final data = materialSymbolPathFromSvg(svgFile.readAsStringSync());
+    if (data == null) {
+      stdout.writeln(
+        'Skipping ${path.basename(svgFile.path)}: '
+        'expected a path in the 0 -960 960 960 view box.',
+      );
+    }
+    return data;
   }
 
-  /// Generates the Dart source file containing all symbol path data.
+  /// Generates the Dart source file containing supported symbol path data.
   void _generateDartFile(
     String filePath,
-    Set<String> allIcons,
     Map<String, String> outlinedPaths,
     Map<String, String> outlinedFilledPaths, {
     required String weight,
@@ -245,26 +240,29 @@ import 'icon_data.dart';
 /// For dynamic lookups by string name, use [MaterialSymbols.byName].
 abstract final class MaterialSymbols {''');
 
-    final sortedIcons = allIcons.toList()..sort();
+    final sortedIcons = {
+      ...outlinedPaths.keys,
+      ...outlinedFilledPaths.keys,
+    }.toList()..sort();
     final byNameEntries = <String, String>{};
     final usedIdentifiers = <String>{'byName'};
 
     for (final icon in sortedIcons) {
-      var identifier = _toDartIdentifier(icon);
-      while (!usedIdentifiers.add(identifier)) {
-        identifier = '${identifier}_';
+      final outlined = outlinedPaths[icon];
+      if (outlined != null) {
+        var identifier = _toDartIdentifier(icon);
+        while (!usedIdentifiers.add(identifier)) {
+          identifier = '${identifier}_';
+        }
+        byNameEntries[icon] = identifier;
+        final escapedOutlined = _escapeDartString(outlined);
+        buffer.writeln(
+          "  static const IconData $identifier = IconData('$escapedOutlined');",
+        );
       }
-      byNameEntries[icon] = identifier;
-
-      final outlined = _escapeDartString(
-        outlinedPaths[icon] ?? outlinedFilledPaths[icon] ?? '',
-      );
-      buffer.writeln(
-        "  static const IconData $identifier = IconData('$outlined');",
-      );
 
       final filled = outlinedFilledPaths[icon];
-      if (filled != null && filled != outlinedPaths[icon]) {
+      if (filled != null && filled != outlined) {
         var filledIdentifier = _toDartIdentifier('${icon}_filled');
         while (!usedIdentifiers.add(filledIdentifier)) {
           filledIdentifier = '${filledIdentifier}_';
@@ -390,4 +388,26 @@ abstract final class MaterialSymbols {''');
     'with',
     'yield',
   };
+}
+
+/// Extracts path data for the fixed view box used by the site's icon renderers.
+///
+/// Returns `null` for an incompatible or missing view box, or no path data.
+String? materialSymbolPathFromSvg(String source) {
+  final svg = XmlDocument.parse(source).rootElement;
+  final viewBox = svg
+      .getAttribute('viewBox')
+      ?.trim()
+      .split(RegExp(r'[\s,]+'))
+      .map(double.tryParse)
+      .toList(growable: false);
+  if (viewBox case [0, -960, 960, 960]) {
+    final paths = [
+      for (final element in svg.findAllElements('path'))
+        if (element.getAttribute('d')?.trim() case final d? when d.isNotEmpty)
+          d.replaceAll(RegExp(r'\s+'), ' '),
+    ];
+    return paths.isEmpty ? null : paths.join(' ');
+  }
+  return null;
 }

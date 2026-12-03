@@ -11,6 +11,9 @@ import '../../util.dart';
 export '../../src/icon/icon_data.dart';
 
 /// A Material Symbols icon rendered as an SVG within a span element.
+///
+/// Uses [label] as the accessible name, falling back to [title].
+/// If both are missing or blank, the icon is decorative.
 class Icon extends StatelessComponent {
   const Icon(
     this.data, {
@@ -31,6 +34,11 @@ class Icon extends StatelessComponent {
 
   @override
   Component build(BuildContext _) {
+    final explicitLabel = label?.trim() ?? '';
+    final accessibleName = explicitLabel.isNotEmpty
+        ? explicitLabel
+        : title?.trim() ?? '';
+
     return span(
       classes: [
         'icon',
@@ -38,9 +46,10 @@ class Icon extends StatelessComponent {
       ].toClasses,
       attributes: {
         'title': ?title,
-        if (label ?? title case final labelToUse?)
-          'aria-label': labelToUse
-        else
+        if (accessibleName.isNotEmpty) ...{
+          'role': 'img',
+          'aria-label': accessibleName,
+        } else
           'aria-hidden': 'true',
         if (size case final sizeToUse?) 'style': '--icon-size: $sizeToUse;',
       },

@@ -4,6 +4,8 @@
 
 import 'dart:convert';
 
+import 'package:html/dom.dart' as html;
+import 'package:html/parser.dart' as html;
 import 'package:jaspr/server.dart';
 import 'package:site_shared/components/common/button.dart';
 import 'package:site_shared/components/common/icon.dart';
@@ -56,6 +58,14 @@ void main() {
   });
 
   group('Icon component', () {
+    Future<html.Element> renderIcon(Icon icon) async {
+      final result = await renderComponent(icon);
+      expect(result.statusCode, 200);
+      return html
+          .parseFragment(utf8.decode(result.body))
+          .querySelector('span.icon')!;
+    }
+
     test('renders span with SVG inside', () async {
       const icon = Icon(MaterialSymbols.search);
       final result = await renderComponent(icon);
@@ -91,12 +101,50 @@ void main() {
       expect(html, contains('style="--icon-size: 1.5rem;"'));
     });
 
-    test('supports accessibility label', () async {
-      const icon = Icon(MaterialSymbols.search, label: 'Search Flutter docs');
-      final result = await renderComponent(icon);
-      final html = utf8.decode(result.body);
+    test('uses the explicit label as the image name', () async {
+      for (final title in [null, 'Search']) {
+        final icon = await renderIcon(
+          Icon(
+            MaterialSymbols.search,
+            label: 'Search Flutter docs',
+            title: title,
+          ),
+        );
 
-      expect(html, contains('aria-label="Search Flutter docs"'));
+        expect(icon.attributes['role'], 'img');
+        expect(icon.attributes['aria-label'], 'Search Flutter docs');
+        expect(icon.attributes['title'], title);
+        expect(icon.attributes['aria-hidden'], isNull);
+        expect(icon.querySelector('svg')!.attributes['aria-hidden'], 'true');
+      }
+    });
+
+    test(
+      'uses the title as the image name when the label is missing or blank',
+      () async {
+        for (final label in [null, '  ']) {
+          final icon = await renderIcon(
+            Icon(MaterialSymbols.search, label: label, title: 'Search'),
+          );
+
+          expect(icon.attributes['role'], 'img');
+          expect(icon.attributes['aria-label'], 'Search');
+          expect(icon.attributes['aria-hidden'], isNull);
+        }
+      },
+    );
+
+    test('hides icons with no accessible name', () async {
+      for (final decorative in const [
+        Icon(MaterialSymbols.search),
+        Icon(MaterialSymbols.search, label: ' ', title: ' '),
+      ]) {
+        final icon = await renderIcon(decorative);
+
+        expect(icon.attributes['aria-hidden'], 'true');
+        expect(icon.attributes['role'], isNull);
+        expect(icon.attributes['aria-label'], isNull);
+      }
     });
 
     test('IconMarkdownComponent matches lowercase and mixed-case tags', () {

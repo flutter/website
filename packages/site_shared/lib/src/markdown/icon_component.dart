@@ -36,7 +36,7 @@ final class IconMarkdownComponent extends CustomComponentBase {
           id,
           'id',
           'Material Symbol "$id" not found in MaterialSymbols. '
-              'Ensure the icon name is a valid Material Symbol.',
+              'Choose a name from the generated MaterialSymbols catalog.',
         ));
     final title = attributes['title'];
     final label = attributes['label'];
