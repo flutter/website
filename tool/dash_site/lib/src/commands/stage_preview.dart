@@ -164,8 +164,10 @@ final class StagePreviewCommand extends Command<int> {
       return 0;
     }
 
-    /// Records [status] for the selected site in the pull request's
-    /// preview comment, if there is a pull request to comment on.
+    /// Records [status] for the selected site in
+    /// the pull request's preview comment.
+    ///
+    /// Does nothing and returns `0` if there's no pull request context.
     Future<int> updatePreviewComment(
       PreviewStatus status, {
       String? stagingUrl,

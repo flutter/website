@@ -9,47 +9,62 @@ import 'package:github/github.dart' as github;
 
 import 'sites.dart';
 
-/// Marker used to identify the combined staging preview comment.
+/// The hidden HTML comment that identifies
+/// the combined preview comment on a pull request.
 const String previewCommentMarker = '<!-- flutter-preview -->';
 
-/// The deployment and build status of a preview.
+/// The state of a site's staged preview.
 enum PreviewStatus {
+  /// Building and deploying, with no earlier preview to link to.
   pending('⏳ Building'),
+
+  /// Building and deploying, with an earlier preview still available.
   rebuilding('⏳ Rebuilding'),
+
+  /// Deployed and available to visit.
   ready('✅ Ready'),
+
+  /// The latest build or deployment failed.
   failed('❌ Failed');
 
   const PreviewStatus(this.label);
 
-  /// Human-readable label with an emoji indicator.
+  /// The text shown for this status in the preview comment.
   final String label;
 }
 
-/// Staged preview metadata for a single [Site].
+/// The state of one [Site]'s staged preview,
+/// as tracked in the combined preview comment.
 final class PreviewEntry {
+  /// Creates an entry for a preview with the specified state.
   const PreviewEntry({required this.status, this.url, required this.commitSha});
 
-  /// The build and deployment status of this preview.
+  /// The status of the latest build and deployment.
   final PreviewStatus status;
 
-  /// The public staging URL of the most recent successful deploy, if any.
+  /// The URL of the most recent successful deployment,
+  /// or `null` if there hasn't been one.
+  ///
+  /// Kept while a newer commit builds or after it fails,
+  /// so it might serve an older commit than [commitSha].
   final String? url;
 
-  /// The commit SHA for which this preview was built or deployed.
+  /// The SHA of the commit that [status] describes.
   final String commitSha;
 
-  /// Returns a JSON-encodable representation of this entry,
-  /// suitable for parsing with [fromJson].
+  /// Converts this entry to a JSON-encodable map
+  /// that [fromJson] can parse.
   Map<String, Object?> toJson() => {
     'status': status.name,
     'url': ?url,
     'commitSha': commitSha,
   };
 
-  /// Parses a [PreviewEntry] from decoded [json] as produced by [toJson].
+  /// Parses an entry from decoded [json] in the format produced by [toJson].
   ///
-  /// Also accepts the legacy format without a `status`,
-  /// treating it as [PreviewStatus.ready].
+  /// Treats an unrecognized `status` as [PreviewStatus.ready] and
+  /// also accepts the legacy format that has a `url` but no `status`.
+  ///
   /// Returns `null` if [json] isn't a valid entry.
   static PreviewEntry? fromJson(Object? json) {
     if (json
@@ -97,10 +112,12 @@ final class PreviewEntry {
       'PreviewEntry(status: $status, url: $url, commitSha: $commitSha)';
 }
 
-/// Parses existing [PreviewEntry] values by site from a preview [commentBody].
+/// Parses the entry for each site from a preview [commentBody].
 ///
-/// Reads machine-readable JSON metadata from the
-/// `<!-- flutter-preview-data: ... -->` marker.
+/// Reads the hidden metadata written by [buildPreviewCommentBody],
+/// skipping unknown sites and invalid entries.
+///
+/// Returns an empty map if the metadata is missing or isn't valid JSON.
 Map<Site, PreviewEntry> parsePreviewCommentEntries(String commentBody) {
   final entries = <Site, PreviewEntry>{};
 
@@ -128,10 +145,13 @@ Map<Site, PreviewEntry> parsePreviewCommentEntries(String commentBody) {
   return entries;
 }
 
-/// Generates the Markdown body for the combined staging preview comment.
+/// Builds the Markdown body of the combined preview comment for [previews].
 ///
-/// Formats a table dashboard with status emojis, preview links, and
-/// commit links for all staged sites.
+/// The body is a table with a row for each site in [Site.values] order,
+/// preceded by hidden metadata that [parsePreviewCommentEntries] reads back.
+///
+/// If [repoFullName] is specified,
+/// each commit SHA links to its commit on GitHub.
 String buildPreviewCommentBody(
   Map<Site, PreviewEntry> previews, {
   String? repoFullName,
@@ -180,7 +200,8 @@ String buildPreviewCommentBody(
   return buffer.toString().trimRight();
 }
 
-/// Finds an existing preview comment on [issueNumber], if present.
+/// Returns the first comment on [issueNumber] in [repository] that
+/// contains the [previewCommentMarker], or `null` if there isn't one.
 Future<github.IssueComment?> _findExistingPreviewComment({
   required github.GitHub gitHub,
   required github.RepositorySlug repository,
@@ -198,12 +219,15 @@ Future<github.IssueComment?> _findExistingPreviewComment({
   return null;
 }
 
-/// Updates or creates the staged preview comment on the pull request.
+/// Records [status] for [site] in the pull request's preview comment,
+/// creating the comment if it doesn't exist yet.
 ///
-/// Sets the [status] and optional [stagingUrl] for [site] on the PR,
-/// maintaining all site previews in a single dashboard comment.
+/// Entries for other sites are left unchanged.
+/// If [stagingUrl] is `null`, the site's previous URL is kept.
+/// A [PreviewStatus.pending] update for a site that already has a URL
+/// is recorded as [PreviewStatus.rebuilding].
 ///
-/// Returns `0` on success or `1` if the GitHub API call fails.
+/// Returns `0` on success or `1` if a GitHub API call fails.
 Future<int> updatePreviewCommentOnGitHub({
   required Site site,
   required PreviewStatus status,
