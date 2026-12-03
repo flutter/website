@@ -37,6 +37,7 @@ import 'src/pages/embedded_page.dart';
 import 'src/pages/events_page.dart';
 import 'src/pages/flip_page.dart';
 import 'src/pages/flutter_create_page.dart';
+import 'src/pages/flutterbench_page.dart';
 import 'src/pages/games_page.dart';
 import 'src/pages/google_integrations_page.dart';
 import 'src/pages/home_page.dart';
@@ -137,6 +138,10 @@ void main() {
           defineComponent('FlutterCreatePage', const FlutterCreatePage()),
           defineComponent('NewsPage', const NewsPage()),
           defineComponent('WhyFlutterPage', const WhyFlutterPage()),
+          defineComponentWithChild(
+            'FlutterBenchPage',
+            FlutterBenchPage.fromAttrs,
+          ),
           defineComponent('BlogIndex', const BlogIndex()),
           defineComponentWithAttrs('Image', Image.fromAttrs),
 
