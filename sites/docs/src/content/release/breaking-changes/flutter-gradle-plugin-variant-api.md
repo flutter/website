@@ -36,9 +36,9 @@ It fixes three Android regressions from 3.50.0:
 | Skipped manifest ABI offsets | `flutter build apk --split-per-abi` skipped per-ABI `versionCode` offsets when `android:versionCode` was set only in `src/main/AndroidManifest.xml`. | [Issue 196559][] |
 | Omitted hidden assets | Android builds dropped dot-prefixed asset files (such as `.env`) and underscore-prefixed asset directories. | [Issue 196444][] |
 
-Starting in 3.50.1, `--split-per-abi` builds also fail without a positive
-32-bit decimal `versionCode` in Gradle or the main manifest,
-or when adding the ABI offset overflows.
+Starting in 3.50.1, `--split-per-abi` builds also fail when `android {}` omits
+`versionCode` and the main manifest doesn't set a positive 32-bit decimal
+`android:versionCode`, or when adding the ABI offset overflows.
 Refer to [Fix split-per-ABI version code errors][vc-split] if you hit this.
 :::
 
@@ -105,10 +105,11 @@ That left `variant.versionCode` untouched, so custom app callbacks still saw
 the un-offset base number.
 In Flutter 3.50, Flutter writes each ABI's offset directly to
 `output.versionCode` inside `androidComponents.onVariants`.
-Because Flutter's plugin runs first in `plugins {}`, your callbacks run after
-that, so reading `output.versionCode` or legacy `variant.versionCode` returns
-Flutter's already-offset value (`abiOffset * 1000 + versionCode`, where
-`abiOffset` is 1 for `armeabi-v7a`, 2 for `arm64-v8a`, and 4 for `x86_64`).
+Because Flutter's plugin is applied in `plugins {}` before the rest of your
+build script executes, your callbacks run after Flutter's, so reading
+`output.versionCode` or legacy `variant.versionCode` returns Flutter's
+already-offset value (`abiOffset * 1000 + versionCode`, where `abiOffset` is 1
+for `armeabi-v7a`, 2 for `arm64-v8a`, and 4 for `x86_64`).
 
 This is easy to miss because scripts that add to or multiply that value
 silently produce inflated version codes.
