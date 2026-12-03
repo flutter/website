@@ -35,6 +35,10 @@ If no sidenav is specified, the `default` sidenav is used.
 Top-level section entries support an optional `icon` field to render a Material Symbols icon to the left of the section title. Use the icon's identifier (for example, `flag`, `download`, or `build`). This icon appears only for the first-level items.
 
 Icons are rendered as inline SVGs.
-Choose identifiers from Google's [Material Symbols catalog](https://fonts.google.com/icons).
+Browse Google's [Material Symbols catalog][] for a preview,
+then choose an identifier from the site's [supported icon list][].
+
+[Material Symbols catalog]: https://fonts.google.com/icons
+[supported icon list]: https://raw.githubusercontent.com/flutter/website/main/packages/site_shared/lib/src/material_symbols_data.dart
 
 ## Infrastructure

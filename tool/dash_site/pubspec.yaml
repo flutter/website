@@ -18,6 +18,7 @@ dependencies:
   io: ^1.1.0
   linkcheck: ^3.1.0
   path: ^1.9.1
+  xml: ^7.1.0
 
 dev_dependencies:
   analysis_defaults:

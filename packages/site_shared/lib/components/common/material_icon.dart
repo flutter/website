@@ -66,9 +66,9 @@ class MaterialIcon extends StatelessComponent {
       throw ArgumentError.value(
         id,
         'id',
-        'Material Symbol "$id"${filled ? ' (filled)' : ''} not found in '
-            'material_symbols_data.dart. Ensure the icon name is a valid '
-            'Material Symbol.',
+        'Material Symbol "$id"${filled ? ' (filled)' : ''} not '
+            'found in material_symbols_data.dart. '
+            'Choose a name from availableMaterialSymbols.',
       );
     }
 
