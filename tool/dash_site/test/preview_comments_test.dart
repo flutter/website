@@ -74,8 +74,8 @@ void main() {
 
       expect(body, contains(previewCommentMarker));
       expect(body, contains('<!-- flutter-preview-data: '));
-      expect(body, contains('### 🚀 Staged Previews'));
-      expect(body, contains('| Site | Status | Preview Link | Commit |'));
+      expect(body, contains('### 🚀 Staged previews'));
+      expect(body, contains('| Site | Status | Preview link | Commit |'));
       expect(body, contains('**docs.flutter.dev**'));
       expect(body, contains('⏳ Building'));
       expect(body, contains('_Deploying..._'));
@@ -103,7 +103,7 @@ void main() {
       expect(body, contains('✅ Ready'));
       expect(
         body,
-        contains('[Visit Preview ↗](https://flutter-docs-prod--pr100.web.app)'),
+        contains('[Visit preview ↗](https://flutter-docs-prod--pr100.web.app)'),
       );
       expect(body, contains('`4977bb9`'));
     });
@@ -123,7 +123,7 @@ void main() {
       expect(body, contains('⏳ Rebuilding'));
       expect(
         body,
-        contains('[Visit Preview ↗](https://flutter-docs-prod--pr100.web.app)'),
+        contains('[Visit preview ↗](https://flutter-docs-prod--pr100.web.app)'),
       );
       expect(body, contains('`aabbcc1`'));
     });
@@ -162,7 +162,7 @@ void main() {
         repoFullName: 'flutter/website',
       );
 
-      expect(body, contains('### 🚀 Staged Previews'));
+      expect(body, contains('### 🚀 Staged previews'));
 
       final docsIndex = body.indexOf('**docs.flutter.dev**');
       final wwwIndex = body.indexOf('**flutter.dev**');
@@ -215,7 +215,7 @@ void main() {
       const corruptBody = '''
 <!-- flutter-preview -->
 <!-- flutter-preview-data: {not-valid-json} -->
-### 🚀 Staged Previews
+### 🚀 Staged previews
 ''';
 
       expect(parsePreviewCommentEntries(corruptBody), isEmpty);
