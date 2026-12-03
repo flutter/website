@@ -12,3 +12,5 @@ export 'src/loaders/last_modified.dart'
         isNoIndexFlag,
         loadProjectLastModifiedDates;
 export 'src/pages/robots_txt.dart' show RobotsTxtOutput;
+export 'src/utils/page_source_info.dart'
+    show PageSourceInfo, PageSourceInfoExtension;

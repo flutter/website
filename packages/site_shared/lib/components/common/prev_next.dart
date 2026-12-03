@@ -4,19 +4,25 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/icon.dart';
-import 'package:site_shared/markdown.dart';
-import 'package:site_shared/material_symbols.dart';
 
-import '../../models/page_navigation_model.dart';
+import '../../markdown.dart';
+import '../../material_symbols.dart';
+import '../../src/models/page_navigation_model.dart';
+import 'icon.dart';
 
 /// Previous and next page buttons to display at the end of a page
-/// in a connected series of pages, such as the language docs.
-class PrevNext extends StatelessComponent {
-  const PrevNext({super.key, this.previousPage, this.nextPage});
+/// in a connected series of pages, such as tutorials or language docs.
+final class PrevNext extends StatelessComponent {
+  const PrevNext({
+    super.key,
+    this.previousPage,
+    this.nextPage,
+    this.markdownTitle = true,
+  });
 
   final PageNavigationEntry? previousPage;
   final PageNavigationEntry? nextPage;
+  final bool markdownTitle;
 
   @override
   Component build(BuildContext context) {
@@ -26,18 +32,31 @@ class PrevNext extends StatelessComponent {
 
     return nav(id: 'site-prev-next', [
       if (previousPage case final previousPage?)
-        _PrevNextCard(page: previousPage, isPrevious: true),
+        _PrevNextCard(
+          page: previousPage,
+          isPrevious: true,
+          markdownTitle: markdownTitle,
+        ),
       if (nextPage case final nextPage?)
-        _PrevNextCard(page: nextPage, isPrevious: false),
+        _PrevNextCard(
+          page: nextPage,
+          isPrevious: false,
+          markdownTitle: markdownTitle,
+        ),
     ]);
   }
 }
 
-class _PrevNextCard extends StatelessComponent {
-  const _PrevNextCard({required this.page, required this.isPrevious});
+final class _PrevNextCard extends StatelessComponent {
+  const _PrevNextCard({
+    required this.page,
+    required this.isPrevious,
+    required this.markdownTitle,
+  });
 
   final PageNavigationEntry page;
   final bool isPrevious;
+  final bool markdownTitle;
 
   @override
   Component build(BuildContext context) {
@@ -54,7 +73,10 @@ class _PrevNextCard extends StatelessComponent {
           [.text(subtitle)],
         ),
         span(classes: 'prev-next-title', [
-          DashMarkdown(inline: true, content: page.title),
+          if (markdownTitle)
+            DashMarkdown(inline: true, content: page.title)
+          else
+            .text(page.title),
         ]),
       ]),
       if (!isPrevious) const Icon(MaterialSymbols.chevron_right),

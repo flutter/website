@@ -9,9 +9,9 @@ import 'package:site_shared/components/common/client/on_this_page_button.dart';
 import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/markdown.dart';
 import 'package:site_shared/material_symbols.dart';
+import 'package:site_shared/navigation.dart';
 import 'package:site_shared/util.dart';
 
-import '../../models/page_navigation_model.dart';
 import 'client/pagenav.dart';
 
 final class DashTableOfContents extends StatelessComponent {

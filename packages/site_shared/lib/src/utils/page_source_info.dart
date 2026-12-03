@@ -20,24 +20,27 @@ final class PageSourceInfo {
   final String? sourceUrl;
 }
 
+/// Convenience getter for resolving GitHub source and issue URLs for a [Page].
 extension PageSourceInfoExtension on Page {
   /// Returns the source information for this page.
   PageSourceInfo get sourceInfo {
     final pageUrl = url;
     final pageData = data.page;
     final siteData = data.site;
+    final branch = siteData['branch'] as String? ?? 'main';
     final repoLinks = siteData['repo'] as Map<String, Object?>? ?? {};
     final repoUrl =
         repoLinks['this'] as String? ?? 'https://github.com/flutter/website';
     final inputPath = pageData['inputPath'] as String?;
-    final siteUrl = siteData['url'] as String? ?? 'https://docs.flutter.dev';
+    final siteUrl = siteData['url'] as String? ?? '';
 
     final fullPageUrl = '$siteUrl$pageUrl';
     final String? pageSourceUrl;
     final String issueUrl;
 
     if (inputPath != null) {
-      pageSourceUrl = '$repoUrl/blob/main/${inputPath.replaceAll('./', '')}';
+      final cleanPath = inputPath.replaceAll('./', '');
+      pageSourceUrl = '$repoUrl/blob/$branch/$cleanPath';
       issueUrl =
           '$repoUrl/issues/new?template=1_page_issue.yml&'
           'page-url=$fullPageUrl&'
