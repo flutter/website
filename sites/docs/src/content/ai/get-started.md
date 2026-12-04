@@ -73,10 +73,9 @@ so you only need to install the plugin once.
 
 Add the plugin from the Marketplace:
 
-1. In the left sidebar, click **Customizations**.
-1. Click the **Marketplace** tab.
-1. Search for **Dart and Flutter** and click the plugin card.
-1. Click **Add**.
+1. In the left sidebar, click **Plugins**.
+1. Search for **Dart and Flutter**.
+1. Click **+** next to the plugin (or open the card and click **Add**).
 
 To verify the installation, start a new conversation and ask the agent:
 
@@ -119,10 +118,9 @@ through the Antigravity App or CLI.
 In the VS Code, Visual Studio, and Eclipse extensions,
 you can also install the plugin from the Antigravity panel:
 
-1. Open the sidebar inside the Antigravity panel and click **Customizations**.
-1. Click the **Marketplace** tab.
-1. Search for **Dart and Flutter** and click the plugin card.
-1. Click **Add**.
+1. Open the sidebar inside the Antigravity panel and click **Plugins**.
+1. Search for **Dart and Flutter**.
+1. Click **+** next to the plugin (or open the card and click **Add**).
 
 </Tab>
 
