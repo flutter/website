@@ -1,129 +1,122 @@
 ---
 title: Set up universal links for iOS
 description: >-
-   Learn how to set up universal links for an
-   iOS application built with Flutter.
+  Learn how to set up universal links for an iOS application built with Flutter
+  using go_router, Xcode Associated Domains, and apple-app-site-association.
 ---
 
-Deep linking allows an app user to launch an app with a URI.
-This URI contains scheme, host, and path,
-and opens the app to a specific screen.
+Deep linking opens a specific screen in your app from a URL containing a
+scheme, host, and path.
 
-A _universal link_, a type of deep link exclusive to iOS devices,
-uses only the `http` or `https` protocols.
+A _universal link_ is a verified `http` or `https` deep link exclusive to Apple
+platforms.
+Because iOS verifies ownership of your web domain, universal links open your
+app directly instead of falling back to Safari.
 
 To set up universal links, you need to own a web domain.
-As a temporary solution,
-consider using [Firebase Hosting][] or [GitHub Pages][].
+If you don't have one yet, consider using [Firebase Hosting][] or
+[GitHub Pages][] while testing.
 
-Once you've set up your deep links, you can validate them.
-To learn more, see [Validate deep links][].
+After configuring your app and domain, verify your setup with the DevTools
+Deep Links validator.
+To learn more, check out [Validate deep links][].
+
+{% render "docs/cookbook/material-ui-dependency.md", site: site %}
 
 ## Create or modify a Flutter app
 
-Write a Flutter app that can handle an incoming URL.
+Write a Flutter app that routes incoming URLs to screens.
+This example uses the [`go_router`][] package,
+which the Flutter team maintains for declarative routing and deep links.
 
-This example uses the [go_router][] package to handle the routing.
-The Flutter team maintains the `go_router` package.
-It provides a simple API to handle complex routing scenarios.
+1. Create a new Flutter application:
 
-1. To create a new application, type `flutter create <app-name>`.
+   ```console
+   $ flutter create deeplink_cookbook
+   $ cd deeplink_cookbook
+   ```
 
-    ```console
-    $ flutter create deeplink_cookbook
-    $ cd deeplink_cookbook
-    ```
+2. Add the `go_router` and `material_ui` packages as dependencies:
 
-2. To add the `go_router` and `material_ui` packages as dependencies,
-   run `flutter pub add`:
+   ```console
+   $ flutter pub add go_router material_ui
+   ```
 
-    ```console
-    $ flutter pub add go_router material_ui
-    ```
+3. Replace `lib/main.dart` with a `GoRouter` configuration that handles `/` and
+   `/details`:
 
-3. To handle the routing, create a `GoRouter` object in the `main.dart` file:
-
-    ```dart title="main.dart"
-    import 'package:material_ui/material_ui.dart';
-    import 'package:go_router/go_router.dart';
-
-    void main() => runApp(MaterialApp.router(routerConfig: router));
-
-    /// This handles '/' and '/details'.
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => Scaffold(
-            appBar: AppBar(title: const Text('Home Screen')),
-          ),
-          routes: [
-            GoRoute(
-              path: 'details',
-              builder: (_, _) => Scaffold(
-                appBar: AppBar(title: const Text('Details Screen')),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-    ```
+   <?code-excerpt "ui/navigation/lib/deep_link_router.dart"?>
+   ```dart title="lib/main.dart"
+   import 'package:go_router/go_router.dart';
+   import 'package:material_ui/material_ui.dart';
+   
+   void main() => runApp(MaterialApp.router(routerConfig: router));
+   
+   /// Handles `/` and `/details`.
+   final GoRouter router = GoRouter(
+     routes: [
+       GoRoute(
+         path: '/',
+         builder: (_, _) =>
+             Scaffold(appBar: AppBar(title: const Text('Home Screen'))),
+         routes: [
+           GoRoute(
+             path: 'details',
+             builder: (_, _) =>
+                 Scaffold(appBar: AppBar(title: const Text('Details Screen'))),
+           ),
+         ],
+       ),
+     ],
+   );
+   ```
 
 ## Adjust iOS build settings
 
-1. Launch Xcode.
+Enable Associated Domains for your Flutter project's iOS target.
 
-1. Open the `ios/Runner.xcworkspace` file inside the
-   Flutter project's `ios` folder.
+:::version-note
+If you use a Flutter version earlier than 3.27, manually opt in to deep linking
+by adding `FlutterDeepLinkingEnabled` with a boolean value of `YES` to
+`ios/Runner/Info.plist`.
+:::
 
-   :::version-note
-   If you use a Flutter version earlier than 3.27,
-   you need to manually opt in to deep linking by adding the
-   key and value pair `FlutterDeepLinkingEnabled` and `YES` to `info.Plist`.
-   :::
+:::note
+If you use a third-party plugin to handle deep links, such as [`app_links`][],
+Flutter's default deep link handler conflicts with it.
 
-   :::note
-   If you're using third-party plugins to handle deep links,
-   such as [app_links][],
-   Flutter's default deeplink handler will
-   break these plugins.
-
-   If you use a third-party plugin, add the
-   key and value pair `FlutterDeepLinkingEnabled` and `NO` to `info.Plist`.
-   :::
+To opt out of Flutter's default deep link handler, add
+`FlutterDeepLinkingEnabled` with a boolean value of `NO` (`<false/>`) to
+`ios/Runner/Info.plist`.
+:::
 
 ### Add associated domains
 
 :::warning
-Personal development teams don't support the Associated Domains
-capability. To add associated domains, choose the IDE tab.
+Personal development teams don't support the Associated Domains capability.
+To add associated domains, use a paid Apple Developer account and follow the
+steps for your editor below.
 :::
 
 <Tabs key="darwin-editors">
 <Tab name="Xcode">
 
-1. Launch Xcode if necessary.
-
-1. Click the top-level **Runner**.
-
-1. In the Editor, click the **Runner** target.
-
-1. Click **Signing & Capabilities**.
-
-1. To add a new domain, click **+ Capability** under
-   **Signing & Capabilities**.
-
-1. Click **Associated Domains**.
+1. Launch Xcode and open `ios/Runner.xcworkspace` inside your Flutter project's
+   `ios` folder.
+2. Select the top-level **Runner** project in the navigator.
+3. In the editor, select the **Runner** target.
+4. Select **Signing & Capabilities**.
+5. Click **+ Capability** under **Signing & Capabilities**.
+6. Select **Associated Domains**.
 
    <img
       src="/assets/images/docs/cookbook/set-up-universal-links-associated-domains.png"
       alt="Xcode associated domains screenshot"
       width="100%" />
 
-1. In the **Associated Domains** section, click **+**.
-
-1. Enter `applinks:<web domain>`. Replace `<web domain>` with your own domain name.
+7. In the **Associated Domains** section, click **+**.
+8. Enter `applinks:<web-domain>`, replacing `<web-domain>` with your own domain
+   name.
 
    <img
       src="/assets/images/docs/cookbook/set-up-universal-links-add-associated-domains.png"
@@ -133,11 +126,13 @@ capability. To add associated domains, choose the IDE tab.
 </Tab>
 <Tab name="Other editors">
 
-1. Open the `ios/Runner/Runner.entitlements` XML file in your preferred editor.
+1. Open `ios/Runner/Runner.entitlements` in your preferred editor.
+   If your project doesn't have a `Runner.entitlements` file yet, add the
+   Associated Domains capability in Xcode first so Xcode generates and links
+   the entitlements file for the **Runner** target.
+2. Add an associated domain inside the `<dict>` tag:
 
-1. Add an associated domain inside the `<dict>` tag.
-
-   ```xml
+   ```xml title="ios/Runner/Runner.entitlements"
    <?xml version="1.0" encoding="UTF-8"?>
    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
    <plist version="1.0">
@@ -150,20 +145,15 @@ capability. To add associated domains, choose the IDE tab.
    </plist>
    ```
 
-1. Save the `ios/Runner/Runner.entitlements` file.
+3. Save `ios/Runner/Runner.entitlements`.
 
-To check that the associated domains you created are available,
-perform the following steps:
+To confirm that Xcode recognizes the associated domains you added:
 
-1. Launch Xcode if necessary.
-
-1. Click the top-level **Runner**.
-
-1. In the Editor, click the **Runner** target.
-
-1. Click **Signing & Capabilities**.
-   The domains should appear in the
-   **Associated Domains** section.
+1. Launch Xcode and open `ios/Runner.xcworkspace`.
+2. Select the top-level **Runner** project.
+3. In the editor, select the **Runner** target.
+4. Select **Signing & Capabilities** and confirm the domain appears under
+   **Associated Domains**.
 
    <img
       src="/assets/images/docs/cookbook/set-up-universal-links-add-associated-domains.png"
@@ -173,36 +163,35 @@ perform the following steps:
 </Tab>
 </Tabs>
 
-You have finished configuring the application for deep linking.
+You've finished configuring the iOS project for universal links.
 
 ## Associate your app with your web domain
 
-You need to host an `apple-app-site-association` file in the web domain.
-This file tells the mobile browser which
-iOS application to open instead of the browser.
-To create the file, find the `appID` of the Flutter app you
-created in the previous section.
+Host an `apple-app-site-association` (AASA) file on your web domain so iOS can
+verify that your app owns the domain.
+To create this file, find your app's `appID`.
 
 ### Locate components of the `appID`
 
-Apple formats the `appID` as `<team id>.<bundle id>`.
+Apple formats the `appID` as `<team-id>.<bundle-id>`.
+Gather both values from your Apple setup:
 
-* Locate the bundle ID in the Xcode project.
-* Locate the team ID in the [developer account][].
+* **Bundle ID**: find it in your Xcode project under **Runner** >
+  **Signing & Capabilities** (or **General**).
+* **Team ID**: find it in your Apple [developer account][].
 
-**For example:** Given a team ID of `S8QB4VV633`
-and a bundle ID of `com.example.deeplinkCookbook`,
-you would enter an `appID` entry of
+For example, given a team ID of `S8QB4VV633` and a bundle ID of
+`com.example.deeplinkCookbook`, the `appID` is
 `S8QB4VV633.com.example.deeplinkCookbook`.
 
-### Create and host `apple-app-site-association` JSON file
+### Create and host `apple-app-site-association`
 
-This file uses the JSON format.
-Don't include the `.json` file extension when you save this file.
-Per [Apple's documentation][apple-app-site-assoc],
-this file should resemble the following content:
+Create a JSON file named `apple-app-site-association` without a `.json` file
+extension.
+Following [Apple's documentation][apple-app-site-assoc], structure the file as
+follows:
 
-```json
+```json title=".well-known/apple-app-site-association"
 {
   "applinks": {
     "details": [
@@ -221,82 +210,84 @@ this file should resemble the following content:
 }
 ```
 
-1. Set one value in the `appIDs` array to
-   `<team id>.<bundle id>`.
+To publish the file on your domain:
 
-1. Set the `components` array to specify the allowed paths.
-   In this example, the `/` key represents the URL path.
-   The value `/*` matches and redirects any path to the Flutter app.
-   If needed, customize the `components` array
-   to match only the paths appropriate for your app.
-
-1. Host the file at a URL that resembles the following structure.
-
-   `<webdomain>/.well-known/apple-app-site-association`
-
-1. Verify that your browser can access this file.
+1. Add your `<team-id>.<bundle-id>` entry to the `appIDs` array.
+2. Configure the `components` array to specify allowed paths.
+   In this example, the `/` key represents the URL path,
+   and `/*` matches every path on your domain.
+   Customize `components` to restrict routing to specific paths as needed.
+3. Host the file at
+   `https://<web-domain>/.well-known/apple-app-site-association` over HTTPS
+   with no redirects.
+4. Verify that a browser can access
+   `https://<web-domain>/.well-known/apple-app-site-association`.
 
 :::note
-If you have more than one scheme/flavor, you can
-add more than one `appID` into the `appIDs` field.
+If you use multiple schemes or build flavors, you can list multiple `appID`
+entries in the `appIDs` array.
 :::
 
-## Test the universal link
+## Validate and test universal links
 
-Test a universal link using a physical iOS device or the Simulator.
+Before testing on a device, run the [DevTools Deep Links validator][] to check
+your Xcode associated domains, AASA file hosting, `appIDs` match, and JSON
+format.
+If the AASA file is missing, DevTools generates a template pre-filled with your
+team ID and bundle ID that you can copy and publish.
 
 :::note
 It might take up to 24 hours before Apple's [Content Delivery Network][] (CDN)
-requests the `apple-app-site-association` (AASA) file from your web domain.
-Until the CDN requests the file, the universal link won't work.
-To bypass Apple's CDN, check out the [alternate mode section][].
+requests the `apple-app-site-association` file from your web domain.
+Until the CDN caches the file, universal links won't open your app on a device.
+To bypass Apple's CDN during development, check out Apple's [alternate mode][]
+documentation.
 :::
 
-1. Before testing,
-   install the Flutter app on the iOS device or Simulator,
-   Use `flutter run` on the desired device.
+To test a universal link on a physical iOS device or Simulator:
+
+1. Install the Flutter app on your iOS device or Simulator by running
+   `flutter run`.
 
    <img
        src="/assets/images/docs/cookbook/set-up-universal-links-simulator.png"
-       alt="Simulator screenshot"
+       alt="Simulator screenshot showing the installed Flutter app"
        width="50%" />
 
-   When complete,
-   the Flutter app displays on the home screen of the
-   iOS device or Simulator.
+   When installation finishes, the Flutter app appears on the home screen.
 
-1. If you test using the Simulator, use the Xcode CLI:
+2. If you're testing on the iOS Simulator, open a URL with the Xcode CLI:
 
    ```console
-   $ xcrun simctl openurl booted https://<web domain>/details
+   $ xcrun simctl openurl booted https://<web-domain>/details
    ```
 
-1. If you test with a physical iOS device:
+3. If you're testing on a physical iOS device:
 
-   1. Launch the **Note** app.
-   1. Type the URL in the **Note** app.
-   1. Click the resulting link.
+   1. Open the **Notes** app.
+   2. Type `https://<web-domain>/details` in a note.
+   3. Tap the resulting link.
 
-   If successful, the Flutter app launches and displays its details screen.
+   If everything is configured correctly, the Flutter app launches directly to
+   the details screen:
 
    <img
       src="/assets/images/docs/cookbook/set-up-universal-links-simulator-deeplinked.png"
-      alt="Deeplinked Simulator screenshot"
+      alt="Simulator screenshot showing the Flutter app opened to the details screen via universal link"
       width="50%" />
-
-[Content Delivery Network]: https://en.wikipedia.org/wiki/Content_delivery_network
 
 ## Find the source code
 
-You can find the source code for the [deeplink_cookbook][]
-recipe in the GitHub repo.
+View the complete sample project in the [deeplink_cookbook][] repository.
 
+[alternate mode]: {{site.apple-dev}}/documentation/bundleresources/entitlements/com_apple_developer_associated-domains?language=objc
+[`app_links`]: {{site.pub-pkg}}/app_links
 [apple-app-site-assoc]: {{site.apple-dev}}/documentation/xcode/supporting-associated-domains
-[alternate mode section]: {{site.apple-dev}}/documentation/bundleresources/entitlements/com_apple_developer_associated-domains?language=objc
+[Content Delivery Network]: https://en.wikipedia.org/wiki/Content_delivery_network
 [deeplink_cookbook]: {{site.repo.organization}}/codelabs/tree/main/deeplink_cookbook
 [developer account]: {{site.apple-dev}}/account
+[DevTools Deep Links validator]: /tools/devtools/deep-links#validate-ios-universal-links
 [Firebase Hosting]: {{site.firebase}}/docs/hosting
-[go_router]: {{site.pub-pkg}}/go_router
 [GitHub Pages]: https://pages.github.com
-[app_links]: {{site.pub-pkg}}/app_links
+[`go_router`]: {{site.pub-pkg}}/go_router
 [Validate deep links]: /tools/devtools/deep-links
