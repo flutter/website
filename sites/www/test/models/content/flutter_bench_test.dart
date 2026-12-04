@@ -72,6 +72,12 @@ void main() {
       expect(() => BenchResults.fromJson(json), throwsA(isA<TypeError>()));
     });
 
+    test('throws when reasoningEffort is missing', () {
+      final json = _resultsJson();
+      _runs(json).first.remove('reasoningEffort');
+      expect(() => BenchResults.fromJson(json), throwsA(isA<TypeError>()));
+    });
+
     test('ignores fields the model does not read', () {
       final json = _resultsJson();
       final task = (_runs(json).first['tasks'] as List).first as Map;
@@ -82,7 +88,9 @@ void main() {
         ..['excludedFromTaskAverage'] = false;
       ((task['trials'] as List).first as Map)
         ..['reward'] = 0.5
-        ..['runId'] = 1234;
+        ..['runId'] = 1234
+        // Removed from the schema, but older exports still have it.
+        ..['durationSeconds'] = 60.0;
 
       final parsed = BenchResults.fromJson(json).runs.first.tasks.single;
       expect(parsed.metrics.resultScore, 0.5);
@@ -114,7 +122,6 @@ void main() {
             tokens: 0,
             cost: null,
             status: i < passed ? TrialStatus.passed : TrialStatus.failed,
-            durationSeconds: 0,
           ),
       ],
     );
@@ -144,6 +151,8 @@ void main() {
 
       expect(entry.agent, 'Antigravity');
       expect(entry.model, 'Gemini 4 Argon');
+      expect(entry.reasoningEffort, 'high');
+      expect(entry.displayKey, 'Antigravity / Gemini 4 Argon (high)');
       expect(entry.passRateDelta, 0.0);
       expect(entry.passAtKDelta, 1.0);
       expect(entry.tokensDelta, 500);
@@ -157,6 +166,22 @@ void main() {
       expect(entry.enhancedRun, isNull);
       expect(entry.enhancedMetrics, isNull);
       expect(entry.passRateDelta, isNull);
+    });
+
+    test('keeps reasoning efforts of the same model separate', () {
+      final json = _resultsJson();
+      final runs = _runs(json);
+      final maxEffort =
+          jsonDecode(jsonEncode(runs.first)) as Map<String, Object?>
+            ..['reasoningEffort'] = 'max';
+      runs.add(maxEffort);
+
+      final entries = BenchComparisonEntry.fromRuns(
+        BenchResults.fromJson(json).runs,
+      );
+      expect(entries.map((e) => e.reasoningEffort), ['high', 'max']);
+      expect(entries.last.baselineRun, isNotNull);
+      expect(entries.last.enhancedRun, isNull);
     });
 
     test('throws on duplicate runs for the same variant', () {
@@ -204,6 +229,7 @@ const Map<String, Object?> _fixture = {
       'modelId': 'gemini-4-argon',
       'model': 'Gemini 4 Argon',
       'modelProvider': 'Google',
+      'reasoningEffort': 'high',
       'variant': 'baseline',
       'startedAt': '2026-11-10T00:00:00Z',
       'completedAt': '2026-11-10T01:00:00Z',
@@ -243,7 +269,6 @@ const Map<String, Object?> _fixture = {
               'tokens': 1000,
               'cost': 1.25,
               'status': 'failed',
-              'durationSeconds': 60.0,
             },
           ],
         },
@@ -255,6 +280,7 @@ const Map<String, Object?> _fixture = {
       'modelId': 'gemini-4-argon',
       'model': 'Gemini 4 Argon',
       'modelProvider': 'Google',
+      'reasoningEffort': 'high',
       'variant': 'enhanced',
       'startedAt': '2026-11-10T00:00:00Z',
       'completedAt': '2026-11-10T01:00:00Z',
@@ -294,7 +320,6 @@ const Map<String, Object?> _fixture = {
               'tokens': 1500,
               'cost': null,
               'status': 'passed',
-              'durationSeconds': 60.0,
             },
             {
               'trialIndex': 2,
@@ -303,7 +328,6 @@ const Map<String, Object?> _fixture = {
               'tokens': 0,
               'cost': null,
               'status': 'errored',
-              'durationSeconds': 5.0,
             },
           ],
         },

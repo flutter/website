@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1",
   "snapshot": {
-    "id": "flutterbench-baseline-2026-11-18",
-    "label": "FlutterBench baseline (outlier-filtered)",
-    "generatedAt": "2026-11-18T10:36:59-08:00",
+    "id": "flutterbench-baseline-2026-12-04",
+    "label": "FlutterBench baseline (ungraded trials excluded)",
+    "generatedAt": "2026-12-04T12:36:55-08:00",
     "status": "partial",
     "trialsPerTask": 5,
     "scoring": {
@@ -14,21 +14,22 @@
     "environment": {
       "flutterVersion": "3.50.0-0.1.pre",
       "dartVersion": "3.14.0-315.1.beta",
-      "suiteVersion": "flutterbench-baseline; adaptive-material-cupertino v8, add-localization v6, add-unit-widget-integration-tests v6, add-web-support v6, greenfield-fitness-app v6, manage-state-with-provider v6, overflow-bug v8"
+      "suiteVersion": "flutterbench-baseline; adaptive-material-cupertino v14, add-genkit-cloud-run-endpoint v5, add-local-storage v3, add-localization v10, add-routing-and-deep-links v3, add-unit-widget-integration-tests v10, add-web-support v11, app-with-rest-api v11, firebase-authentication v5, firebase-storage v13, greenfield-fitness-app v9, manage-state-with-provider v10, overflow-bug v12, secure-token-storage v5"
     }
   },
   "runs": [
     {
-      "agentId": "antigravity-cli-1.5.3-gemini-3.8-flash-high-reasoning",
-      "agent": "antigravity-cli 1.5.3",
-      "modelId": "gemini-3.8-flash",
-      "model": "Gemini 3.8 Flash",
+      "agentId": "antigravity-cli-1.5.10-gemini-4-hydrogen-xhigh-reasoning",
+      "agent": "antigravity-cli 1.5.10",
+      "modelId": "gemini-4-hydrogen",
+      "model": "Gemini 4 Hydrogen",
       "modelProvider": "google",
+      "reasoningEffort": "xhigh",
       "variant": "baseline",
-      "startedAt": "2026-11-17T13:46:49-08:00",
-      "completedAt": "2026-11-18T05:26:27-08:00",
+      "startedAt": "2026-12-03T21:02:27-08:00",
+      "completedAt": "2026-12-04T09:39:28-08:00",
       "metrics": {
-        "totalTasks": 7,
+        "totalTasks": 14,
         "passedTaskCount": 0,
         "passAtKTaskCount": 0,
         "passRate": null,
@@ -58,8 +59,56 @@
           "trials": []
         },
         {
+          "id": "add-genkit-cloud-run-endpoint",
+          "name": "add-genkit-cloud-run-endpoint",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-local-storage",
+          "name": "add-local-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
           "id": "add-localization",
           "name": "add-localization",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-routing-and-deep-links",
+          "name": "add-routing-and-deep-links",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -92,6 +141,54 @@
         {
           "id": "add-web-support",
           "name": "add-web-support",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "app-with-rest-api",
+          "name": "app-with-rest-api",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-authentication",
+          "name": "firebase-authentication",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-storage",
+          "name": "firebase-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -140,6 +237,272 @@
         {
           "id": "overflow-bug",
           "name": "overflow-bug",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "secure-token-storage",
+          "name": "secure-token-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        }
+      ]
+    },
+    {
+      "agentId": "antigravity-cli-1.5.17-gemini-4-neon-xhigh-reasoning",
+      "agent": "antigravity-cli 1.5.17",
+      "modelId": "gemini-4-neon",
+      "model": "Gemini 4 Neon",
+      "modelProvider": "google",
+      "reasoningEffort": "xhigh",
+      "variant": "baseline",
+      "startedAt": "2026-12-03T21:57:10-08:00",
+      "completedAt": "2026-12-04T10:09:39-08:00",
+      "metrics": {
+        "totalTasks": 14,
+        "passedTaskCount": 0,
+        "passAtKTaskCount": 0,
+        "passRate": null,
+        "passAtKRate": null,
+        "avgScore": null,
+        "scoreSd": null,
+        "avgOutcome": null,
+        "avgQuality": null,
+        "avgTokens": null,
+        "avgCost": null
+      },
+      "tasks": [
+        {
+          "id": "adaptive-material-cupertino",
+          "name": "adaptive-material-cupertino",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-genkit-cloud-run-endpoint",
+          "name": "add-genkit-cloud-run-endpoint",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-local-storage",
+          "name": "add-local-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-localization",
+          "name": "add-localization",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-routing-and-deep-links",
+          "name": "add-routing-and-deep-links",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-unit-widget-integration-tests",
+          "name": "add-unit-widget-integration-tests",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-web-support",
+          "name": "add-web-support",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "app-with-rest-api",
+          "name": "app-with-rest-api",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-authentication",
+          "name": "firebase-authentication",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-storage",
+          "name": "firebase-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "greenfield-fitness-app",
+          "name": "greenfield-fitness-app",
+          "category": "long_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "manage-state-with-provider",
+          "name": "manage-state-with-provider",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "overflow-bug",
+          "name": "overflow-bug",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "secure-token-storage",
+          "name": "secure-token-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -161,11 +524,12 @@
       "modelId": "gemini-4-argon",
       "model": "Gemini 4 Argon",
       "modelProvider": "google",
+      "reasoningEffort": "high",
       "variant": "baseline",
-      "startedAt": "2026-11-17T15:12:31-08:00",
-      "completedAt": "2026-11-18T05:32:27-08:00",
+      "startedAt": "2026-12-03T21:57:13-08:00",
+      "completedAt": "2026-12-04T10:09:13-08:00",
       "metrics": {
-        "totalTasks": 7,
+        "totalTasks": 14,
         "passedTaskCount": 0,
         "passAtKTaskCount": 0,
         "passRate": null,
@@ -195,8 +559,56 @@
           "trials": []
         },
         {
+          "id": "add-genkit-cloud-run-endpoint",
+          "name": "add-genkit-cloud-run-endpoint",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-local-storage",
+          "name": "add-local-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
           "id": "add-localization",
           "name": "add-localization",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-routing-and-deep-links",
+          "name": "add-routing-and-deep-links",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -229,6 +641,54 @@
         {
           "id": "add-web-support",
           "name": "add-web-support",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "app-with-rest-api",
+          "name": "app-with-rest-api",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-authentication",
+          "name": "firebase-authentication",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-storage",
+          "name": "firebase-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -289,20 +749,37 @@
             "meanCost": null
           },
           "trials": []
+        },
+        {
+          "id": "secure-token-storage",
+          "name": "secure-token-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
         }
       ]
     },
     {
-      "agentId": "antigravity-cli-1.5.3-gemini-4-carbon-high-reasoning",
-      "agent": "antigravity-cli 1.5.3",
+      "agentId": "antigravity-cli-1.5.17-gemini-4-carbon-high-reasoning",
+      "agent": "antigravity-cli 1.5.17",
       "modelId": "gemini-4-carbon",
       "model": "Gemini 4 Carbon",
       "modelProvider": "google",
+      "reasoningEffort": "high",
       "variant": "baseline",
-      "startedAt": "2026-11-17T15:12:32-08:00",
-      "completedAt": "2026-11-18T03:41:33-08:00",
+      "startedAt": "2026-12-03T21:57:18-08:00",
+      "completedAt": "2026-12-04T10:01:57-08:00",
       "metrics": {
-        "totalTasks": 7,
+        "totalTasks": 14,
         "passedTaskCount": 0,
         "passAtKTaskCount": 0,
         "passRate": null,
@@ -332,8 +809,56 @@
           "trials": []
         },
         {
+          "id": "add-genkit-cloud-run-endpoint",
+          "name": "add-genkit-cloud-run-endpoint",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-local-storage",
+          "name": "add-local-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
           "id": "add-localization",
           "name": "add-localization",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-routing-and-deep-links",
+          "name": "add-routing-and-deep-links",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -366,6 +891,54 @@
         {
           "id": "add-web-support",
           "name": "add-web-support",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "app-with-rest-api",
+          "name": "app-with-rest-api",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-authentication",
+          "name": "firebase-authentication",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-storage",
+          "name": "firebase-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -426,131 +999,10 @@
             "meanCost": null
           },
           "trials": []
-        }
-      ]
-    },
-    {
-      "agentId": "claude-code-2.1.306-claude-opus-5-5-default-high-reasoning",
-      "agent": "claude-code 2.1.306",
-      "modelId": "claude-opus-5-5",
-      "model": "Claude Opus 5.5",
-      "modelProvider": "anthropic",
-      "variant": "baseline",
-      "startedAt": "2026-11-17T15:12:34-08:00",
-      "completedAt": "2026-11-18T05:32:57-08:00",
-      "metrics": {
-        "totalTasks": 7,
-        "passedTaskCount": 0,
-        "passAtKTaskCount": 0,
-        "passRate": null,
-        "passAtKRate": null,
-        "avgScore": null,
-        "scoreSd": null,
-        "avgOutcome": null,
-        "avgQuality": null,
-        "avgTokens": null,
-        "avgCost": null
-      },
-      "tasks": [
-        {
-          "id": "adaptive-material-cupertino",
-          "name": "adaptive-material-cupertino",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
         },
         {
-          "id": "add-localization",
-          "name": "add-localization",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "add-unit-widget-integration-tests",
-          "name": "add-unit-widget-integration-tests",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "add-web-support",
-          "name": "add-web-support",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "greenfield-fitness-app",
-          "name": "greenfield-fitness-app",
-          "category": "long_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "manage-state-with-provider",
-          "name": "manage-state-with-provider",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "overflow-bug",
-          "name": "overflow-bug",
+          "id": "secure-token-storage",
+          "name": "secure-token-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -567,153 +1019,17 @@
       ]
     },
     {
-      "agentId": "claude-code-2.1.306-claude-sonnet-5-5-high-reasoning",
-      "agent": "claude-code 2.1.306",
-      "modelId": "claude-sonnet-5-5",
-      "model": "Claude Sonnet 5.5",
-      "modelProvider": "anthropic",
-      "variant": "baseline",
-      "startedAt": "2026-11-17T13:44:29-08:00",
-      "completedAt": "2026-11-18T05:15:58-08:00",
-      "metrics": {
-        "totalTasks": 7,
-        "passedTaskCount": 0,
-        "passAtKTaskCount": 0,
-        "passRate": null,
-        "passAtKRate": null,
-        "avgScore": null,
-        "scoreSd": null,
-        "avgOutcome": null,
-        "avgQuality": null,
-        "avgTokens": null,
-        "avgCost": null
-      },
-      "tasks": [
-        {
-          "id": "adaptive-material-cupertino",
-          "name": "adaptive-material-cupertino",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "add-localization",
-          "name": "add-localization",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "add-unit-widget-integration-tests",
-          "name": "add-unit-widget-integration-tests",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "add-web-support",
-          "name": "add-web-support",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "greenfield-fitness-app",
-          "name": "greenfield-fitness-app",
-          "category": "long_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "manage-state-with-provider",
-          "name": "manage-state-with-provider",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        },
-        {
-          "id": "overflow-bug",
-          "name": "overflow-bug",
-          "category": "short_horizon",
-          "metrics": {
-            "resultScore": 0,
-            "outcome": 0,
-            "quality": 0,
-            "passedTrialCount": 0,
-            "passedAnyTrial": false,
-            "passedAllTrials": false,
-            "meanTokens": 0,
-            "meanCost": null
-          },
-          "trials": []
-        }
-      ]
-    },
-    {
-      "agentId": "codex-0.163.0-gpt-6.1-sol-high-reasoning",
+      "agentId": "codex-0.163.0-gpt-6-luna-max-reasoning",
       "agent": "codex 0.163.0",
-      "modelId": "gpt-6.1-sol",
-      "model": "GPT-6.1 Sol",
+      "modelId": "gpt-6-luna",
+      "model": "GPT-6 Luna",
       "modelProvider": "openai",
+      "reasoningEffort": "max",
       "variant": "baseline",
-      "startedAt": "2026-11-17T13:44:26-08:00",
-      "completedAt": "2026-11-18T05:39:39-08:00",
+      "startedAt": "2026-12-03T21:58:31-08:00",
+      "completedAt": "2026-12-04T09:36:36-08:00",
       "metrics": {
-        "totalTasks": 7,
+        "totalTasks": 14,
         "passedTaskCount": 0,
         "passAtKTaskCount": 0,
         "passRate": null,
@@ -743,8 +1059,56 @@
           "trials": []
         },
         {
+          "id": "add-genkit-cloud-run-endpoint",
+          "name": "add-genkit-cloud-run-endpoint",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-local-storage",
+          "name": "add-local-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
           "id": "add-localization",
           "name": "add-localization",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-routing-and-deep-links",
+          "name": "add-routing-and-deep-links",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -777,6 +1141,54 @@
         {
           "id": "add-web-support",
           "name": "add-web-support",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "app-with-rest-api",
+          "name": "app-with-rest-api",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-authentication",
+          "name": "firebase-authentication",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-storage",
+          "name": "firebase-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -825,6 +1237,22 @@
         {
           "id": "overflow-bug",
           "name": "overflow-bug",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "secure-token-storage",
+          "name": "secure-token-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -841,16 +1269,17 @@
       ]
     },
     {
-      "agentId": "codex-0.163.0-gpt-6-astra-high-reasoning",
+      "agentId": "codex-0.163.0-gpt-6.2-sol-max-reasoning",
       "agent": "codex 0.163.0",
-      "modelId": "gpt-6-astra",
-      "model": "GPT-6 Astra",
+      "modelId": "gpt-6.2-sol",
+      "model": "GPT-6.2 Sol",
       "modelProvider": "openai",
+      "reasoningEffort": "max",
       "variant": "baseline",
-      "startedAt": "2026-11-17T13:46:54-08:00",
-      "completedAt": "2026-11-18T05:30:39-08:00",
+      "startedAt": "2026-12-03T21:58:38-08:00",
+      "completedAt": "2026-12-04T09:33:05-08:00",
       "metrics": {
-        "totalTasks": 7,
+        "totalTasks": 14,
         "passedTaskCount": 0,
         "passAtKTaskCount": 0,
         "passRate": null,
@@ -880,8 +1309,56 @@
           "trials": []
         },
         {
+          "id": "add-genkit-cloud-run-endpoint",
+          "name": "add-genkit-cloud-run-endpoint",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-local-storage",
+          "name": "add-local-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
           "id": "add-localization",
           "name": "add-localization",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-routing-and-deep-links",
+          "name": "add-routing-and-deep-links",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -914,6 +1391,54 @@
         {
           "id": "add-web-support",
           "name": "add-web-support",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "app-with-rest-api",
+          "name": "app-with-rest-api",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-authentication",
+          "name": "firebase-authentication",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-storage",
+          "name": "firebase-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,
@@ -962,6 +1487,272 @@
         {
           "id": "overflow-bug",
           "name": "overflow-bug",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "secure-token-storage",
+          "name": "secure-token-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        }
+      ]
+    },
+    {
+      "agentId": "codex-0.163.0-gpt-6.2-astra-max-reasoning",
+      "agent": "codex 0.163.0",
+      "modelId": "gpt-6.2-astra",
+      "model": "GPT-6.2 Astra",
+      "modelProvider": "openai",
+      "reasoningEffort": "max",
+      "variant": "baseline",
+      "startedAt": "2026-12-03T21:59:19-08:00",
+      "completedAt": "2026-12-04T09:58:02-08:00",
+      "metrics": {
+        "totalTasks": 14,
+        "passedTaskCount": 0,
+        "passAtKTaskCount": 0,
+        "passRate": null,
+        "passAtKRate": null,
+        "avgScore": null,
+        "scoreSd": null,
+        "avgOutcome": null,
+        "avgQuality": null,
+        "avgTokens": null,
+        "avgCost": null
+      },
+      "tasks": [
+        {
+          "id": "adaptive-material-cupertino",
+          "name": "adaptive-material-cupertino",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-genkit-cloud-run-endpoint",
+          "name": "add-genkit-cloud-run-endpoint",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-local-storage",
+          "name": "add-local-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-localization",
+          "name": "add-localization",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-routing-and-deep-links",
+          "name": "add-routing-and-deep-links",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-unit-widget-integration-tests",
+          "name": "add-unit-widget-integration-tests",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "add-web-support",
+          "name": "add-web-support",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "app-with-rest-api",
+          "name": "app-with-rest-api",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-authentication",
+          "name": "firebase-authentication",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "firebase-storage",
+          "name": "firebase-storage",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "greenfield-fitness-app",
+          "name": "greenfield-fitness-app",
+          "category": "long_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "manage-state-with-provider",
+          "name": "manage-state-with-provider",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "overflow-bug",
+          "name": "overflow-bug",
+          "category": "short_horizon",
+          "metrics": {
+            "resultScore": 0,
+            "outcome": 0,
+            "quality": 0,
+            "passedTrialCount": 0,
+            "passedAnyTrial": false,
+            "passedAllTrials": false,
+            "meanTokens": 0,
+            "meanCost": null
+          },
+          "trials": []
+        },
+        {
+          "id": "secure-token-storage",
+          "name": "secure-token-storage",
           "category": "short_horizon",
           "metrics": {
             "resultScore": 0,

@@ -137,6 +137,9 @@ class BenchScoring {
   final double qualityWeight;
 
   /// The minimum trial outcome that counts as a pass.
+  ///
+  /// Passing depends only on outcome, so a passed trial
+  /// can still have a result score below 1.0.
   final double passThreshold;
 
   /// [outcomeWeight] as a whole-number percentage, such as `65`.
@@ -180,6 +183,7 @@ class BenchModelRun {
     required this.modelId,
     required this.model,
     required this.modelProvider,
+    required this.reasoningEffort,
     required this.variant,
     required this.startedAt,
     required this.completedAt,
@@ -195,6 +199,7 @@ class BenchModelRun {
       modelId: json['modelId'] as String,
       model: json['model'] as String,
       modelProvider: json['modelProvider'] as String,
+      reasoningEffort: json['reasoningEffort'] as String,
       variant: BenchVariant.fromString(json['variant'] as String),
       startedAt: _dateTimeOrNull(json['startedAt']),
       completedAt: _dateTimeOrNull(json['completedAt']),
@@ -208,6 +213,12 @@ class BenchModelRun {
   final String modelId;
   final String model;
   final String modelProvider;
+
+  /// The model's reasoning effort setting, such as `high` or `max`.
+  ///
+  /// Two runs can use the same model with different efforts.
+  final String reasoningEffort;
+
   final BenchVariant variant;
 
   /// When the run started, or `null` if it hasn't run yet.
@@ -225,8 +236,9 @@ class BenchModelRun {
   /// that's on the roster but hasn't been evaluated yet.
   bool get hasResults => tasks.isNotEmpty;
 
-  /// A key that identifies the agent and model pairing across variants.
-  String get pairingKey => '$agentId/$modelId';
+  /// A key that identifies the agent, model, and reasoning effort
+  /// pairing across variants.
+  String get pairingKey => '$agentId/$modelId/$reasoningEffort';
 }
 
 /// Pre-aggregated metrics for a [BenchModelRun].
@@ -274,6 +286,9 @@ class BenchRunMetrics {
   final int totalTasks;
 
   /// The number of tasks where every trial passed.
+  ///
+  /// A trial passes when its outcome reaches
+  /// [BenchScoring.passThreshold], whatever its quality.
   final int passedTaskCount;
 
   /// The number of tasks where at least one trial passed.
@@ -393,7 +408,6 @@ class BenchTrial {
     required this.tokens,
     required this.cost,
     required this.status,
-    required this.durationSeconds,
   });
 
   factory BenchTrial.fromJson(Map<String, Object?> json) => BenchTrial(
@@ -403,7 +417,6 @@ class BenchTrial {
     tokens: (json['tokens'] as num).toInt(),
     cost: _doubleOrNull(json['cost']),
     status: TrialStatus.fromString(json['status'] as String),
-    durationSeconds: _double(json['durationSeconds']),
   );
 
   final int trialIndex;
@@ -416,8 +429,10 @@ class BenchTrial {
 
   final int tokens;
   final double? cost;
+
+  /// Whether the trial passed: [TrialStatus.passed] when its outcome
+  /// reaches [BenchScoring.passThreshold], whatever its quality.
   final TrialStatus status;
-  final double durationSeconds;
 }
 
 /// The baseline and enhanced runs for a single agent and model pairing.
@@ -425,16 +440,22 @@ class BenchComparisonEntry {
   const BenchComparisonEntry({
     required this.agent,
     required this.model,
+    required this.reasoningEffort,
     required this.baselineRun,
     required this.enhancedRun,
   });
 
   final String agent;
   final String model;
+
+  /// The reasoning effort shared by both runs, such as `high`.
+  final String reasoningEffort;
+
   final BenchModelRun? baselineRun;
   final BenchModelRun? enhancedRun;
 
-  /// Groups [runs] into one entry per agent and model pairing,
+  /// Groups [runs] into one entry per agent, model,
+  /// and reasoning effort pairing,
   /// in the order each pairing first appears.
   static List<BenchComparisonEntry> fromRuns(List<BenchModelRun> runs) {
     final baselineRuns = <String, BenchModelRun>{};
@@ -469,12 +490,15 @@ class BenchComparisonEntry {
     return BenchComparisonEntry(
       agent: primary.agent,
       model: primary.model,
+      reasoningEffort: primary.reasoningEffort,
       baselineRun: baselineRun,
       enhancedRun: enhancedRun,
     );
   }
 
-  String get displayKey => '$agent / $model';
+  /// A unique, human-readable label, such as
+  /// `antigravity-cli 1.5.3 / Gemini 4 Argon (high)`.
+  String get displayKey => '$agent / $model ($reasoningEffort)';
 
   BenchRunMetrics? get baselineMetrics => baselineRun?.metrics;
   BenchRunMetrics? get enhancedMetrics => enhancedRun?.metrics;
