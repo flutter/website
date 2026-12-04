@@ -136,19 +136,18 @@ Anthropic that runs in your terminal.
 
 **Install the official plugin**
 
-Equip Claude Code with official Flutter and Dart skills and MCP configuration:
+Equip Claude Code with official Flutter and Dart skills and MCP configuration
+by installing the
+[Dart and Flutter plugin](
+https://claude.com/marketplace/plugins/dart-and-flutter)
+from the Claude Marketplace:
 
-1. Add the marketplace for Claude Code plugins:
+```bash
+claude plugin install dart-and-flutter@anthropic-plugin-directory
+```
 
-   ```bash
-   claude plugin marketplace add flutter/agent-plugins
-   ```
-
-1. Install the Flutter and Dart plugin:
-
-   ```bash
-   claude plugin install dart-flutter@dart-flutter
-   ```
+The plugin's source is available in the
+[`flutter/agent-plugins`](https://github.com/flutter/agent-plugins) repository.
 
 **Configure agent rules**
 
@@ -164,7 +163,7 @@ to your project's `CLAUDE.md` file.
 Verify that the plugin is active in Claude Code:
 
 ```bash
-claude plugin marketplace list
+claude plugin list
 ```
 
 </Tab>
