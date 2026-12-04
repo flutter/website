@@ -121,6 +121,12 @@ you can also install the plugin from the Antigravity panel:
 1. Search for **Dart and Flutter**.
 1. Click **+** next to the plugin (or open the card and click **Add**).
 
+To verify the installation, start a new conversation and ask the agent:
+
+```text
+Summarize the Dart and Flutter tools and skills available in this project.
+```
+
 </Tab>
 
 <Tab name="Claude Code">
