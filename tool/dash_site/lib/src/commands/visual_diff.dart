@@ -305,9 +305,8 @@ final class VisualDiffCommand extends Command<int> {
       }
       if (failedFile.existsSync()) {
         try {
-          final json = jsonDecode(
-            failedFile.readAsStringSync(),
-          ) as Map<String, dynamic>;
+          final json =
+              jsonDecode(failedFile.readAsStringSync()) as Map<String, dynamic>;
           for (final filename in json.keys) {
             failedRoutes.add(parseSnapshotName(filename).route);
           }
@@ -482,221 +481,222 @@ final class VisualDiffCommand extends Command<int> {
       Duration? indexReadyElapsed;
       Duration? buildElapsed;
 
-    if (shouldBuild) {
-      if (branchWorktree != null) {
-        print('📦 Installing dependencies in branch worktree ($branchRef)...');
-        final pubGetResult = await Process.run(
-          'dart',
-          ['pub', 'get'],
-          workingDirectory: branchWorktree.directory.path,
-        );
-        if (pubGetResult.exitCode != 0) {
-          stderr.writeln(
-            'Error: Failed to get dependencies in branch worktree: '
-            '${pubGetResult.stderr}',
+      if (shouldBuild) {
+        if (branchWorktree != null) {
+          print(
+            '📦 Installing dependencies in branch worktree ($branchRef)...',
           );
-          await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
-          return pubGetResult.exitCode;
-        }
+          final pubGetResult = await Process.run('dart', [
+            'pub',
+            'get',
+          ], workingDirectory: branchWorktree.directory.path);
+          if (pubGetResult.exitCode != 0) {
+            stderr.writeln(
+              'Error: Failed to get dependencies in branch worktree: '
+              '${pubGetResult.stderr}',
+            );
+            await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
+            return pubGetResult.exitCode;
+          }
 
-        print('🔨 Building branch site in worktree ($branchRef)...');
-        buildStopwatch.start();
-        final buildResult = await Process.run(
-          'dart',
-          [
+          print('🔨 Building branch site in worktree ($branchRef)...');
+          buildStopwatch.start();
+          final buildResult = await Process.run('dart', [
             'run',
             'dash_site',
             '--site=${site.name}',
             'build',
-          ],
-          workingDirectory: branchWorktree.directory.path,
-        );
-        buildElapsed = buildStopwatch.elapsed;
-        if (buildResult.exitCode != 0) {
-          stderr.writeln(
-            'Error: Failed to build branch site in worktree: '
-            '${buildResult.stderr}',
-          );
-          await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
-          return buildResult.exitCode;
-        }
-        buildFuture = Future.value(0);
-      } else {
-        if (isTargeted) {
-          print(
-            '🔨 Building ${site.name} in background while capturing '
-            'snapshots...\n'
-            '   (Tip: Pass --no-build if the site is already built to test '
-            'instantly.)',
-          );
-        } else {
-          print(
-            '🔨 Building ${site.name} in background while capturing '
-            'snapshots...',
-          );
-        }
-
-        // If rebuilding, delete old index.html to ensure we wait for the fresh
-        // one.
-        if (indexFile.existsSync()) {
-          try {
-            indexFile.deleteSync();
-          } catch (_) {}
-        }
-
-        buildStopwatch.start();
-        buildFuture = buildSite(site, productionRelease: false).then((code) {
+          ], workingDirectory: branchWorktree.directory.path);
           buildElapsed = buildStopwatch.elapsed;
-          return code;
-        });
+          if (buildResult.exitCode != 0) {
+            stderr.writeln(
+              'Error: Failed to build branch site in worktree: '
+              '${buildResult.stderr}',
+            );
+            await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
+            return buildResult.exitCode;
+          }
+          buildFuture = Future.value(0);
+        } else {
+          if (isTargeted) {
+            print(
+              '🔨 Building ${site.name} in background while capturing '
+              'snapshots...\n'
+              '   (Tip: Pass --no-build if the site is already built to test '
+              'instantly.)',
+            );
+          } else {
+            print(
+              '🔨 Building ${site.name} in background while capturing '
+              'snapshots...',
+            );
+          }
+
+          // If rebuilding, delete old index.html to ensure we wait for the
+          // fresh one.
+          if (indexFile.existsSync()) {
+            try {
+              indexFile.deleteSync();
+            } catch (_) {}
+          }
+
+          buildStopwatch.start();
+          buildFuture = buildSite(site, productionRelease: false).then((code) {
+            buildElapsed = buildStopwatch.elapsed;
+            return code;
+          });
+        }
+      } else {
+        buildFuture = Future.value(0);
       }
-    } else {
-      buildFuture = Future.value(0);
-    }
 
-    var buildDone = false;
-    unawaited(buildFuture.whenComplete(() => buildDone = true));
+      var buildDone = false;
+      unawaited(buildFuture.whenComplete(() => buildDone = true));
 
-    // 1. Wait until index.html is built (indicating web assets are compiled
-    // and page rendering has commenced).
-    while (!buildDone && !indexFile.existsSync()) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
-    if (shouldBuild) {
-      indexReadyElapsed = buildStopwatch.elapsed;
-    }
-
-    if (buildDone) {
-      final exitCode = await buildFuture;
-      if (exitCode != 0) {
-        stderr.writeln('Error: Site build failed with exit code $exitCode.');
-        return exitCode;
+      // 1. Wait until index.html is built (indicating web assets are compiled
+      // and page rendering has commenced).
+      while (!buildDone && !indexFile.existsSync()) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
       }
-    }
+      if (shouldBuild) {
+        indexReadyElapsed = buildStopwatch.elapsed;
+      }
 
-    print('⚡ Starting static server for progressive snapshotting...');
-    final server = await SnapshotServer.start(currentBuildDir);
-    final capturedRoutes = <String>{};
-    final snapshotStopwatch = Stopwatch()..start();
+      if (buildDone) {
+        final exitCode = await buildFuture;
+        if (exitCode != 0) {
+          stderr.writeln('Error: Site build failed with exit code $exitCode.');
+          return exitCode;
+        }
+      }
 
-    try {
-      final routeStream = watchBuildRoutes(
-        currentBuildDir,
-        buildFuture: buildFuture,
-        explicitRoutes: effectiveExplicitRoutes,
-        filter: filterRegex,
-        limit: limit,
-        config: config,
-        baselineHashes: baselineHashes,
-        disableLimits: allRoutes,
+      print('⚡ Starting static server for progressive snapshotting...');
+      final server = await SnapshotServer.start(currentBuildDir);
+      final capturedRoutes = <String>{};
+      final snapshotStopwatch = Stopwatch()..start();
+
+      try {
+        final routeStream = watchBuildRoutes(
+          currentBuildDir,
+          buildFuture: buildFuture,
+          explicitRoutes: effectiveExplicitRoutes,
+          filter: filterRegex,
+          limit: limit,
+          config: config,
+          baselineHashes: baselineHashes,
+          disableLimits: allRoutes,
+        );
+
+        await runner.captureEagerSnapshots(
+          server: server,
+          routeStream: routeStream.map((r) {
+            capturedRoutes.add(r);
+            return r;
+          }),
+          outputDirectory: currentDir,
+          viewports: viewports,
+          buildDirectory: currentBuildDir,
+          baselineDirectory: baselineDir,
+          baselineHashes: baselineHashes,
+          baselineMetadata: baselineMetaMap,
+          onProgress: print,
+        );
+      } finally {
+        await server.close();
+      }
+      final snapshotElapsed = snapshotStopwatch.elapsed;
+
+      final buildExitCode = await buildFuture;
+      if (buildExitCode != 0) {
+        stderr.writeln(
+          'Error: Site build failed with exit code $buildExitCode.',
+        );
+        return buildExitCode;
+      }
+
+      if (capturedRoutes.isEmpty) {
+        stderr.writeln(
+          'Error: No routes discovered in current build directory: '
+          '${currentBuildDir.path}.\n'
+          'Run "dart run dash_site build" first or omit --no-build.',
+        );
+        return 1;
+      }
+
+      if (isTargeted) {
+        print('🎯 Targeted run for ${capturedRoutes.length} route(s):');
+        for (final r in capturedRoutes.take(5)) {
+          print('   • $r');
+        }
+        if (capturedRoutes.length > 5) {
+          print('   • ... and ${capturedRoutes.length - 5} more');
+        }
+        print('');
+      }
+
+      print('✅ Current snapshots saved to ${currentDir.path}\n');
+
+      // Run pure Dart pixel diffing across all snapshots.
+      final manifestFile = File(
+        path.join(visualDiffDir.path, 'diff_manifest.json'),
       );
-
-      await runner.captureEagerSnapshots(
-        server: server,
-        routeStream: routeStream.map((r) {
-          capturedRoutes.add(r);
-          return r;
-        }),
-        outputDirectory: currentDir,
-        viewports: viewports,
-        buildDirectory: currentBuildDir,
-        baselineDirectory: baselineDir,
-        baselineHashes: baselineHashes,
-        baselineMetadata: baselineMetaMap,
+      final differ = BatchDiffer(
+        pixelDiffer: PixelDiffer(minDiffPixels: minDiffPixels),
+      );
+      final diffStopwatch = Stopwatch()..start();
+      final manifest = await differ.run(
+        baselineDir: baselineDir,
+        currentDir: currentDir,
+        diffOutputDir: diffOutputDir,
+        manifestFile: manifestFile,
+        site: site.name,
+        baseRef: 'baseline',
+        targetRoutes: isTargeted ? capturedRoutes : null,
+        targetViewports: viewports.length < SnapshotViewport.all.length
+            ? viewports.map((v) => v.name).toSet()
+            : null,
         onProgress: print,
       );
-    } finally {
-      await server.close();
-    }
-    final snapshotElapsed = snapshotStopwatch.elapsed;
+      final diffElapsed = diffStopwatch.elapsed;
 
-    final buildExitCode = await buildFuture;
-    if (buildExitCode != 0) {
-      stderr.writeln('Error: Site build failed with exit code $buildExitCode.');
-      return buildExitCode;
-    }
+      totalStopwatch.stop();
 
-    if (capturedRoutes.isEmpty) {
-      stderr.writeln(
-        'Error: No routes discovered in current build directory: '
-        '${currentBuildDir.path}.\n'
-        'Run "dart run dash_site build" first or omit --no-build.',
-      );
-      return 1;
-    }
-
-    if (isTargeted) {
-      print('🎯 Targeted run for ${capturedRoutes.length} route(s):');
-      for (final r in capturedRoutes.take(5)) {
-        print('   • $r');
-      }
-      if (capturedRoutes.length > 5) {
-        print('   • ... and ${capturedRoutes.length - 5} more');
-      }
-      print('');
-    }
-
-    print('✅ Current snapshots saved to ${currentDir.path}\n');
-
-    // Run pure Dart pixel diffing across all snapshots.
-    final manifestFile = File(
-      path.join(visualDiffDir.path, 'diff_manifest.json'),
-    );
-    final differ = BatchDiffer(
-      pixelDiffer: PixelDiffer(minDiffPixels: minDiffPixels),
-    );
-    final diffStopwatch = Stopwatch()..start();
-    final manifest = await differ.run(
-      baselineDir: baselineDir,
-      currentDir: currentDir,
-      diffOutputDir: diffOutputDir,
-      manifestFile: manifestFile,
-      site: site.name,
-      baseRef: 'baseline',
-      targetRoutes: isTargeted ? capturedRoutes : null,
-      targetViewports: viewports.length < SnapshotViewport.all.length
-          ? viewports.map((v) => v.name).toSet()
-          : null,
-      onProgress: print,
-    );
-    final diffElapsed = diffStopwatch.elapsed;
-
-    totalStopwatch.stop();
-
-    print('\n📊 Visual diff manifest: ${manifestFile.path}');
-    print('\n⏱️  Timing Summary:');
-    print('   • Total time:        ${_formatDuration(totalStopwatch.elapsed)}');
-    final totalBuildElapsed = buildElapsed;
-    if (shouldBuild && totalBuildElapsed != null) {
-      final indexInfo = indexReadyElapsed != null
-          ? ' (index.html ready in ${_formatDuration(indexReadyElapsed)})'
-          : '';
+      print('\n📊 Visual diff manifest: ${manifestFile.path}');
+      print('\n⏱️  Timing Summary:');
       print(
-        '   • Site build:        '
-        '${_formatDuration(totalBuildElapsed)}$indexInfo',
+        '   • Total time:        ${_formatDuration(totalStopwatch.elapsed)}',
       );
-    }
-    print(
-      '   • Snapshot capture:  ${_formatDuration(snapshotElapsed)}'
-      '${shouldBuild ? ' (overlapped with build)' : ''}',
-    );
-    print('   • Pixel diffing:     ${_formatDuration(diffElapsed)}');
-
-    // 6. Open report in review server.
-    if (shouldOpen) {
-      return await _startReviewServer(
-        visualDiffDir: visualDiffDir,
-        shouldOpen: true,
+      final totalBuildElapsed = buildElapsed;
+      if (shouldBuild && totalBuildElapsed != null) {
+        final indexInfo = indexReadyElapsed != null
+            ? ' (index.html ready in ${_formatDuration(indexReadyElapsed)})'
+            : '';
+        print(
+          '   • Site build:        '
+          '${_formatDuration(totalBuildElapsed)}$indexInfo',
+        );
+      }
+      print(
+        '   • Snapshot capture:  ${_formatDuration(snapshotElapsed)}'
+        '${shouldBuild ? ' (overlapped with build)' : ''}',
       );
-    }
+      print('   • Pixel diffing:     ${_formatDuration(diffElapsed)}');
 
-    return manifest.hasDiff ? 1 : 0;
-  } finally {
-    if (branchWorktree != null) {
-      await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
+      // 6. Open report in review server.
+      if (shouldOpen) {
+        return await _startReviewServer(
+          visualDiffDir: visualDiffDir,
+          shouldOpen: true,
+        );
+      }
+
+      return manifest.hasDiff ? 1 : 0;
+    } finally {
+      if (branchWorktree != null) {
+        await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
+      }
     }
   }
-}
 
   Future<int> _startReviewServer({
     required Directory visualDiffDir,

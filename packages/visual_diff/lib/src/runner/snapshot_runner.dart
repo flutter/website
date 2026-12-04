@@ -547,8 +547,8 @@ final class SnapshotRunner {
                     : '$capturedCount';
                 log('  ✓ [$progressStr] Captured: $filename');
               } catch (error) {
-                failedSnapshots[snapshotFileName(route, viewport.name)] =
-                    error.toString();
+                failedSnapshots[snapshotFileName(route, viewport.name)] = error
+                    .toString();
                 stderr.writeln(
                   '  ✗ Failed to snapshot $route (${viewport.name}): $error',
                 );

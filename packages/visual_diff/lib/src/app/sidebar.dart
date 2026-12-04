@@ -157,8 +157,7 @@ class SidebarComponent extends StatelessComponent {
           )
         else
           div(classes: 'vd-tree-container', [
-            for (final route in filteredRoutes)
-              _buildRouteRow(route),
+            for (final route in filteredRoutes) _buildRouteRow(route),
           ]),
       ]),
     ]);

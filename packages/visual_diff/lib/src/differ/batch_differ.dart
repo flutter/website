@@ -293,8 +293,9 @@ final class BatchDiffer {
             totalPixels: w * h,
             width: w,
             height: h,
-            baselineRelativePath:
-                baselineFile != null ? path.join('baseline', filename) : null,
+            baselineRelativePath: baselineFile != null
+                ? path.join('baseline', filename)
+                : null,
             baselineMetadata: bMeta,
             currentMetadata: cMeta,
             headerDiff: headerDiff,
