@@ -86,8 +86,7 @@ Summarize the Dart and Flutter tools and skills available in this project.
 **Antigravity CLI**
 
 The Antigravity CLI runs as the `agy` command in your terminal.
-If you haven't signed in yet, run `agy` once to authenticate in your browser
-(or sign in through the Antigravity App first).
+If you haven't signed in yet, run `agy` once to authenticate in your browser.
 
 Install and verify the plugin from your terminal:
 
