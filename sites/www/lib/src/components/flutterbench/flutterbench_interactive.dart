@@ -7,23 +7,32 @@ import 'package:jaspr/jaspr.dart';
 
 import '../../models/content/flutter_bench.dart';
 import 'bench_controls.dart';
+import 'bench_detail_drawer.dart';
 import 'bench_table.dart';
 
 /// Client-hydrated interactive leaderboard.
 ///
 /// Receives the benchmark results file as raw JSON (serialized by
-/// Jaspr across the server→client boundary) and handles filtering
-/// and sorting.
+/// Jaspr across the server→client boundary) and handles filtering,
+/// sorting, and the detail drawer.
 ///
 /// This is kept separate from `FlutterBenchPage` (the server-side
 /// page wrapper) to avoid importing `data_utils.dart` and
 /// `jaspr_content`, which aren't available on the web platform.
 @client
 class FlutterBenchInteractive extends StatefulComponent {
-  const FlutterBenchInteractive({required this.rawResultsJson, super.key});
+  const FlutterBenchInteractive({
+    required this.rawResultsJson,
+    required this.rawDatasetJson,
+    super.key,
+  });
 
   /// The contents of the results file, decoded with [BenchResults.fromJson].
   final Map<String, Object?> rawResultsJson;
+
+  /// The contents of `content/flutterbench/dataset_tasks.json`,
+  /// used to describe what each task evaluates in the detail drawer.
+  final Map<String, Object?> rawDatasetJson;
 
   @override
   State<FlutterBenchInteractive> createState() =>
@@ -36,8 +45,15 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
   SortColumn _sortColumn = SortColumn.avgScore;
   bool _sortAscending = false;
 
+  /// The pairing shown in the detail drawer, or `null` if it's closed.
+  BenchComparisonEntry? _selectedEntry;
+
   late BenchSnapshot _snapshot;
   late List<BenchComparisonEntry> _allComparisons;
+
+  /// What each task evaluates, keyed by both the dataset task's CUJ ID
+  /// (which matches [BenchTask.id]) and its name.
+  late Map<String, String> _taskEvaluations;
 
   @override
   void initState() {
@@ -45,6 +61,19 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
     final results = BenchResults.fromJson(component.rawResultsJson);
     _snapshot = results.snapshot;
     _allComparisons = BenchComparisonEntry.fromRuns(results.runs);
+    _taskEvaluations = _parseTaskEvaluations(component.rawDatasetJson);
+  }
+
+  static Map<String, String> _parseTaskEvaluations(Map<String, Object?> json) {
+    final tasks = (json['tasks'] as List<Object?>? ?? const [])
+        .whereType<Map<String, Object?>>();
+    return {
+      for (final task in tasks)
+        if (task['evaluates'] case final String evaluates) ...{
+          if (task['name'] case final String name) name: evaluates,
+          if (task['cuj'] case final String cuj when cuj != '-') cuj: evaluates,
+        },
+    };
   }
 
   @override
@@ -96,8 +125,15 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
               _sortAscending = false;
             }
           }),
+          onRowSelected: (entry) => setState(() => _selectedEntry = entry),
         ),
       ]),
+      BenchDetailDrawer(
+        entry: _selectedEntry,
+        snapshot: _snapshot,
+        taskEvaluations: _taskEvaluations,
+        onClose: () => setState(() => _selectedEntry = null),
+      ),
     ]);
   }
 
