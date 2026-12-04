@@ -94,7 +94,7 @@ Install and verify the plugin from your terminal:
 1. Install the Dart and Flutter plugin:
 
    ```bash
-   agy plugin install flutter
+   agy plugin install flutter@antigravity-plugins-official
    ```
 
 1. Check that the plugin is installed and enabled:
