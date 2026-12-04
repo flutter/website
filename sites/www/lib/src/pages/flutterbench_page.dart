@@ -5,6 +5,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../components/flutterbench/bench_subnav.dart';
 import '../components/flutterbench/flutterbench_interactive.dart';
 import '../models/content/flutter_bench.dart';
 import '../utils/data_utils.dart';
@@ -67,6 +68,7 @@ class FlutterBenchPage extends StatelessComponent {
             ),
           ]),
         ]),
+        const BenchSubnav(activePage: BenchPage.leaderboard),
       ]),
       FlutterBenchInteractive(
         rawResultsJson: rawJson,
