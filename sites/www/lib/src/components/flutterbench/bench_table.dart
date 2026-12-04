@@ -55,7 +55,7 @@ class BenchTable extends StatelessComponent {
                 isNum: false,
               ),
               _buildHeader(
-                label: 'Avg Score (%)',
+                label: 'Average Result Score (%)',
                 column: SortColumn.avgScore,
                 isNum: true,
                 title:
@@ -63,10 +63,12 @@ class BenchTable extends StatelessComponent {
                     'Quality (${scoring.qualityPercent}%) (mean ± SD)',
               ),
               _buildHeader(
-                label: 'Pass Rate (%)',
+                label: 'Pass^K Rate (%)',
                 column: SortColumn.passRate,
                 isNum: true,
-                title: 'Percentage of tasks where every trial passed',
+                title:
+                    'Percentage of tasks where every trial passed '
+                    '(a trial passes when its Outcome is 1.0)',
               ),
               _buildHeader(
                 label: 'Pass@K Rate (%)',
@@ -93,7 +95,16 @@ class BenchTable extends StatelessComponent {
               tr(classes: 'bench-row', [
                 td(classes: 'agent-model-cell', [
                   span(classes: 'agent-name', [.text(entry.agent)]),
-                  span(classes: 'model-name', [.text(entry.model)]),
+                  span(classes: 'model-name', [
+                    .text(entry.model),
+                    span(
+                      classes: 'reasoning-effort',
+                      attributes: {
+                        'title': 'Reasoning effort: ${entry.reasoningEffort}',
+                      },
+                      [.text(entry.reasoningEffort)],
+                    ),
+                  ]),
                 ]),
                 _metricCell(
                   formatScoreWithSd(

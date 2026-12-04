@@ -102,6 +102,18 @@
               .model-name {
                 font-size: 15px;
                 color: bench.$strong-color;
+
+                .reasoning-effort {
+                  display: inline-block;
+                  margin-left: 8px;
+                  padding: 1px 8px;
+                  border-radius: bench.$pill-radius;
+                  background: var(--grey-2);
+                  font-size: 11px;
+                  font-weight: var(--font-weight-bold);
+                  color: bench.$text-color;
+                  vertical-align: middle;
+                }
               }
             }
           }
