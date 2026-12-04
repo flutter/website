@@ -1,0 +1,112 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// The leaderboard table.
+
+@use 'flutterbench-shared' as bench;
+
+.flutterbench-page {
+  .bench-table-card {
+    @include bench.card-surface($shadow: true);
+    overflow: hidden;
+    margin-bottom: var(--spacer-md);
+
+    .bench-table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.bench-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--font-size-default);
+
+      thead {
+        background: var(--grey-1);
+        border-bottom: 2px solid var(--ui-border-color);
+
+        th {
+          @include bench.table-head-cell;
+          padding: 0;
+          white-space: nowrap;
+          transition: background-color bench.$transition;
+
+          &:hover {
+            background: var(--grey-2);
+          }
+
+          &.num {
+            text-align: right;
+          }
+
+          // Fills the cell, so the whole header is the sort target.
+          .sort-button {
+            display: block;
+            width: 100%;
+            padding: 16px 20px;
+            border: none;
+            background: none;
+            font: inherit;
+            color: inherit;
+            text-align: inherit;
+            white-space: inherit;
+            cursor: pointer;
+            user-select: none;
+
+            &:focus-visible {
+              outline: 2px solid var(--site-primary-color);
+              outline-offset: -2px;
+            }
+          }
+
+          .sort-indicator {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 11px;
+            color: var(--blue-5);
+          }
+        }
+      }
+
+      tbody {
+        tr.bench-row {
+          border-bottom: 1px solid var(--ui-border-color);
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          td {
+            padding: 16px 20px;
+            vertical-align: middle;
+
+            &.num {
+              text-align: right;
+              font-variant-numeric: tabular-nums;
+            }
+
+            &.agent-model-cell {
+              font-family: var(--font-ui);
+              font-weight: var(--font-weight-bold);
+              color: bench.$heading-color;
+
+              .agent-name {
+                @include bench.label;
+                display: block;
+                margin-bottom: 2px;
+              }
+
+              .model-name {
+                font-size: 15px;
+                color: bench.$strong-color;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
