@@ -231,6 +231,8 @@ final class UpdateIconsCommand extends Command<int> {
 // ignore_for_file: constant_identifier_names, lines_longer_than_80_chars
 // dart format off
 
+import 'package:jaspr/jaspr.dart';
+
 import 'icon_data.dart';
 
 /// Material Symbols icon definitions (weight $weight, outlined and filled).
@@ -284,9 +286,17 @@ abstract final class MaterialSymbols {''');
   /// When [filled] is `true`, returns the filled variant if available,
   /// falling back to the outlined variant.
   ///
-  /// Prefer using the static `const` properties on [MaterialSymbols] directly
-  /// so unused icons can be tree-shaken.
+  /// Only supported on the server/VM; throws [UnsupportedError] on the web so
+  /// unused icons can be tree-shaken from client bundles. Prefer using the
+  /// static `const` properties on [MaterialSymbols] directly.
   static IconData? byName(String name, {bool filled = false}) {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'MaterialSymbols.byName is not supported on the web because it '
+        'prevents tree-shaking unused icons. Use static properties on '
+        'MaterialSymbols instead.',
+      );
+    }
     if (filled) {
       return _byName['\${name}_filled'] ?? _byName[name];
     }
