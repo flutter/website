@@ -139,6 +139,11 @@ dialog.bench-drawer {
         font-weight: var(--font-weight-bolder);
         color: bench.$heading-color;
       }
+
+      .drawer-reasoning-effort {
+        font-size: 13px;
+        color: bench.$text-color;
+      }
     }
 
     .drawer-close-btn {
