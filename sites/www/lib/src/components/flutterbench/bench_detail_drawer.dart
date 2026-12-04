@@ -136,6 +136,9 @@ class _BenchDetailDrawerState extends State<BenchDetailDrawer> {
           h2(id: _titleId, classes: 'drawer-model-title', [
             .text(entry.model),
           ]),
+          span(classes: 'drawer-reasoning-effort', [
+            .text('Reasoning effort: ${entry.reasoningEffort}'),
+          ]),
         ]),
         button(
           classes: 'drawer-close-btn',
@@ -173,7 +176,7 @@ class _BenchDetailDrawerState extends State<BenchDetailDrawer> {
   Component _buildSummaryCards(BenchRunMetrics? metrics) {
     return div(classes: 'metric-cards-grid', [
       _buildSummaryCard(
-        label: 'Avg Score',
+        label: 'Average Result Score',
         value: formatScoreWithSd(metrics?.avgScore, metrics?.scoreSd),
       ),
       _buildSummaryCard(
