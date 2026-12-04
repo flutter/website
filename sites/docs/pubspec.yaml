@@ -4,7 +4,7 @@ homepage: https://docs.flutter.dev
 
 resolution: workspace
 environment:
-  sdk: ^3.14.0-0
+  sdk: ^3.14.0
 
 dependencies:
   collection: ^1.19.1
@@ -19,7 +19,7 @@ dependencies:
   meta: ^1.19.0
   nanoid2: ^2.1.0
   # Used for syntax highlighting.
-  opal: ^0.3.0
+  opal: ^0.4.0
   path: ^1.9.1
   pub_semver: ^2.2.1
   site_shared:
@@ -30,10 +30,11 @@ dependencies:
 dev_dependencies:
   analysis_defaults:
     path: ../../packages/analysis_defaults
-  build_runner: ^2.15.1
+  build_runner: ^2.16.2
   build_web_compilers: ^4.8.12
   jaspr_builder: ^0.24.0-beta.2
-  sass: ^1.107.1
+  jaspr_cli: ^0.24.0-beta.2
+  sass: ^1.108.2
   sass_builder: ^2.4.1
 
 jaspr:

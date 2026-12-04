@@ -279,4 +279,4 @@ void _stringToReplaceTransforms() {
   });
 }
 
-final class _ExpectedException implements Exception {}
+final class _ExpectedException implements Exception;

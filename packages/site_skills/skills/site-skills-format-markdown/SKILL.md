@@ -69,13 +69,12 @@ Apply these conventions unless the target project specifies otherwise.
   set the ID directly on the HTML element, such as `<li id="old-id">`.
   On `docs.flutter.dev` and `dart.dev`,
   you can also apply `{: #old-id }` to a Markdown block.
-- On `docs.flutter.dev` and `flutter.dev`,
+- On `docs.flutter.dev`, `flutter.dev`, and `dart.dev`,
   use `<FragmentTarget id="old-id" />` on its own line
   for an additional ID before a heading or mid-section.
   Stack one `<FragmentTarget>` tag per ID when multiple aliases are needed,
   and separate the tag or group from following Markdown blocks
   with a blank line.
-  Markdown files on `dart.dev` don't support the `<FragmentTarget>` tag.
 - Don't use empty `<a id="..."></a>` elements or `aria-hidden="true"`
   on fragment targets.
 

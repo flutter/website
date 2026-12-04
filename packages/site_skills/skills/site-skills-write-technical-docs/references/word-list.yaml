@@ -102,6 +102,12 @@
     Replace with a phrase like that you can act on or useful.
     Don't use in the legal sense without consulting a lawyer.
 
+- term: "ad hoc"
+  status: ok
+  guidance: >-
+    OK in database and analytics contexts to mean free-form or user-written.
+    Don't hyphenate or italicize.
+
 - term: "add-to-app"
   status: style
   guidance: >-
@@ -109,12 +115,6 @@
     or when using the term as a compound modifier.
     For an action, write "add Flutter to an existing app".
     Lowercase except at the start of a sentence, heading, or list item.
-
-- term: "ad hoc"
-  status: ok
-  guidance: >-
-    OK in database and analytics contexts to mean free-form or user-written.
-    Don't hyphenate or italicize.
 
 - term: "admin"
   status: caution

@@ -17,9 +17,8 @@ void main() {
     );
     addTearDown(() => temporaryDirectory.delete(recursive: true));
 
-    await File(
-      path.join(temporaryDirectory.path, 'source.dart'),
-    ).writeAsString('void main() {}\n');
+    await File(path.join(temporaryDirectory.path, 'source.dart'))
+        .writeAsString('void main() {}\n');
 
     updater = Updater(
       baseSourcePath: temporaryDirectory.path,
@@ -52,9 +51,8 @@ void main() {
   });
 
   test('empty source file can be excerpted as a whole file', () async {
-    await File(
-      path.join(temporaryDirectory.path, 'source.dart'),
-    ).writeAsString('');
+    await File(path.join(temporaryDirectory.path, 'source.dart'))
+        .writeAsString('');
     final target = await _writeTarget(
       temporaryDirectory,
       '<?code-excerpt "source.dart"?>\n'
