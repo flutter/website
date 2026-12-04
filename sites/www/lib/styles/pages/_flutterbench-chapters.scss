@@ -1,0 +1,343 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// FlutterBench's long-form pages, such as the Dataset page:
+// the sub-navigation, page prose, and numbered story chapters.
+//
+// Long-form pages set `bodyTags: interior flutterbench flutterbench-chapters`
+// and use the default layout, so `<FlutterBenchHeader>` renders at the same
+// width as the leaderboard page's heading.
+
+@use 'sass:color';
+@use 'sass:list';
+@use 'flutterbench-shared' as bench;
+
+// -----------------------------------------------------------------------------
+// Tokens
+// -----------------------------------------------------------------------------
+$prose-max-width: 760px;
+$tint-bg: 0.12;
+$tint-border: 0.25;
+
+// Chapters cycle through hues already used on the leaderboard:
+// blue (`--blue-6`), teal (the quality pill), violet (`--violet-3`),
+// and two more. These are Sass colors, not custom properties,
+// because their channels are needed for translucent tints.
+$chapter-colors: (#0468d7, #0b695e, #796ceb, #0369a1, #92400e);
+
+@function _pad-chapter-number($i) {
+  @if $i < 10 {
+    @return '0#{$i}';
+  }
+
+  @return '#{$i}';
+}
+
+// Returns a color's channels as "r, g, b" so it can be used in
+// `rgba(var(--chapter-accent-rgb), $alpha)`.
+@function _rgb-channels($c) {
+  $r: color.channel($c, 'red', $space: rgb);
+  $g: color.channel($c, 'green', $space: rgb);
+  $b: color.channel($c, 'blue', $space: rgb);
+  @return '#{$r}, #{$g}, #{$b}';
+}
+
+// -----------------------------------------------------------------------------
+// Sub-navigation
+// -----------------------------------------------------------------------------
+.flutterbench-page .bench-subnav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 48px;
+  padding-bottom: 0;
+  border-bottom: 2px solid var(--ui-border-color);
+
+  .bench-subnav-tab {
+    display: inline-block;
+    margin-bottom: -2px;
+    padding: 10px 18px;
+    border-bottom: 2px solid transparent;
+    font-family: var(--font-ui);
+    font-size: var(--font-size-default);
+    font-weight: var(--font-weight-bold);
+    color: bench.$text-color;
+    text-decoration: none;
+    transition:
+      color bench.$transition,
+      border-color bench.$transition;
+
+    &:hover {
+      color: var(--blue-8);
+    }
+
+    &.active {
+      color: var(--blue-6);
+      border-bottom-color: var(--blue-6);
+    }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Page prose
+// -----------------------------------------------------------------------------
+body.flutterbench-chapters {
+  // Full width, so the heading lines up with the leaderboard page's.
+  section.content {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  // Content after the heading uses the same width as the leaderboard table.
+  section.content > :not(.flutterbench-page) {
+    width: calc(100% - (var(--gutter-sm) * 2));
+    max-width: var(--max-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding-bottom: 0;
+    font-family: var(--font-body);
+    color: bench.$text-color;
+    line-height: 1.6;
+
+    h2 {
+      margin-top: 2.5rem;
+      margin-bottom: 0.75rem;
+      font-size: var(--font-size-heading-3);
+      font-weight: var(--font-weight-bolder);
+      letter-spacing: -0.01em;
+      color: bench.$heading-color;
+    }
+
+    h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.5rem;
+      font-size: var(--font-size-heading-4);
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
+    }
+
+    h4 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: var(--font-size-heading-5);
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
+    }
+
+    p {
+      margin-bottom: 1.25rem;
+      font-size: var(--font-size-heading-5);
+      line-height: 1.6;
+      color: bench.$text-color;
+    }
+
+    a {
+      color: bench.$link-color;
+      text-decoration: none;
+
+      &:hover {
+        color: bench.$link-hover-color;
+        text-decoration: underline;
+      }
+    }
+
+    ul,
+    ol {
+      margin-bottom: 1.25rem;
+      padding-left: 1.5rem;
+
+      li {
+        margin-bottom: 0.5rem;
+        font-size: var(--font-size-heading-5);
+        line-height: 1.6;
+        color: bench.$text-color;
+      }
+    }
+
+    ul {
+      // Restore the bullets that the global reset removes.
+      list-style: disc;
+    }
+
+    hr {
+      margin: 2.5rem 0;
+      border: none;
+      border-top: 1px solid var(--ui-border-color);
+    }
+
+    // Tables render as leaderboard-style table cards.
+    .table-wrapper {
+      @include bench.card-surface($shadow: true);
+      overflow-x: auto;
+      margin-bottom: var(--spacer-md);
+
+      table {
+        @include bench.table;
+        margin: 0;
+      }
+    }
+
+    code {
+      @include bench.inline-code;
+    }
+
+    strong {
+      font-weight: var(--font-weight-bold);
+      color: bench.$strong-color;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Story chapters
+  // ---------------------------------------------------------------------------
+  .story-chapter {
+    position: relative;
+    padding-block: var(--gutter);
+
+    // Default accent colors, overridden per chapter below.
+    --chapter-accent: #{list.nth($chapter-colors, 1)};
+    --chapter-accent-rgb: #{_rgb-channels(list.nth($chapter-colors, 1))};
+
+    @for $i from 0 through 20 {
+      $color: list.nth($chapter-colors, ($i % list.length($chapter-colors)) + 1);
+
+      &[data-chapter='#{_pad-chapter-number($i)}'] {
+        --chapter-accent: #{$color};
+        --chapter-accent-rgb: #{_rgb-channels($color)};
+      }
+    }
+
+    &:first-of-type {
+      padding-top: clamp(1rem, 3vh, 2rem);
+    }
+
+    &:last-of-type {
+      padding-bottom: clamp(4rem, 10vh, 8rem);
+    }
+
+    .chapter-header-group {
+      margin-bottom: var(--spacer-md);
+      padding-block: 16px var(--spacer-sm);
+      border-bottom: 1px solid var(--ui-border-color);
+
+      .chapter-kicker {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 4px;
+        color: var(--chapter-accent);
+
+        .chapter-number {
+          @include bench.pill;
+          border: 1px solid rgba(var(--chapter-accent-rgb), $tint-border);
+          background: rgba(var(--chapter-accent-rgb), $tint-bg);
+          font-family: var(--font-code);
+          letter-spacing: bench.$label-letter-spacing;
+          color: var(--chapter-accent);
+        }
+
+        .chapter-rule {
+          display: inline-block;
+          width: 2rem;
+          height: 1px;
+          background: currentColor;
+          opacity: 0.35;
+        }
+      }
+
+      > .header-wrapper {
+        display: flex;
+        align-items: center;
+        margin: 0;
+
+        h2 {
+          margin: 0;
+          font-size: var(--font-size-heading-3);
+          font-weight: var(--font-weight-bolder);
+          letter-spacing: -0.01em;
+          color: bench.$heading-color;
+        }
+
+        // Heading anchor links, matching `article.content` in
+        // components/_content.scss.
+        .heading-link {
+          margin-left: var(--spacer-sm);
+          font-size: var(--font-size-heading-4);
+          line-height: 1;
+          color: bench.$muted-color;
+          opacity: 0;
+          text-decoration: none;
+          transition:
+            color bench.$transition,
+            opacity bench.$transition;
+
+          &:hover {
+            color: bench.$link-color;
+            text-decoration: none;
+          }
+
+          &:focus {
+            opacity: 1;
+          }
+
+          &:active {
+            color: bench.$link-hover-color;
+          }
+        }
+
+        &:hover .heading-link {
+          opacity: 1;
+        }
+      }
+    }
+
+    .chapter-content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacer-sm);
+      width: 100%;
+
+      // Prose, including `:::note` alerts, stays at a readable width.
+      > p,
+      > ul,
+      > ol,
+      > blockquote,
+      > aside.alert {
+        width: 100%;
+        max-width: $prose-max-width;
+        margin-block: 0 4px;
+      }
+
+      > .table-wrapper {
+        width: 100%;
+        margin-block: 4px 16px;
+      }
+
+      > h3 {
+        margin-block: var(--spacer-md) 4px;
+        font-size: var(--font-size-heading-4);
+        font-weight: var(--font-weight-bold);
+        color: bench.$heading-color;
+      }
+
+      > h4 {
+        margin-block: 24px 0;
+        font-size: var(--font-size-heading-5);
+        font-weight: var(--font-weight-bold);
+        color: bench.$strong-color;
+      }
+
+      > :first-child {
+        margin-top: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-chapter .heading-link {
+      transition: none;
+    }
+  }
+}
