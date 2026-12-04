@@ -190,7 +190,9 @@ from context
 (such as `Theme.of(context)` or `MaterialLocalizations.of(context)`)
 to continue functioning properly.
 
-However, the compatibility bridge cannot resolve type mismatches
+##### API-signature coupling
+
+The compatibility bridge cannot resolve type mismatches
 when a dependency exposes, accepts, or returns in-framework SDK types
 in its public API signatures (such as passing a `FloatingActionButtonLocation`,
 `ColorScheme`, or `TextTheme` as a parameter or callback return value).
@@ -199,6 +201,62 @@ values from `package:flutter/material.dart` cannot be assigned to parameters
 expecting types from `package:material_ui`.
 Dependencies with API-signature coupling must be migrated to the standalone
 package before your application can pass modern types to them.
+
+##### Missing ancestor widgets
+
+The bridge also doesn't provide the ancestor widgets that
+some unmigrated widgets look up in the tree.
+After you migrate, your app's `Material`, `Scaffold`, and `ScaffoldMessenger`
+come from `package:material_ui`, not `package:flutter/material.dart`.
+Because Dart treats them as distinct classes, unmigrated widgets can't look up
+these ancestors:
+
+* `Material`: required by unmigrated widgets such as `InkWell`,
+  `InkResponse`, `ListTile`, and `TextField`.
+* `Scaffold`: required by unmigrated code that calls `Scaffold.of`.
+* `ScaffoldMessenger`: required by unmigrated code that calls
+  `ScaffoldMessenger.of`.
+
+For example, a dependency that builds an `InkWell` from
+`package:flutter/material.dart` fails in debug mode with a
+"No Material widget found" error, even with the bridge in place.
+
+To work around a missing `Material` ancestor, wrap the unmigrated widget
+in a transparent `Material` from `package:flutter/material.dart`:
+
+```dart
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
+import 'package:material_ui/material_ui.dart';
+import 'package:some_legacy_package/some_legacy_package.dart';
+
+// ...
+legacy.Material(
+  type: legacy.MaterialType.transparency,
+  child: LegacyPackageWidget(),
+)
+```
+
+Wrap each unmigrated widget individually, rather than wrapping your whole app.
+Unmigrated widgets draw their ink effects on the nearest
+`Material` from `package:flutter/material.dart`.
+If that `Material` sits above your app, opaque surfaces between it and
+the widget, such as a `Scaffold` background, cover those effects.
+
+There isn't a drop-in workaround for `Scaffold.of` or `ScaffoldMessenger.of`.
+Wrapping the widget in a legacy `Scaffold` creates a separate scaffold
+instead of connecting to your app's `Scaffold` or `ScaffoldMessenger`,
+so upgrade to a version of the dependency that uses `package:material_ui`.
+
+:::warning
+Test your migrated screens in debug mode.
+Most missing-ancestor checks, such as "No Material widget found" and
+"No ScaffoldMessenger widget found", are debug assertions that release builds
+skip.
+In release builds, an affected widget often doesn't fail until a user
+interacts with it, throwing a generic
+"Null check operator used on a null value" error on tap.
+:::
 
 ### Decoupled localizations
 
@@ -326,6 +384,76 @@ While the symbols and class names remain the same,
 they are technically referenced from an entirely new library.
 Treat this migration as a major version bump for your package.
 
+In your changelog, point developers who haven't migrated yet to
+[Using migrated dependencies in an unmigrated app][].
+
+### Using migrated dependencies in an unmigrated app
+
+If your app still uses `package:flutter/material.dart` and you upgrade a
+dependency to a version that uses `package:material_ui`,
+the dependency's widgets can't find the `MaterialLocalizations`, `Theme`,
+or ancestor widgets your app provides.
+The two libraries define separate Dart classes, and
+`MaterialUiCompatibilityBridge` only works in a migrated app,
+so it doesn't help in this direction.
+
+You might run into the following issues:
+
+* **Missing localizations**:
+  any `material_ui` widget or function (such as `showDialog`) that calls
+  `MaterialLocalizations.of` fails.
+  Debug builds report a "No MaterialLocalizations found" error.
+  Release builds skip that check and throw a generic
+  "Null check operator used on a null value" error instead.
+* **Default theme**:
+  `material_ui` widgets ignore your app's theme and fall back to the
+  default light Material 3 theme instead.
+  No error is reported, so colors, shapes, and text styles can quietly
+  clash with your app (especially in dark mode).
+* **Missing ancestor widgets**:
+  inline `material_ui` widgets such as `InkWell`, `ListTile`, and `TextField`
+  can't find a `Material` ancestor, and calls to `Scaffold.of` or
+  `ScaffoldMessenger.of` can't find the legacy `Scaffold` or
+  `ScaffoldMessenger` in your app.
+
+If a dependency only shows its UI conditionally
+(such as an update prompt or error dialog),
+these failures are easy to miss during testing.
+
+To fix this completely, [migrate your app](#migration-guide),
+or stay on the dependency's previous major version until you're ready.
+If you need to upgrade the dependency before migrating your app,
+you can prevent the localization crash by adding `material_ui`'s
+localization delegates to your `MaterialApp`.
+Add `material_ui` with `flutter pub add material_ui`,
+then import it with a prefix to avoid conflicts with
+`package:flutter/material.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' as material_ui;
+
+// ...
+MaterialApp(
+  localizationsDelegates: const [
+    ...material_ui.GlobalMaterialLocalizations.delegates,
+    // Keep any delegates your app already lists.
+  ],
+  // ...
+);
+```
+
+This workaround only prevents the localization crash.
+Widgets from the migrated dependency still use the default `material_ui` theme,
+and widgets that look up a `Material`, `Scaffold`, or `ScaffoldMessenger`
+ancestor still fail until you migrate your app.
+
+If your app uses `CupertinoApp` from `package:flutter/cupertino.dart`
+and a dependency migrates to `package:cupertino_ui`,
+the same mismatch applies to `CupertinoLocalizations` and `CupertinoTheme`.
+Use `GlobalCupertinoLocalizations.delegates` from `package:cupertino_ui`
+as the equivalent localization workaround.
+
 ## Timeline
 
 Landed in version: 3.49.0-1.0.pre-295<br>
@@ -365,5 +493,6 @@ Related changes in `package:material_ui`:
 [PR 194500]: {{site.repo.flutter}}/pull/194500
 [`package:cupertino_ui`]: {{site.pub-pkg}}/cupertino_ui
 [`package:material_ui`]: {{site.pub-pkg}}/material_ui
+[Using migrated dependencies in an unmigrated app]: #using-migrated-dependencies-in-an-unmigrated-app
 [Flutter's Material and Cupertino code freeze]: {{site.main-url}}/blog/flutters-material-and-cupertino-code-freeze
 [What's new in Flutter 3.47]: {{site.main-url}}/blog/whats-new-in-flutter-3-47
