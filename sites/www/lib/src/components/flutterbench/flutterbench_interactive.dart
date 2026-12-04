@@ -6,12 +6,14 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../models/content/flutter_bench.dart';
+import 'bench_controls.dart';
 import 'bench_table.dart';
 
 /// Client-hydrated interactive leaderboard.
 ///
 /// Receives the benchmark results file as raw JSON (serialized by
-/// Jaspr across the server→client boundary) and handles sorting.
+/// Jaspr across the server→client boundary) and handles filtering
+/// and sorting.
 ///
 /// This is kept separate from `FlutterBenchPage` (the server-side
 /// page wrapper) to avoid importing `data_utils.dart` and
@@ -29,6 +31,8 @@ class FlutterBenchInteractive extends StatefulComponent {
 }
 
 class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
+  String? _selectedAgent;
+  String? _selectedModel;
   SortColumn _sortColumn = SortColumn.avgScore;
   bool _sortAscending = false;
 
@@ -45,13 +49,42 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
 
   @override
   Component build(BuildContext context) {
-    final sorted = [..._allComparisons];
-    _sort(sorted);
+    final availableAgents = {for (final c in _allComparisons) c.agent}.toList()
+      ..sort();
+    // Only offer models that the selected agent was evaluated with.
+    final availableModels = {
+      for (final c in _allComparisons)
+        if (_selectedAgent == null || c.agent == _selectedAgent) c.model,
+    }.toList()..sort();
+
+    final filtered = [
+      for (final entry in _allComparisons)
+        if ((_selectedAgent == null || entry.agent == _selectedAgent) &&
+            (_selectedModel == null || entry.model == _selectedModel))
+          entry,
+    ];
+    _sort(filtered);
 
     return div(classes: 'bench-interactive', [
       div(classes: 'container', [
+        BenchControls(
+          selectedAgent: _selectedAgent,
+          selectedModel: _selectedModel,
+          availableAgents: availableAgents,
+          availableModels: availableModels,
+          onAgentChanged: (agent) => setState(() {
+            _selectedAgent = agent;
+            // The selected model might not exist for the new agent.
+            _selectedModel = null;
+          }),
+          onModelChanged: (model) => setState(() => _selectedModel = model),
+          onClearFilters: () => setState(() {
+            _selectedAgent = null;
+            _selectedModel = null;
+          }),
+        ),
         BenchTable(
-          entries: sorted,
+          entries: filtered,
           snapshot: _snapshot,
           sortColumn: _sortColumn,
           sortAscending: _sortAscending,
