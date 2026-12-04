@@ -92,6 +92,7 @@ ServerOptions get defaultServerOptions => ServerOptions(
     _cuj_filters_sidebar.CujFiltersSidebar:
         ClientTarget<_cuj_filters_sidebar.CujFiltersSidebar>(
           'cuj_filters_sidebar',
+          params: __cuj_filters_sidebarCujFiltersSidebar,
         ),
     _glossary_search_section.GlossarySearchSection:
         ClientTarget<_glossary_search_section.GlossarySearchSection>(
@@ -183,6 +184,9 @@ Map<String, Object?> __pagenavPageNav(_pagenav.PageNav c) => {
 Map<String, Object?> __archive_tableArchiveTable(
   _archive_table.ArchiveTable c,
 ) => {'os': c.os, 'channel': c.channel};
+Map<String, Object?> __cuj_filters_sidebarCujFiltersSidebar(
+  _cuj_filters_sidebar.CujFiltersSidebar c,
+) => {'showCoverageFilter': c.showCoverageFilter};
 Map<String, Object?> __collapse_buttonCollapseButton(
   _collapse_button.CollapseButton c,
 ) => {'classes': c.classes, 'title': c.title};

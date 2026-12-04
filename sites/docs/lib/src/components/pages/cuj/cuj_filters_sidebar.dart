@@ -13,10 +13,16 @@ import 'cuj_filters.dart';
 // TODO(ewindmill): Replace with the real feedback destination once it exists.
 const _feedbackUrl = 'https://github.com/flutter/evals/issues';
 
-/// The persona filters for the critical user journey index.
+/// The persona and coverage filters for the critical user journey index.
 @client
 class CujFiltersSidebar extends StatelessComponent {
-  const CujFiltersSidebar({super.key});
+  const CujFiltersSidebar({this.showCoverageFilter = false, super.key});
+
+  /// Whether to show the "Evaluated by FlutterBench" coverage filter.
+  ///
+  /// Only true when at least one journey has a task
+  /// that FlutterBench evaluates, so the filter never hides every journey.
+  final bool showCoverageFilter;
 
   /// The filter state for the critical user journey list.
   ///
@@ -69,6 +75,26 @@ class CujFiltersSidebar extends StatelessComponent {
                     ),
                   ]),
               ]),
+              if (showCoverageFilter) ...[
+                const h4([.text('Coverage')]),
+                ul([
+                  li([
+                    input(
+                      type: InputType.checkbox,
+                      attributes: const {'name': 'cuj-filter-evaluated'},
+                      id: 'cuj-filter-evaluated',
+                      checked: filters.evaluatedOnly,
+                      onChange: (checked) {
+                        filters.setEvaluatedOnly(checked as bool? ?? false);
+                      },
+                    ),
+                    const label(
+                      attributes: {'for': 'cuj-filter-evaluated'},
+                      [.text('Evaluated by FlutterBench')],
+                    ),
+                  ]),
+                ]),
+              ],
             ]);
           },
         ),
@@ -86,6 +112,13 @@ final class CujFiltersNotifier extends ChangeNotifier {
   /// Whether any persona filters are selected.
   bool get hasSelectedPersonas => _selectedPersonas.isNotEmpty;
 
+  /// Whether to show only journeys with tasks that FlutterBench evaluates.
+  bool get evaluatedOnly => _evaluatedOnly;
+  bool _evaluatedOnly = false;
+
+  /// Whether any persona or coverage filters are selected.
+  bool get hasActiveFilters => hasSelectedPersonas || _evaluatedOnly;
+
   /// Whether [persona] is selected.
   bool isPersonaSelected(CujPersona persona) =>
       _selectedPersonas.contains(persona);
@@ -100,17 +133,28 @@ final class CujFiltersNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Clears all selected personas.
+  /// Updates whether only evaluated journeys are shown
+  /// and notifies listeners.
+  void setEvaluatedOnly(bool value) {
+    _evaluatedOnly = value;
+    notifyListeners();
+  }
+
+  /// Clears all selected filters.
   void reset() {
     _selectedPersonas.clear();
+    _evaluatedOnly = false;
     notifyListeners();
   }
 
   /// Returns the journeys matching [searchQuery] and the selected filters.
+  ///
+  /// The search query also matches the IDs of the FlutterBench tasks
+  /// that evaluate a journey's tasks.
   Set<Cuj> filterCujs(List<Cuj> cujs, String searchQuery) {
     searchQuery = searchQuery.trim().toLowerCase();
 
-    if (searchQuery.isEmpty && _selectedPersonas.isEmpty) {
+    if (searchQuery.isEmpty && !hasActiveFilters) {
       // No filters applied, return all journeys.
       return cujs.toSet();
     }
@@ -124,12 +168,20 @@ final class CujFiltersNotifier extends ChangeNotifier {
         continue;
       }
 
+      if (_evaluatedOnly && cuj.evaluatedTaskCount == 0) {
+        continue;
+      }
+
       final matchesSearchQuery =
           searchQuery.isEmpty ||
           cuj.goal.toLowerCase().contains(searchQuery) ||
           cuj.persona.label.toLowerCase().contains(searchQuery) ||
           cuj.tasks.any(
-            (task) => task.task.toLowerCase().contains(searchQuery),
+            (task) =>
+                task.task.toLowerCase().contains(searchQuery) ||
+                task.flutterbench.any(
+                  (id) => id.toLowerCase().contains(searchQuery),
+                ),
           );
       if (!matchesSearchQuery) {
         continue;
