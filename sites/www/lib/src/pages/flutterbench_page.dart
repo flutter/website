@@ -68,7 +68,13 @@ class FlutterBenchPage extends StatelessComponent {
           ]),
         ]),
       ]),
-      FlutterBenchInteractive(rawResultsJson: rawJson),
+      FlutterBenchInteractive(
+        rawResultsJson: rawJson,
+        rawDatasetJson: context.decodeJsonObject(
+          'flutterbench.dataset_tasks',
+          (json) => json,
+        ),
+      ),
       if (child case final child?) div(classes: 'container', [child]),
     ]);
   }

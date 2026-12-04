@@ -111,6 +111,7 @@ ClientOptions get defaultClientOptions => ClientOptions(
     'flutterbench_interactive': ClientLoader(
       (p) => _flutterbench_interactive.FlutterBenchInteractive(
         rawResultsJson: p.get<Map<String, Object?>>('rawResultsJson'),
+        rawDatasetJson: p.get<Map<String, Object?>>('rawDatasetJson'),
       ),
       loader: _flutterbench_interactive.loadLibrary,
     ),
