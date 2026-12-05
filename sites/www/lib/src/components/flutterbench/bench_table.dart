@@ -16,6 +16,7 @@ enum SortColumn { agentModel, avgScore, passRate, passAtK, tokens, cost }
 /// and right-aligned, formatted numbers.
 ///
 /// Shows the baseline metrics of each agent and model pairing.
+/// Selecting a row calls [onRowSelected], which opens its details.
 class BenchTable extends StatelessComponent {
   const BenchTable({
     required this.entries,
@@ -23,6 +24,7 @@ class BenchTable extends StatelessComponent {
     required this.sortColumn,
     required this.sortAscending,
     required this.onSort,
+    required this.onRowSelected,
     super.key,
   });
 
@@ -40,6 +42,9 @@ class BenchTable extends StatelessComponent {
 
   /// Called when the user selects a column header to sort by.
   final ValueChanged<SortColumn> onSort;
+
+  /// Called when the user selects a row to see its details.
+  final ValueChanged<BenchComparisonEntry> onRowSelected;
 
   @override
   Component build(BuildContext context) {
@@ -104,31 +109,53 @@ class BenchTable extends StatelessComponent {
           ]),
           tbody([
             for (final entry in entries)
-              tr(classes: 'bench-row', [
-                td(classes: 'agent-model-cell', [
-                  span(classes: 'agent-name', [.text(entry.agent)]),
-                  span(classes: 'model-name', [
-                    .text(entry.model),
-                    span(
-                      classes: 'reasoning-effort',
+              tr(
+                classes: 'bench-row',
+                // The whole row is the click target. The button in the
+                // first cell provides keyboard and screen reader access;
+                // its click bubbles up to this handler.
+                events: events(onClick: () => onRowSelected(entry)),
+                [
+                  td(classes: 'agent-model-cell', [
+                    button(
+                      classes: 'row-details-button',
+                      type: .button,
                       attributes: {
-                        'title': 'Reasoning effort: ${entry.reasoningEffort}',
+                        'aria-haspopup': 'dialog',
+                        'aria-label': 'Show details for ${entry.displayKey}',
                       },
-                      [.text(entry.reasoningEffort)],
+                      [
+                        span(classes: 'agent-name', [.text(entry.agent)]),
+                        span(classes: 'model-name', [
+                          .text(entry.model),
+                          span(
+                            classes: 'reasoning-effort',
+                            attributes: {
+                              'title':
+                                  'Reasoning effort: ${entry.reasoningEffort}',
+                            },
+                            [.text(entry.reasoningEffort)],
+                          ),
+                        ]),
+                      ],
                     ),
                   ]),
-                ]),
-                _metricCell(formatPercent(entry.baselineMetrics?.passRate)),
-                _metricCell(formatPercent(entry.baselineMetrics?.passAtKRate)),
-                _metricCell(
-                  formatScoreWithSd(
-                    entry.baselineMetrics?.avgScore,
-                    entry.baselineMetrics?.scoreSd,
+                  _metricCell(formatPercent(entry.baselineMetrics?.passRate)),
+                  _metricCell(
+                    formatPercent(entry.baselineMetrics?.passAtKRate),
                   ),
-                ),
-                _metricCell(formatTokens(entry.baselineMetrics?.totalTokens)),
-                _metricCell(formatCost(entry.baselineMetrics?.totalCost)),
-              ]),
+                  _metricCell(
+                    formatScoreWithSd(
+                      entry.baselineMetrics?.avgScore,
+                      entry.baselineMetrics?.scoreSd,
+                    ),
+                  ),
+                  _metricCell(
+                    formatTokens(entry.baselineMetrics?.totalTokens),
+                  ),
+                  _metricCell(formatCost(entry.baselineMetrics?.totalCost)),
+                ],
+              ),
           ]),
         ]),
       ]),

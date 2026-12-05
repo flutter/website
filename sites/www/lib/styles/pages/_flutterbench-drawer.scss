@@ -1,0 +1,375 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// The leaderboard row detail drawer, a native modal `<dialog>`,
+// and the row styles that open it.
+
+@use 'flutterbench-shared' as bench;
+
+.flutterbench-page {
+  // Leaderboard rows open the drawer.
+  table.bench-table tbody tr.bench-row {
+    cursor: pointer;
+    transition: background-color bench.$transition;
+
+    &:hover {
+      background-color: var(--blue-1);
+    }
+
+    .row-details-button {
+      display: block;
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--site-primary-color);
+        outline-offset: 4px;
+        border-radius: 2px;
+      }
+    }
+  }
+}
+
+dialog.bench-drawer {
+  // Reset the user-agent dialog styles and pin the panel to the right edge.
+  inset: 0 0 0 auto;
+  width: 900px;
+  max-width: 95vw;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--site-base-bgColor);
+  box-shadow: -6px 0 28px rgba(0, 0, 0, 0.18);
+  overflow-y: auto;
+  // Keep scrolling inside the drawer from scrolling the page behind it.
+  overscroll-behavior: contain;
+  font-family: var(--font-body);
+  color: bench.$text-color;
+
+  // Closed (exit) state. The transitions keep the dialog visible
+  // and in the top layer until it has slid out.
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateX(100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 100ms;
+  }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateX(0);
+
+      @starting-style {
+        transform: translateX(100%);
+      }
+    }
+  }
+
+  &::backdrop {
+    background-color: rgba(4, 30, 60, 0);
+    // Make the backdrop a scroll container,
+    // so `overscroll-behavior` keeps the page behind it from scrolling.
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transition-property: background-color, display, overlay;
+    transition-duration: 250ms;
+    transition-timing-function: ease;
+    transition-behavior: allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background-color: rgba(4, 30, 60, 0.4);
+
+    @starting-style {
+      background-color: rgba(4, 30, 60, 0);
+    }
+  }
+
+  .drawer-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--ui-border-color);
+    background: var(--grey-1);
+
+    .drawer-title-group {
+      .drawer-agent-badge {
+        display: inline-block;
+        margin-bottom: 6px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: var(--font-weight-bold);
+        text-transform: uppercase;
+        letter-spacing: bench.$label-letter-spacing;
+        color: var(--blue-6);
+        background: var(--blue-1);
+      }
+
+      h2.drawer-model-title {
+        margin: 0 0 4px 0;
+        font-size: 22px;
+        font-weight: var(--font-weight-bolder);
+        color: bench.$heading-color;
+      }
+
+      .drawer-reasoning-effort {
+        font-size: 13px;
+        color: bench.$text-color;
+      }
+    }
+
+    .drawer-close-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--ui-border-color);
+      border-radius: 50%;
+      background: none;
+      font-size: 18px;
+      color: bench.$text-color;
+      cursor: pointer;
+      transition: all bench.$transition;
+
+      &:hover {
+        background: var(--grey-3);
+        color: bench.$heading-color;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--site-primary-color);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .drawer-body {
+    flex: 1;
+    padding: 24px 28px;
+
+    .section-heading {
+      margin: 0 0 16px 0;
+      font-family: var(--font-ui);
+      font-size: var(--font-size-heading-5);
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
+    }
+
+    .metric-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+
+      .summary-metric-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border: 1px solid var(--ui-border-color);
+        border-radius: var(--ui-border-radius-sm);
+        background: var(--grey-1);
+
+        .card-label {
+          @include bench.label;
+          margin-bottom: 8px;
+        }
+
+        .card-value {
+          font-size: 20px;
+          font-weight: var(--font-weight-bolder);
+          color: bench.$heading-color;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+      }
+    }
+
+    // Pill top-left, large number bottom-right.
+    .breakdown-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+
+      .breakdown-card {
+        @include bench.card-surface;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 96px;
+        padding: 16px;
+        box-shadow: bench.$light-card-shadow;
+
+        .pill-label {
+          @include bench.pill;
+          align-self: flex-start;
+
+          @each $category in (outcome, quality) {
+            &.pill-#{$category} {
+              @include bench.category-tint($category);
+            }
+          }
+        }
+
+        .large-value {
+          align-self: flex-end;
+          font-size: 26px;
+          font-weight: var(--font-weight-bolder);
+          color: bench.$heading-color;
+          font-variant-numeric: tabular-nums;
+        }
+      }
+    }
+
+    .per-task-table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--ui-border-color);
+      border-radius: var(--ui-border-radius-sm);
+
+      table.per-task-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+
+        th {
+          padding: 12px 14px;
+          border-bottom: 1px solid var(--ui-border-color);
+          background: var(--grey-1);
+          font-family: var(--font-ui);
+          font-weight: var(--font-weight-bold);
+          color: bench.$heading-color;
+
+          &.num {
+            text-align: right;
+          }
+        }
+
+        td {
+          padding: 12px 14px;
+          border-bottom: 1px solid var(--ui-border-color);
+          vertical-align: middle;
+
+          &.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+          }
+        }
+
+        tbody tr:last-child td {
+          border-bottom: none;
+        }
+
+        tr.task-row.expandable {
+          cursor: pointer;
+
+          &:hover td {
+            background: var(--grey-1);
+          }
+
+          // Collapse the border between a task and its open description.
+          &.expanded td {
+            border-bottom-color: transparent;
+          }
+        }
+
+        tr.task-row.expanded td {
+          background: var(--grey-1);
+        }
+
+        .task-toggle {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 0;
+          border: none;
+          background: none;
+          font: inherit;
+          color: inherit;
+          text-align: left;
+          cursor: pointer;
+
+          &:focus-visible {
+            outline: 2px solid var(--site-primary-color);
+            outline-offset: 2px;
+            border-radius: 2px;
+          }
+
+          .task-toggle-icon {
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+          }
+
+          &[aria-expanded='true'] .task-toggle-icon {
+            transform: rotate(180deg);
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .task-toggle-icon {
+              transition: none;
+            }
+          }
+        }
+
+        tr.task-detail-row {
+          td {
+            padding-top: 0;
+            background: var(--grey-1);
+          }
+
+          .task-detail {
+            // Stay readable on narrow screens even when the
+            // table itself is wider than the viewport.
+            position: sticky;
+            left: 14px;
+            max-width: min(60ch, calc(100vw - 80px));
+            padding: 10px 0 2px 26px;
+            line-height: 1.5;
+
+            p {
+              margin: 4px 0 0;
+            }
+          }
+
+          .task-detail-label {
+            font-family: var(--font-ui);
+            font-size: 11px;
+            font-weight: var(--font-weight-bold);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: bench.$heading-color;
+          }
+        }
+      }
+    }
+  }
+}
