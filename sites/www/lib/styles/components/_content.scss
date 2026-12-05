@@ -176,15 +176,6 @@ article.content {
   }
 
   .content {
-    > p {
-
-      > i.material-symbols,
-      > span.material-symbols {
-        vertical-align: bottom;
-        user-select: none;
-      }
-    }
-
     > lite-youtube {
       margin-block-end: 1rem;
     }

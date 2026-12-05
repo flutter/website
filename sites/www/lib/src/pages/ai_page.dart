@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import '../components/common/carousel.dart';
 import '../components/common/feature_grid.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/sections/cta_section.dart';
 import '../components/sections/feature_columns_section.dart';
 import '../components/sections/hero_section.dart';
@@ -56,7 +56,7 @@ class AiPage extends StatelessComponent {
                   'Dart & Flutter MCP server, agent skills, and AI plugins!',
                 ),
                 RawText('&nbsp;'),
-                Icon.linkArrow(large: true),
+                LinkArrowIcon(large: true),
               ],
             ),
           ]),

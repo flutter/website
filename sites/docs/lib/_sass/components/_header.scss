@@ -86,16 +86,15 @@
       display: flex;
     }
 
-    &::before {
-      @include mixins.material-symbol(28px);
-      content: 'search';
-      color: var(--site-base-fgColor-alt);
-      pointer-events: none;
+    .icon {
       position: absolute;
       left: 1rem;
+      --icon-size: 28px;
+      color: var(--site-base-fgColor-alt);
+      pointer-events: none;
     }
 
-    &:hover::before {
+    &:hover .icon {
       color: var(--site-base-fgColor);
     }
 

@@ -81,9 +81,7 @@ class PlatformCard extends CustomComponentBase {
 
     return div(classes: 'platform-card', [
       div(classes: 'platform-card-header', [
-        span([
-          MaterialIcon(icon),
-        ]),
+        MaterialIcon(icon),
         h3([.text(name)]),
         Button(
           content: 'Deploy to $deployTo',

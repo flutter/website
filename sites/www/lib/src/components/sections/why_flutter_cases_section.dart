@@ -4,9 +4,10 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/material_icon.dart';
 import 'package:universal_web/web.dart' as web;
 
-import '../common/icon.dart';
+import '../common/link_arrow_icon.dart';
 
 /// Describes a single success-case card.
 typedef _Case = ({
@@ -167,7 +168,7 @@ class _CaseCard extends StatelessComponent {
           if (study.storyUrl case final url?)
             a(href: url, classes: 'why-flutter-case-link', const [
               .text('Read story'),
-              Icon.linkArrow(),
+              LinkArrowIcon(),
             ]),
         ]),
         div(classes: 'why-flutter-case-media', [
@@ -227,7 +228,7 @@ class _ArrowButton extends StatelessComponent {
       classes: 'why-flutter-arrow',
       attributes: {'aria-label': label},
       onClick: onPressed,
-      [Icon(symbol: symbol)],
+      [MaterialIcon(symbol)],
     );
   }
 }

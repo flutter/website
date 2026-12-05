@@ -4,6 +4,8 @@
 
 import 'package:markdown/markdown.dart' as md;
 
+import '../material_symbols_data.dart';
+
 /// A custom Markdown block syntax for alerts that are
 /// opened and closed with `:::`.
 ///
@@ -19,7 +21,7 @@ import 'package:markdown/markdown.dart' as md;
 /// ```html
 /// <aside class="alert alert-important">
 ///   <div class="alert-header">
-///     <span class="material-symbols" aria-hidden="true">important_icon</span>
+///     <span class="icon" aria-hidden="true">important_icon</span>
 ///     <span>The title of my alert</span>
 ///   </div>
 ///   <div class="alert-content">
@@ -81,9 +83,24 @@ final class AlertBlockSyntax extends md.BlockSyntax {
 
       // If the type has a corresponding icon, add it to the header.
       if (alertType.iconId case final iconId?) {
-        final iconElement = md.Element('span', [md.Text(iconId)])
-          ..attributes['class'] = 'material-symbols'
-          ..attributes['translate'] = 'no'
+        final path = getMaterialSymbolPath(iconId);
+        if (path == null) {
+          throw ArgumentError(
+            'Material Symbol "$iconId" for alert type "${alertType.name}" '
+            'not found in material_symbols_data.dart.',
+          );
+        }
+        final svgElement =
+            md.Element('svg', [
+                md.Element('path', [])..attributes['d'] = path,
+              ])
+              ..attributes['viewBox'] = '0 -960 960 960'
+              ..attributes['width'] = '1em'
+              ..attributes['height'] = '1em'
+              ..attributes['fill'] = 'currentColor'
+              ..attributes['aria-hidden'] = 'true';
+        final iconElement = md.Element('span', [svgElement])
+          ..attributes['class'] = 'icon'
           ..attributes['aria-hidden'] = 'true';
         headerChildren.add(iconElement);
       }

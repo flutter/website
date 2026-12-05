@@ -12,6 +12,7 @@
   text-align: center;
   text-wrap: nowrap;
   user-select: none;
+  --icon-size: 1.25em;
 
   &.tag-blue {
     --tag-bgColor: var(--site-tag-blue-bgColor);
@@ -73,10 +74,6 @@
   &.tag-regular {
     padding: 0.5rem 0.75rem;
     font-size: 1rem;
-  }
-
-  .material-symbols {
-    font-size: 1.25em;
   }
 }
 
