@@ -17,6 +17,14 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    .bench-table-footnote {
+      margin: 0;
+      padding: 10px 16px;
+      border-top: 1px solid var(--ui-border-color);
+      font-size: 13px;
+      color: bench.$text-color;
+    }
+
     table.bench-table {
       width: 100%;
       min-width: 820px;
@@ -30,6 +38,7 @@
 
         th {
           @include bench.table-head-cell;
+          position: relative;
           padding: 0;
           white-space: nowrap;
           transition: background-color bench.$transition;
@@ -67,6 +76,57 @@
             margin-left: 6px;
             font-size: 11px;
             color: var(--blue-5);
+          }
+
+          // A visual cue that the header has a tooltip.
+          .bench-th-info {
+            display: inline-flex;
+            margin-left: 4px;
+            vertical-align: middle;
+            color: bench.$muted-color;
+          }
+
+          // Shown while the header is hovered or its sort button has focus.
+          // It stays visible while the pointer is over it.
+          .bench-th-tooltip {
+            position: absolute;
+            top: calc(100% - 4px);
+            left: 12px;
+            z-index: 10;
+            width: max-content;
+            max-width: 260px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: var(--site-base-fgColor);
+            color: var(--site-base-bgColor);
+            font-size: 13px;
+            font-weight: var(--font-weight-normal);
+            line-height: 1.4;
+            text-align: left;
+            white-space: normal;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            visibility: hidden;
+            opacity: 0;
+            transition:
+              opacity bench.$transition,
+              visibility bench.$transition;
+          }
+
+          &.num .bench-th-tooltip {
+            left: auto;
+            right: 12px;
+          }
+
+          &:hover .bench-th-tooltip,
+          &:focus-within .bench-th-tooltip {
+            visibility: visible;
+            opacity: 1;
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .bench-th-tooltip {
+              transition: none;
+            }
           }
         }
       }

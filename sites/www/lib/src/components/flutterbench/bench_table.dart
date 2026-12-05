@@ -4,6 +4,7 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/material_icon.dart';
 
 import '../../models/content/flutter_bench.dart';
 import '../../utils/bench_format.dart';
@@ -53,40 +54,51 @@ class BenchTable extends StatelessComponent {
                 label: 'Agent / Model',
                 column: SortColumn.agentModel,
                 isNum: false,
+                tooltip:
+                    'The coding agent and model evaluated, '
+                    "with the model's reasoning effort level.",
               ),
               _buildHeader(
-                label: 'Average Result Score (%)',
-                column: SortColumn.avgScore,
-                isNum: true,
-                title:
-                    'Mean Result Score: Outcome (${scoring.outcomePercent}%) + '
-                    'Quality (${scoring.qualityPercent}%) (mean ± SD)',
-              ),
-              _buildHeader(
-                label: 'Pass^K Rate (%)',
+                label: 'Pass^K (%)',
                 column: SortColumn.passRate,
                 isNum: true,
-                title:
+                tooltip:
                     'Percentage of tasks where every trial passed '
-                    '(a trial passes when its Outcome is 1.0)',
+                    '(Outcome = 1.0). Measures consistency.',
               ),
               _buildHeader(
-                label: 'Pass@K Rate (%)',
+                label: 'Pass@K (%)',
                 column: SortColumn.passAtK,
                 isNum: true,
-                title: 'Percentage of tasks where at least one trial passed',
+                tooltip:
+                    'Percentage of tasks where at least one trial passed '
+                    '(Outcome = 1.0).',
+              ),
+              _buildHeader(
+                label: 'Avg Result Score (%)',
+                column: SortColumn.avgScore,
+                isNum: true,
+                tooltip:
+                    'Mean Result Score across tasks: '
+                    'Outcome (${scoring.outcomePercent}%) + '
+                    'Quality (${scoring.qualityPercent}%), '
+                    'shown with standard deviation (± SD).',
               ),
               _buildHeader(
                 label: 'Avg Tokens',
                 column: SortColumn.tokens,
                 isNum: true,
-                title: 'Mean token usage per task run',
+                tooltip:
+                    'Average token usage to run the full benchmark once: '
+                    "the sum of each task's mean tokens across trials.",
               ),
               _buildHeader(
                 label: 'Avg Cost',
                 column: SortColumn.cost,
                 isNum: true,
-                title: 'Mean cost in USD per task run',
+                tooltip:
+                    'Average cost in USD to run the full benchmark once: '
+                    "the sum of each task's mean cost across trials.",
               ),
             ]),
           ]),
@@ -106,30 +118,42 @@ class BenchTable extends StatelessComponent {
                     ),
                   ]),
                 ]),
+                _metricCell(formatPercent(entry.baselineMetrics?.passRate)),
+                _metricCell(formatPercent(entry.baselineMetrics?.passAtKRate)),
                 _metricCell(
                   formatScoreWithSd(
                     entry.baselineMetrics?.avgScore,
                     entry.baselineMetrics?.scoreSd,
                   ),
                 ),
-                _metricCell(formatPercent(entry.baselineMetrics?.passRate)),
-                _metricCell(formatPercent(entry.baselineMetrics?.passAtKRate)),
-                _metricCell(formatTokens(entry.baselineMetrics?.avgTokens)),
-                _metricCell(formatCost(entry.baselineMetrics?.avgCost)),
+                _metricCell(formatTokens(entry.baselineMetrics?.totalTokens)),
+                _metricCell(formatCost(entry.baselineMetrics?.totalCost)),
               ]),
           ]),
         ]),
       ]),
+      p(classes: 'bench-table-footnote', [
+        .text(
+          'K = ${snapshot.trialsPerTask} for this dataset: '
+          'each task runs ${snapshot.trialsPerTask} independent trials.',
+        ),
+      ]),
     ]);
   }
 
+  /// Builds a sortable column header with a [tooltip]
+  /// that appears when the header is hovered or its button has focus.
+  ///
+  /// The tooltip is linked to the sort button with `aria-describedby`,
+  /// so each header stays a single tab stop.
   Component _buildHeader({
     required String label,
     required SortColumn column,
     required bool isNum,
-    String? title,
+    required String tooltip,
   }) {
     final isSelected = sortColumn == column;
+    final tooltipId = 'bench-th-tooltip-${column.name}';
 
     return th(
       classes: isNum ? 'num' : null,
@@ -141,10 +165,15 @@ class BenchTable extends StatelessComponent {
         button(
           classes: 'sort-button',
           type: .button,
-          attributes: {'title': ?title},
+          attributes: {'aria-describedby': tooltipId},
           onClick: () => onSort(column),
           [
             .text(label),
+            const span(
+              classes: 'bench-th-info',
+              attributes: {'aria-hidden': 'true'},
+              [MaterialIcon('info', size: '16px')],
+            ),
             if (isSelected)
               span(
                 classes: 'sort-indicator',
@@ -152,6 +181,12 @@ class BenchTable extends StatelessComponent {
                 [.text(sortAscending ? '▲' : '▼')],
               ),
           ],
+        ),
+        span(
+          id: tooltipId,
+          classes: 'bench-th-tooltip',
+          attributes: const {'role': 'tooltip'},
+          [.text(tooltip)],
         ),
       ],
     );
