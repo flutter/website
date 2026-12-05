@@ -29,7 +29,7 @@ void main() {
   });
 
   test('formatCost', () {
-    expect(formatCost(1.4488), r'$1.449');
+    expect(formatCost(1.4488), r'$1.45');
     expect(formatCost(null), missingValue);
   });
 

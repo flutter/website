@@ -259,12 +259,16 @@ class BenchRunMetrics {
     required this.avgQuality,
     required this.avgTokens,
     required this.avgCost,
+    required this.totalTokens,
+    required this.totalCost,
   });
 
   /// Creates metrics from [json].
   ///
   /// If [json] doesn't include `passAt1Rate`,
   /// it's calculated from [tasks] with [passAt1RateOf].
+  /// [totalTokens] and [totalCost] are always calculated from [tasks]
+  /// with [totalTokensOf] and [totalCostOf].
   factory BenchRunMetrics.fromJson(
     Map<String, Object?> json, {
     List<BenchTask> tasks = const [],
@@ -281,6 +285,8 @@ class BenchRunMetrics {
     avgQuality: _doubleOrNull(json['avgQuality']),
     avgTokens: (json['avgTokens'] as num?)?.round(),
     avgCost: _doubleOrNull(json['avgCost']),
+    totalTokens: totalTokensOf(tasks),
+    totalCost: totalCostOf(tasks),
   );
 
   final int totalTasks;
@@ -320,6 +326,43 @@ class BenchRunMetrics {
   /// The mean cost in USD per task run,
   /// or `null` if pricing isn't available for this model.
   final double? avgCost;
+
+  /// The average token usage to run the full benchmark once,
+  /// or `null` if the run has no results.
+  ///
+  /// This is the sum, across tasks, of each task's mean tokens per trial.
+  /// Task sizes vary widely, so this is shown instead of [avgTokens].
+  final int? totalTokens;
+
+  /// The average cost in USD to run the full benchmark once,
+  /// or `null` if pricing isn't available for this model.
+  ///
+  /// This is the sum, across tasks, of each task's mean cost per trial.
+  /// Task costs vary widely, so this is shown instead of [avgCost].
+  final double? totalCost;
+
+  /// Calculates [totalTokens] for [tasks]: the sum of each task's mean tokens.
+  ///
+  /// Returns `null` if there are no tasks.
+  static int? totalTokensOf(List<BenchTask> tasks) {
+    if (tasks.isEmpty) return null;
+    return tasks.fold<int>(0, (total, task) => total + task.metrics.meanTokens);
+  }
+
+  /// Calculates [totalCost] for [tasks]: the sum of each task's mean cost.
+  ///
+  /// Returns `null` if there are no tasks
+  /// or if any task's cost is unavailable.
+  static double? totalCostOf(List<BenchTask> tasks) {
+    if (tasks.isEmpty) return null;
+    var total = 0.0;
+    for (final task in tasks) {
+      final cost = task.metrics.meanCost;
+      if (cost == null) return null;
+      total += cost;
+    }
+    return total;
+  }
 
   /// Calculates Pass@1 for [tasks]: the mean, across tasks,
   /// of the fraction of each task's trials that passed.
@@ -525,17 +568,17 @@ class BenchComparisonEntry {
   double? get avgScoreDelta =>
       _delta(baselineMetrics?.avgScore, enhancedMetrics?.avgScore);
 
-  /// Enhanced minus baseline average tokens.
+  /// Enhanced minus baseline full benchmark tokens.
   int? get tokensDelta {
-    final baseline = baselineMetrics?.avgTokens;
-    final enhanced = enhancedMetrics?.avgTokens;
+    final baseline = baselineMetrics?.totalTokens;
+    final enhanced = enhancedMetrics?.totalTokens;
     if (baseline == null || enhanced == null) return null;
     return enhanced - baseline;
   }
 
-  /// Enhanced minus baseline average cost.
+  /// Enhanced minus baseline full benchmark cost.
   double? get costDelta =>
-      _delta(baselineMetrics?.avgCost, enhancedMetrics?.avgCost);
+      _delta(baselineMetrics?.totalCost, enhancedMetrics?.totalCost);
 
   static double? _delta(double? baseline, double? enhanced) {
     if (baseline == null || enhanced == null) return null;

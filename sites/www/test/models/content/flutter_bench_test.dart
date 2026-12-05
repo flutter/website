@@ -144,6 +144,70 @@ void main() {
     });
   });
 
+  group('BenchRunMetrics.totalCostOf', () {
+    BenchTask task(double? meanCost) => BenchTask(
+      id: 'task-$meanCost',
+      name: 'Task',
+      category: TaskCategory.shortHorizon,
+      metrics: BenchTaskMetrics(
+        resultScore: 0,
+        outcome: 0,
+        quality: 0,
+        passedTrialCount: 0,
+        passedAnyTrial: false,
+        passedAllTrials: false,
+        meanTokens: 0,
+        meanCost: meanCost,
+      ),
+      trials: const [],
+    );
+
+    test("sums each task's mean cost", () {
+      expect(
+        BenchRunMetrics.totalCostOf([task(1.5), task(0.25), task(4)]),
+        closeTo(5.75, 1e-9),
+      );
+    });
+
+    test('returns null when any task cost is unavailable', () {
+      expect(BenchRunMetrics.totalCostOf([task(1.5), task(null)]), isNull);
+    });
+
+    test('returns null without tasks', () {
+      expect(BenchRunMetrics.totalCostOf(const []), isNull);
+    });
+  });
+
+  group('BenchRunMetrics.totalTokensOf', () {
+    BenchTask task(int meanTokens) => BenchTask(
+      id: 'task-$meanTokens',
+      name: 'Task',
+      category: TaskCategory.shortHorizon,
+      metrics: BenchTaskMetrics(
+        resultScore: 0,
+        outcome: 0,
+        quality: 0,
+        passedTrialCount: 0,
+        passedAnyTrial: false,
+        passedAllTrials: false,
+        meanTokens: meanTokens,
+        meanCost: null,
+      ),
+      trials: const [],
+    );
+
+    test("sums each task's mean tokens", () {
+      expect(
+        BenchRunMetrics.totalTokensOf([task(1000), task(250), task(4000)]),
+        5250,
+      );
+    });
+
+    test('returns null without tasks', () {
+      expect(BenchRunMetrics.totalTokensOf(const []), isNull);
+    });
+  });
+
   group('BenchComparisonEntry', () {
     test('pairs baseline and enhanced runs and computes deltas', () {
       final results = BenchResults.fromJson(_resultsJson());
