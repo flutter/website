@@ -14,6 +14,8 @@ import 'package:flutter_website/src/components/common/newsletter_signup.dart'
     deferred as _newsletter_signup;
 import 'package:flutter_website/src/components/common/tabs.dart'
     deferred as _tabs;
+import 'package:flutter_website/src/components/flutterbench/flutterbench_interactive.dart'
+    deferred as _flutterbench_interactive;
 import 'package:flutter_website/src/components/layout/header.dart'
     deferred as _header;
 import 'package:flutter_website/src/components/pages/consultants_cookie_snack.dart'
@@ -105,6 +107,12 @@ ClientOptions get defaultClientOptions => ClientOptions(
         noSpy: p.get<bool>('noSpy'),
       ),
       loader: _tabs.loadLibrary,
+    ),
+    'flutterbench_interactive': ClientLoader(
+      (p) => _flutterbench_interactive.FlutterBenchInteractive(
+        rawResultsJson: p.get<Map<String, Object?>>('rawResultsJson'),
+      ),
+      loader: _flutterbench_interactive.loadLibrary,
     ),
     'header': ClientLoader(
       (p) => _header.Header(

@@ -15,6 +15,7 @@ description: >-
 - **Average Result Score (%)** Mean Result Score across all tasks,
   computed as `Outcome (65%) + Quality (35%)`,
   shown with standard deviation (± SD).
+  The leaderboard is sorted by this column by default.
 - **Pass^K (%)** Percentage of tasks where every trial passed.
   A trial passes when its Outcome is `1.0`, regardless of Quality,
   so a passed trial can have a Result Score below `1.0`.
