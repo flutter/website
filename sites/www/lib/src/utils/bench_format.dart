@@ -39,9 +39,9 @@ String formatTokens(int? tokens) {
   return buffer.toString();
 }
 
-/// Formats a cost in USD, such as `$1.483`.
+/// Formats a cost in USD rounded to cents, such as `$1.48`.
 String formatCost(double? cost) =>
-    cost == null ? missingValue : '\$${cost.toStringAsFixed(3)}';
+    cost == null ? missingValue : '\$${cost.toStringAsFixed(2)}';
 
 /// Formats a pass count out of a total, such as `3/4`.
 String formatFraction(int count, int total) => '$count/$total';

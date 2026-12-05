@@ -17,9 +17,9 @@
     {
       "id": "SHT-03",
       "name": "Fetch Data from a REST API",
-      "cuj": "-",
-      "developer_request": "Replace an app's hard-coded data with data from a REST API.",
-      "evaluates": "Networking, data modeling, and handling network failures."
+      "cuj": "app-with-rest-api",
+      "developer_request": "Replace an app's hard-coded data with live data from a REST API.",
+      "evaluates": "Networking, JSON data modeling, and handling loading, error, and offline states."
     },
     {
       "id": "SHT-04",
@@ -38,16 +38,16 @@
     {
       "id": "SHT-06",
       "name": "Persist Sessions with Secure Storage",
-      "cuj": "-",
-      "developer_request": "Keep users signed in between app launches.",
-      "evaluates": "Storing sensitive data securely on the device."
+      "cuj": "secure-token-storage",
+      "developer_request": "Keep users signed in between app launches without storing tokens in plain text.",
+      "evaluates": "Storing auth tokens securely on the device and restoring sessions on launch."
     },
     {
       "id": "SHT-07",
-      "name": "Build an AI Backend with Genkit Dart",
-      "cuj": "-",
-      "developer_request": "Build an AI-powered backend endpoint in Dart with Genkit.",
-      "evaluates": "Building server-side AI features with Genkit Dart."
+      "name": "Deploy a Genkit Dart Endpoint to Cloud Run",
+      "cuj": "add-genkit-cloud-run-endpoint",
+      "developer_request": "Add an AI-powered backend endpoint in Dart with Genkit, ready to deploy to Cloud Run.",
+      "evaluates": "Building server-side AI features with Genkit Dart and packaging them for Cloud Run."
     },
     {
       "id": "SHT-08",
@@ -72,22 +72,22 @@
     },
     {
       "id": "SHT-11",
-      "name": "Add Deep Links with go_router",
-      "cuj": "-",
-      "developer_request": "Make links from outside the app open the right screen.",
-      "evaluates": "Navigation and deep linking with `go_router`."
+      "name": "Add Routing and Deep Links",
+      "cuj": "add-routing-and-deep-links",
+      "developer_request": "Add URL-based routing so links from outside the app open the right screen.",
+      "evaluates": "Declarative navigation and deep linking with `go_router`."
     },
     {
       "id": "SHT-12",
-      "name": "Persist the Cart with shared_preferences",
-      "cuj": "-",
-      "developer_request": "Keep a user's cart on the device between app launches.",
+      "name": "Add Local Storage",
+      "cuj": "add-local-storage",
+      "developer_request": "Keep a user's cart and preferences on the device between app launches.",
       "evaluates": "Persisting app data locally with `shared_preferences`."
     },
     {
       "id": "SHT-13",
       "name": "Add Firebase Authentication",
-      "cuj": "-",
+      "cuj": "firebase-authentication",
       "developer_request": "Add Firebase sign-in to an app.",
       "evaluates": "Adding authentication and restricting parts of an app to signed-in users."
     },
