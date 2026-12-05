@@ -50,6 +50,8 @@ import 'package:site_shared/components/layout/theme_switcher.dart'
 import 'package:site_shared/components/tutorial/client/quiz.dart' as _quiz;
 import 'package:site_shared/components/tutorial/client/stepper.dart'
     as _stepper;
+import 'package:site_shared/src/components/search/site_search_dialog.dart'
+    as _site_search_dialog;
 
 /// Default [ServerOptions] for use with your Jaspr project.
 ///
@@ -167,6 +169,11 @@ ServerOptions get defaultServerOptions => ServerOptions(
       'site_shared:stepper',
       params: __stepperInteractiveStepper,
     ),
+    _site_search_dialog.SiteSearchDialog:
+        ClientTarget<_site_search_dialog.SiteSearchDialog>(
+          'site_shared:site_search_dialog',
+          params: __site_search_dialogSiteSearchDialog,
+        ),
   },
   styles: () => [..._file_tree.FileTree.styles],
 );
@@ -237,4 +244,19 @@ Map<String, Object?> __stepperInteractiveStepper(
   'collapsible': c.collapsible,
   'showActions': c.showActions,
   'showFinish': c.showFinish,
+};
+Map<String, Object?> __site_search_dialogSiteSearchDialog(
+  _site_search_dialog.SiteSearchDialog c,
+) => {
+  'bundlePath': c.bundlePath,
+  'mergedIndexes': c.mergedIndexes,
+  'triggerLabel': c.triggerLabel,
+  'triggerAriaLabel': c.triggerAriaLabel,
+  'placeholder': c.placeholder,
+  'allSitesSearchUrl': c.allSitesSearchUrl,
+  'allSitesSearchLabel': c.allSitesSearchLabel,
+  'enableSlashShortcut': c.enableSlashShortcut,
+  'openFromQueryParam': c.openFromQueryParam,
+  'maxResults': c.maxResults,
+  'visibleFilterKeys': c.visibleFilterKeys,
 };

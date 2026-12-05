@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/components/layout/theme_switcher.dart';
+import 'package:site_shared/search.dart';
 import 'package:site_shared/util.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -16,6 +17,15 @@ import '../../models/layout/nav_content.dart';
 import '../../utils/scroll_spy.dart';
 import '../common/icon.dart';
 import 'banner.dart';
+
+const String _docsBaseUrl = String.fromEnvironment(
+  'DOCS_BASE_URL',
+  defaultValue: 'https://docs.flutter.dev',
+);
+const String _docsPagefindUrl = String.fromEnvironment(
+  'DOCS_PAGEFIND_URL',
+  defaultValue: '$_docsBaseUrl/pagefind/',
+);
 
 @client
 class Header extends StatefulComponent {
@@ -48,34 +58,67 @@ class _HeaderState extends State<Header> {
   //  and handled with CSS.
   bool _inHomeHero = false;
   bool _navOpen = false;
-  bool _searchActive = false;
   bool _isMobile = false;
   String? _expandedMenuKey;
   StreamSubscription<void>? _resizeSubscription;
+  late final String _effectiveDocsBaseUrl = _resolveDocsPreviewUrl();
+
+  static const String _previewStorageKey = 'docs_preview_url';
+
+  static String _resolveDocsPreviewUrl() {
+    if (!kIsWeb) return _docsBaseUrl;
+
+    final host = Uri.base.host;
+    final isPreviewHost =
+        !productionBuild ||
+        host.endsWith('.web.app') ||
+        host.endsWith('.firebaseapp.com');
+    if (!isPreviewHost) return _docsBaseUrl;
+
+    final queryValue = Uri.base.queryParameters['docs_preview'];
+    if (queryValue != null) {
+      final trimmed = queryValue.trim();
+      if (trimmed.isEmpty) {
+        web.window.sessionStorage.removeItem(_previewStorageKey);
+        return _docsBaseUrl;
+      }
+      if (_isAllowedPreviewOrigin(trimmed) case final normalized?) {
+        web.window.sessionStorage.setItem(_previewStorageKey, normalized);
+        return normalized;
+      }
+    }
+
+    final stored = web.window.sessionStorage.getItem(_previewStorageKey);
+    if (stored != null) {
+      if (_isAllowedPreviewOrigin(stored) case final normalized?) {
+        return normalized;
+      }
+    }
+    return _docsBaseUrl;
+  }
+
+  static String? _isAllowedPreviewOrigin(String raw) {
+    final uri = Uri.tryParse(raw);
+    if (uri == null || !uri.hasAuthority) return null;
+    final validScheme =
+        uri.scheme == 'https' ||
+        (uri.scheme == 'http' &&
+            (uri.host == 'localhost' || uri.host == '127.0.0.1'));
+    final validHost =
+        uri.host.endsWith('.web.app') ||
+        uri.host.endsWith('.firebaseapp.com') ||
+        uri.host == 'localhost' ||
+        uri.host == '127.0.0.1';
+    if (!validScheme || !validHost) return null;
+    return uri.origin;
+  }
 
   void _toggleMobileNav() {
     setState(() {
       _navOpen = !_navOpen;
 
-      // Close the search field when toggling nav.
-      _searchActive = false;
       if (kIsWeb) {
         web.document.body?.style.overflow = _navOpen ? 'hidden' : 'auto';
-      }
-    });
-  }
-
-  void _toggleSearch() {
-    setState(() {
-      _searchActive = !_searchActive;
-      if (_searchActive) {
-        // Focus search input after small delay
-        if (kIsWeb) {
-          Future<void>.delayed(const Duration(milliseconds: 100), () {
-            (web.document.getElementById('q') as web.HTMLInputElement?)
-                ?.focus();
-          });
-        }
       }
     });
   }
@@ -152,7 +195,6 @@ class _HeaderState extends State<Header> {
       if (!_navOpen && _inHomeHero) 'hide',
       if (_isMobile) 'mobile',
       if (_isMobile && _navOpen) 'mobile-nav-open',
-      if (_searchActive) 'searching',
       'site-header',
     ].toClasses;
 
@@ -223,36 +265,22 @@ class _HeaderState extends State<Header> {
                 ]),
               ],
             ),
-            div(
-              classes: [
-                'icon-btn',
-                'search',
-                if (_navOpen || _searchActive) 'active',
-              ].toClasses,
-              [
-                span(
-                  events: {'click': (_) => _toggleSearch()},
-                  const [
-                    Icon(symbol: 'search'),
-                  ],
+            SiteSearchDialogView(
+              triggerLabel: 'Search',
+              triggerAriaLabel: 'Search Flutter and Flutter docs',
+              placeholder: 'Search Flutter & Docs…',
+              allSitesSearchUrl: '$_effectiveDocsBaseUrl/search-all',
+              allSitesSearchLabel: 'Search across all Flutter and Dart sites',
+              visibleFilterKeys: const ['site'],
+              mergedIndexes: [
+                SearchIndexSource(
+                  bundlePath: _effectiveDocsBaseUrl == _docsBaseUrl
+                      ? _docsPagefindUrl
+                      : '$_effectiveDocsBaseUrl/pagefind/',
+                  baseUrl: _effectiveDocsBaseUrl,
+                  label: 'Docs',
+                  mergeFilter: const {'site': 'Docs'},
                 ),
-                const form(action: 'https://docs.flutter.dev/search', [
-                  input(
-                    type: InputType.text,
-                    attributes: {
-                      'placeholder': 'Search...',
-                      'aria-label': 'Search',
-                      'name': 'q',
-                      'id': 'q',
-                      'autocomplete': 'off',
-                    },
-                  ),
-                ]),
-                if (_searchActive)
-                  span(
-                    events: {'click': (_) => _toggleSearch()},
-                    const [Icon(symbol: 'close')],
-                  ),
               ],
             ),
             if (component.supportsDarkMode) const NestedThemeSwitcher(),

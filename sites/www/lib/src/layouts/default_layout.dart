@@ -258,7 +258,19 @@ class DefaultLayout extends PageLayout {
               darkLogoSrc: context.asset('/images/flutter-logo-dark.svg'),
               banner: banner,
             ),
-            child,
+            div(
+              styles: const Styles(display: Display.contents),
+              attributes: {
+                if (!noIndex && pageData['sitemap'] != false) ...{
+                  'data-pagefind-body': '',
+                  'data-pagefind-meta': 'title:$title',
+                  'data-pagefind-weight': _pagefindWeight(page.url),
+                  'data-pagefind-filter': 'site:${_pagefindSiteCategory(page.url)}',
+                } else
+                  'data-pagefind-ignore': 'all',
+              },
+              [child],
+            ),
             const Footer(),
             if (page.url.contains('consultants'))
               const ConsultantsCookieSnack(),
@@ -267,6 +279,24 @@ class DefaultLayout extends PageLayout {
       },
     );
   }
+}
+
+String _pagefindSiteCategory(String url) {
+  if (url.startsWith('/blog')) return 'Blog';
+  if (url.startsWith('/showcase')) return 'Showcase';
+  return 'flutter.dev';
+}
+
+String _pagefindWeight(String url) {
+  if (url == '/blog' ||
+      url == '/blog/' ||
+      url == '/showcase' ||
+      url == '/showcase/') {
+    return '0.25';
+  }
+  if (url.startsWith('/blog/')) return '0.7';
+  if (url.startsWith('/showcase/')) return '1.0';
+  return '1.5';
 }
 
 /// Resolves [url] against [siteBaseUrl] to produce an absolute URL.

@@ -5,12 +5,14 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
+import 'package:site_shared/seo.dart';
 
 import '../components/common/page_header.dart';
 import '../components/common/prev_next.dart';
 import '../components/layout/toc.dart';
 import '../components/layout/trailing_content.dart';
 import '../models/page_navigation_model.dart';
+import '../utils/active_nav.dart';
 import 'flutter_layout.dart';
 
 /// The Jaspr Content layout to use for normal docs pages,
@@ -76,20 +78,40 @@ class DocLayout extends FlutterDocsLayout {
               aside(id: 'side-menu', [
                 DashTableOfContents(toc),
               ]),
-            article([
-              PageHeader(
-                title: pageTitle,
-                description: pageDescription,
-                showBreadcrumbs: showBreadcrumbsFor(page),
-              ),
+            article(
+              attributes: {
+                if (!isNoIndexFlag(pageData['noindex']) &&
+                    pageData['sitemap'] != false) ...{
+                  'data-pagefind-body': '',
+                  'data-pagefind-meta': 'title:$pageTitle',
+                  'data-pagefind-weight': ?_pagefindWeight(page),
+                  'data-pagefind-filter':
+                      'section:${switch (activeNavEntry(page.url)) {
+                        ActiveNavEntry.home => 'Guides',
+                        ActiveNavEntry.learn => 'Learn',
+                        ActiveNavEntry.ai => 'AI',
+                      }}',
+                },
+              },
+              [
+                PageHeader(
+                  title: pageTitle,
+                  description: pageDescription,
+                  showBreadcrumbs: showBreadcrumbsFor(page),
+                ),
 
-              child,
-              PrevNext(
-                previousPage: PageNavigationEntry.fromData(pageData['prev']),
-                nextPage: PageNavigationEntry.fromData(pageData['next']),
-              ),
-              const TrailingContent(),
-            ]),
+                child,
+                div(attributes: const {'data-pagefind-ignore': 'all'}, [
+                  PrevNext(
+                    previousPage: PageNavigationEntry.fromData(
+                      pageData['prev'],
+                    ),
+                    nextPage: PageNavigationEntry.fromData(pageData['next']),
+                  ),
+                  const TrailingContent(),
+                ]),
+              ],
+            ),
           ]),
         ],
       ),
@@ -102,6 +124,20 @@ class DocLayout extends FlutterDocsLayout {
 String? _pathFromPageInfo(Object? data) {
   if (data case {'path': final String path}) {
     return path;
+  }
+  return null;
+}
+
+/// Returns a custom `data-pagefind-weight` value for pages that should rank
+/// lower than core documentation (e.g., breaking changes, release notes,
+/// or obsolete pages).
+String? _pagefindWeight(Page page) {
+  if (page.data.page['obsolete'] == true) return '0.2';
+  final url = page.url;
+  if (url.startsWith('/release/breaking-changes') ||
+      url.startsWith('/release/release-notes') ||
+      url.startsWith('/tools/devtools/release-notes')) {
+    return '0.25';
   }
   return null;
 }
