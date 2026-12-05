@@ -6,8 +6,9 @@ import 'dart:async';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/layout/theme_switcher.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -233,7 +234,7 @@ class _HeaderState extends State<Header> {
                 span(
                   events: {'click': (_) => _toggleSearch()},
                   const [
-                    MaterialIcon('search'),
+                    Icon(MaterialSymbols.search),
                   ],
                 ),
                 const form(action: 'https://docs.flutter.dev/search', [
@@ -251,7 +252,7 @@ class _HeaderState extends State<Header> {
                 if (_searchActive)
                   span(
                     events: {'click': (_) => _toggleSearch()},
-                    const [MaterialIcon('close')],
+                    const [Icon(MaterialSymbols.close)],
                   ),
               ],
             ),
@@ -267,7 +268,7 @@ class _HeaderState extends State<Header> {
                 classes: 'icon-btn hamburger',
                 events: {'click': (_) => _toggleMobileNav()},
                 const [
-                  MaterialIcon('menu', label: 'Open navigation menu'),
+                  Icon(MaterialSymbols.menu, label: 'Open navigation menu'),
                 ],
               ),
             if (_navOpen)
@@ -275,7 +276,7 @@ class _HeaderState extends State<Header> {
                 classes: 'icon-btn close',
                 events: {'click': (_) => _toggleMobileNav()},
                 const [
-                  MaterialIcon('close', label: 'Close navigation menu'),
+                  Icon(MaterialSymbols.close, label: 'Close navigation menu'),
                 ],
               ),
           ]),
@@ -331,7 +332,7 @@ class _NavEntry extends StatelessComponent {
           },
           [
             .text('${data.label} '),
-            const MaterialIcon('arrow_drop_down'),
+            const Icon(MaterialSymbols.arrow_drop_down),
           ],
         ),
         const div(classes: 'dd-connector', []),

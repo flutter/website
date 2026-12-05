@@ -5,6 +5,7 @@
 import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../../../material_symbols.dart';
 import '../button.dart';
 
 @client
@@ -108,7 +109,7 @@ class _CopyButtonState extends State<CopyButton> {
       ],
       title: component.title ?? 'Copy $content to your clipboard.',
       content: _copied ? 'Copied!' : component.buttonText,
-      icon: iconButton ? 'content_copy' : null,
+      icon: iconButton ? MaterialSymbols.content_copy : null,
       onClick: _copy,
     );
   }

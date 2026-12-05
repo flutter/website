@@ -6,7 +6,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/common/client/expandable.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 
 import '../../models/sidenav_model.dart';
@@ -35,25 +36,25 @@ final class DashSideNav extends StatelessComponent {
         _TopNavItem(
           href: '/',
           label: 'Guides',
-          iconId: 'asterisk',
+          icon: MaterialSymbols.asterisk,
           active: activeEntry == ActiveNavEntry.home,
         ),
         _TopNavItem(
           href: '/learn/pathway',
           label: 'Learn',
-          iconId: 'play_lesson',
+          icon: MaterialSymbols.play_lesson,
           active: activeEntry == ActiveNavEntry.learn,
         ),
         _TopNavItem(
           href: '/ai/get-started',
           label: 'AI',
-          iconId: 'smart_toy',
+          icon: MaterialSymbols.smart_toy,
           active: activeEntry == ActiveNavEntry.ai,
         ),
         const _TopNavItem(
           href: 'https://api.flutter.dev',
           label: 'Reference',
-          iconId: 'api',
+          icon: MaterialSymbols.api,
         ),
         const _SideNavDivider(),
       ]),
@@ -79,13 +80,13 @@ class _TopNavItem extends StatelessComponent {
   const _TopNavItem({
     required this.href,
     required this.label,
-    required this.iconId,
+    required this.icon,
     this.active = false,
   });
 
   final String href;
   final String label;
-  final String iconId;
+  final IconData icon;
   final bool active;
 
   @override
@@ -94,7 +95,7 @@ class _TopNavItem extends StatelessComponent {
       href: href,
       classes: ['nav-button', if (active) 'active'].toClasses,
       [
-        MaterialIcon(iconId),
+        Icon(icon),
         .text(label),
       ],
     ),
@@ -217,7 +218,7 @@ class _SideNavCollapsibleSection extends StatelessComponent {
           : li(classes: 'nav-item', [
               span(classes: 'nav-link', [
                 if (showIcon)
-                  MaterialIcon(section.icon!, classes: const ['leading']),
+                  Icon(_iconByName(section.icon!), classes: const ['leading']),
                 .text(section.title),
               ]),
             ]);
@@ -241,10 +242,13 @@ class _SideNavCollapsibleSection extends StatelessComponent {
             [
               div([
                 if (showIcon)
-                  MaterialIcon(section.icon!, classes: const ['leading']),
+                  Icon(_iconByName(section.icon!), classes: const ['leading']),
                 span([.text(section.title)]),
               ]),
-              const MaterialIcon('keyboard_arrow_down', classes: ['expander']),
+              const Icon(
+                MaterialSymbols.keyboard_arrow_down,
+                classes: ['expander'],
+              ),
             ],
           ),
         ),
@@ -286,6 +290,14 @@ class _SideNavCollapsibleSection extends StatelessComponent {
   }
 }
 
+IconData _iconByName(String name) =>
+    MaterialSymbols.byName(name) ??
+    (throw ArgumentError.value(
+      name,
+      'icon',
+      'Material Symbol "$name" not found in MaterialSymbols.',
+    ));
+
 class _SideNavLink extends StatelessComponent {
   const _SideNavLink(this.link, {this.isActive = false, this.leadingIconId});
 
@@ -305,9 +317,9 @@ class _SideNavLink extends StatelessComponent {
         [
           div([
             if (leadingIconId != null)
-              MaterialIcon(leadingIconId!, classes: const ['leading']),
+              Icon(_iconByName(leadingIconId!), classes: const ['leading']),
             span([.text(link.title)]),
-            if (isExternal) const MaterialIcon('open_in_new'),
+            if (isExternal) const Icon(MaterialSymbols.open_in_new),
           ]),
         ],
       ),

@@ -6,8 +6,9 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/common/client/on_this_page_button.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 
 import '../../models/page_navigation_model.dart';
@@ -73,7 +74,7 @@ final class PageNavBar extends StatelessComponent {
             href: '#site-content-title',
             classes: 'pagenav-title',
             [
-              const MaterialIcon('vertical_align_top'),
+              const Icon(MaterialSymbols.vertical_align_top),
               span([.text(currentTitle)]),
             ],
           ),
@@ -92,7 +93,7 @@ final class PageNavBar extends StatelessComponent {
               href: parentUrl,
               classes: 'pagenav-title',
               [
-                const MaterialIcon('school'),
+                const Icon(MaterialSymbols.school),
                 span([.text(parentTitle)]),
               ],
             ),

@@ -9,6 +9,7 @@ import 'package:site_shared/components/common/button.dart';
 import 'package:site_shared/components/common/card.dart';
 import 'package:site_shared/components/common/client/trigger.dart';
 import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 
 import '../components/pages/glossary_search_section.dart';
@@ -24,16 +25,16 @@ enum ResourceType {
   diagnostic,
   external;
 
-  /// The ID of the material symbol icon associated with each resource type.
-  String get icon => switch (this) {
-    term => 'dictionary',
-    tutorial => 'school',
-    apiDoc => 'description',
-    video => 'play_arrow',
-    code => 'code_blocks',
-    diagnostic => 'lightbulb',
-    external => 'open_in_new',
-    _ => 'article',
+  /// The Material Symbols icon associated with each resource type.
+  IconData get icon => switch (this) {
+    term => MaterialSymbols.dictionary_filled,
+    tutorial => MaterialSymbols.school_filled,
+    apiDoc => MaterialSymbols.description_filled,
+    video => MaterialSymbols.play_arrow_filled,
+    code => MaterialSymbols.code_blocks_filled,
+    diagnostic => MaterialSymbols.lightbulb_filled,
+    external => MaterialSymbols.open_in_new,
+    _ => MaterialSymbols.article_filled,
   };
 
   /// Retrieve the most relevant [ResourceType] that
@@ -219,7 +220,7 @@ final class GlossaryCard extends StatelessComponent {
         div(classes: 'card-header-buttons', [
           Button(
             href: '#$cardId',
-            icon: 'tag',
+            icon: MaterialSymbols.tag,
             style: ButtonStyle.text,
             classes: const ['share-button'],
             title: 'Link to card',
@@ -229,7 +230,7 @@ final class GlossaryCard extends StatelessComponent {
           ),
           Trigger(
             child: Button(
-              icon: 'keyboard_arrow_up',
+              icon: MaterialSymbols.keyboard_arrow_up,
               style: ButtonStyle.text,
               classes: const ['expand-button'],
               title: 'Expand or collapse card',

@@ -11,6 +11,7 @@ import 'package:site_shared/components/common/button.dart';
 import 'package:site_shared/components/common/card.dart';
 import 'package:site_shared/components/common/client/trigger.dart';
 import 'package:site_shared/components/common/tags.dart';
+import 'package:site_shared/material_symbols.dart';
 
 import '../../../models/cuj_model.dart';
 import 'cuj_filters.dart';
@@ -76,7 +77,7 @@ final class _CujCard extends StatelessComponent {
         div(classes: 'card-header-buttons', [
           Button(
             href: '#$cardId',
-            icon: 'tag',
+            icon: MaterialSymbols.tag,
             classes: const ['share-button'],
             title: 'Link to journey',
             attributes: {
@@ -85,7 +86,7 @@ final class _CujCard extends StatelessComponent {
           ),
           Trigger(
             child: Button(
-              icon: 'keyboard_arrow_up',
+              icon: MaterialSymbols.keyboard_arrow_up,
               classes: const ['expand-button'],
               title: 'Expand or collapse tasks',
               attributes: {
