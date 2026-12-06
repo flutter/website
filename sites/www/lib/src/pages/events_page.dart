@@ -8,7 +8,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../components/common/carousel.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/pages/events_grid.dart';
 import '../components/sections/cta_section.dart';
 import '../components/sections/hero_section.dart';
@@ -81,7 +81,7 @@ class EventsPage extends StatelessComponent {
             const [
               .text('Learn more '),
               RawText('&nbsp;'),
-              Icon.linkArrow(),
+              LinkArrowIcon(),
             ],
           ),
         ],

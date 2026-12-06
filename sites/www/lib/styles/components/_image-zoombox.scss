@@ -110,9 +110,7 @@ dialog.image-zoombox {
       outline-offset: 2px;
     }
 
-    .material-symbols {
-      font-size: 1.5rem;
-    }
+    --icon-size: 1.5rem;
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;

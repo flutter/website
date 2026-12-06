@@ -47,7 +47,7 @@ final class DashSideNav extends StatelessComponent {
         _TopNavItem(
           href: '/ai/get-started',
           label: 'AI',
-          iconId: 'auto_awesome',
+          iconId: 'smart_toy',
           active: activeEntry == ActiveNavEntry.ai,
         ),
         const _TopNavItem(
@@ -244,7 +244,7 @@ class _SideNavCollapsibleSection extends StatelessComponent {
                   MaterialIcon(section.icon!, classes: const ['leading']),
                 span([.text(section.title)]),
               ]),
-              const MaterialIcon('expand_more', classes: ['expander']),
+              const MaterialIcon('keyboard_arrow_down', classes: ['expander']),
             ],
           ),
         ),

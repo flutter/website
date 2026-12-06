@@ -17,11 +17,7 @@ aside.alert {
     font-weight: 500;
     -webkit-font-smoothing: antialiased;
     color: var(--alert-title-color);
-
-    .material-symbols {
-      font-size: 1.25em;
-      user-select: none;
-    }
+    --icon-size: 1.25em;
   }
 
   .alert-content {

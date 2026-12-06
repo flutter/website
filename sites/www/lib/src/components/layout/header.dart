@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/material_icon.dart';
 import 'package:site_shared/components/layout/theme_switcher.dart';
 import 'package:site_shared/util.dart';
 import 'package:universal_web/web.dart' as web;
@@ -14,7 +15,6 @@ import '../../data/nav_items.dart';
 import '../../models/content/banner_content.dart';
 import '../../models/layout/nav_content.dart';
 import '../../utils/scroll_spy.dart';
-import '../common/icon.dart';
 import 'banner.dart';
 
 @client
@@ -233,7 +233,7 @@ class _HeaderState extends State<Header> {
                 span(
                   events: {'click': (_) => _toggleSearch()},
                   const [
-                    Icon(symbol: 'search'),
+                    MaterialIcon('search'),
                   ],
                 ),
                 const form(action: 'https://docs.flutter.dev/search', [
@@ -251,7 +251,7 @@ class _HeaderState extends State<Header> {
                 if (_searchActive)
                   span(
                     events: {'click': (_) => _toggleSearch()},
-                    const [Icon(symbol: 'close')],
+                    const [MaterialIcon('close')],
                   ),
               ],
             ),
@@ -267,11 +267,7 @@ class _HeaderState extends State<Header> {
                 classes: 'icon-btn hamburger',
                 events: {'click': (_) => _toggleMobileNav()},
                 const [
-                  Icon(
-                    symbol: 'menu',
-                    label: 'Open navigation menu',
-                    size: .md,
-                  ),
+                  MaterialIcon('menu', label: 'Open navigation menu'),
                 ],
               ),
             if (_navOpen)
@@ -279,11 +275,7 @@ class _HeaderState extends State<Header> {
                 classes: 'icon-btn close',
                 events: {'click': (_) => _toggleMobileNav()},
                 const [
-                  Icon(
-                    symbol: 'close',
-                    label: 'Close navigation menu',
-                    size: .md,
-                  ),
+                  MaterialIcon('close', label: 'Close navigation menu'),
                 ],
               ),
           ]),
@@ -339,7 +331,7 @@ class _NavEntry extends StatelessComponent {
           },
           [
             .text('${data.label} '),
-            const Icon(symbol: 'arrow_drop_down', size: .md),
+            const MaterialIcon('arrow_drop_down'),
           ],
         ),
         const div(classes: 'dd-connector', []),

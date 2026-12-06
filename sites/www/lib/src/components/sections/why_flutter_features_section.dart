@@ -4,9 +4,8 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/material_icon.dart';
 import 'package:universal_web/web.dart' as web;
-
-import '../common/icon.dart';
 
 /// Describes a single "Every pixel, on brand" feature card.
 typedef _Feature = ({String symbol, String tint, String title, String body});
@@ -37,7 +36,7 @@ class WhyFlutterFeaturesSection extends StatefulComponent {
           '120 FPS across phones, tablets, desktops, and embedded devices.',
     ),
     (
-      symbol: 'insights',
+      symbol: 'animation',
       tint: 'smooth',
       title: 'Smooth experiences',
       body:
@@ -161,7 +160,9 @@ class _FeatureCard extends StatelessComponent {
   Component build(BuildContext context) {
     return div(classes: 'why-flutter-feature-card tint-${feature.tint}', [
       const div(classes: 'why-flutter-blob why-flutter-blob-top', []),
-      div(classes: 'why-flutter-feature-icon', [Icon(symbol: feature.symbol)]),
+      div(classes: 'why-flutter-feature-icon', [
+        MaterialIcon(feature.symbol),
+      ]),
       div(classes: 'why-flutter-feature-body', [
         h3([.text(feature.title)]),
         p([.text(feature.body)]),

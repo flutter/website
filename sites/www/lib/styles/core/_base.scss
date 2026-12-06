@@ -92,18 +92,3 @@ p:not(:where(.post-content *)) {
     color: var(--site-paragraph-link-fgColor);
   }
 }
-
-.material-symbols {
-  @include mixins.material-symbol;
-  font-variation-settings:
-    'FILL' 0,
-    'wght' 400,
-    'GRAD' 0,
-    'opsz' 24;
-  vertical-align: middle;
-  user-select: none;
-
-  &.ms-filled {
-    font-variation-settings: 'FILL' 1;
-  }
-}

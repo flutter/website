@@ -161,17 +161,9 @@ class DefaultLayout extends PageLayout {
             ),
             const link(rel: 'preconnect', href: 'https://www.gstatic.com'),
 
-            // Set up site fonts and icons.
+            // Set up site fonts.
             const link(
               href: 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..120,400..700&family=Google+Sans+Code:ital,wght@0,400..700;1,400..700&display=swap',
-              rel: 'stylesheet',
-            ),
-            const link(
-              href:
-                  'https://fonts.googleapis.com/css2?'
-                  'family=Material+Symbols+Rounded:'
-                  'opsz,wght,FILL,GRAD@20..48,400,0..1,0'
-                  '&display=block',
               rel: 'stylesheet',
             ),
             for (final font in additionalFontUrls)

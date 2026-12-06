@@ -62,8 +62,8 @@ class LearningResourceFiltersSidebar extends StatelessComponent {
                 classes: const ['filter-expansion-button'],
                 size: ButtonSize.compact,
                 trailingIcon: filters.tagsExpanded
-                    ? 'expand_less'
-                    : 'expand_more',
+                    ? 'keyboard_arrow_up'
+                    : 'keyboard_arrow_down',
                 onClick: filters.toggleTagsExpanded,
               ),
               const h4([.text('Type')]),

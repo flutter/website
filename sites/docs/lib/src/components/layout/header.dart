@@ -81,6 +81,7 @@ class DashHeader extends StatelessComponent {
               action: '/search/',
               id: 'header-search',
               [
+                MaterialIcon('search'),
                 input(
                   classes: 'search-field',
                   type: InputType.search,

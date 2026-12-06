@@ -7,12 +7,12 @@ import 'dart:convert';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/material_icon.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../utils/gdp_signin.dart';
 import '../common/gdp_signin_elements.dart';
-import '../common/icon.dart';
 
 /// A sign-up form that uses Google Sign-In to
 /// create or update the user's Google Developer profile,
@@ -211,7 +211,7 @@ class _FlutterCreateSignupState extends State<FlutterCreateSignup> {
         ]),
         const div(classes: 'fc-swap-done', [
           div(classes: 'fc-hero-signup-done', [
-            Icon(symbol: 'check_circle', filled: true),
+            MaterialIcon('check_circle', filled: true),
             span([
               .text("We'll keep you updated with the latest from Flutter."),
             ]),
@@ -234,7 +234,7 @@ class _FlutterCreateSignupState extends State<FlutterCreateSignup> {
         const GdpSignInDisclosure(classes: 'fc-fine-print'),
       ]),
       div(classes: 'fc-swap-done fc-signup-success', [
-        const span(classes: 'fc-success-icon', [Icon(symbol: 'celebration')]),
+        const span(classes: 'fc-success-icon', [MaterialIcon('celebration')]),
         const h3([.text("You're on the list!")]),
         p([
           .text(

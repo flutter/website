@@ -91,10 +91,7 @@ main {
 
       > button {
         color: var(--site-base-fgColor-alt);
-
-        > span.material-symbols {
-          font-size: 1.5rem;
-        }
+        --icon-size: 1.5rem;
       }
 
       .dropdown-content {
