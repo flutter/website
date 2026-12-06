@@ -7,13 +7,13 @@ import 'package:args/args.dart';
 import 'package:excerpter/excerpter.dart';
 import 'package:path/path.dart' as path;
 
-void main(final List<String> args) async {
+void main(List<String> args) async {
   await runExcerpter(args);
 }
 
 /// Run the code excerpter with the specified [arguments],
 /// usually meant to be called from a command-line app.
-Future<void> runExcerpter(final List<String> arguments) async {
+Future<void> runExcerpter(List<String> arguments) async {
   final ArgResults results;
   try {
     results = _argParser.parse(arguments);
