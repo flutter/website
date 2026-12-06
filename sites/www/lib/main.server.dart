@@ -159,10 +159,12 @@ void main() {
   );
 }
 
-/// Builds the `package:markdown` document used to parse this site's content,
-/// adding [MermaidBlockSyntax] (so `MermaidProcessor` has diagrams to
-/// transform) and [AlertBlockSyntax] (for `:::note`-style alerts) on top of
-/// the parser's default block syntaxes.
+/// Builds the `package:markdown` document used to parse this site's content.
+///
+/// On top of the parser's default block syntaxes, also adds:
+///
+/// - [MermaidBlockSyntax] so `MermaidProcessor` has diagrams to transform.
+/// - [AlertBlockSyntax] for `:::note`-style alerts.
 md.Document _buildMarkdownDocument(Page page) => md.Document(
   blockSyntaxes: [
     ...MarkdownParser.defaultBlockSyntaxes,
