@@ -4,7 +4,7 @@ description: >-
   Write, review, or refactor Jaspr components and Jaspr Content pages.
   Use for HTML composition, static rendering, client hydration,
   browser interop, styling, and Markdown component registration.
-  Apply alongside the write-dart skill for Dart guidance.
+  Apply alongside the site-skills-write-dart skill for Dart guidance.
 ---
 
 # Write Jaspr
