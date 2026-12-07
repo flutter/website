@@ -6,5 +6,6 @@ export 'src/markdown/alert_syntax.dart';
 export 'src/markdown/attribute_syntax.dart';
 export 'src/markdown/fenced_code_block_syntax.dart';
 export 'src/markdown/header_syntax.dart';
+export 'src/markdown/icon_component.dart';
 export 'src/markdown/markdown_parser.dart';
 export 'src/markdown/mermaid_syntax.dart';

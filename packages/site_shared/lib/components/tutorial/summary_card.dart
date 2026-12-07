@@ -7,8 +7,9 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:yaml/yaml.dart';
 
+import '../../material_symbols.dart';
 import '../../src/markdown/markdown_parser.dart';
-import '../common/material_icon.dart';
+import '../common/icon.dart';
 import 'models/summary_card_model.dart';
 
 class SummaryCard extends CustomComponent {
@@ -65,7 +66,7 @@ class SummaryCardComponent extends StatelessComponent {
         ]),
         if (model.completed)
           const span(classes: 'summary-card-completed', [
-            MaterialIcon('check_circle'),
+            Icon(MaterialSymbols.check_circle),
           ]),
       ]),
       for (final item in model.items) _buildSummaryItem(item),
@@ -73,11 +74,13 @@ class SummaryCardComponent extends StatelessComponent {
   }
 
   Component _buildSummaryItem(SummaryCardItem item) {
+    final itemIcon = MaterialSymbols.byName(item.icon);
+
     if (item.details case final d?) {
       if (!expands) {
         return div(classes: 'summary-card-item-static', [
           div(classes: 'summary-card-item', [
-            span([MaterialIcon(item.icon)]),
+            span([Icon(itemIcon)]),
             span(classes: 'summary-card-item-title', [.text(item.title)]),
           ]),
           div(classes: 'summary-card-item-details', [
@@ -87,9 +90,9 @@ class SummaryCardComponent extends StatelessComponent {
       }
       return details([
         summary(classes: 'summary-card-item', [
-          span([MaterialIcon(item.icon)]),
+          span([Icon(itemIcon)]),
           span(classes: 'summary-card-item-title', [.text(item.title)]),
-          const MaterialIcon('keyboard_arrow_up'),
+          const Icon(MaterialSymbols.keyboard_arrow_up),
         ]),
         div(classes: 'summary-card-item-details', [
           DashMarkdown(content: d),
@@ -97,7 +100,7 @@ class SummaryCardComponent extends StatelessComponent {
       ]);
     }
     return div(classes: 'summary-card-item', [
-      span([MaterialIcon(item.icon)]),
+      span([Icon(itemIcon)]),
       span(classes: 'summary-card-item-title', [.text(item.title)]),
     ]);
   }

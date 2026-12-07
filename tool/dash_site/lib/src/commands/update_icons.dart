@@ -126,6 +126,7 @@ final class UpdateIconsCommand extends Command<int> {
       final dartFilePath = path.join(
         siteSharedLib,
         'src',
+        'icon',
         'material_symbols_data.dart',
       );
 
@@ -227,46 +228,190 @@ final class UpdateIconsCommand extends Command<int> {
 // SVG geometry derived from Google's Apache-2.0 licensed Material Symbols.
 // License can be found at: lib/assets/material-symbols.txt
 
-// ignore_for_file: lines_longer_than_80_chars
+// ignore_for_file: constant_identifier_names, lines_longer_than_80_chars
 // dart format off
 
-/// Returns the SVG path data for the specified Material Symbol [name],
-/// or `null` if the symbol was not found.
-String? getMaterialSymbolPath(
-  String name, {
-  bool filled = false,
-}) {
-  if (filled) {
-    return _outlinedFilled[name] ?? _outlined[name];
-  }
-  return _outlined[name];
-}
+import 'package:jaspr/jaspr.dart';
 
-/// Names supported by the site's default outlined style.
-const Set<String> availableMaterialSymbols = {''');
+import 'icon_data.dart';
 
-    for (final icon in outlinedPaths.keys.toList()..sort()) {
-      buffer.writeln("  '$icon',");
-    }
-    buffer.writeln('};');
-    buffer.writeln();
+/// Material Symbols icon definitions (weight $weight, outlined and filled).
+///
+/// Access icons via their static properties (for example,
+/// `MaterialSymbols.search`) so unused icons can be tree-shaken.
+/// For dynamic lookups by string name, use [MaterialSymbols.byName]
+/// or [MaterialSymbols.tryByName].
+abstract final class MaterialSymbols {''');
 
-    void writeMap(String name, Map<String, String> map) {
-      buffer.writeln('const Map<String, String> $name = {');
-      final sortedKeys = map.keys.toList()..sort();
-      for (final key in sortedKeys) {
-        final d = map[key]!.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
-        buffer.writeln("  '$key': '$d',");
+    final sortedIcons = {
+      ...outlinedPaths.keys,
+      ...outlinedFilledPaths.keys,
+    }.toList()..sort();
+    final byNameEntries = <String, String>{};
+    final usedIdentifiers = <String>{'byName', 'tryByName'};
+
+    void writeIcon(String name, String pathData) {
+      var identifier = _toDartIdentifier(name);
+      while (!usedIdentifiers.add(identifier)) {
+        identifier = '${identifier}_';
       }
-      buffer.writeln('};');
-      buffer.writeln();
+      byNameEntries[name] = identifier;
+      buffer.writeln(
+        '  static const IconData $identifier = '
+        "IconData('${_escapeDartString(pathData)}');",
+      );
     }
 
-    writeMap('_outlined', outlinedPaths);
-    writeMap('_outlinedFilled', outlinedFilledPaths);
+    for (final icon in sortedIcons) {
+      final outlined = outlinedPaths[icon];
+      if (outlined != null) writeIcon(icon, outlined);
+
+      final filled = outlinedFilledPaths[icon];
+      if (filled != null && filled != outlined) {
+        writeIcon('${icon}_filled', filled);
+      }
+    }
+
+    buffer.writeln('''
+
+  /// Looks up a Material Symbol by its canonical [name].
+  ///
+  /// When [filled] is `true`, returns the filled variant if available,
+  /// falling back to the outlined variant.
+  ///
+  /// Throws an [ArgumentError] if [name] isn't found.
+  /// To return `null` instead, use [tryByName].
+  ///
+  /// Only supported on the server/VM; throws [UnsupportedError] on the web so
+  /// unused icons can be tree-shaken from client bundles. Prefer using the
+  /// static `const` properties on [MaterialSymbols] directly.
+  static IconData byName(String name, {bool filled = false}) =>
+      tryByName(name, filled: filled) ??
+      (throw ArgumentError.value(
+        name,
+        'name',
+        'Material Symbol "\$name" not found in MaterialSymbols. '
+            'Choose a name from the generated MaterialSymbols catalog.',
+      ));
+
+  /// Looks up a Material Symbol by its canonical [name],
+  /// or returns `null` if not found.
+  ///
+  /// When [filled] is `true`, returns the filled variant if available,
+  /// falling back to the outlined variant.
+  ///
+  /// Only supported on the server/VM; throws [UnsupportedError] on the web so
+  /// unused icons can be tree-shaken from client bundles. Prefer using the
+  /// static `const` properties on [MaterialSymbols] directly.
+  static IconData? tryByName(String name, {bool filled = false}) {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'MaterialSymbols.byName and MaterialSymbols.tryByName are not '
+        'supported on the web because they prevent tree-shaking unused icons. '
+        'Use static properties on MaterialSymbols instead.',
+      );
+    }
+    if (filled) {
+      return _byName['\${name}_filled'] ?? _byName[name];
+    }
+    return _byName[name];
+  }
+
+  static const Map<String, IconData> _byName = {''');
+
+    for (final entry in byNameEntries.entries) {
+      buffer.writeln("    '${entry.key}': ${entry.value},");
+    }
+
+    buffer.writeln('  };');
+    buffer.writeln('}');
 
     File(filePath).writeAsStringSync('${buffer.toString().trimRight()}\n');
   }
+
+  static String _escapeDartString(String value) =>
+      value.replaceAll('\\', '\\\\').replaceAll("'", "\\'");
+
+  static String _toDartIdentifier(String name) {
+    var sanitized = name.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
+    if (sanitized.isEmpty || RegExp(r'^[0-9]').hasMatch(sanitized)) {
+      sanitized = 'icon_$sanitized';
+    }
+    if (_dartKeywords.contains(sanitized)) {
+      sanitized = '${sanitized}_';
+    }
+    return sanitized;
+  }
+
+  static const Set<String> _dartKeywords = {
+    'abstract',
+    'as',
+    'assert',
+    'async',
+    'await',
+    'base',
+    'break',
+    'case',
+    'catch',
+    'class',
+    'const',
+    'continue',
+    'covariant',
+    'default',
+    'deferred',
+    'do',
+    'dynamic',
+    'else',
+    'enum',
+    'export',
+    'extends',
+    'extension',
+    'external',
+    'factory',
+    'false',
+    'final',
+    'finally',
+    'for',
+    'Function',
+    'get',
+    'hide',
+    'if',
+    'implements',
+    'import',
+    'in',
+    'interface',
+    'is',
+    'late',
+    'library',
+    'mixin',
+    'new',
+    'null',
+    'of',
+    'on',
+    'operator',
+    'part',
+    'required',
+    'rethrow',
+    'return',
+    'sealed',
+    'set',
+    'show',
+    'static',
+    'super',
+    'switch',
+    'sync',
+    'this',
+    'throw',
+    'true',
+    'try',
+    'typedef',
+    'var',
+    'void',
+    'when',
+    'while',
+    'with',
+    'yield',
+  };
 }
 
 /// Extracts path data for the fixed view box used by the site's icon renderers.

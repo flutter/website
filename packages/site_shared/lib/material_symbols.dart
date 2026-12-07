@@ -2,4 +2,5 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-export 'src/material_symbols_data.dart';
+export 'src/icon/icon_data.dart';
+export 'src/icon/material_symbols_data.dart';

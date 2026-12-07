@@ -4,7 +4,7 @@
 
 import 'package:markdown/markdown.dart' as md;
 
-import '../material_symbols_data.dart';
+import '../../material_symbols.dart';
 
 /// A custom Markdown block syntax for alerts that are
 /// opened and closed with `:::`.
@@ -82,17 +82,10 @@ final class AlertBlockSyntax extends md.BlockSyntax {
       final headerChildren = <md.Node>[];
 
       // If the type has a corresponding icon, add it to the header.
-      if (alertType.iconId case final iconId?) {
-        final path = getMaterialSymbolPath(iconId);
-        if (path == null) {
-          throw ArgumentError(
-            'Material Symbol "$iconId" for alert type "${alertType.name}" '
-            'not found in material_symbols_data.dart.',
-          );
-        }
+      if (alertType.icon case final icon?) {
         final svgElement =
             md.Element('svg', [
-                md.Element('path', [])..attributes['d'] = path,
+                md.Element('path', [])..attributes['d'] = icon.path,
               ])
               ..attributes['viewBox'] = '0 -960 960 960'
               ..attributes['width'] = '1em'
@@ -129,47 +122,47 @@ final class AlertBlockSyntax extends md.BlockSyntax {
 enum _AlertType {
   experimental(
     cssClass: 'alert-warning',
-    iconId: 'construction',
+    icon: MaterialSymbols.construction,
     defaultTitle: 'Experimental',
   ),
   note(
     cssClass: 'alert-info',
-    iconId: 'info',
+    icon: MaterialSymbols.info,
     defaultTitle: 'Note',
   ),
   flutterNote(
     cssClass: 'alert-info',
-    iconId: 'flutter',
+    icon: MaterialSymbols.flutter,
     defaultTitle: 'Flutter note',
   ),
   versionNote(
     cssClass: 'alert-info',
-    iconId: 'merge_type',
+    icon: MaterialSymbols.merge_type,
     defaultTitle: 'Version note',
   ),
   tip(
     cssClass: 'alert-success',
-    iconId: 'lightbulb',
+    icon: MaterialSymbols.lightbulb,
     defaultTitle: 'Tip',
   ),
   recommend(
     cssClass: 'alert-success',
-    iconId: 'bolt',
+    icon: MaterialSymbols.bolt,
     defaultTitle: 'Recommended',
   ),
   important(
     cssClass: 'alert-important',
-    iconId: 'feedback',
+    icon: MaterialSymbols.feedback,
     defaultTitle: 'Important',
   ),
   warning(
     cssClass: 'alert-warning',
-    iconId: 'warning',
+    icon: MaterialSymbols.warning,
     defaultTitle: 'Warning',
   ),
   caution(
     cssClass: 'alert-error',
-    iconId: 'error',
+    icon: MaterialSymbols.error,
     defaultTitle: 'Caution',
   ),
   secondary(
@@ -179,10 +172,10 @@ enum _AlertType {
   /// The CSS class to add to `aside` element
   final String cssClass;
 
-  /// The Material Symbols icon ID to display in the alert header.
+  /// The Material Symbols icon to display in the alert header.
   ///
   /// If `null`, no icon is displayed.
-  final String? iconId;
+  final IconData? icon;
 
   /// The default title to display in the alert header if
   /// no title is explicitly provided in the Markdown.
@@ -192,7 +185,7 @@ enum _AlertType {
 
   const _AlertType({
     required this.cssClass,
-    this.iconId,
+    this.icon,
     this.defaultTitle,
   });
 

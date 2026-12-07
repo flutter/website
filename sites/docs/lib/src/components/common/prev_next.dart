@@ -4,8 +4,9 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
 
 import '../../models/page_navigation_model.dart';
 
@@ -45,7 +46,7 @@ class _PrevNextCard extends StatelessComponent {
     final ariaLabel = isPrevious ? 'Previous page: ' : 'Next page: ';
 
     return a(classes: classes, href: page.url, [
-      if (isPrevious) const MaterialIcon('chevron_left'),
+      if (isPrevious) const Icon(MaterialSymbols.chevron_left),
       div([
         span(
           classes: 'prev-next-subtitle',
@@ -56,7 +57,7 @@ class _PrevNextCard extends StatelessComponent {
           DashMarkdown(inline: true, content: page.title),
         ]),
       ]),
-      if (!isPrevious) const MaterialIcon('chevron_right'),
+      if (!isPrevious) const Icon(MaterialSymbols.chevron_right),
     ]);
   }
 }
