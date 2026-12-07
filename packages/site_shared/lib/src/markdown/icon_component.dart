@@ -6,7 +6,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
 import '../../components/common/icon.dart';
-import '../icon/material_symbols_data.dart';
+import '../../material_symbols.dart';
 
 /// A Markdown custom component that renders `<Icon>` tags using [Icon].
 ///
@@ -29,26 +29,13 @@ final class IconMarkdownComponent extends CustomComponentBase {
         (throw ArgumentError(
           'The "id" attribute is required for the Icon component.',
         ));
-    final filled = attributes['filled'] == 'true';
-    final data =
-        MaterialSymbols.byName(id, filled: filled) ??
-        (throw ArgumentError.value(
-          id,
-          'id',
-          'Material Symbol "$id" not found in MaterialSymbols. '
-              'Choose a name from the generated MaterialSymbols catalog.',
-        ));
-    final title = attributes['title'];
-    final label = attributes['label'];
-    final size = attributes['size'];
-    final classes = attributes['class']?.split(' ') ?? const [];
 
     return Icon(
-      data,
-      title: title,
-      label: label,
-      size: size,
-      classes: classes,
+      MaterialSymbols.byName(id, filled: attributes['filled'] == 'true'),
+      title: attributes['title'],
+      label: attributes['label'],
+      size: attributes['size'],
+      classes: attributes['class']?.split(' ') ?? const [],
     );
   }
 }

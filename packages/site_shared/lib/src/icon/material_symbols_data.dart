@@ -20,7 +20,8 @@ import 'icon_data.dart';
 ///
 /// Access icons via their static properties (for example,
 /// `MaterialSymbols.search`) so unused icons can be tree-shaken.
-/// For dynamic lookups by string name, use [MaterialSymbols.byName].
+/// For dynamic lookups by string name, use [MaterialSymbols.byName]
+/// or [MaterialSymbols.tryByName].
 abstract final class MaterialSymbols {
   static const IconData icon_10k = IconData('M240-360h60v-240H200v60h40v180Zm140 0h100q17 0 28.5-11.5T520-400v-160q0-17-11.5-28.5T480-600H380q-17 0-28.5 11.5T340-560v160q0 17 11.5 28.5T380-360Zm20-60v-120h60v120h-60Zm157 60h60v-90l70 90h73l-93-120 93-120h-73l-70 90v-90h-60v240ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm0-560v560-560Z');
   static const IconData icon_10k_filled = IconData('M240-360h60v-240H200v60h40v180Zm140 0h100q17 0 28.5-11.5T520-400v-160q0-17-11.5-28.5T480-600H380q-17 0-28.5 11.5T340-560v160q0 17 11.5 28.5T380-360Zm20-60v-120h60v120h-60Zm160 60h60v-90l70 90h70l-90-120 90-120h-70l-70 90v-90h-60v240ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Z');
@@ -6742,6 +6743,26 @@ abstract final class MaterialSymbols {
   static const IconData zoom_out = IconData('M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400ZM280-540v-80h200v80H280Z');
   static const IconData zoom_out_map = IconData('M120-120v-240h80v104l124-124 56 56-124 124h104v80H120Zm480 0v-80h104L580-324l56-56 124 124v-104h80v240H600ZM324-580 200-704v104h-80v-240h240v80H256l124 124-56 56Zm312 0-56-56 124-124H600v-80h240v240h-80v-104L636-580Z');
 
+  /// Looks up a Material Symbol by its canonical [name].
+  ///
+  /// When [filled] is `true`, returns the filled variant if available,
+  /// falling back to the outlined variant.
+  ///
+  /// Throws an [ArgumentError] if [name] isn't found.
+  /// To return `null` instead, use [tryByName].
+  ///
+  /// Only supported on the server/VM; throws [UnsupportedError] on the web so
+  /// unused icons can be tree-shaken from client bundles. Prefer using the
+  /// static `const` properties on [MaterialSymbols] directly.
+  static IconData byName(String name, {bool filled = false}) =>
+      tryByName(name, filled: filled) ??
+      (throw ArgumentError.value(
+        name,
+        'name',
+        'Material Symbol "$name" not found in MaterialSymbols. '
+            'Choose a name from the generated MaterialSymbols catalog.',
+      ));
+
   /// Looks up a Material Symbol by its canonical [name],
   /// or returns `null` if not found.
   ///
@@ -6751,12 +6772,12 @@ abstract final class MaterialSymbols {
   /// Only supported on the server/VM; throws [UnsupportedError] on the web so
   /// unused icons can be tree-shaken from client bundles. Prefer using the
   /// static `const` properties on [MaterialSymbols] directly.
-  static IconData? byName(String name, {bool filled = false}) {
+  static IconData? tryByName(String name, {bool filled = false}) {
     if (kIsWeb) {
       throw UnsupportedError(
-        'MaterialSymbols.byName is not supported on the web because it '
-        'prevents tree-shaking unused icons. Use static properties on '
-        'MaterialSymbols instead.',
+        'MaterialSymbols.byName and MaterialSymbols.tryByName are not '
+        'supported on the web because they prevent tree-shaking unused icons. '
+        'Use static properties on MaterialSymbols instead.',
       );
     }
     if (filled) {

@@ -239,7 +239,8 @@ import 'icon_data.dart';
 ///
 /// Access icons via their static properties (for example,
 /// `MaterialSymbols.search`) so unused icons can be tree-shaken.
-/// For dynamic lookups by string name, use [MaterialSymbols.byName].
+/// For dynamic lookups by string name, use [MaterialSymbols.byName]
+/// or [MaterialSymbols.tryByName].
 abstract final class MaterialSymbols {''');
 
     final sortedIcons = {
@@ -247,38 +248,51 @@ abstract final class MaterialSymbols {''');
       ...outlinedFilledPaths.keys,
     }.toList()..sort();
     final byNameEntries = <String, String>{};
-    final usedIdentifiers = <String>{'byName'};
+    final usedIdentifiers = <String>{'byName', 'tryByName'};
+
+    void writeIcon(String name, String pathData) {
+      var identifier = _toDartIdentifier(name);
+      while (!usedIdentifiers.add(identifier)) {
+        identifier = '${identifier}_';
+      }
+      byNameEntries[name] = identifier;
+      buffer.writeln(
+        '  static const IconData $identifier = '
+        "IconData('${_escapeDartString(pathData)}');",
+      );
+    }
 
     for (final icon in sortedIcons) {
       final outlined = outlinedPaths[icon];
-      if (outlined != null) {
-        var identifier = _toDartIdentifier(icon);
-        while (!usedIdentifiers.add(identifier)) {
-          identifier = '${identifier}_';
-        }
-        byNameEntries[icon] = identifier;
-        final escapedOutlined = _escapeDartString(outlined);
-        buffer.writeln(
-          "  static const IconData $identifier = IconData('$escapedOutlined');",
-        );
-      }
+      if (outlined != null) writeIcon(icon, outlined);
 
       final filled = outlinedFilledPaths[icon];
       if (filled != null && filled != outlined) {
-        var filledIdentifier = _toDartIdentifier('${icon}_filled');
-        while (!usedIdentifiers.add(filledIdentifier)) {
-          filledIdentifier = '${filledIdentifier}_';
-        }
-        byNameEntries['${icon}_filled'] = filledIdentifier;
-        final escapedFilled = _escapeDartString(filled);
-        buffer.writeln(
-          '  static const IconData $filledIdentifier = '
-          "IconData('$escapedFilled');",
-        );
+        writeIcon('${icon}_filled', filled);
       }
     }
 
     buffer.writeln('''
+
+  /// Looks up a Material Symbol by its canonical [name].
+  ///
+  /// When [filled] is `true`, returns the filled variant if available,
+  /// falling back to the outlined variant.
+  ///
+  /// Throws an [ArgumentError] if [name] isn't found.
+  /// To return `null` instead, use [tryByName].
+  ///
+  /// Only supported on the server/VM; throws [UnsupportedError] on the web so
+  /// unused icons can be tree-shaken from client bundles. Prefer using the
+  /// static `const` properties on [MaterialSymbols] directly.
+  static IconData byName(String name, {bool filled = false}) =>
+      tryByName(name, filled: filled) ??
+      (throw ArgumentError.value(
+        name,
+        'name',
+        'Material Symbol "\$name" not found in MaterialSymbols. '
+            'Choose a name from the generated MaterialSymbols catalog.',
+      ));
 
   /// Looks up a Material Symbol by its canonical [name],
   /// or returns `null` if not found.
@@ -289,12 +303,12 @@ abstract final class MaterialSymbols {''');
   /// Only supported on the server/VM; throws [UnsupportedError] on the web so
   /// unused icons can be tree-shaken from client bundles. Prefer using the
   /// static `const` properties on [MaterialSymbols] directly.
-  static IconData? byName(String name, {bool filled = false}) {
+  static IconData? tryByName(String name, {bool filled = false}) {
     if (kIsWeb) {
       throw UnsupportedError(
-        'MaterialSymbols.byName is not supported on the web because it '
-        'prevents tree-shaking unused icons. Use static properties on '
-        'MaterialSymbols instead.',
+        'MaterialSymbols.byName and MaterialSymbols.tryByName are not '
+        'supported on the web because they prevent tree-shaking unused icons. '
+        'Use static properties on MaterialSymbols instead.',
       );
     }
     if (filled) {

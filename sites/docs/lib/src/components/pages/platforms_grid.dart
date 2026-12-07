@@ -80,17 +80,9 @@ class PlatformCard extends CustomComponentBase {
 
     final deployTo = attributes['deploy-to'] ?? name;
 
-    final iconData =
-        MaterialSymbols.byName(icon) ??
-        (throw ArgumentError.value(
-          icon,
-          'icon',
-          'Material Symbol "$icon" not found in MaterialSymbols.',
-        ));
-
     return div(classes: 'platform-card', [
       div(classes: 'platform-card-header', [
-        Icon(iconData),
+        Icon(MaterialSymbols.byName(icon)),
         h3([.text(name)]),
         Button(
           content: 'Deploy to $deployTo',

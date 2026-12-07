@@ -52,8 +52,29 @@ void main() {
       );
     });
 
-    test('byName returns null for unknown icon', () {
-      expect(MaterialSymbols.byName('non_existent_icon_xyz'), isNull);
+    test('byName throws for unknown icon', () {
+      expect(
+        () => MaterialSymbols.byName('non_existent_icon_xyz'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            contains('Material Symbol "non_existent_icon_xyz" not found'),
+          ),
+        ),
+      );
+    });
+
+    test('tryByName returns IconData for known icons', () {
+      expect(MaterialSymbols.tryByName('search'), same(MaterialSymbols.search));
+      expect(
+        MaterialSymbols.tryByName('check_circle', filled: true),
+        same(MaterialSymbols.check_circle_filled),
+      );
+    });
+
+    test('tryByName returns null for unknown icon', () {
+      expect(MaterialSymbols.tryByName('non_existent_icon_xyz'), isNull);
     });
   });
 

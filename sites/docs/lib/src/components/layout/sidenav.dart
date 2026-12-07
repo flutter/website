@@ -218,7 +218,10 @@ class _SideNavCollapsibleSection extends StatelessComponent {
           : li(classes: 'nav-item', [
               span(classes: 'nav-link', [
                 if (showIcon)
-                  Icon(_iconByName(section.icon!), classes: const ['leading']),
+                  Icon(
+                    MaterialSymbols.byName(section.icon!),
+                    classes: const ['leading'],
+                  ),
                 .text(section.title),
               ]),
             ]);
@@ -242,7 +245,10 @@ class _SideNavCollapsibleSection extends StatelessComponent {
             [
               div([
                 if (showIcon)
-                  Icon(_iconByName(section.icon!), classes: const ['leading']),
+                  Icon(
+                    MaterialSymbols.byName(section.icon!),
+                    classes: const ['leading'],
+                  ),
                 span([.text(section.title)]),
               ]),
               const Icon(
@@ -290,14 +296,6 @@ class _SideNavCollapsibleSection extends StatelessComponent {
   }
 }
 
-IconData _iconByName(String name) =>
-    MaterialSymbols.byName(name) ??
-    (throw ArgumentError.value(
-      name,
-      'icon',
-      'Material Symbol "$name" not found in MaterialSymbols.',
-    ));
-
 class _SideNavLink extends StatelessComponent {
   const _SideNavLink(this.link, {this.isActive = false, this.leadingIconId});
 
@@ -317,7 +315,10 @@ class _SideNavLink extends StatelessComponent {
         [
           div([
             if (leadingIconId != null)
-              Icon(_iconByName(leadingIconId!), classes: const ['leading']),
+              Icon(
+                MaterialSymbols.byName(leadingIconId!),
+                classes: const ['leading'],
+              ),
             span([.text(link.title)]),
             if (isExternal) const Icon(MaterialSymbols.open_in_new),
           ]),

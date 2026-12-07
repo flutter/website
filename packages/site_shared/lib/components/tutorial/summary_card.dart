@@ -74,13 +74,7 @@ class SummaryCardComponent extends StatelessComponent {
   }
 
   Component _buildSummaryItem(SummaryCardItem item) {
-    final itemIcon =
-        MaterialSymbols.byName(item.icon) ??
-        (throw ArgumentError.value(
-          item.icon,
-          'icon',
-          'Material Symbol "${item.icon}" not found in MaterialSymbols.',
-        ));
+    final itemIcon = MaterialSymbols.byName(item.icon);
 
     if (item.details case final d?) {
       if (!expands) {
