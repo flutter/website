@@ -269,7 +269,7 @@ Next, we’ve made some improvements to the workflow of working with “offline�
 
 Additionally, if you’ve ever been in the middle of debugging a memory issue with DevTools and lost your memory tool data because your app crashed (perhaps due to the very OOM issue you are trying to debug), we feel your frustration! We have fixed this UX pain point by allowing you to continue viewing the most recent memory tool data in DevTools, even after an app disconnects.
 
-These are just a few highlights from this release. To learn more about all the updates included in Flutter 3.27, check out the release notes for DevTools [2.38.0](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.38.0), [2.39.0](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.39.0), and [2.40.1](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.40.1).
+These are just a few highlights from this release. To learn more about all the updates included in Flutter 3.27, check out the release notes for DevTools [2.38.0](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.38.0), [2.39.0](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.39.0), and [2.40.2](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.40.2).
 
 ## Previews and experimental features to try
 

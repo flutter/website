@@ -171,7 +171,7 @@ The Logging tool in DevTools has been improved in the following ways:
 
 <DashImage figure src="images/0mIvmDgvoydaAWE05.webp" />
 
-These are just a few highlights from this release. To learn more about all the updates included in Flutter 3.29, check out the release notes for DevTools [2.41.0](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.41.0) and [2.42.2](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.42.2).
+These are just a few highlights from this release. To learn more about all the updates included in Flutter 3.29, check out the release notes for DevTools [2.41.0](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.41.0) and [2.42.3](https://docs.flutter.dev/tools/devtools/release-notes/release-notes-2.42.3).
 
 ## Breaking changes and deprecations
 
