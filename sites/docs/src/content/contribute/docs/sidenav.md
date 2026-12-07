@@ -39,7 +39,8 @@ For example, use `icon: 10k` for the Dart constant `MaterialSymbols.icon_10k`.
 The sidenav renders these icons as inline SVGs.
 Browse Google's [Material Symbols catalog][] to preview icons.
 The quoted keys in the `_byName` map in the site's [supported icon list][]
-give the canonical names.
+give the canonical names, except keys ending in `_filled`,
+which select an icon's filled variant.
 
 [Material Symbols catalog]: https://fonts.google.com/icons
 [supported icon list]: https://raw.githubusercontent.com/flutter/website/main/packages/site_shared/lib/src/icon/material_symbols_data.dart
