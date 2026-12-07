@@ -10,7 +10,9 @@ void setUpBlogToc() {
   final toc = web.document.querySelector('.blog-toc');
   if (toc == null) return;
 
-  final details = toc.querySelector('details') as web.HTMLDetailsElement;
+  final details = toc.querySelector('details') as web.HTMLDetailsElement?;
+  if (details == null) return;
+
   // Match the sidebar breakpoint in _blog_page.scss.
   final wide = web.window.matchMedia('(min-width: 75rem)');
   void updateLayout() => details.open = wide.matches;
@@ -20,11 +22,13 @@ void setUpBlogToc() {
   final links = toc.querySelectorAll('a[href]');
   final sections = <(web.Element, web.Element)>[];
   for (var i = 0; i < links.length; i++) {
-    final link = links.item(i) as web.HTMLAnchorElement;
-    if (link.hash.isEmpty) continue;
-    final heading = web.document.getElementById(
-      Uri.decodeComponent(link.hash.substring(1)),
-    );
+    final link = links.item(i) as web.Element;
+    // BlogTableOfContents writes the literal heading ID after the fragment
+    // separator. Reading the attribute preserves IDs containing a percent sign.
+    final href = link.getAttribute('href')!;
+    final separator = href.indexOf('#');
+    if (separator == -1) continue;
+    final heading = web.document.getElementById(href.substring(separator + 1));
     if (heading != null) sections.add((heading, link));
   }
 
