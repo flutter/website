@@ -332,6 +332,7 @@ project called `flavors_example`.
     has changed for each. To launch a product flavor, see
     the steps in [Launch a flavor][].
 
+:::note
 If an existing app still shows its default icon, check the icon
 references in the merged manifest for the selected build variant.
 If your app specifies `android:roundIcon`, check that resource too.
@@ -339,10 +340,11 @@ If the app uses [adaptive icons][], override the adaptive icon XML
 or its foreground and background resources in each flavor's
 `res` directory. Replacing the PNG files alone leaves the adaptive
 icon in place on Android 8.0 and later.
+:::
 
 [Launch a flavor]: #launching-your-app-flavors
 [App Icon Generator]: https://www.appicon.co/
-[adaptive icons]: https://developer.android.com/develop/ui/compose/system/icon_design_adaptive
+[adaptive icons]: {{site.android-dev}}/develop/ui/compose/system/icon_design_adaptive
 
 ### Bundle assets
 
