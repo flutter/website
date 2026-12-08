@@ -4,17 +4,21 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:jaspr_content/jaspr_content.dart';
 
 import '../components/flutterbench/bench_subnav.dart';
 import '../components/flutterbench/flutterbench_interactive.dart';
 import '../models/content/flutter_bench.dart';
+import '../utils/asset_utils.dart';
 import '../utils/data_utils.dart';
 
 /// Server-side page component for `/flutterbench`.
 ///
-/// Renders the page heading with the current results snapshot,
-/// loaded from `content/flutterbench/results.json`,
-/// then passes the raw JSON to the client-hydrated
+/// Renders a hero banner with the page title and subtitle (from the
+/// `heading` or `title` and the `subtitle` or `description` front matter)
+/// and the current results snapshot, loaded from
+/// `content/flutterbench/results.json`.
+/// Then passes the raw JSON to the client-hydrated
 /// [FlutterBenchInteractive] leaderboard.
 ///
 /// Any Markdown content wrapped by the component renders below the
@@ -49,26 +53,47 @@ class FlutterBenchPage extends StatelessComponent {
     );
     final snapshot = results.snapshot;
     final environment = snapshot.environment;
+    final pageData = context.page.data.page;
+    final title =
+        _nonEmpty(pageData['heading']) ??
+        _nonEmpty(pageData['title']) ??
+        'FlutterBench';
+    final subtitle =
+        _nonEmpty(pageData['subtitle']) ?? _nonEmpty(pageData['description']);
 
-    return main_(classes: 'flutterbench-page', [
-      div(classes: 'container', [
-        div(classes: 'bench-header', [
-          const h1(classes: 'bench-title', [.text('FlutterBench')]),
-          const p(classes: 'bench-subtitle', [
-            .text(
-              'FlutterBench measures how effectively AI coding '
-              'agents and models build Flutter and Dart apps.',
-            ),
+    return main_(classes: 'flutterbench-page has-hero', [
+      // Title, subtitle, and snapshot details beside the illustration.
+      section(classes: 'bench-hero', [
+        div(classes: 'container bench-hero-inner', [
+          div(classes: 'bench-header', [
+            h1(classes: 'bench-title', [.text(title)]),
+            if (subtitle case final subtitle?)
+              p(classes: 'bench-subtitle', [.text(subtitle)]),
+            p(classes: 'bench-snapshot-meta', [
+              .text(
+                '${snapshot.label} results · '
+                'Flutter ${environment.flutterVersion} · '
+                'Dart ${environment.dartVersion}',
+              ),
+            ]),
           ]),
-          p(classes: 'bench-snapshot-meta', [
-            .text(
-              '${snapshot.label} results · '
-              'Flutter ${environment.flutterVersion} · '
-              'Dart ${environment.dartVersion}',
-            ),
-          ]),
+          img(
+            classes: 'bench-hero-art',
+            src: context.asset('images/background_image.webp'),
+            attributes: {
+              'srcset':
+                  '${context.asset('images/background_image.webp')} 1x, '
+                  '${context.asset('images/background_image2x.webp')} 2x',
+            },
+            // Decorative, so screen readers skip it.
+            alt: '',
+            width: 1440,
+            height: 612,
+          ),
         ]),
-        const BenchSubnav(activePage: BenchPage.leaderboard),
+      ]),
+      const div(classes: 'container', [
+        BenchSubnav(activePage: BenchPage.leaderboard),
       ]),
       FlutterBenchInteractive(
         rawResultsJson: rawJson,
@@ -79,5 +104,12 @@ class FlutterBenchPage extends StatelessComponent {
       ),
       if (child case final child?) div(classes: 'container', [child]),
     ]);
+  }
+
+  /// Returns [value] trimmed if it's a non-empty string, otherwise `null`.
+  static String? _nonEmpty(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 }
