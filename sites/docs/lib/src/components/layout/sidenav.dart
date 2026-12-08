@@ -5,7 +5,9 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/client/expandable.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 
 import '../../models/sidenav_model.dart';
@@ -34,25 +36,25 @@ final class DashSideNav extends StatelessComponent {
         _TopNavItem(
           href: '/',
           label: 'Guides',
-          iconId: 'asterisk',
+          icon: MaterialSymbols.asterisk,
           active: activeEntry == ActiveNavEntry.home,
         ),
         _TopNavItem(
           href: '/learn/pathway',
           label: 'Learn',
-          iconId: 'play_lesson',
+          icon: MaterialSymbols.play_lesson,
           active: activeEntry == ActiveNavEntry.learn,
         ),
         _TopNavItem(
           href: '/ai/get-started',
           label: 'AI',
-          iconId: 'auto_awesome',
+          icon: MaterialSymbols.smart_toy,
           active: activeEntry == ActiveNavEntry.ai,
         ),
         const _TopNavItem(
           href: 'https://api.flutter.dev',
           label: 'Reference',
-          iconId: 'api',
+          icon: MaterialSymbols.api,
         ),
         const _SideNavDivider(),
       ]),
@@ -78,13 +80,13 @@ class _TopNavItem extends StatelessComponent {
   const _TopNavItem({
     required this.href,
     required this.label,
-    required this.iconId,
+    required this.icon,
     this.active = false,
   });
 
   final String href;
   final String label;
-  final String iconId;
+  final IconData icon;
   final bool active;
 
   @override
@@ -93,7 +95,7 @@ class _TopNavItem extends StatelessComponent {
       href: href,
       classes: ['nav-button', if (active) 'active'].toClasses,
       [
-        MaterialIcon(iconId),
+        Icon(icon),
         .text(label),
       ],
     ),
@@ -216,51 +218,58 @@ class _SideNavCollapsibleSection extends StatelessComponent {
           : li(classes: 'nav-item', [
               span(classes: 'nav-link', [
                 if (showIcon)
-                  MaterialIcon(section.icon!, classes: const ['leading']),
+                  Icon(
+                    MaterialSymbols.byName(section.icon!),
+                    classes: const ['leading'],
+                  ),
                 .text(section.title),
               ]),
             ]);
     }
 
     final expanded = isInActivePath || section.expanded;
-    return li(classes: 'nav-item', [
-      button(
-        classes: [
-          'nav-link',
-          if (isInActivePath) 'active',
-          'collapsible',
-          if (!expanded) 'collapsed',
-        ].toClasses,
-        attributes: {
-          'data-toggle': 'collapse',
-          'data-target': '#$id',
-          'role': 'button',
-          'aria-expanded': expanded.toString(),
-          'aria-controls': id,
-        },
-        [
-          div([
-            if (showIcon)
-              MaterialIcon(section.icon!, classes: const ['leading']),
-            span([.text(section.title)]),
-          ]),
-          const MaterialIcon('expand_more', classes: ['expander']),
-        ],
-      ),
-      _SideNavLevel(
-        entries: section.children,
-        parentId: id,
-        currentLevel: currentLevel + 1,
-        possiblyActive: isInActivePath,
-        currentPageUrl: currentPageUrl,
-        activePath: activePath,
-        classes: [
-          'nav',
-          'collapse',
-        ].toClasses,
-        id: id,
-      ),
-    ]);
+    return Expandable(
+      initiallyExpanded: expanded,
+      child: li(classes: 'nav-item', [
+        Trigger(
+          child: button(
+            classes: [
+              'nav-link',
+              if (isInActivePath) 'active',
+              'collapsible',
+            ].toClasses,
+            attributes: {
+              'role': 'button',
+              'aria-controls': id,
+            },
+            [
+              div([
+                if (showIcon)
+                  Icon(
+                    MaterialSymbols.byName(section.icon!),
+                    classes: const ['leading'],
+                  ),
+                span([.text(section.title)]),
+              ]),
+              const Icon(
+                MaterialSymbols.keyboard_arrow_down,
+                classes: ['expander'],
+              ),
+            ],
+          ),
+        ),
+        _SideNavLevel(
+          entries: section.children,
+          parentId: id,
+          currentLevel: currentLevel + 1,
+          possiblyActive: isInActivePath,
+          currentPageUrl: currentPageUrl,
+          activePath: activePath,
+          classes: 'nav',
+          id: id,
+        ),
+      ]),
+    );
   }
 
   /// Determines whether children should be shown for this section.
@@ -306,9 +315,12 @@ class _SideNavLink extends StatelessComponent {
         [
           div([
             if (leadingIconId != null)
-              MaterialIcon(leadingIconId!, classes: const ['leading']),
+              Icon(
+                MaterialSymbols.byName(leadingIconId!),
+                classes: const ['leading'],
+              ),
             span([.text(link.title)]),
-            if (isExternal) const MaterialIcon('open_in_new'),
+            if (isExternal) const Icon(MaterialSymbols.open_in_new),
           ]),
         ],
       ),

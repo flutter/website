@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../models/content/banner_content.dart';
-import '../common/icon.dart';
+import '../common/link_arrow_icon.dart';
 
 class Banner extends StatelessComponent {
   const Banner({super.key, required this.banner});
@@ -34,14 +34,14 @@ class Banner extends StatelessComponent {
           [
             .text(banner.text),
             const .text('\u00A0'),
-            const Icon.linkArrow(large: true),
+            const LinkArrowIcon(large: true),
           ],
         ),
         if (mobileText != null)
           span(classes: 'event-bar__content mobile', [
             .text(mobileText),
             const .text('\u00A0'),
-            const Icon.linkArrow(),
+            const LinkArrowIcon(),
           ]),
       ],
     );

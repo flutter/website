@@ -1,0 +1,80 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// The controls bar above the leaderboard: agent and model filters.
+
+@use 'flutterbench-shared' as bench;
+
+.flutterbench-page {
+  .bench-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacer-sm);
+    margin-bottom: var(--spacer-md);
+
+    .bench-filters-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+
+      .bench-filter-group {
+        display: flex;
+        align-items: center;
+        background: var(--site-base-bgColor);
+        border: 1px solid var(--ui-border-color);
+        border-radius: var(--ui-border-radius-sm);
+        padding: 4px 10px;
+        transition: border-color 200ms ease;
+
+        &:focus-within {
+          border-color: var(--blue-5);
+          box-shadow: 0 0 0 2px var(--blue-2);
+        }
+
+        .filter-label {
+          @include bench.label;
+          font-size: 13px;
+          margin-right: 8px;
+        }
+
+        select {
+          border: none;
+          background: transparent;
+          font-family: var(--font-ui);
+          font-size: var(--font-size-default);
+          color: bench.$heading-color;
+          cursor: pointer;
+          // The group's `:focus-within` ring shows focus instead.
+          outline: none;
+          padding-block: 4px;
+        }
+      }
+
+      .bench-clear-btn {
+        background: none;
+        border: 1px dashed var(--ui-border-color);
+        border-radius: var(--ui-border-radius-sm);
+        padding: 6px 12px;
+        font-size: 13px;
+        color: bench.$text-color;
+        cursor: pointer;
+        transition: all bench.$transition;
+
+        &:hover {
+          background: var(--grey-2);
+          border-color: var(--grey-5);
+          color: bench.$strong-color;
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--site-primary-color);
+          outline-offset: 2px;
+        }
+      }
+    }
+  }
+}

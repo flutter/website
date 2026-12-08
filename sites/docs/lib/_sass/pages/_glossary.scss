@@ -10,7 +10,7 @@ body.glossary-page main {
       padding-top: 0.5rem;
     }
 
-    &.collapsed {
+    &:not(.expanded) {
       min-height: 8rem;
 
       .initial-content {
@@ -88,10 +88,7 @@ body.glossary-page main {
 
     .icon-button {
       border-radius: 1.5rem;
-
-      > span {
-        font-size: 1.5rem;
-      }
+      --icon-size: 1.5rem;
     }
   }
 }

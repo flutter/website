@@ -4,11 +4,10 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/utils/component_ref.dart';
 
 import '../components/common/carousel.dart';
 import '../components/common/feature_grid.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/sections/cta_section.dart';
 import '../components/sections/feature_columns_section.dart';
 import '../components/sections/hero_section.dart';
@@ -32,7 +31,12 @@ class AiPage extends StatelessComponent {
             'reach users on any platform with '
             'Flutter and Google\'s AI capabilities.',
         media: img(
-          src: context.asset('images/build-with-ai/build-with-ai-hero.png'),
+          src: context.asset(
+            'images/build-with-ai/build-with-ai-hero.png',
+            width: 1200,
+          ),
+          width: 1200,
+          height: 980,
           alt: 'Build with AI',
         ),
       ),
@@ -47,9 +51,12 @@ class AiPage extends StatelessComponent {
               href: 'https://docs.flutter.dev/ai/get-started',
               target: Target.blank,
               [
-                .text('Get started with Dart & Flutter MCP, Skills, and AI Plugins!'),
+                .text(
+                  'Get started with the '
+                  'Dart & Flutter MCP server, agent skills, and AI plugins!',
+                ),
                 RawText('&nbsp;'),
-                Icon.linkArrow(large: true),
+                LinkArrowIcon(large: true),
               ],
             ),
           ]),
@@ -91,12 +98,17 @@ class AiPage extends StatelessComponent {
         section(id: 'tabs', classes: 'module', attributes: scroll.spy(-300), [
           //TODO: Add a section for GenUI here
           div(classes: 'build-features container', [
-            ref(const h2([.text('Start building AI-driven features now.')])),
+            const h2([.text('Start building AI-driven features now.')]),
             // Firebase Section
             div(classes: 'alternating-item', [
               div(classes: 'media', [
                 img(
-                  src: context.asset('images/build-with-ai/vertex-tab.png'),
+                  src: context.asset(
+                    'images/build-with-ai/vertex-tab.png',
+                    width: 1200,
+                  ),
+                  width: 1200,
+                  height: 800,
                   alt: 'Firebase AI Logic Logo',
                 ),
               ]),
@@ -183,7 +195,8 @@ class AiPage extends StatelessComponent {
                 ),
               ),
               FeatureGridItem(
-                title: 'Build generative AI agents with Google Cloud and Flutter',
+                title:
+                    'Build generative AI agents with Google Cloud and Flutter',
                 description:
                     'Supercharge your generative AI development workflow with Gemini and Flutter. '
                     'Seamlessly integrate with your existing tools and leverage our pre-built components and architectures to accelerate prototyping and deploy production-grade gen AI agents in your apps.',
@@ -211,13 +224,9 @@ class AiPage extends StatelessComponent {
               h4(classes: 'eyebrow', [.text('Find inspiration')]),
               h2([.text('Explore Flutter + AI samples')]),
             ]),
-            Carousel(
-              ref(
-                .fragment([
-                  for (final item in samples) _buildSampleItem(context, item),
-                ]),
-              ),
-            ),
+            Carousel([
+              for (final item in samples) _buildSampleItem(context, item),
+            ]),
           ],
         ),
         const CTASection(),
@@ -230,7 +239,11 @@ class AiPage extends StatelessComponent {
       a(href: item.href, target: Target.blank, [
         div([
           div(classes: 'image-container', [
-            img(alt: item.title, src: context.asset(item.image)),
+            img(
+              alt: item.title,
+              src: context.asset(item.image, width: 635),
+              loading: MediaLoading.lazy,
+            ),
           ]),
           div(classes: 'text', [
             h3([.text(item.title)]),

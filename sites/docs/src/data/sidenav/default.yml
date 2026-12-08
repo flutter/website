@@ -322,6 +322,8 @@
           permalink: /cookbook/persistence/reading-writing-files
         - title: Persist data with SQLite
           permalink: /cookbook/persistence/sqlite
+        - title: Persist data with Cloud Firestore
+          permalink: /cookbook/persistence/firestore
     - title: Firebase
       permalink: /data-and-backend/firebase
       children:
@@ -361,6 +363,28 @@
     - title: Design patterns
       permalink: /app-architecture/design-patterns
 
+- title: Native interop
+  permalink: /interop
+  icon: alt_route
+  children:
+    - title: Overview
+      permalink: /interop
+    - title: Pigeon
+      permalink: /interop/pigeon
+    - title: FFIgen
+      permalink: /interop/ffigen
+      children:
+        - title: Overview
+          permalink: /interop/ffigen
+        - title: "dart:ffi"
+          permalink: /interop/dart-ffi
+        - title: Bind to native code
+          permalink: /interop/bind-native-code
+    - title: JNIgen
+      permalink: /interop/jnigen
+    - title: Platform channels
+      permalink: /platform-integration/platform-channels
+
 - title: Platform integration
   permalink: /platform-integration
   icon: integration_instructions
@@ -369,10 +393,6 @@
       permalink: /reference/supported-platforms
     - title: Build desktop apps with Flutter
       permalink: /platform-integration/desktop
-    - title: Write platform-specific code
-      permalink: /platform-integration/platform-channels
-    - title: Bind to native code
-      permalink: /platform-integration/bind-native-code
     - title: Android
       permalink: /platform-integration/android
       children:
@@ -658,7 +678,7 @@
 
 - title: Build AI-powered apps
   permalink: /ai/genui
-  icon: auto_awesome
+  icon: device_swoosh_star
   children:
     - title: Firebase AI Logic
       permalink: https://firebase.google.com/docs/ai-logic/get-started?platform=flutter
@@ -883,7 +903,7 @@
       permalink: /release/compatibility-policy
     - divider
     - title: Flutter blog
-      permalink: https://blog.flutter.dev
+      permalink: https://flutter.dev/blog
     - title: What's new in the docs
       permalink: /release/whats-new
 

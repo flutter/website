@@ -6,11 +6,11 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../util.dart';
-import 'material_icon.dart';
+import 'icon.dart';
 
 /// A generic button component with different style variants.
 class Button extends StatelessComponent {
-  /// Creates a button with either textual [content], an [icon] ID, or both.
+  /// Creates a button with either textual [content], an [icon], or both.
   const Button({
     super.key,
     this.icon,
@@ -32,8 +32,8 @@ class Button extends StatelessComponent {
   final String? title;
   final ButtonStyle style;
   final ButtonSize size;
-  final String? icon;
-  final String? trailingIcon;
+  final IconData? icon;
+  final IconData? trailingIcon;
   final String? id;
   final String? href;
   final Map<String, String> attributes;
@@ -59,10 +59,10 @@ class Button extends StatelessComponent {
     ].toClasses;
 
     final children = <Component>[
-      if (icon case final iconId?) MaterialIcon(iconId),
+      if (icon case final iconData?) Icon(iconData),
       if (content case final contentText?)
         if (asRaw) RawText(contentText) else .text(contentText),
-      if (trailingIcon case final iconId?) MaterialIcon(iconId),
+      if (trailingIcon case final iconData?) Icon(iconData),
     ];
 
     if (href case final href?) {

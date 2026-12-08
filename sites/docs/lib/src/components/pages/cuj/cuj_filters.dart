@@ -5,6 +5,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/components/common/button.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../../models/cuj_model.dart';
@@ -121,10 +122,10 @@ class _CujFiltersState extends State<CujFilters> {
             ],
           ),
           Button(
-            icon: 'close_small',
+            icon: MaterialSymbols.close_small,
             content: 'Clear filters',
             size: ButtonSize.compact,
-            disabled: _searchQuery.isEmpty && !_filters.hasSelectedPersonas,
+            disabled: _searchQuery.isEmpty && !_filters.hasActiveFilters,
             onClick: () {
               // No setState needed, since resetting filters will trigger it.
               _searchQuery = '';

@@ -186,7 +186,7 @@ following the instructions in [Get the prerequisites](#get-the-prerequisites).
 ### Check documentation and example code
 
 If you've made changes to the code in
-the `/examples`, `/sites`, or `/tool` directories,
+the `/examples`, `/packages`, `/sites`, or `/tool` directories,
 commit your work, and then run the following command to
 verify that it is up to date and matches site standards.
 
@@ -225,6 +225,8 @@ build the site locally and run the following commands.
 
 1.  Verify all Markdown link references are resolved.
 
+    Pass `--site=www` before the subcommand to check `flutter.dev`.
+
     ```bash
     dart run dash_site check-link-references
     ```
@@ -234,12 +236,13 @@ build the site locally and run the following commands.
     This command relies on the `firebase` CLI tool being on your PATH.
     If you haven't installed it or updated it in a while,
     follow [Set up or update the Firebase CLI][firebase-install].
+    Pass `--site=www` before `check-links` to check `flutter.dev`.
 
     ```bash
     dart run dash_site check-links
     ```
 
-If either command reports any errors or warnings,
+If a check reports any errors or warnings,
 address them, rebuild the site, and rerun the command.
 
 [firebase-install]: https://firebase.google.com/docs/cli#setup_update_cli

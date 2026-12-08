@@ -152,7 +152,7 @@ final class Region {
   /// If [plaster] is `null` or `'none'`,
   /// the plaster lines are not included at all.
   @useResult
-  Iterable<String> linesWithPlaster(final String? plaster) {
+  Iterable<String> linesWithPlaster(String? plaster) {
     final updatedLines = <String>[];
     final includePlaster = plaster != null && plaster != 'none';
 
@@ -176,7 +176,7 @@ final class Region {
   }
 }
 
-sealed class _RegionLine {}
+sealed class _RegionLine;
 
 final class _StringLine extends _RegionLine {
   final String line;

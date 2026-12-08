@@ -26,12 +26,20 @@ body.blog {
       }
 
       &.diagram-wrap {
-        padding: 1rem;
+        $diagram-wrap-padding: 1rem;
+
+        box-sizing: content-box;
+        max-width: calc(100% - #{2 * $diagram-wrap-padding});
+        padding: $diagram-wrap-padding;
         border-radius: 1rem;
       }
 
       &.small-diagram-wrap {
-        padding: 0.5rem;
+        $small-diagram-wrap-padding: 0.5rem;
+
+        box-sizing: content-box;
+        max-width: calc(100% - #{2 * $small-diagram-wrap-padding});
+        padding: $small-diagram-wrap-padding;
         border-radius: 0.5rem;
       }
     }
@@ -111,10 +119,7 @@ body.blog {
         padding: 0.25rem;
         color: var(--site-base-fgColor-alt);
         user-select: none;
-
-        > span {
-          font-size: 1.75rem;
-        }
+        --icon-size: 1.75rem;
 
         &:not(:disabled):hover {
           color: var(--site-base-fgColor);

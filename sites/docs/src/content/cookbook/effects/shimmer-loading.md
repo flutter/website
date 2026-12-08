@@ -550,6 +550,10 @@ on and off as the content loads.
 
 <?code-excerpt "lib/original_example.dart" remove="code-excerpt-closing-bracket"?>
 ```dartpad title="Flutter shimmer loading hands-on example in DartPad" run="true"
+// DartPad doesn't support `material_ui` yet,
+// so this example imports Material from the Flutter SDK.
+// To run locally, depend on `material_ui` and use this import instead:
+// import 'package:material_ui/material_ui.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -900,5 +904,5 @@ class CardListItem extends StatelessWidget {
 [cloning the example code]: https://github.com/flutter/codelabs
 [issue 44152]: {{site.repo.flutter}}/issues/44152
 [`LinearGradient`]: {{site.api}}/flutter/painting/LinearGradient-class.html
-[`Listenable`]: {{site.api}}/flutter/foundation/Listenable-class.html
+[`Listenable`]: {{site.api}}/flutter/package-listen_listen/Listenable-class.html
 [`ShaderMask`]: {{site.api}}/flutter/widgets/ShaderMask-class.html

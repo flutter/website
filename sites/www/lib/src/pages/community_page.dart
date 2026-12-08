@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../components/common/feature.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/sections/cta_section.dart';
 import '../components/sections/newsletter_section.dart';
 import '../models/content/community_content.dart';
@@ -232,7 +232,7 @@ class CommunityPage extends StatelessComponent {
         ? const div(classes: 'btn quiet collapsed', [
             .text('Subscribe to the newsletter '),
             RawText('&nbsp;'),
-            Icon.linkArrow(),
+            LinkArrowIcon(),
           ])
         : null;
     return div([
@@ -242,7 +242,7 @@ class CommunityPage extends StatelessComponent {
         ]),
         h3([
           .text(item.title),
-          const Icon.linkArrow(large: true),
+          const LinkArrowIcon(large: true),
         ]),
         p([.text(item.description)]),
         ?extra,
