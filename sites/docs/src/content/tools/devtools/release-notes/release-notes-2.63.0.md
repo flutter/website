@@ -15,14 +15,14 @@ To learn more about DevTools, check out the
 * Handled network failures when fetching survey metadata without an unhandled
   exception. - [#8562](https://github.com/flutter/devtools/issues/8562)
 * Reused source maps across error reports instead of fetching and parsing them
-  repeatedly. - [#9910](https://github.com/flutter/devtools/issues/9910)
+  repeatedly. - [#10084](https://github.com/flutter/devtools/pull/10084)
 * Added guidance to run `flutter attach` when a Flutter debug app cannot
   evaluate expressions and a debug-only screen is unavailable. -
   [#4091](https://github.com/flutter/devtools/issues/4091)
 * Improved the readability of ANSI-colored text in the console and logging
   screens: colors that are hard to see against the current light or dark theme,
   such as black or white, are now adjusted to remain legible. -
-  [#10060](https://github.com/flutter/devtools/pull/10060)
+  [#10028](https://github.com/flutter/devtools/pull/10028)
 * Validated incoming DevTools server requests by requiring `POST` (with
   `X-DevTools-Request`) or `OPTIONS` methods and validating `Host`, `Origin`,
   and `Sec-Fetch-Site` headers to protect against cross-site request forgery
