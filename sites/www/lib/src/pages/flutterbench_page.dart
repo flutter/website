@@ -5,17 +5,19 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../components/flutterbench/flutterbench_interactive.dart';
 import '../models/content/flutter_bench.dart';
 import '../utils/data_utils.dart';
 
 /// Server-side page component for `/flutterbench`.
 ///
 /// Renders the page heading with the current results snapshot,
-/// loaded from `content/flutterbench/results.json`.
-/// Parsing happens on the server, so malformed results fail the build.
+/// loaded from `content/flutterbench/results.json`,
+/// then passes the raw JSON to the client-hydrated
+/// [FlutterBenchInteractive] leaderboard.
 ///
 /// Any Markdown content wrapped by the component renders below the
-/// heading, inside the same container:
+/// leaderboard, inside the same container width:
 ///
 /// ```md
 /// <FlutterBenchPage>
@@ -33,14 +35,16 @@ class FlutterBenchPage extends StatelessComponent {
     Component? child,
   ) => FlutterBenchPage(child: child);
 
-  /// Static content rendered below the page heading.
+  /// Static content rendered below the leaderboard.
   final Component? child;
 
   @override
   Component build(BuildContext context) {
-    final results = context.decodeJsonObject(
+    // Parse on the server so malformed results fail the build,
+    // then pass the validated raw JSON across to the client.
+    final (:rawJson, :results) = context.decodeJsonObject(
       'flutterbench.results',
-      BenchResults.fromJson,
+      (json) => (rawJson: json, results: BenchResults.fromJson(json)),
     );
     final snapshot = results.snapshot;
     final environment = snapshot.environment;
@@ -63,8 +67,9 @@ class FlutterBenchPage extends StatelessComponent {
             ),
           ]),
         ]),
-        ?child,
       ]),
+      FlutterBenchInteractive(rawResultsJson: rawJson),
+      if (child case final child?) div(classes: 'container', [child]),
     ]);
   }
 }

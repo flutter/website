@@ -12,6 +12,8 @@ import 'package:flutter_website/src/components/common/image_zoombox.dart'
 import 'package:flutter_website/src/components/common/newsletter_signup.dart'
     as _newsletter_signup;
 import 'package:flutter_website/src/components/common/tabs.dart' as _tabs;
+import 'package:flutter_website/src/components/flutterbench/flutterbench_interactive.dart'
+    as _flutterbench_interactive;
 import 'package:flutter_website/src/components/layout/header.dart' as _header;
 import 'package:flutter_website/src/components/pages/consultants_cookie_snack.dart'
     as _consultants_cookie_snack;
@@ -80,6 +82,11 @@ ServerOptions get defaultServerOptions => ServerOptions(
     _newsletter_signup.NewsletterSignup:
         ClientTarget<_newsletter_signup.NewsletterSignup>('newsletter_signup'),
     _tabs.Tabs: ClientTarget<_tabs.Tabs>('tabs', params: __tabsTabs),
+    _flutterbench_interactive.FlutterBenchInteractive:
+        ClientTarget<_flutterbench_interactive.FlutterBenchInteractive>(
+          'flutterbench_interactive',
+          params: __flutterbench_interactiveFlutterBenchInteractive,
+        ),
     _header.Header: ClientTarget<_header.Header>(
       'header',
       params: __headerHeader,
@@ -182,6 +189,9 @@ Map<String, Object?> __tabsTabs(_tabs.Tabs c) => {
   'tabs': c.tabs.map((i) => i.encode()).toList(),
   'noSpy': c.noSpy,
 };
+Map<String, Object?> __flutterbench_interactiveFlutterBenchInteractive(
+  _flutterbench_interactive.FlutterBenchInteractive c,
+) => {'rawResultsJson': c.rawResultsJson};
 Map<String, Object?> __headerHeader(_header.Header c) => {
   'contrastLogoSrc': c.contrastLogoSrc,
   'defaultLogoSrc': c.defaultLogoSrc,
