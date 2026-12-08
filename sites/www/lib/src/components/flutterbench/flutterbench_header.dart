@@ -9,19 +9,21 @@ import 'bench_subnav.dart';
 
 /// The shared heading for FlutterBench's long-form pages.
 ///
-/// Renders the page title, subtitle, and sub-navigation tabs.
-/// Used from Markdown as `<FlutterBenchHeader activePage="dataset" />`.
+/// Renders the page title, an optional subtitle, and the sub-navigation tabs.
+/// `FlutterBenchLayout` renders it from each page's front matter.
 class FlutterBenchHeader extends StatelessComponent {
   const FlutterBenchHeader({
-    this.activePage = BenchPage.leaderboard,
+    required this.title,
+    required this.activePage,
+    this.subtitle,
     super.key,
   });
 
-  /// Creates a [FlutterBenchHeader] from Markdown element attributes.
-  ///
-  /// Attribute names are lowercased by the Markdown parser.
-  static FlutterBenchHeader fromAttrs(Map<String, String> attrs) =>
-      FlutterBenchHeader(activePage: BenchPage.fromName(attrs['activepage']));
+  /// The page's visible `<h1>` heading.
+  final String title;
+
+  /// Optional text shown below [title].
+  final String? subtitle;
 
   /// The page highlighted in the sub-navigation.
   final BenchPage activePage;
@@ -30,14 +32,10 @@ class FlutterBenchHeader extends StatelessComponent {
   Component build(BuildContext context) {
     return div(classes: 'flutterbench-page', [
       div(classes: 'container', [
-        const div(classes: 'bench-header', [
-          h1(classes: 'bench-title', [.text('FlutterBench')]),
-          p(classes: 'bench-subtitle', [
-            .text(
-              'FlutterBench measures how effectively AI coding '
-              'agents and models build Flutter and Dart apps.',
-            ),
-          ]),
+        div(classes: 'bench-header', [
+          h1(classes: 'bench-title', [.text(title)]),
+          if (subtitle case final subtitle?)
+            p(classes: 'bench-subtitle', [.text(subtitle)]),
         ]),
         BenchSubnav(activePage: activePage),
       ]),

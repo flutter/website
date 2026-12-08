@@ -5,9 +5,10 @@
 // FlutterBench's long-form pages, such as the Dataset page:
 // the sub-navigation, page prose, and numbered story chapters.
 //
-// Long-form pages set `bodyTags: interior flutterbench flutterbench-chapters`
-// and use the default layout, so `<FlutterBenchHeader>` renders at the same
-// width as the leaderboard page's heading.
+// Long-form pages set `layout: flutterbench` (which adds the `interior` and
+// `flutterbench` body classes and renders `FlutterBenchHeader` above the
+// content, at the same width as the leaderboard page's heading) and
+// `bodyTags: flutterbench-chapters`.
 
 @use 'sass:color';
 @use 'sass:list';
@@ -82,7 +83,7 @@ $chapter-colors: (#0468d7, #0b695e, #796ceb, #0369a1, #92400e);
 // Page prose
 // -----------------------------------------------------------------------------
 body.flutterbench-chapters {
-  // Full width, so the heading lines up with the leaderboard page's.
+  // Full width, so the page content can size itself below.
   section.content {
     width: 100%;
     max-width: 100%;
@@ -90,8 +91,8 @@ body.flutterbench-chapters {
     margin: 0;
   }
 
-  // Content after the heading uses the same width as the leaderboard table.
-  section.content > :not(.flutterbench-page) {
+  // Content uses the same width as the leaderboard table.
+  section.content > * {
     width: calc(100% - (var(--gutter-sm) * 2));
     max-width: var(--max-width);
     margin-left: auto;

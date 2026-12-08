@@ -18,10 +18,16 @@ enum BenchPage {
   /// The page's URL path.
   final String href;
 
-  /// Returns the page whose [name] is [value],
-  /// or [leaderboard] if there isn't one.
-  static BenchPage fromName(String? value) =>
-      values.asNameMap()[value] ?? leaderboard;
+  /// Returns the page at [url], or [leaderboard] if there isn't one.
+  static BenchPage fromUrl(String url) {
+    final path = url.length > 1 && url.endsWith('/')
+        ? url.substring(0, url.length - 1)
+        : url;
+    return values.firstWhere(
+      (page) => page.href == path,
+      orElse: () => leaderboard,
+    );
+  }
 }
 
 /// Sub-navigation tabs for the FlutterBench section.

@@ -4,6 +4,7 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:jaspr_content/jaspr_content.dart';
 
 /// One numbered chapter of a long-form FlutterBench page,
 /// such as the Dataset page.
@@ -69,7 +70,9 @@ class StoryChapter extends StatelessComponent {
           div(classes: 'header-wrapper', [
             h2(id: headingId, [.text(title)]),
             a(
-              href: '#$headingId',
+              // With `<base href="/">`, fragment links need the page URL
+              // to stay on the page.
+              href: '${context.page.url}#$headingId',
               classes: 'heading-link',
               // Matches the heading links `site_shared` adds to Markdown.
               attributes: {'aria-label': "Link to '$title' section"},
