@@ -10,7 +10,7 @@ import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/common/button.dart';
 import 'package:site_shared/components/common/card.dart';
 import 'package:site_shared/components/common/client/trigger.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/common/tags.dart';
 import 'package:site_shared/material_symbols.dart';
 
@@ -124,7 +124,7 @@ final class _CujCard extends StatelessComponent {
             li(classes: task.isEvaluated ? 'evaluated' : null, [
               .text(task.task),
               if (task.isEvaluated)
-                MaterialIcon(
+                Icon(
                   _evaluatedIcon,
                   title:
                       'Evaluated by FlutterBench: '
@@ -138,4 +138,4 @@ final class _CujCard extends StatelessComponent {
 }
 
 /// The Material Symbols icon that marks FlutterBench coverage.
-const _evaluatedIcon = 'check_circle';
+const _evaluatedIcon = MaterialSymbols.check_circle;
