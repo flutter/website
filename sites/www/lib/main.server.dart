@@ -20,7 +20,9 @@ import 'main.server.options.dart';
 import 'src/components/common/dash_image.dart';
 import 'src/components/common/image.dart';
 import 'src/components/flutterbench/dataset_table.dart';
+import 'src/components/flutterbench/methodology_cards.dart';
 import 'src/components/flutterbench/story_chapter.dart';
+import 'src/components/flutterbench/task_spectrum.dart';
 import 'src/extensions/same_page_link_extension.dart';
 import 'src/layouts/blog_layout.dart';
 import 'src/layouts/consultants_tos_layout.dart';
@@ -147,6 +149,16 @@ void main() {
           ),
           defineComponentWithChild('StoryChapter', StoryChapter.fromAttrs),
           defineComponentWithAttrs('DatasetTable', DatasetTable.fromAttrs),
+          defineComponent('TaskSpectrum', const TaskSpectrum()),
+          defineComponentWithChild(
+            'ScoreDimensions',
+            ScoreDimensions.fromAttrs,
+          ),
+          defineComponentWithChild('DimensionCard', DimensionCard.fromAttrs),
+          defineComponentWithChild('AuditGrid', AuditGrid.fromAttrs),
+          defineComponentWithChild('AuditOutcome', AuditOutcome.fromAttrs),
+          defineComponentWithChild('ResultScale', ResultScale.fromAttrs),
+          defineComponentWithChild('ScaleBand', ScaleBand.fromAttrs),
           defineComponent('BlogIndex', const BlogIndex()),
           defineComponentWithAttrs('Image', Image.fromAttrs),
 
