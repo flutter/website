@@ -137,6 +137,17 @@ claude plugin install dart-and-flutter@anthropic-plugin-directory
 The plugin's source is available in the
 [`flutter/agent-plugins`](https://github.com/flutter/agent-plugins) repository.
 
+:::note
+If you previously installed the plugin from the
+`flutter/agent-plugins` marketplace,
+remove that version to avoid having two copies of the plugin:
+
+```bash
+claude plugin uninstall dart-flutter@dart-flutter
+claude plugin marketplace remove dart-flutter
+```
+:::
+
 **Configure agent rules**
 
 Claude Code plugins discover skills and MCP servers,
