@@ -49,7 +49,7 @@ class FlutterBenchInteractive extends StatefulComponent {
 class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
   String? _selectedAgent;
   String? _selectedModel;
-  SortColumn _sortColumn = SortColumn.avgScore;
+  SortColumn _sortColumn = SortColumn.passAtK;
   bool _sortAscending = false;
 
   /// The pairing shown in the detail drawer, or `null` if it's closed.

@@ -70,20 +70,20 @@ class BenchTable extends StatelessComponent {
                     "with the model's reasoning effort level.",
               ),
               _buildHeader(
-                label: 'Pass^K (%)',
-                column: SortColumn.passRate,
-                isNum: true,
-                tooltip:
-                    'Percentage of tasks where every trial passed '
-                    '(Outcome = 1.0). Measures consistency.',
-              ),
-              _buildHeader(
                 label: 'Pass@K (%)',
                 column: SortColumn.passAtK,
                 isNum: true,
                 tooltip:
                     'Percentage of tasks where at least one trial passed '
                     '(Outcome = 1.0).',
+              ),
+              _buildHeader(
+                label: 'Pass^K (%)',
+                column: SortColumn.passRate,
+                isNum: true,
+                tooltip:
+                    'Percentage of tasks where every trial passed '
+                    '(Outcome = 1.0). Measures consistency.',
               ),
               _buildHeader(
                 label: 'Avg Result Score (%)',
@@ -160,10 +160,10 @@ class BenchTable extends StatelessComponent {
                       ],
                     ),
                   ]),
-                  _metricCell(formatPercent(entry.baselineMetrics?.passRate)),
                   _metricCell(
                     formatPercent(entry.baselineMetrics?.passAtKRate),
                   ),
+                  _metricCell(formatPercent(entry.baselineMetrics?.passRate)),
                   _metricCell(
                     formatScoreWithSd(
                       entry.baselineMetrics?.avgScore,
