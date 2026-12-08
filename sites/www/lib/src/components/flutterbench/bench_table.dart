@@ -4,7 +4,8 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 
 import '../../models/content/flutter_bench.dart';
 import '../../utils/bench_format.dart';
@@ -172,7 +173,7 @@ class BenchTable extends StatelessComponent {
             const span(
               classes: 'bench-th-info',
               attributes: {'aria-hidden': 'true'},
-              [MaterialIcon('info', size: '16px')],
+              [Icon(MaterialSymbols.info, size: '16px')],
             ),
             if (isSelected)
               span(
