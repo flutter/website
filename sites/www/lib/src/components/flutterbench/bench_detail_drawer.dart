@@ -4,12 +4,13 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../models/content/flutter_bench.dart';
 import '../../utils/bench_format.dart';
 import '../../utils/inline_code.dart';
-import '../common/icon.dart';
 
 /// A slide-over drawer with the details of one agent and model pairing.
 ///
@@ -343,8 +344,8 @@ class _TaskBreakdownTableState extends State<_TaskBreakdownTable> {
                 },
                 [
                   const Icon(
-                    symbol: 'expand_more',
-                    size: .sm,
+                    MaterialSymbols.expand_more,
+                    size: '20px',
                     classes: ['task-toggle-icon'],
                   ),
                   strong([.text(task.name)]),
