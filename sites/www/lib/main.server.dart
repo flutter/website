@@ -19,10 +19,13 @@ import 'package:site_shared/seo.dart';
 import 'main.server.options.dart';
 import 'src/components/common/dash_image.dart';
 import 'src/components/common/image.dart';
+import 'src/components/flutterbench/dataset_table.dart';
+import 'src/components/flutterbench/story_chapter.dart';
 import 'src/extensions/same_page_link_extension.dart';
 import 'src/layouts/blog_layout.dart';
 import 'src/layouts/consultants_tos_layout.dart';
 import 'src/layouts/default_layout.dart';
+import 'src/layouts/flutterbench_layout.dart';
 import 'src/layouts/showcase_story_layout.dart';
 import 'src/loaders/blog_data_processor.dart';
 import 'src/pages/ai_page.dart';
@@ -142,6 +145,8 @@ void main() {
             'FlutterBenchPage',
             FlutterBenchPage.fromAttrs,
           ),
+          defineComponentWithChild('StoryChapter', StoryChapter.fromAttrs),
+          defineComponentWithAttrs('DatasetTable', DatasetTable.fromAttrs),
           defineComponent('BlogIndex', const BlogIndex()),
           defineComponentWithAttrs('Image', Image.fromAttrs),
 
@@ -156,6 +161,7 @@ void main() {
           ShowcaseStoryLayout(),
           BlogIndexLayout(),
           BlogPostLayout(),
+          FlutterBenchLayout(),
         ],
         theme: const ContentTheme.none(),
         secondaryOutputs: const [BlogAtomFeedOutput(), RobotsTxtOutput()],
