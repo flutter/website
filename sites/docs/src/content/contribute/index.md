@@ -144,7 +144,6 @@ You can provide valuable feedback through many avenues, including:
   and providing any relevant feedback.
 
 [open a new issue]: {{site.repo.flutter}}/issues/new
-[uxr-signup]: {{site.main-url}}/research-signup
 [flutter-rfc]: {{site.repo.rfc}}
 [rfc-prs]: {{site.repo.rfc}}/pulls
 [design-doc-issues]: {{site.repo.flutter}}/issues?q=is%3Aopen+is%3Aissue+label%3A%22design+doc%22
