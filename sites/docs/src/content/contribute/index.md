@@ -119,12 +119,10 @@ You can provide valuable feedback through many avenues, including:
   all relevant information as well as your use case.
 - Partaking in surveys
 
-  Occasionally, the Flutter team will run developer surveys and studies.
+  Occasionally, the Flutter team will run developer surveys.
   To help understand pain points and improve the Flutter developer experience,
   consider responding with as much feedback and details as possible.
 
-  To sign up for future UX research studies,
-  visit [flutter.dev/research-signup][uxr-signup].
 - Discussing proposals
 
   Architectural proposals and major changes to Flutter are authored, reviewed,

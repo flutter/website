@@ -45,7 +45,6 @@ Other ways you can contribute:
 * [Submit PRs to docs.flutter.dev][doc-PRs]
 * [Follow us on Twitter: @flutterdev](https://twitter.com/flutterdev/)
 * [Read the Flutter blog](https://blog.flutter.dev)
-* [Sign up to Future UX Studies on Flutter](https://flutter.dev/research-signup)
 * [Join the subreddit to keep up with the latest in the Flutter
    community][reddit]
 * [Join the Discord to connect with other developers
