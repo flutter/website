@@ -40,16 +40,16 @@ class TaskSpectrum extends StatelessComponent {
       },
       [
         div(classes: 'spectrum-header', [
-          const h4([.text('Launch suite spectrum')]),
+          h4([.text('Launch suite spectrum')]),
           span(classes: 'spectrum-total-pill', [.text('$total tasks')]),
         ]),
-        const div(classes: 'spectrum-axis-labels', [
+        div(classes: 'spectrum-axis-labels', [
           span([.text('Focused scope · Existing app')]),
           span([.text('Open-ended · Greenfield app')]),
         ]),
         // A gradient track with two anchored endpoints and
         // smaller nodes standing in for the rest of the suite.
-        const div(
+        div(
           classes: 'spectrum-track',
           attributes: {'aria-hidden': 'true'},
           [
@@ -63,17 +63,17 @@ class TaskSpectrum extends StatelessComponent {
           ],
         ),
         div(classes: 'spectrum-anchors', [
-          const div(classes: 'spectrum-anchor start', [
+          div(classes: 'spectrum-anchor start', [
             span(classes: 'anchor-pill', [.text('Fix Layout Overflows')]),
             p(classes: 'anchor-caption', [
               .text('Targeted fix inside an existing codebase'),
             ]),
           ]),
           if (total > 2)
-            const div(classes: 'spectrum-middle-note', [
+            div(classes: 'spectrum-middle-note', [
               .text('<-- other tasks across the spectrum -->'),
             ]),
-          const div(classes: 'spectrum-anchor end', [
+          div(classes: 'spectrum-anchor end', [
             span(classes: 'anchor-pill', [
               .text('Build a greenfield fitness app'),
             ]),
