@@ -107,7 +107,9 @@ ClientOptions get defaultClientOptions => ClientOptions(
       loader: _cuj_filters.loadLibrary,
     ),
     'cuj_filters_sidebar': ClientLoader(
-      (p) => _cuj_filters_sidebar.CujFiltersSidebar(),
+      (p) => _cuj_filters_sidebar.CujFiltersSidebar(
+        showCoverageFilter: p.get<bool>('showCoverageFilter'),
+      ),
       loader: _cuj_filters_sidebar.loadLibrary,
     ),
     'glossary_search_section': ClientLoader(
