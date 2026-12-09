@@ -133,13 +133,18 @@ class _BenchValueChartState extends State<BenchValueChart> {
       return 'left: $x; top: ${_pct(top(point.y))};';
     }
 
-    // The trend, sampled from the cheapest run to the end of the scale.
-    // Samples are spaced evenly on a log scale, so they're dense where the
-    // curve bends at low cost and it draws smoothly. Positions are clamped
-    // to the plot, so it never leaves the frame.
+    // The trend, sampled across the scale. It starts near the left edge,
+    // or at the cheapest run if that's closer: the fit is against ln(cost),
+    // which has no value at zero. Samples are spaced evenly on a log scale,
+    // so they're dense where the curve bends at low cost and it draws
+    // smoothly. Positions are clamped to the plot, so it never leaves the
+    // frame.
     final trendPoints = <({double left, double top})>[];
     if (trend != null) {
-      final start = points.map((point) => point.x).reduce(math.min);
+      final start = math.min(
+        points.map((point) => point.x).reduce(math.min),
+        xScale.upper * _trendStartFraction,
+      );
       final ratio = xScale.upper / start;
       const samples = 96;
       for (var i = 0; i <= samples; i++) {
@@ -262,20 +267,7 @@ class _BenchValueChartState extends State<BenchValueChart> {
       ],
     );
 
-    return .fragment([
-      chart,
-      if (offScaleCount > 0)
-        p(classes: 'chart-note', [
-          .text(
-            '$offScaleCount '
-            '${offScaleCount == 1 ? 'run is' : 'runs are'} above '
-            '${_cost.formatTick(xScale.upper)}, so '
-            "${offScaleCount == 1 ? "it's" : "they're"} shown off scale "
-            'at the right edge, labeled with '
-            "${offScaleCount == 1 ? 'its' : 'their'} value.",
-          ),
-        ]),
-    ]);
+    return chart;
   }
 
   Component _point(
@@ -377,6 +369,10 @@ class _BenchValueChartState extends State<BenchValueChart> {
     ]);
   }
 }
+
+/// The fraction of the cost axis where the trend curve starts,
+/// unless the cheapest run is closer to zero.
+const _trendStartFraction = 0.005;
 
 /// How far beyond the plot's right edge off-scale points sit.
 /// Matches `$off-scale-offset` in `_flutterbench-chart.scss`.
