@@ -146,8 +146,6 @@
       { "source": "/fully-deferred-flutter", "destination": "https://github.com/flutter/flutter/wiki/Deferred-Components#fully-deferring-flutter-in-add-to-app", "type": 301 },
       { "source": "/privacy", "destination": "https://www.google.com/intl/en/policies/privacy", "type": 301 },
       { "source": "/report-jank", "destination": "https://github.com/flutter/flutter/issues/74833", "type": 301 },
-      { "source": "/research-optout", "destination": "https://docs.google.com/forms/d/e/1FAIpQLSeG2Nhj0YQkr3m75P74Zb9G-v7zgNhAE9arCyig-a5B1A8uDw/viewform?usp=sf_link", "type": 301 },
-      { "source": "/research-signup", "destination": "https://docs.google.com/forms/d/e/1FAIpQLSe0i4De809KXVCdljGKrjMj3lxhuzbuFKCtY5PEQPCYtGxFMg/viewform?usp=sf_link", "type": 301 },
       { "source": "/style-guide*", "destination": "https://github.com/flutter/flutter/blob/main/docs/contributing/Style-guide-for-Flutter-repo.md", "type": 301 },
       { "source": "/youtube", "destination": "https://youtube.com/flutterdev", "type": 301 },
       { "source": "/forum", "destination": "https://forum.itsallwidgets.com", "type": 301 }
