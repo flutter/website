@@ -36,8 +36,8 @@ enum ChartPerformanceMetric {
 
 /// The cost metrics the value chart can plot on its x-axis.
 enum ChartCostMetric {
-  cost('Avg Cost'),
-  tokens('Avg Tokens');
+  cost('Avg Total Cost'),
+  tokens('Avg Total Tokens');
 
   const ChartCostMetric(this.label);
 

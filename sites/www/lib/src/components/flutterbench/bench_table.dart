@@ -113,7 +113,7 @@ class BenchTable extends StatelessComponent {
                       'shown with standard deviation (± SD).',
                 ),
                 _buildHeader(
-                  label: 'Avg Tokens',
+                  label: 'Avg Total Tokens',
                   column: SortColumn.tokens,
                   isNum: true,
                   tooltip:
@@ -121,7 +121,7 @@ class BenchTable extends StatelessComponent {
                       "the sum of each task's mean tokens across trials.",
                 ),
                 _buildHeader(
-                  label: 'Avg Cost',
+                  label: 'Avg Total Cost',
                   column: SortColumn.cost,
                   isNum: true,
                   tooltip:

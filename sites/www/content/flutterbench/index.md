@@ -36,14 +36,14 @@ The leaderboard is sorted by this column by default.
 
 </MetricDefinition>
 
-<MetricDefinition icon="token" title="Avg Tokens">
+<MetricDefinition icon="token" title="Avg Total Tokens">
 
 Average token usage to run the full benchmark once,
 calculated as the sum of each task's mean tokens across its trials.
 
 </MetricDefinition>
 
-<MetricDefinition icon="attach_money" title="Avg Cost">
+<MetricDefinition icon="attach_money" title="Avg Total Cost">
 
 Average USD cost to run the full benchmark once,
 calculated as the sum of each task's mean cost across its trials.

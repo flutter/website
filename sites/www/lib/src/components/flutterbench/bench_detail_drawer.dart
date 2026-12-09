@@ -185,11 +185,11 @@ class _BenchDetailDrawerState extends State<BenchDetailDrawer> {
         value: formatPercent(metrics?.passAt1Rate),
       ),
       _buildSummaryCard(
-        label: 'Avg Tokens',
+        label: 'Avg Total Tokens',
         value: formatTokens(metrics?.totalTokens),
       ),
       _buildSummaryCard(
-        label: 'Avg Cost',
+        label: 'Avg Total Cost',
         value: formatCost(metrics?.totalCost),
       ),
     ]);
