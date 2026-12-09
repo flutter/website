@@ -354,24 +354,44 @@ class _TaskBreakdownTableState extends State<_TaskBreakdownTable> {
             else
               strong([.text(task.name)]),
           ]),
-          td(classes: 'num', [
-            strong([.text(formatPercent(metrics.resultScore))]),
-          ]),
-          td(classes: 'num', [.text(formatPercent(metrics.outcome))]),
-          td(classes: 'num', [.text(formatPercent(metrics.quality))]),
-          td(classes: 'num', [
-            .text(
-              // Tasks can run fewer trials than planned,
-              // so use each task's own trial count.
-              task.trials.isEmpty
-                  ? missingValue
-                  : formatFraction(
-                      metrics.passedTrialCount,
-                      task.trials.length,
-                    ),
-            ),
-          ]),
-          td(classes: 'num', [.text(formatTokens(metrics.meanTokens))]),
+          td(
+            classes: 'num',
+            attributes: const {'data-label': 'Result Score'},
+            [
+              strong([.text(formatPercent(metrics.resultScore))]),
+            ],
+          ),
+          td(
+            classes: 'num',
+            attributes: const {'data-label': 'Outcome'},
+            [.text(formatPercent(metrics.outcome))],
+          ),
+          td(
+            classes: 'num',
+            attributes: const {'data-label': 'Quality'},
+            [.text(formatPercent(metrics.quality))],
+          ),
+          td(
+            classes: 'num',
+            attributes: const {'data-label': 'Trials Passed'},
+            [
+              .text(
+                // Tasks can run fewer trials than planned,
+                // so use each task's own trial count.
+                task.trials.isEmpty
+                    ? missingValue
+                    : formatFraction(
+                        metrics.passedTrialCount,
+                        task.trials.length,
+                      ),
+              ),
+            ],
+          ),
+          td(
+            classes: 'num',
+            attributes: const {'data-label': 'Avg Tokens'},
+            [.text(formatTokens(metrics.meanTokens))],
+          ),
         ],
       ),
       if (expandable)

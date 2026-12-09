@@ -161,6 +161,71 @@ body.flutterbench-chapters {
       }
     }
 
+    // On narrow screens, each dataset task becomes a card,
+    // labeled from each cell's `data-label` attribute.
+    @media (max-width: 767.98px) {
+      .dataset-table-wrapper {
+        overflow: visible;
+        border: none;
+        background: none;
+        box-shadow: none;
+
+        table.dataset-table {
+          display: block;
+
+          // Visually hidden, but still read by screen readers.
+          thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+
+          tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          }
+
+          tr {
+            display: block;
+            padding: 16px 20px;
+            border: none;
+            border-radius: var(--ui-border-radius-sm);
+            background: var(--grey-1);
+          }
+
+          td {
+            display: block;
+            padding: 0;
+          }
+
+          td.task-name {
+            font-family: var(--font-ui);
+            font-size: var(--font-size-heading-5);
+            font-weight: var(--font-weight-bold);
+            color: bench.$heading-color;
+          }
+
+          td[data-label] {
+            margin-top: 12px;
+
+            &::before {
+              content: attr(data-label);
+              display: block;
+              margin-bottom: 2px;
+              font-family: var(--font-ui);
+              font-size: 13px;
+              font-weight: var(--font-weight-bold);
+              color: bench.$heading-color;
+            }
+          }
+        }
+      }
+    }
+
     code {
       @include bench.inline-code;
     }

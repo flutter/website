@@ -35,7 +35,7 @@ class DatasetTable extends StatelessComponent {
         .map(_DatasetTask.fromJson);
     if (limit case final limit?) tasks = tasks.take(limit);
 
-    return div(classes: 'table-wrapper', [
+    return div(classes: 'table-wrapper dataset-table-wrapper', [
       table(classes: 'dataset-table', [
         const thead([
           tr([
@@ -47,11 +47,17 @@ class DatasetTable extends StatelessComponent {
         tbody([
           for (final task in tasks)
             tr([
-              td([.text(task.name)]),
-              td(classes: 'developer-request', [
-                .text(task.developerRequest),
-              ]),
-              td(withInlineCode(task.evaluates)),
+              td(classes: 'task-name', [.text(task.name)]),
+              // Labels for the stacked card layout on narrow screens.
+              td(
+                classes: 'developer-request',
+                attributes: const {'data-label': 'Developer intent'},
+                [.text(task.developerRequest)],
+              ),
+              td(
+                attributes: const {'data-label': 'Evaluates'},
+                withInlineCode(task.evaluates),
+              ),
             ]),
         ]),
       ]),
