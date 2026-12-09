@@ -16,6 +16,7 @@ class BenchControls extends StatelessComponent {
     required this.onAgentChanged,
     required this.onModelChanged,
     required this.onClearFilters,
+    this.snapshotLabel,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class BenchControls extends StatelessComponent {
 
   /// Called when the user clears both filters.
   final VoidCallback onClearFilters;
+
+  /// The results snapshot and toolchain, shown at the end of the bar.
+  final String? snapshotLabel;
 
   @override
   Component build(BuildContext context) {
@@ -70,6 +74,8 @@ class BenchControls extends StatelessComponent {
             const [.text('✕ Clear filters')],
           ),
       ]),
+      if (snapshotLabel case final snapshotLabel?)
+        p(classes: 'bench-snapshot-meta', [.text(snapshotLabel)]),
     ]);
   }
 

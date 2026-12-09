@@ -27,15 +27,21 @@ $strong-color: var(--blue-9);
 $link-color: var(--blue-6);
 $link-hover-color: var(--blue-7);
 
+// Tints from the Flutter Bench designs that have no site token.
+// Lavender marks the selected leaderboard row and the drawer header.
+$lavender-tint: #eeecfd;
+$lavender-strong: #e2ddfc;
+$mint-tint: #dcf6ee;
+
 // Score category colors, used by the breakdown pills.
 $category-colors: (
   outcome: (
-    bg: var(--blue-2),
+    bg: $lavender-strong,
     fg: var(--blue-8),
   ),
   quality: (
-    bg: var(--green-2),
-    // No site token is dark enough to read on `--green-2`.
+    bg: $mint-tint,
+    // No site token is dark enough to read on the mint tint.
     fg: #0b695e,
   ),
 );

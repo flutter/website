@@ -13,8 +13,15 @@
     cursor: pointer;
     transition: background-color bench.$transition;
 
-    &:hover {
-      background-color: var(--blue-1);
+    &:hover,
+    &.selected {
+      background-color: bench.$lavender-tint;
+    }
+
+    // The row whose details are open.
+    &.selected td {
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
     }
 
     .row-details-button {
@@ -118,26 +125,25 @@ dialog.bench-drawer {
     justify-content: space-between;
     align-items: flex-start;
     padding: 24px 28px;
-    border-bottom: 1px solid var(--ui-border-color);
-    background: var(--grey-1);
+    background: bench.$lavender-tint;
 
     .drawer-title-group {
       .drawer-agent-badge {
         display: inline-block;
         margin-bottom: 6px;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 11px;
+        padding: 2px 10px;
+        border-radius: bench.$pill-radius;
+        font-size: 12px;
         font-weight: var(--font-weight-bold);
         text-transform: uppercase;
         letter-spacing: bench.$label-letter-spacing;
-        color: var(--blue-6);
-        background: var(--blue-1);
+        color: bench.$heading-color;
+        background: bench.$lavender-strong;
       }
 
       h2.drawer-model-title {
         margin: 0 0 4px 0;
-        font-size: 22px;
+        font-size: 28px;
         font-weight: var(--font-weight-bolder);
         color: bench.$heading-color;
       }
@@ -150,21 +156,22 @@ dialog.bench-drawer {
 
     .drawer-close-btn {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
-      border: 1px solid var(--ui-border-color);
+      width: 48px;
+      height: 48px;
+      border: none;
       border-radius: 50%;
-      background: none;
-      font-size: 18px;
-      color: bench.$text-color;
+      background: var(--site-base-bgColor);
+      box-shadow: var(--ui-drop-shadow-sm);
+      font-size: 20px;
+      color: bench.$heading-color;
       cursor: pointer;
       transition: all bench.$transition;
 
       &:hover {
-        background: var(--grey-3);
-        color: bench.$heading-color;
+        background: var(--grey-2);
       }
 
       &:focus-visible {
@@ -196,10 +203,7 @@ dialog.bench-drawer {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: 14px 16px;
-        border: 1px solid var(--ui-border-color);
-        border-radius: var(--ui-border-radius-sm);
-        background: var(--grey-1);
+        padding: 8px 16px;
 
         .card-label {
           @include bench.label;
@@ -216,7 +220,7 @@ dialog.bench-drawer {
       }
     }
 
-    // Pill top-left, large number bottom-right.
+    // Pill on the left, large value on the right.
     .breakdown-cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -226,15 +230,14 @@ dialog.bench-drawer {
       .breakdown-card {
         @include bench.card-surface;
         display: flex;
-        flex-direction: column;
         justify-content: space-between;
-        min-height: 96px;
-        padding: 16px;
+        align-items: center;
+        gap: 12px;
+        padding: 24px;
         box-shadow: bench.$light-card-shadow;
 
         .pill-label {
           @include bench.pill;
-          align-self: flex-start;
 
           @each $category in (outcome, quality) {
             &.pill-#{$category} {
@@ -244,8 +247,7 @@ dialog.bench-drawer {
         }
 
         .large-value {
-          align-self: flex-end;
-          font-size: 26px;
+          font-size: 28px;
           font-weight: var(--font-weight-bolder);
           color: bench.$heading-color;
           font-variant-numeric: tabular-nums;

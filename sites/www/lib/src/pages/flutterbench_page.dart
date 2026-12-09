@@ -15,11 +15,9 @@ import '../utils/data_utils.dart';
 /// Server-side page component for `/flutterbench`.
 ///
 /// Renders a hero banner with the page title and subtitle (from the
-/// `heading` or `title` and the `subtitle` or `description` front matter)
-/// and the current results snapshot, loaded from
-/// `content/flutterbench/results.json`.
-/// Then passes the raw JSON to the client-hydrated
-/// [FlutterBenchInteractive] leaderboard.
+/// `heading` or `title` and the `subtitle` or `description` front matter),
+/// then passes the raw JSON from `content/flutterbench/results.json`
+/// to the client-hydrated [FlutterBenchInteractive] leaderboard.
 ///
 /// Any Markdown content wrapped by the component renders below the
 /// leaderboard, inside the same container width:
@@ -47,12 +45,10 @@ class FlutterBenchPage extends StatelessComponent {
   Component build(BuildContext context) {
     // Parse on the server so malformed results fail the build,
     // then pass the validated raw JSON across to the client.
-    final (:rawJson, :results) = context.decodeJsonObject(
-      'flutterbench.results',
-      (json) => (rawJson: json, results: BenchResults.fromJson(json)),
-    );
-    final snapshot = results.snapshot;
-    final environment = snapshot.environment;
+    final rawJson = context.decodeJsonObject('flutterbench.results', (json) {
+      BenchResults.fromJson(json);
+      return json;
+    });
     final pageData = context.page.data.page;
     final title =
         _nonEmpty(pageData['heading']) ??
@@ -62,20 +58,13 @@ class FlutterBenchPage extends StatelessComponent {
         _nonEmpty(pageData['subtitle']) ?? _nonEmpty(pageData['description']);
 
     return main_(classes: 'flutterbench-page has-hero', [
-      // Title, subtitle, and snapshot details beside the illustration.
+      // Title and subtitle beside the illustration.
       section(classes: 'bench-hero', [
         div(classes: 'container bench-hero-inner', [
           div(classes: 'bench-header', [
             h1(classes: 'bench-title', [.text(title)]),
             if (subtitle case final subtitle?)
               p(classes: 'bench-subtitle', [.text(subtitle)]),
-            p(classes: 'bench-snapshot-meta', [
-              .text(
-                '${snapshot.label} results · '
-                'Flutter ${environment.flutterVersion} · '
-                'Dart ${environment.dartVersion}',
-              ),
-            ]),
           ]),
           img(
             classes: 'bench-hero-art',

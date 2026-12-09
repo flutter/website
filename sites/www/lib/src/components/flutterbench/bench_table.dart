@@ -27,6 +27,7 @@ class BenchTable extends StatelessComponent {
     required this.onSort,
     required this.onRowSelected,
     this.providerLogos = const {},
+    this.selectedEntry,
     super.key,
   });
 
@@ -51,6 +52,9 @@ class BenchTable extends StatelessComponent {
   /// Logo image URLs keyed by lowercase model provider, such as `google`.
   /// Rows whose provider has no logo show none.
   final Map<String, String> providerLogos;
+
+  /// The entry shown in the detail drawer, whose row is highlighted.
+  final BenchComparisonEntry? selectedEntry;
 
   @override
   Component build(BuildContext context) {
@@ -116,7 +120,10 @@ class BenchTable extends StatelessComponent {
           tbody([
             for (final entry in entries)
               tr(
-                classes: 'bench-row',
+                classes: [
+                  'bench-row',
+                  if (entry.displayKey == selectedEntry?.displayKey) 'selected',
+                ].join(' '),
                 // The whole row is the click target. The button in the
                 // first cell provides keyboard and screen reader access;
                 // its click bubbles up to this handler.

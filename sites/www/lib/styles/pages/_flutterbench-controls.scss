@@ -76,5 +76,13 @@
         }
       }
     }
+
+    // The results snapshot and toolchain, at the end of the bar.
+    .bench-snapshot-meta {
+      margin: 0;
+      font-size: 13px;
+      font-style: italic;
+      color: bench.$text-color;
+    }
   }
 }

@@ -118,6 +118,10 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
             _selectedAgent = null;
             _selectedModel = null;
           }),
+          snapshotLabel:
+              '${_snapshot.label} results · '
+              'Flutter ${_snapshot.environment.flutterVersion} · '
+              'Dart ${_snapshot.environment.dartVersion}',
         ),
         BenchTable(
           entries: filtered,
@@ -134,6 +138,7 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
             }
           }),
           onRowSelected: (entry) => setState(() => _selectedEntry = entry),
+          selectedEntry: _selectedEntry,
         ),
       ]),
       BenchDetailDrawer(
