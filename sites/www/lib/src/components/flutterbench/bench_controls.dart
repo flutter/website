@@ -16,6 +16,7 @@ class BenchControls extends StatelessComponent {
     required this.onAgentChanged,
     required this.onModelChanged,
     required this.onClearFilters,
+    this.agentLabel,
     this.snapshotLabel,
     super.key,
   });
@@ -28,6 +29,9 @@ class BenchControls extends StatelessComponent {
 
   /// The agents to choose from, in display order.
   final List<String> availableAgents;
+
+  /// The label shown for each agent option, if it differs from the value.
+  final String Function(String agent)? agentLabel;
 
   /// The models to choose from, in display order.
   final List<String> availableModels;
@@ -55,6 +59,7 @@ class BenchControls extends StatelessComponent {
           labelText: 'Agent:',
           allLabel: 'All Agents',
           options: availableAgents,
+          optionLabel: agentLabel,
           selected: selectedAgent,
           onChanged: onAgentChanged,
         ),
@@ -88,6 +93,7 @@ class BenchControls extends StatelessComponent {
     required List<String> options,
     required String? selected,
     required ValueChanged<String?> onChanged,
+    String Function(String value)? optionLabel,
   }) {
     return div(classes: 'bench-filter-group', [
       label(
@@ -104,7 +110,9 @@ class BenchControls extends StatelessComponent {
         [
           option(value: '', selected: selected == null, [.text(allLabel)]),
           for (final value in options)
-            option(value: value, selected: selected == value, [.text(value)]),
+            option(value: value, selected: selected == value, [
+              .text(optionLabel?.call(value) ?? value),
+            ]),
         ],
       ),
     ]);

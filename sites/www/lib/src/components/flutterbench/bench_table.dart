@@ -10,9 +10,7 @@ import 'package:universal_web/web.dart' as web;
 
 import '../../models/content/flutter_bench.dart';
 import '../../utils/bench_format.dart';
-
-/// The leaderboard columns that can be sorted.
-enum SortColumn { agentModel, avgScore, passRate, passAtK, tokens, cost }
+import '../../utils/bench_sort.dart';
 
 /// The leaderboard table, with sortable headers
 /// and right-aligned, formatted numbers.

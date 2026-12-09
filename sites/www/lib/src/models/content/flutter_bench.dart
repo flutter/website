@@ -546,6 +546,11 @@ class BenchComparisonEntry {
   /// The model's provider, such as `google`.
   String get modelProvider => (enhancedRun ?? baselineRun)!.modelProvider;
 
+  /// The agent without its version, such as `claude-code`.
+  ///
+  /// See [agentFamilyOf].
+  String get agentFamily => agentFamilyOf(agent);
+
   BenchRunMetrics? get baselineMetrics => baselineRun?.metrics;
   BenchRunMetrics? get enhancedMetrics => enhancedRun?.metrics;
 
@@ -613,3 +618,27 @@ double? _doubleOrNull(Object? value) => (value as num?)?.toDouble();
 
 DateTime? _dateTimeOrNull(Object? value) =>
     value == null ? null : DateTime.parse(value as String);
+
+/// [agent] without a trailing version, such as `claude-code` for
+/// `claude-code 2.1.306`.
+///
+/// Results include several versions of the same agent only because of
+/// which agent and model pairings were available to run, so the
+/// leaderboard groups them for filtering.
+String agentFamilyOf(String agent) =>
+    agent.replaceFirst(RegExp(r'\s+v?\d+(\.\d+)*$'), '').trim();
+
+/// A display name for an agent [family], such as `Claude Code` for
+/// `claude-code` or `Antigravity CLI` for `antigravity-cli`.
+String agentFamilyLabel(String family) => family
+    .split(RegExp(r'[-_\s]+'))
+    .where((word) => word.isNotEmpty)
+    .map(
+      (word) => _uppercaseWords.contains(word.toLowerCase())
+          ? word.toUpperCase()
+          : '${word[0].toUpperCase()}${word.substring(1)}',
+    )
+    .join(' ');
+
+/// Words shown in all caps in [agentFamilyLabel].
+const _uppercaseWords = {'cli', 'ai', 'api'};
