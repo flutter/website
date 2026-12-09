@@ -89,7 +89,8 @@ class _BenchValueChartState extends State<BenchValueChart> {
       const p(classes: 'chart-intro', [
         .text(
           'Cost is for one run through the benchmark: '
-          'one attempt at each task.',
+          'one attempt at each task. '
+          'The gray curve shows the typical performance for the cost.',
         ),
       ]),
       if (points.isEmpty)
@@ -133,13 +134,16 @@ class _BenchValueChartState extends State<BenchValueChart> {
     }
 
     // The trend, sampled from the cheapest run to the end of the scale.
-    // Positions are clamped to the plot, so it never leaves the frame.
+    // Samples are spaced evenly on a log scale, so they're dense where the
+    // curve bends at low cost and it draws smoothly. Positions are clamped
+    // to the plot, so it never leaves the frame.
     final trendPoints = <({double left, double top})>[];
     if (trend != null) {
       final start = points.map((point) => point.x).reduce(math.min);
-      const samples = 48;
+      final ratio = xScale.upper / start;
+      const samples = 96;
       for (var i = 0; i <= samples; i++) {
-        final x = start + (xScale.upper - start) * i / samples;
+        final x = start * math.pow(ratio, i / samples);
         trendPoints.add((
           left: left(x),
           top: top(trend.valueAt(x)).clamp(0, 100).toDouble(),

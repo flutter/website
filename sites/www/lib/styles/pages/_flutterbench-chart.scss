@@ -216,7 +216,8 @@ $off-scale-offset: 32px;
     .chart-trend {
       fill: none;
       stroke: var(--grey-5);
-      stroke-width: 1.5;
+      stroke-opacity: 0.55;
+      stroke-width: 1.25;
       stroke-linecap: round;
       vector-effect: non-scaling-stroke;
     }
@@ -309,7 +310,8 @@ $off-scale-offset: 32px;
   .chart-trend-label {
     position: absolute;
     z-index: 1;
-    transform: translate(-100%, calc(-100% - 4px));
+    // Inset from the plot's right edge.
+    transform: translate(calc(-100% - 12px), calc(-100% - 4px));
     font-family: var(--font-ui);
     font-size: 12px;
     font-style: italic;
