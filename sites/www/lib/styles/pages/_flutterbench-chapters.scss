@@ -10,39 +10,20 @@
 // content, at the same width as the leaderboard page's heading) and
 // `bodyTags: flutterbench-chapters`.
 
-@use 'sass:color';
-@use 'sass:list';
+@use '../core/breakpoints';
 @use 'flutterbench-shared' as bench;
 
 // -----------------------------------------------------------------------------
 // Tokens
 // -----------------------------------------------------------------------------
 $prose-max-width: 760px;
-$tint-bg: 0.12;
-$tint-border: 0.25;
 
-// Chapters cycle through hues already used on the leaderboard:
-// blue (`--blue-6`), teal (the quality pill), violet (`--violet-3`),
-// and two more. These are Sass colors, not custom properties,
-// because their channels are needed for translucent tints.
-$chapter-colors: (#0468d7, #0b695e, #796ceb, #0369a1, #92400e);
-
-@function _pad-chapter-number($i) {
-  @if $i < 10 {
-    @return '0#{$i}';
-  }
-
-  @return '#{$i}';
-}
-
-// Returns a color's channels as "r, g, b" so it can be used in
-// `rgba(var(--chapter-accent-rgb), $alpha)`.
-@function _rgb-channels($c) {
-  $r: color.channel($c, 'red', $space: rgb);
-  $g: color.channel($c, 'green', $space: rgb);
-  $b: color.channel($c, 'blue', $space: rgb);
-  @return '#{$r}, #{$g}, #{$b}';
-}
+// Chapter icon tile colors. Cream has no site token.
+$tile-tones: (
+  'teal': var(--blue-1),
+  'lavender': bench.$lavender-tint,
+  'cream': #fdf6e3,
+);
 
 // -----------------------------------------------------------------------------
 // Sub-navigation
@@ -197,54 +178,33 @@ body.flutterbench-chapters {
     position: relative;
     padding-block: var(--gutter);
 
-    // Default accent colors, overridden per chapter below.
-    --chapter-accent: #{list.nth($chapter-colors, 1)};
-    --chapter-accent-rgb: #{_rgb-channels(list.nth($chapter-colors, 1))};
-
-    @for $i from 0 through 20 {
-      $color: list.nth($chapter-colors, ($i % list.length($chapter-colors)) + 1);
-
-      &[data-chapter='#{_pad-chapter-number($i)}'] {
-        --chapter-accent: #{$color};
-        --chapter-accent-rgb: #{_rgb-channels($color)};
-      }
+    // A rule between chapters.
+    & + .story-chapter {
+      border-top: 1px solid var(--ui-border-color);
     }
 
-    &:first-of-type {
-      padding-top: clamp(1rem, 3vh, 2rem);
-    }
-
-    &:last-of-type {
-      padding-bottom: clamp(4rem, 10vh, 8rem);
-    }
-
+    // The icon tile sits above the heading on small screens
+    // and beside it on larger ones.
     .chapter-header-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
       margin-bottom: var(--spacer-md);
-      padding-block: 16px var(--spacer-sm);
-      border-bottom: 1px solid var(--ui-border-color);
 
-      .chapter-kicker {
-        display: flex;
+      @include breakpoints.screen(md) {
+        flex-direction: row;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 4px;
-        color: var(--chapter-accent);
+        gap: 20px;
+      }
 
-        .chapter-number {
-          @include bench.pill;
-          border: 1px solid rgba(var(--chapter-accent-rgb), $tint-border);
-          background: rgba(var(--chapter-accent-rgb), $tint-bg);
-          font-family: var(--font-code);
-          letter-spacing: bench.$label-letter-spacing;
-          color: var(--chapter-accent);
-        }
+      .chapter-icon {
+        @include bench.icon-tile($size: 48px);
 
-        .chapter-rule {
-          display: inline-block;
-          width: 2rem;
-          height: 1px;
-          background: currentColor;
-          opacity: 0.35;
+        @each $tone, $color in $tile-tones {
+          &.tone-#{$tone} {
+            background: $color;
+          }
         }
       }
 
@@ -320,7 +280,7 @@ body.flutterbench-chapters {
         margin-block: var(--spacer-md) 4px;
         font-size: var(--font-size-heading-4);
         font-weight: var(--font-weight-bold);
-        color: bench.$heading-color;
+        color: var(--blue-7);
       }
 
       > h4 {

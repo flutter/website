@@ -1,7 +1,9 @@
 ---
 title: Flutter Bench
 layout: flutterbench
-hasHero: true
+subtitle: >-
+  This tool measures how effectively AI coding agents and models
+  create applications using Flutter and Dart.
 description: >-
   Measuring how effectively AI coding agents and models
   build Flutter and Dart applications.
