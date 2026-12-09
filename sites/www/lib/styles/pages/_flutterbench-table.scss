@@ -268,8 +268,17 @@ $row-click-breakpoint: lg;
             right: 12px;
           }
 
-          &:hover .bench-th-tooltip,
-          &:focus-within .bench-th-tooltip {
+          // Hover only where a pointer can hover, so a tap on a touch
+          // screen doesn't leave the tooltip stuck open.
+          @media (hover: hover) {
+            &:hover .bench-th-tooltip {
+              visibility: visible;
+              opacity: 1;
+            }
+          }
+
+          // Keyboard focus, but not the focus a click or tap leaves behind.
+          &:has(.sort-button:focus-visible) .bench-th-tooltip {
             visibility: visible;
             opacity: 1;
           }

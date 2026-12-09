@@ -44,6 +44,11 @@ $category-colors: (
     // No site token is dark enough to read on the mint tint.
     fg: #0b695e,
   ),
+  // A third color for methodology cards that are neither.
+  accent: (
+    bg: var(--blue-1),
+    fg: var(--blue-7),
+  ),
 );
 
 /// Returns the [key] (`bg` or `fg`) color for [category].

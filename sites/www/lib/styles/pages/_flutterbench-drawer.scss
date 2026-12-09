@@ -493,6 +493,13 @@ dialog.bench-drawer {
               text-align: left;
             }
 
+            // Only the header row is gray, even when the task is hovered
+            // or expanded.
+            &.expandable:hover td,
+            &.expanded td {
+              background: none;
+            }
+
             // The task name and its expand toggle, across the card's top.
             td:first-child {
               grid-column: 1 / -1;
@@ -546,7 +553,7 @@ dialog.bench-drawer {
 
             td {
               display: block;
-              padding: 0 20px 16px;
+              padding: 16px 20px;
               border: none;
             }
 

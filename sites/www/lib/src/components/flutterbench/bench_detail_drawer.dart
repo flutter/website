@@ -155,12 +155,8 @@ class _BenchDetailDrawerState extends State<BenchDetailDrawer> {
       div(classes: 'drawer-body', [
         const h3(classes: 'section-heading', [.text('Performance Overview')]),
         _buildSummaryCards(metrics),
-        h3(classes: 'section-heading', [
-          .text(
-            'Result Score Breakdown '
-            '(${_scoring.outcomePercent}% / ${_scoring.qualityPercent}%)',
-          ),
-        ]),
+        // The pills already show the weights.
+        const h3(classes: 'section-heading', [.text('Result Score Breakdown')]),
         _buildBreakdownCards(metrics),
         const h3(classes: 'section-heading', [
           .text('Benchmark Tasks Breakdown'),
