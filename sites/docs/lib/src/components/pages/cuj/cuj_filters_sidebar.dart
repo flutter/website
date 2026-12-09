@@ -18,10 +18,10 @@ const _feedbackUrl = 'https://github.com/flutter/evals/issues';
 class CujFiltersSidebar extends StatelessComponent {
   const CujFiltersSidebar({this.showCoverageFilter = false, super.key});
 
-  /// Whether to show the "Evaluated by FlutterBench" coverage filter.
+  /// Whether to show the "Evaluated by Flutter Bench" coverage filter.
   ///
   /// Only true when at least one journey has a task
-  /// that FlutterBench evaluates, so the filter never hides every journey.
+  /// that Flutter Bench evaluates, so the filter never hides every journey.
   final bool showCoverageFilter;
 
   /// The filter state for the critical user journey list.
@@ -90,7 +90,7 @@ class CujFiltersSidebar extends StatelessComponent {
                     ),
                     const label(
                       attributes: {'for': 'cuj-filter-evaluated'},
-                      [.text('Evaluated by FlutterBench')],
+                      [.text('Evaluated by Flutter Bench')],
                     ),
                   ]),
                 ]),
@@ -112,7 +112,7 @@ final class CujFiltersNotifier extends ChangeNotifier {
   /// Whether any persona filters are selected.
   bool get hasSelectedPersonas => _selectedPersonas.isNotEmpty;
 
-  /// Whether to show only journeys with tasks that FlutterBench evaluates.
+  /// Whether to show only journeys with tasks that Flutter Bench evaluates.
   bool get evaluatedOnly => _evaluatedOnly;
   bool _evaluatedOnly = false;
 
@@ -149,7 +149,7 @@ final class CujFiltersNotifier extends ChangeNotifier {
 
   /// Returns the journeys matching [searchQuery] and the selected filters.
   ///
-  /// The search query also matches the IDs of the FlutterBench tasks
+  /// The search query also matches the IDs of the Flutter Bench tasks
   /// that evaluate a journey's tasks.
   Set<Cuj> filterCujs(List<Cuj> cujs, String searchQuery) {
     searchQuery = searchQuery.trim().toLowerCase();
