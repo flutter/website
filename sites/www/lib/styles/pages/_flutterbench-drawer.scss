@@ -18,7 +18,9 @@
     }
 
     .row-details-button {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       padding: 0;
       border: none;
       background: none;

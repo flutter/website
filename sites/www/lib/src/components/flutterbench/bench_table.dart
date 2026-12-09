@@ -26,6 +26,7 @@ class BenchTable extends StatelessComponent {
     required this.sortAscending,
     required this.onSort,
     required this.onRowSelected,
+    this.providerLogos = const {},
     super.key,
   });
 
@@ -46,6 +47,10 @@ class BenchTable extends StatelessComponent {
 
   /// Called when the user selects a row to see its details.
   final ValueChanged<BenchComparisonEntry> onRowSelected;
+
+  /// Logo image URLs keyed by lowercase model provider, such as `google`.
+  /// Rows whose provider has no logo show none.
+  final Map<String, String> providerLogos;
 
   @override
   Component build(BuildContext context) {
@@ -126,17 +131,31 @@ class BenchTable extends StatelessComponent {
                         'aria-label': 'Show details for ${entry.displayKey}',
                       },
                       [
-                        span(classes: 'agent-name', [.text(entry.agent)]),
-                        span(classes: 'model-name', [
-                          .text(entry.model),
-                          span(
-                            classes: 'reasoning-effort',
-                            attributes: {
-                              'title':
-                                  'Reasoning effort: ${entry.reasoningEffort}',
-                            },
-                            [.text(entry.reasoningEffort)],
+                        if (providerLogos[entry.modelProvider.toLowerCase()]
+                            case final logo?)
+                          img(
+                            classes: 'provider-logo',
+                            src: logo,
+                            // The model name already identifies the
+                            // provider, so the logo is decorative.
+                            alt: '',
+                            width: 20,
+                            height: 20,
                           ),
+                        span(classes: 'agent-model-names', [
+                          span(classes: 'agent-name', [.text(entry.agent)]),
+                          span(classes: 'model-name', [
+                            .text(entry.model),
+                            span(
+                              classes: 'reasoning-effort',
+                              attributes: {
+                                'title':
+                                    'Reasoning effort: '
+                                    '${entry.reasoningEffort}',
+                              },
+                              [.text(entry.reasoningEffort)],
+                            ),
+                          ]),
                         ]),
                       ],
                     ),

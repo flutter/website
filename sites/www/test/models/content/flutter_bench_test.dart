@@ -217,6 +217,7 @@ void main() {
       expect(entry.model, 'Gemini 4 Argon');
       expect(entry.reasoningEffort, 'high');
       expect(entry.displayKey, 'Antigravity / Gemini 4 Argon (high)');
+      expect(entry.modelProvider, 'Google');
       expect(entry.passRateDelta, 0.0);
       expect(entry.passAtKDelta, 1.0);
       expect(entry.tokensDelta, 500);

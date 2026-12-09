@@ -543,6 +543,9 @@ class BenchComparisonEntry {
   /// `antigravity-cli 1.5.3 / Gemini 4 Argon (high)`.
   String get displayKey => '$agent / $model ($reasoningEffort)';
 
+  /// The model's provider, such as `google`.
+  String get modelProvider => (enhancedRun ?? baselineRun)!.modelProvider;
+
   BenchRunMetrics? get baselineMetrics => baselineRun?.metrics;
   BenchRunMetrics? get enhancedMetrics => enhancedRun?.metrics;
 

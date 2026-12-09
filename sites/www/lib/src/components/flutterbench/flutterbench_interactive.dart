@@ -24,6 +24,7 @@ class FlutterBenchInteractive extends StatefulComponent {
   const FlutterBenchInteractive({
     required this.rawResultsJson,
     required this.rawDatasetJson,
+    this.providerLogos = const {},
     super.key,
   });
 
@@ -33,6 +34,12 @@ class FlutterBenchInteractive extends StatefulComponent {
   /// The contents of `content/flutterbench/dataset_tasks.json`,
   /// used to describe what each task evaluates in the detail drawer.
   final Map<String, Object?> rawDatasetJson;
+
+  /// Logo image URLs keyed by model provider, such as `google`.
+  ///
+  /// Resolved on the server, because asset paths can't be resolved
+  /// on the client.
+  final Map<String, String> providerLogos;
 
   @override
   State<FlutterBenchInteractive> createState() =>
@@ -115,6 +122,7 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
         BenchTable(
           entries: filtered,
           snapshot: _snapshot,
+          providerLogos: component.providerLogos,
           sortColumn: _sortColumn,
           sortAscending: _sortAscending,
           onSort: (column) => setState(() {

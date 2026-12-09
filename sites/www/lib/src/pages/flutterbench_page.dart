@@ -101,10 +101,18 @@ class FlutterBenchPage extends StatelessComponent {
           'flutterbench.dataset_tasks',
           (json) => json,
         ),
+        providerLogos: {
+          for (final provider in _providersWithLogos)
+            provider: context.asset('images/provider-$provider.svg'),
+        },
       ),
       if (child case final child?) div(classes: 'container', [child]),
     ]);
   }
+
+  /// Model providers with a logo at
+  /// `content/flutterbench/images/provider-<provider>.svg`.
+  static const _providersWithLogos = ['anthropic', 'google', 'openai'];
 
   /// Returns [value] trimmed if it's a non-empty string, otherwise `null`.
   static String? _nonEmpty(Object? value) {

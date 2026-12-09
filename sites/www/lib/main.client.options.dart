@@ -112,6 +112,9 @@ ClientOptions get defaultClientOptions => ClientOptions(
       (p) => _flutterbench_interactive.FlutterBenchInteractive(
         rawResultsJson: p.get<Map<String, Object?>>('rawResultsJson'),
         rawDatasetJson: p.get<Map<String, Object?>>('rawDatasetJson'),
+        providerLogos: p
+            .get<Map<String, Object?>>('providerLogos')
+            .cast<String, String>(),
       ),
       loader: _flutterbench_interactive.loadLibrary,
     ),

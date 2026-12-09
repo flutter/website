@@ -153,6 +153,18 @@
               font-weight: var(--font-weight-bold);
               color: bench.$heading-color;
 
+              // The model provider's logo, before the agent and model names.
+              .provider-logo {
+                flex-shrink: 0;
+                width: 20px;
+                height: 20px;
+                object-fit: contain;
+              }
+
+              .agent-model-names {
+                min-width: 0;
+              }
+
               .agent-name {
                 @include bench.label;
                 display: block;
