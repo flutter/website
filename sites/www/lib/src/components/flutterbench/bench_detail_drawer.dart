@@ -169,6 +169,7 @@ class _BenchDetailDrawerState extends State<BenchDetailDrawer> {
           key: ValueKey(entry.displayKey),
           tasks: entry.baselineRun?.tasks ?? const [],
           taskEvaluations: component.taskEvaluations,
+          trialsPerTask: component.snapshot.trialsPerTask,
         ),
       ]),
     ];
@@ -181,8 +182,12 @@ class _BenchDetailDrawerState extends State<BenchDetailDrawer> {
         value: formatScoreWithSd(metrics?.avgScore, metrics?.scoreSd),
       ),
       _buildSummaryCard(
-        label: 'Pass@1',
-        value: formatPercent(metrics?.passAt1Rate),
+        label: 'Pass@K',
+        value: formatPercent(metrics?.passAtKRate),
+      ),
+      _buildSummaryCard(
+        label: 'Pass^K',
+        value: formatPercent(metrics?.passRate),
       ),
       _buildSummaryCard(
         label: 'Avg Total Tokens',
@@ -240,11 +245,15 @@ class _TaskBreakdownTable extends StatefulComponent {
   const _TaskBreakdownTable({
     required this.tasks,
     required this.taskEvaluations,
+    required this.trialsPerTask,
     super.key,
   });
 
   final List<BenchTask> tasks;
   final Map<String, String> taskEvaluations;
+
+  /// The number of trials each task is planned to run.
+  final int trialsPerTask;
 
   @override
   State<_TaskBreakdownTable> createState() => _TaskBreakdownTableState();
@@ -256,60 +265,103 @@ class _TaskBreakdownTableState extends State<_TaskBreakdownTable> {
 
   static const _columnCount = 6;
 
+  /// The column the tasks are sorted by, or `null` for the results order.
+  _TaskColumn? _sortColumn;
+  bool _sortAscending = false;
+
   void _toggle(String taskId) => setState(() {
     if (!_expandedTaskIds.remove(taskId)) _expandedTaskIds.add(taskId);
   });
 
+  /// Sorts by [column], reversing the direction if it's already selected.
+  ///
+  /// Names sort A to Z first; numbers sort highest first.
+  void _sortBy(_TaskColumn column) => setState(() {
+    if (_sortColumn == column) {
+      _sortAscending = !_sortAscending;
+    } else {
+      _sortColumn = column;
+      _sortAscending = column == _TaskColumn.name;
+    }
+  });
+
+  /// The tasks in the selected order.
+  List<BenchTask> get _sortedTasks {
+    final column = _sortColumn;
+    if (column == null) return component.tasks;
+    return [...component.tasks]..sort((first, second) {
+      final cmp = column.compare(first, second);
+      return _sortAscending ? cmp : -cmp;
+    });
+  }
+
   @override
   Component build(BuildContext context) {
-    return div(classes: 'per-task-table-wrapper', [
-      table(classes: 'per-task-table', [
-        const thead([
-          tr([
-            th(attributes: {'scope': 'col'}, [.text('Task Name')]),
-            th(
-              classes: 'num',
-              attributes: {'scope': 'col'},
-              [.text('Result Score')],
-            ),
-            th(
-              classes: 'num',
-              attributes: {'scope': 'col'},
-              [.text('Outcome')],
-            ),
-            th(
-              classes: 'num',
-              attributes: {'scope': 'col'},
-              [.text('Quality')],
-            ),
-            th(
-              classes: 'num',
-              attributes: {
-                'scope': 'col',
-                'title': 'Trials passed out of trials run',
-              },
-              [.text('Trials Passed')],
-            ),
-            th(
-              classes: 'num',
-              attributes: {'scope': 'col'},
-              [.text('Avg Tokens')],
-            ),
+    final tasks = _sortedTasks;
+    final hasShortTasks = component.tasks.any(
+      (task) =>
+          task.trials.isNotEmpty &&
+          task.trials.length < component.trialsPerTask,
+    );
+
+    return div(classes: 'per-task-breakdown', [
+      div(classes: 'per-task-table-wrapper', [
+        table(classes: 'per-task-table', [
+          thead([
+            tr([for (final column in _TaskColumn.values) _header(column)]),
+          ]),
+          tbody([
+            if (tasks.isEmpty)
+              const tr([
+                td(
+                  attributes: {'colspan': '$_columnCount'},
+                  [.text('No results yet for this agent and model.')],
+                ),
+              ]),
+            for (final (index, task) in tasks.indexed)
+              ..._buildTaskRows(task, index),
           ]),
         ]),
-        tbody([
-          if (component.tasks.isEmpty)
-            const tr([
-              td(
-                attributes: {'colspan': '$_columnCount'},
-                [.text('No results yet for this agent and model.')],
-              ),
-            ]),
-          for (final (index, task) in component.tasks.indexed)
-            ..._buildTaskRows(task, index),
-        ]),
       ]),
+      if (hasShortTasks)
+        p(classes: 'per-task-note', [
+          .text(
+            'Some tasks show fewer than ${component.trialsPerTask} trials. '
+            'Trials that hit an infrastructure error or an unexpected '
+            "exception are excluded, so they don't skew the results.",
+          ),
+        ]),
     ]);
+  }
+
+  /// A sortable column header.
+  Component _header(_TaskColumn column) {
+    final isSelected = _sortColumn == column;
+    return th(
+      classes: column.isNum ? 'num' : null,
+      attributes: {
+        'scope': 'col',
+        'title': ?column.title,
+        if (isSelected)
+          'aria-sort': _sortAscending ? 'ascending' : 'descending',
+      },
+      [
+        button(
+          classes: 'task-sort-button',
+          type: .button,
+          onClick: () => _sortBy(column),
+          [
+            .text(column.label),
+            if (isSelected)
+              span(
+                classes: 'sort-indicator',
+                attributes: const {'aria-hidden': 'true'},
+                [.text(_sortAscending ? '▲' : '▼')],
+              ),
+          ],
+        ),
+      ],
+    );
   }
 
   List<Component> _buildTaskRows(BenchTask task, int index) {
@@ -415,4 +467,47 @@ class _TaskBreakdownTableState extends State<_TaskBreakdownTable> {
         ),
     ];
   }
+}
+
+/// The sortable columns of the per-task breakdown table.
+enum _TaskColumn {
+  name('Task Name'),
+  resultScore('Result Score', isNum: true),
+  outcome('Outcome', isNum: true),
+  quality('Quality', isNum: true),
+  trialsPassed(
+    'Trials Passed',
+    isNum: true,
+    title: 'Trials passed out of trials run',
+  ),
+  avgTokens('Avg Tokens', isNum: true);
+
+  const _TaskColumn(this.label, {this.isNum = false, this.title});
+
+  /// The header text.
+  final String label;
+
+  /// Whether the column holds right-aligned numbers.
+  final bool isNum;
+
+  /// An optional tooltip for the header.
+  final String? title;
+
+  /// Compares [first] and [second] by this column, in ascending order.
+  int compare(BenchTask first, BenchTask second) => switch (this) {
+    name => first.name.toLowerCase().compareTo(second.name.toLowerCase()),
+    resultScore => first.metrics.resultScore.compareTo(
+      second.metrics.resultScore,
+    ),
+    outcome => first.metrics.outcome.compareTo(second.metrics.outcome),
+    quality => first.metrics.quality.compareTo(second.metrics.quality),
+    trialsPassed => _passedFraction(first).compareTo(_passedFraction(second)),
+    avgTokens => first.metrics.meanTokens.compareTo(second.metrics.meanTokens),
+  };
+
+  /// The fraction of [task]'s trials that passed, or -1 if it has none,
+  /// so tasks without trials sort last when sorting highest first.
+  static double _passedFraction(BenchTask task) => task.trials.isEmpty
+      ? -1
+      : task.metrics.passedTrialCount / task.trials.length;
 }

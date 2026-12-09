@@ -204,7 +204,7 @@ dialog.bench-drawer {
 
     .metric-cards-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 12px;
       margin-bottom: 24px;
 
@@ -264,6 +264,14 @@ dialog.bench-drawer {
       }
     }
 
+    // Why some tasks ran fewer trials than planned.
+    .per-task-note {
+      margin: 12px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: bench.$text-color;
+    }
+
     .per-task-table-wrapper {
       overflow-x: auto;
       border: 1px solid var(--ui-border-color);
@@ -284,6 +292,31 @@ dialog.bench-drawer {
 
           &.num {
             text-align: right;
+          }
+
+          // Sorts the tasks by this column.
+          .task-sort-button {
+            padding: 0;
+            border: none;
+            background: none;
+            font: inherit;
+            color: inherit;
+            text-align: inherit;
+            white-space: nowrap;
+            cursor: pointer;
+
+            &:focus-visible {
+              outline: 2px solid var(--site-primary-color);
+              outline-offset: 2px;
+              border-radius: 2px;
+            }
+
+            .sort-indicator {
+              display: inline-block;
+              margin-left: 4px;
+              font-size: 10px;
+              color: var(--blue-6);
+            }
           }
         }
 
