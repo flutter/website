@@ -337,6 +337,13 @@ complete the following instructions:
    );
    ```
 
+   :::note
+   In apps that use `material_ui` or `cupertino_ui`,
+   `AppLocalizations.localizationsDelegates` requires Flutter 3.50.2
+   or later. If you're using Flutter 3.50.0 or 3.50.1, check out
+   [Apps that use gen-l10n][] for a workaround.
+   :::
+
 8. Once the Material app has started,
    you can use `AppLocalizations` anywhere in your app:
 
@@ -377,6 +384,7 @@ return MaterialApp(
 ```
 
 [App Resource Bundle]: https://github.com/google/app-resource-bundle
+[Apps that use gen-l10n]: /release/breaking-changes/material-ui-and-cupertino-ui#apps-that-use-gen-l10n
 [`gen_l10n_example`]: {{site.repo.this}}/tree/main/examples/internationalization/gen_l10n_example
 [`MaterialApp.onGenerateTitle`]: {{site.material_ui}}/MaterialApp/onGenerateTitle.html
 

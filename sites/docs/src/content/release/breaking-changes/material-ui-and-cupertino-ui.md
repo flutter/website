@@ -280,9 +280,10 @@ In Flutter 3.50.0 and 3.50.1, `flutter gen-l10n` still imports
 `AppLocalizations.localizationsDelegates` with the deprecated delegates
 ([Issue 191072][]).
 In apps using `material_ui` or `cupertino_ui`, this causes
-`deprecated_member_use` warnings on the generated file, and non-English
-locales fail at runtime because `MaterialApp` and `CupertinoApp` only
-fall back to English-only default delegates.
+`deprecated_member_use` warnings on the generated file.
+Non-English locales also fail at runtime if you use
+`AppLocalizations.localizationsDelegates`, because `MaterialApp` and
+`CupertinoApp` fall back to English-only default delegates.
 
 Upgrade to Flutter 3.50.2 or later to resolve both issues.
 If you can't upgrade right away, you can work around them in
