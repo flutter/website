@@ -112,6 +112,15 @@ extension type Post(Map<String, Object?> data) {
   String get title => data['title'] as String;
   String get description => data['description'] as String;
 
+  /// The image URL used on blog cards, preferring `coverImage.url` and
+  /// falling back to top-level `image` frontmatter if present.
+  String? get cardImageUrl {
+    final coverUrl = coverImage?.url;
+    if (coverUrl != null && coverUrl.isNotEmpty) return coverUrl;
+    final fallback = data['image'];
+    return fallback is String && fallback.isNotEmpty ? fallback : null;
+  }
+
   /// The post's cover image, or `null` if it doesn't have one.
   ///
   /// An empty map, as added by the asset data loader

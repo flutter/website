@@ -31,7 +31,7 @@ class BlogCard extends StatelessComponent {
       classes: ['blog-card', layout.className].toClasses,
       attributes: {'data-category': post.category},
       [
-        if (post.coverImage?.url case final postImage?)
+        if (post.cardImageUrl case final postImage?)
           div(classes: 'blog-card-image', [
             img(
               src: postImage,
