@@ -211,8 +211,8 @@ following `adb` command, replacing `<application-id>` with your app's
 ```console
 $ adb shell 'am start -a android.intent.action.VIEW \
     -c android.intent.category.BROWSABLE \
-    -d "https://<web-domain>/details"' \
-    <application-id>
+    -d "https://<web-domain>/details" \
+    -p <application-id>'
 ```
 
 :::note
