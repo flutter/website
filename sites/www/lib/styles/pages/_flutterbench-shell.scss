@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that
 // can be found in the LICENSE file.
 
-// The `/flutterbench` page shell: page heading and metric legend.
+// The `/flutterbench` page shell: page heading and metric definitions.
 
 @use '../core/breakpoints';
 @use 'flutterbench-shared' as bench;
@@ -31,33 +31,49 @@
     }
   }
 
-  .bench-legend-card {
-    padding: 20px 24px;
-    margin-bottom: var(--spacer-md);
+  // Metric definitions: a section heading and a grid of icon, title, and
+  // description items.
+  .bench-metric-legend {
+    margin-block: var(--spacer) var(--spacer-md);
 
-    h4 {
-      @include bench.card-title;
-      margin-bottom: 12px;
+    .bench-section-title {
+      margin-bottom: var(--spacer-md);
+      font-size: var(--font-size-heading-3);
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
     }
 
-    ul {
+    .bench-metric-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: var(--spacer-md) var(--spacer);
 
       @include breakpoints.screen(md) {
         grid-template-columns: 1fr 1fr;
       }
+    }
 
-      li {
-        font-size: 13px;
-        line-height: 1.5;
+    .bench-metric {
+      .bench-icon-tile {
+        @include bench.icon-tile;
+        margin-bottom: 16px;
+      }
+
+      .bench-metric-title {
+        margin-bottom: 12px;
+        font-family: var(--font-ui);
+        font-size: var(--font-size-heading-5);
+        font-weight: var(--font-weight-bold);
+        color: var(--blue-7);
+      }
+
+      .bench-metric-body {
+        font-size: 14px;
+        line-height: 1.6;
         color: bench.$text-color;
 
-        strong {
-          display: block;
-          font-size: var(--font-size-heading-5);
-          color: var(--blue-7);
+        p {
+          margin: 0;
         }
 
         code {

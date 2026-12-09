@@ -98,6 +98,23 @@ $category-colors: (
   color: category-color($category, fg);
 }
 
+/// Square tile behind an icon, as in the metric legend and chapter headings.
+@mixin icon-tile($background: var(--blue-1), $size: 44px) {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: $size;
+  height: $size;
+  border-radius: var(--ui-border-radius-sm);
+  background: $background;
+  color: var(--site-base-fgColor);
+
+  .icon {
+    --icon-size: calc(#{$size} * 0.55);
+  }
+}
+
 /// Inline code, as in the metric legend.
 @mixin inline-code {
   background: var(--grey-2);

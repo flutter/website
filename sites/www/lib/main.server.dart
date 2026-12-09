@@ -21,6 +21,7 @@ import 'src/components/common/dash_image.dart';
 import 'src/components/common/image.dart';
 import 'src/components/flutterbench/dataset_table.dart';
 import 'src/components/flutterbench/methodology_cards.dart';
+import 'src/components/flutterbench/metric_legend.dart';
 import 'src/components/flutterbench/story_chapter.dart';
 import 'src/components/flutterbench/task_spectrum.dart';
 import 'src/extensions/same_page_link_extension.dart';
@@ -159,6 +160,11 @@ void main() {
           defineComponentWithChild('AuditOutcome', AuditOutcome.fromAttrs),
           defineComponentWithChild('ResultScale', ResultScale.fromAttrs),
           defineComponentWithChild('ScaleBand', ScaleBand.fromAttrs),
+          defineComponentWithChild('MetricLegend', MetricLegend.fromAttrs),
+          defineComponentWithChild(
+            'MetricDefinition',
+            MetricDefinition.fromAttrs,
+          ),
           defineComponent('BlogIndex', const BlogIndex()),
           defineComponentWithAttrs('Image', Image.fromAttrs),
 
