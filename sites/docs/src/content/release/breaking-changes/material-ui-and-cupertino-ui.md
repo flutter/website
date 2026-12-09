@@ -435,7 +435,7 @@ import 'package:material_ui/material_ui.dart' as material_ui;
 
 // ...
 MaterialApp(
-  localizationsDelegates: const [
+  localizationsDelegates: [
     ...material_ui.GlobalMaterialLocalizations.delegates,
     // Keep any delegates your app already lists.
   ],
