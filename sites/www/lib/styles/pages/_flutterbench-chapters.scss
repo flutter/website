@@ -125,8 +125,10 @@ body.flutterbench-chapters {
       }
     }
 
-    ul,
-    ol {
+    // Components marked `not-content`, such as the IDE explorer,
+    // keep their own list styles.
+    ul:not(.not-content ul),
+    ol:not(.not-content ol) {
       margin-bottom: 1.25rem;
       padding-left: 1.5rem;
 
@@ -138,7 +140,7 @@ body.flutterbench-chapters {
       }
     }
 
-    ul {
+    ul:not(.not-content ul) {
       // Restore the bullets that the global reset removes.
       list-style: disc;
     }

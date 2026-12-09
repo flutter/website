@@ -8,4 +8,5 @@ library;
 export 'src/utils/web_code_block_copy.dart';
 export 'src/utils/web_current_os.dart';
 export 'src/utils/web_heading_link_copy.dart';
+export 'src/utils/web_ide_explorer.dart';
 export 'src/utils/web_search_keybindings.dart';
