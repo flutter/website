@@ -3,9 +3,9 @@
 // can be found in the LICENSE file.
 
 // The value chart below the leaderboard: a performance metric plotted
-// against a cost metric, with the value frontier and shaded regions.
+// against a cost metric, with the value frontier and corner labels.
 //
-// The plot area is a positioning context. Its SVG (grid, regions, and the
+// The plot area is a positioning context. Its SVG (the grid and the
 // frontier line) stretches to fill it, with non-scaling strokes. Points,
 // labels, and the tooltip are HTML placed with `left` and `top` percentages.
 
@@ -187,16 +187,6 @@ $frontier-point-size: 34px;
     height: 100%;
     overflow: visible;
 
-    .chart-region {
-      &.efficient {
-        fill: bench.$lavender-tint;
-      }
-
-      &.inefficient {
-        fill: var(--grey-1);
-      }
-    }
-
     .chart-grid {
       stroke: var(--grey-3);
       stroke-width: 1;
@@ -213,20 +203,23 @@ $frontier-point-size: 34px;
     }
   }
 
-  .chart-region-label {
+  // Point toward the more and less efficient corners.
+  .chart-corner-label {
     position: absolute;
     font-family: var(--font-ui);
     font-size: 12px;
     font-weight: var(--font-weight-bold);
+    letter-spacing: bench.$label-letter-spacing;
+    text-transform: uppercase;
     pointer-events: none;
 
-    &.efficient {
+    &.more-efficient {
       top: 8px;
       left: 10px;
-      color: var(--violet-3);
+      color: var(--blue-6);
     }
 
-    &.inefficient {
+    &.less-efficient {
       right: 10px;
       bottom: 8px;
       color: bench.$muted-color;
@@ -304,7 +297,7 @@ $frontier-point-size: 34px;
     color: bench.$heading-color;
     white-space: nowrap;
     pointer-events: none;
-    // A halo keeps labels readable over grid lines and regions.
+    // A halo keeps labels readable over grid lines.
     text-shadow:
       0 0 3px var(--site-base-bgColor),
       0 0 3px var(--site-base-bgColor),

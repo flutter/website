@@ -116,59 +116,33 @@ List<ChartPoint> valueFrontier(Iterable<ChartPoint> points) {
   return frontier;
 }
 
-/// The median of [values], or `null` if there are none.
-double? medianOf(Iterable<double> values) {
-  final sorted = [...values]..sort();
-  if (sorted.isEmpty) return null;
-  final middle = sorted.length ~/ 2;
-  return sorted.length.isOdd
-      ? sorted[middle]
-      : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-
-/// A logarithmic scale for the cost axis.
-///
-/// Cost and token totals span an order of magnitude or more,
-/// so a log scale keeps cheap runs from bunching up.
-final class LogScale {
-  /// Creates a scale covering [min] to [max], both positive,
-  /// widened to the nearest 1, 2, or 5 × 10ⁿ on each side.
-  factory LogScale.covering(double min, double max) {
-    assert(min > 0 && max >= min);
-    var lower = _niceBelow(min);
-    var upper = _niceAbove(max);
-    if (lower == upper) {
-      lower = _niceBelow(lower * 0.99);
-      upper = _niceAbove(upper * 1.01);
-    }
-    return LogScale._(lower, upper);
+/// A linear scale for the cost axis, from zero.
+final class CostScale {
+  /// Creates a scale from 0 to [max], widened to a whole number of
+  /// 1, 2, or 5 × 10ⁿ steps, aiming for about five ticks.
+  factory CostScale.covering(double max) {
+    assert(max > 0);
+    final step = _niceStep(max / _targetTickCount);
+    return CostScale._((max / step).ceil() * step, step);
   }
 
-  const LogScale._(this.lower, this.upper);
+  const CostScale._(this.upper, this.step);
 
-  /// The smallest value on the scale.
-  final double lower;
+  static const _targetTickCount = 5;
 
-  /// The largest value on the scale.
+  /// The largest value on the scale. The smallest is always 0.
   final double upper;
 
-  /// Where [value] falls on the scale, from 0 at [lower] to 1 at [upper].
-  double fractionOf(double value) =>
-      (_log10(value) - _log10(lower)) / (_log10(upper) - _log10(lower));
+  /// The distance between ticks.
+  final double step;
 
-  /// Tick values from [lower] to [upper]:
-  /// 1, 2, and 5 × 10ⁿ, or only powers of ten if that's too many.
-  List<double> get ticks {
-    final all = [
-      for (final value in _niceSteps(lower, upper))
-        if (value >= lower && value <= upper) value,
-    ];
-    if (all.length <= 6) return all;
-    return [
-      for (final value in all)
-        if (_isPowerOfTen(value)) value,
-    ];
-  }
+  /// Where [value] falls on the scale, from 0 at zero to 1 at [upper].
+  double fractionOf(double value) => value / upper;
+
+  /// Tick values from 0 to [upper], [step] apart.
+  List<double> get ticks => [
+    for (var i = 0; i * step <= upper * (1 + 1e-9); i++) i * step,
+  ];
 }
 
 /// A linear scale for the performance axis, in fractions from 0 to 1.
@@ -206,37 +180,20 @@ final class PercentScale {
   }
 }
 
-double _log10(double value) => math.log(value) / math.ln10;
-
-bool _isPowerOfTen(double value) {
-  final exponent = _log10(value);
-  return (exponent - exponent.roundToDouble()).abs() < 1e-9;
-}
-
 double _roundTenth(double value) => (value * 10).roundToDouble() / 10;
 
-/// The 1, 2, and 5 × 10ⁿ values from the decade below [lower]
-/// to the decade above [upper].
-Iterable<double> _niceSteps(double lower, double upper) sync* {
-  final first = _log10(lower).floor();
-  final last = _log10(upper).ceil();
-  for (var exponent = first; exponent <= last; exponent++) {
-    final decade = math.pow(10, exponent).toDouble();
-    for (final multiple in const [1, 2, 5]) {
-      yield multiple * decade;
+/// The smallest 1, 2, or 5 × 10ⁿ value that's at least [value].
+double _niceStep(double value) {
+  final magnitude = math
+      .pow(10, (math.log(value) / math.ln10).floor())
+      .toDouble();
+  for (final multiple in const [1, 2, 5, 10]) {
+    if (multiple * magnitude >= value * (1 - 1e-9)) {
+      return multiple * magnitude;
     }
   }
+  return 10 * magnitude;
 }
-
-double _niceBelow(double value) => _niceSteps(
-  value,
-  value,
-).lastWhere((step) => step <= value * (1 + 1e-9));
-
-double _niceAbove(double value) => _niceSteps(
-  value,
-  value * 10,
-).firstWhere((step) => step >= value * (1 - 1e-9));
 
 /// Formats [value] with a K, M, or B suffix, dropping a trailing `.0`.
 String _compactNumber(double value) {

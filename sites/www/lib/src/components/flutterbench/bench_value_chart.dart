@@ -16,11 +16,11 @@ import '../../utils/bench_format.dart';
 /// good value.
 ///
 /// A dashed line connects the value frontier: the runs that nothing
-/// else beats on both performance and cost. Shaded regions mark the
-/// efficient (better than median, cheaper than median) and inefficient
-/// corners. The cost axis is logarithmic.
+/// else beats on both performance and cost. Corner labels point toward
+/// more efficient (top left) and less efficient (bottom right) results.
+/// Both axes are linear, and the cost axis starts at zero.
 ///
-/// The grid, regions, and frontier line are an SVG stretched to the plot
+/// The grid and frontier line are an SVG stretched to the plot
 /// area. The points, labels, and tooltip are HTML on top of it, so points
 /// are focusable buttons and text stays crisp at any size.
 class BenchValueChart extends StatefulComponent {
@@ -111,8 +111,7 @@ class _BenchValueChartState extends State<BenchValueChart> {
   }
 
   Component _plot(List<ChartPoint> points) {
-    final xScale = LogScale.covering(
-      points.map((point) => point.x).reduce(math.min),
+    final xScale = CostScale.covering(
       points.map((point) => point.x).reduce(math.max),
     );
     final yScale = PercentScale.covering(
@@ -121,8 +120,6 @@ class _BenchValueChartState extends State<BenchValueChart> {
     );
     final frontier = valueFrontier(points);
     final frontierKeys = {for (final point in frontier) point.entry.displayKey};
-    final medianX = medianOf(points.map((point) => point.x))!;
-    final medianY = medianOf(points.map((point) => point.y))!;
 
     // Positions as percentages of the plot area, with y measured from the top.
     double left(double x) => xScale.fractionOf(x) * 100;
@@ -130,8 +127,6 @@ class _BenchValueChartState extends State<BenchValueChart> {
     String position(ChartPoint point) =>
         'left: ${_pct(left(point.x))}; top: ${_pct(top(point.y))};';
 
-    final medianLeft = left(medianX);
-    final medianTop = top(medianY);
     final active = [
       for (final point in points)
         if (point.entry.displayKey == _activeKey) point,
@@ -160,22 +155,6 @@ class _BenchValueChartState extends State<BenchValueChart> {
             'aria-hidden': 'true',
           },
           [
-            rect(
-              classes: 'chart-region efficient',
-              x: '0',
-              y: '0',
-              width: _num(medianLeft),
-              height: _num(medianTop),
-              const [],
-            ),
-            rect(
-              classes: 'chart-region inefficient',
-              x: _num(medianLeft),
-              y: _num(medianTop),
-              width: _num(100 - medianLeft),
-              height: _num(100 - medianTop),
-              const [],
-            ),
             for (final tick in yScale.ticks)
               line(
                 classes: 'chart-grid',
@@ -205,15 +184,17 @@ class _BenchValueChartState extends State<BenchValueChart> {
               ),
           ],
         ),
+        // Point toward the better and worse corners: higher performance
+        // for less cost is more efficient.
         const span(
-          classes: 'chart-region-label efficient',
+          classes: 'chart-corner-label more-efficient',
           attributes: {'aria-hidden': 'true'},
-          [.text('Efficient')],
+          [.text('↖ More efficient')],
         ),
         const span(
-          classes: 'chart-region-label inefficient',
+          classes: 'chart-corner-label less-efficient',
           attributes: {'aria-hidden': 'true'},
-          [.text('Inefficient')],
+          [.text('Less efficient ↘')],
         ),
         for (final point in frontier)
           span(
@@ -237,7 +218,7 @@ class _BenchValueChartState extends State<BenchValueChart> {
             ),
         ],
       ),
-      div(classes: 'chart-x-label', [.text('${_cost.label} (log scale)')]),
+      div(classes: 'chart-x-label', [.text(_cost.label)]),
     ]);
   }
 

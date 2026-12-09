@@ -45,43 +45,28 @@ void main() {
     });
   });
 
-  group('medianOf', () {
-    test('returns the middle value of an odd count', () {
-      expect(medianOf([3, 1, 2]), 2);
+  group('CostScale', () {
+    test('starts at zero and widens to whole 1, 2, or 5 × 10ⁿ steps', () {
+      final scale = CostScale.covering(476.62);
+
+      expect(scale.upper, 500);
+      expect(scale.ticks, [0, 100, 200, 300, 400, 500]);
+      expect(scale.fractionOf(0), 0);
+      expect(scale.fractionOf(250), 0.5);
     });
 
-    test('averages the middle values of an even count', () {
-      expect(medianOf([4, 1, 3, 2]), 2.5);
+    test('picks a 2 × 10ⁿ step when that fits best', () {
+      final scale = CostScale.covering(7.472e8);
+
+      expect(scale.step, 2e8);
+      expect(scale.upper, 8e8);
     });
 
-    test('returns null without values', () {
-      expect(medianOf(const []), isNull);
-    });
-  });
+    test('handles small values', () {
+      final scale = CostScale.covering(0.45);
 
-  group('LogScale', () {
-    test('widens to 1, 2, or 5 × 10ⁿ and maps values logarithmically', () {
-      final scale = LogScale.covering(1.48, 38);
-
-      expect(scale.lower, 1);
-      expect(scale.upper, 50);
-      expect(scale.fractionOf(1), 0);
-      expect(scale.fractionOf(50), closeTo(1, 1e-9));
-      expect(scale.fractionOf(5), greaterThan(0.4));
-      expect(scale.ticks, [1, 2, 5, 10, 20, 50]);
-    });
-
-    test('keeps only powers of ten when there are too many ticks', () {
-      final scale = LogScale.covering(1.2e6, 3e8);
-
-      expect(scale.ticks, [1e6, 1e7, 1e8]);
-    });
-
-    test('still spans a range when every value is the same', () {
-      final scale = LogScale.covering(2, 2);
-
-      expect(scale.lower, lessThan(2));
-      expect(scale.upper, greaterThan(2));
+      expect(scale.step, 0.1);
+      expect(scale.upper, closeTo(0.5, 1e-9));
     });
   });
 
