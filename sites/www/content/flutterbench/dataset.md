@@ -1,9 +1,6 @@
 ---
 title: Flutter Bench dataset
 layout: flutterbench
-subtitle: >-
-  This tool measures how effectively AI coding agents and models
-  create applications using Flutter and Dart.
 bodyTags: flutterbench-chapters
 description: >-
   The tasks in the Flutter Bench dataset,

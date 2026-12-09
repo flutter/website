@@ -1,9 +1,6 @@
 ---
 title: Flutter Bench
 layout: flutterbench
-subtitle: >-
-  This tool measures how effectively AI coding agents and models
-  create applications using Flutter and Dart.
 description: >-
   Measuring how effectively AI coding agents and models
   build Flutter and Dart applications.
@@ -32,8 +29,7 @@ so a passed trial can have a Result Score below `1.0`.
 <MetricDefinition icon="percent" title="Pass@K (%)">
 
 Percentage of tasks where at least one trial passed.
-The leaderboard is sorted by this column by default,
-with ties broken by Pass^K.
+The leaderboard is sorted by this column by default.
 
 </MetricDefinition>
 
