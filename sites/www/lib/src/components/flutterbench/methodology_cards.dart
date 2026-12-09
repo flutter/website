@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/material_symbols.dart';
 
-// Card components for FlutterBench's methodology page.
+// Card components for Flutter Bench's methodology page.
 //
 // They take their body content as Markdown children,
 // so the copy stays in the page's Markdown file.

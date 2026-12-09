@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that
 // can be found in the LICENSE file.
 
-/// Models for FlutterBench results.
+/// Models for Flutter Bench results.
 ///
 /// The results file is pre-aggregated: every run and task carries a
 /// `metrics` object with the values the leaderboard renders.
@@ -13,7 +13,7 @@
 /// should fail the build rather than render placeholder values.
 library;
 
-/// Variants evaluated in FlutterBench.
+/// Variants evaluated in Flutter Bench.
 enum BenchVariant {
   baseline('baseline', 'Baseline'),
   enhanced('enhanced', 'Enhanced');
@@ -27,7 +27,7 @@ enum BenchVariant {
       _enumByValue(values, value, (v) => v.value, 'variant');
 }
 
-/// Horizon categories for FlutterBench tasks.
+/// Horizon categories for Flutter Bench tasks.
 enum TaskCategory {
   shortHorizon('short_horizon', 'Short horizon'),
   longHorizon('long_horizon', 'Long horizon');
@@ -57,7 +57,7 @@ enum TrialStatus {
       _enumByValue(values, value, (v) => v.value, 'trial status');
 }
 
-/// The top-level contents of a FlutterBench results file.
+/// The top-level contents of a Flutter Bench results file.
 class BenchResults {
   const BenchResults({
     required this.schemaVersion,

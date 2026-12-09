@@ -8,7 +8,7 @@ import 'package:jaspr/jaspr.dart';
 import '../../utils/data_utils.dart';
 import '../../utils/inline_code.dart';
 
-/// The table of tasks in the FlutterBench dataset,
+/// The table of tasks in the Flutter Bench dataset,
 /// showing what a developer asks for in each task and what's evaluated.
 ///
 /// Reads its content from `content/flutterbench/dataset_tasks.json`.

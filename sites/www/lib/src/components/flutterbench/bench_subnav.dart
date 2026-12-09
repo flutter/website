@@ -5,7 +5,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-/// The pages in the FlutterBench section's sub-navigation.
+/// The pages in the Flutter Bench section's sub-navigation.
 enum BenchPage {
   leaderboard('Leaderboard', '/flutterbench'),
   dataset('Dataset', '/flutterbench/dataset');
@@ -30,7 +30,7 @@ enum BenchPage {
   }
 }
 
-/// Sub-navigation tabs for the FlutterBench section.
+/// Sub-navigation tabs for the Flutter Bench section.
 ///
 /// Renders a horizontal set of tab links below the page heading.
 class BenchSubnav extends StatelessComponent {
@@ -43,7 +43,7 @@ class BenchSubnav extends StatelessComponent {
   Component build(BuildContext context) {
     return nav(
       classes: 'bench-subnav',
-      attributes: const {'aria-label': 'FlutterBench'},
+      attributes: const {'aria-label': 'Flutter Bench'},
       [
         for (final page in BenchPage.values)
           a(

@@ -1,15 +1,15 @@
 ---
-title: FlutterBench dataset
+title: Flutter Bench dataset
 layout: flutterbench
 bodyTags: flutterbench-chapters
 description: >-
-  The tasks in the FlutterBench dataset,
+  The tasks in the Flutter Bench dataset,
   including what each task asks for and what it evaluates.
 ---
 
 <StoryChapter number="01" title="About the dataset" id="about-dataset">
 
-The FlutterBench dataset is a set of tasks that reflect
+The Flutter Bench dataset is a set of tasks that reflect
 the everyday work of Flutter and Dart developers.
 Each task starts from a realistic app
 and asks an AI coding agent to complete one job,

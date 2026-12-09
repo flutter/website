@@ -57,7 +57,7 @@ class FlutterBenchPage extends StatelessComponent {
     final title =
         _nonEmpty(pageData['heading']) ??
         _nonEmpty(pageData['title']) ??
-        'FlutterBench';
+        'Flutter Bench';
     final subtitle =
         _nonEmpty(pageData['subtitle']) ?? _nonEmpty(pageData['description']);
 

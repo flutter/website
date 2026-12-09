@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
-/// One numbered chapter of a long-form FlutterBench page,
+/// One numbered chapter of a long-form Flutter Bench page,
 /// such as the Dataset page.
 ///
 /// Each chapter has a numbered kicker, an anchored `h2` heading,

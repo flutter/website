@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import 'bench_subnav.dart';
 
-/// The shared heading for FlutterBench's long-form pages.
+/// The shared heading for Flutter Bench's long-form pages.
 ///
 /// Renders the page title, an optional subtitle, and the sub-navigation tabs.
 /// `FlutterBenchLayout` renders it from each page's front matter.

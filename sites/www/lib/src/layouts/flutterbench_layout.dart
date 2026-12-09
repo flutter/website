@@ -12,7 +12,7 @@ import 'default_layout.dart';
 /// The layout for pages under `/flutterbench`, used with
 /// `layout: flutterbench` in front matter.
 ///
-/// Adds the shared FlutterBench body classes and renders a
+/// Adds the shared Flutter Bench body classes and renders a
 /// [FlutterBenchHeader] above the page content. The header's title comes from
 /// the `heading` or `title` front matter, and its subtitle from `subtitle` or
 /// `description`. Pages that render their own hero banner set `hasHero: true`
@@ -34,7 +34,7 @@ class FlutterBenchLayout extends DefaultLayout {
     final title =
         _nonEmpty(pageData['heading']) ??
         _nonEmpty(pageData['title']) ??
-        'FlutterBench';
+        'Flutter Bench';
     final subtitle =
         _nonEmpty(pageData['subtitle']) ?? _nonEmpty(pageData['description']);
 

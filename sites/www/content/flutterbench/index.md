@@ -1,5 +1,5 @@
 ---
-title: FlutterBench
+title: Flutter Bench
 layout: flutterbench
 hasHero: true
 description: >-
