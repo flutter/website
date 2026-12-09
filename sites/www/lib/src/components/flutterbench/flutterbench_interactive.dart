@@ -9,6 +9,7 @@ import '../../models/content/flutter_bench.dart';
 import 'bench_controls.dart';
 import 'bench_detail_drawer.dart';
 import 'bench_table.dart';
+import 'bench_value_chart.dart';
 
 /// Client-hydrated interactive leaderboard.
 ///
@@ -139,6 +140,11 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
           }),
           onRowSelected: (entry) => setState(() => _selectedEntry = entry),
           selectedEntry: _selectedEntry,
+        ),
+        BenchValueChart(
+          entries: filtered,
+          providerLogos: component.providerLogos,
+          onPointSelected: (entry) => setState(() => _selectedEntry = entry),
         ),
       ]),
       BenchDetailDrawer(

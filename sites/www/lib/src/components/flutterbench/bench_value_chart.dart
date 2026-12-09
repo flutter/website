@@ -1,0 +1,350 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+import 'dart:math' as math;
+
+import 'package:jaspr/dom.dart';
+import 'package:jaspr/jaspr.dart';
+
+import '../../models/content/flutter_bench.dart';
+import '../../utils/bench_chart.dart';
+import '../../utils/bench_format.dart';
+
+/// A scatter chart of a performance metric against a cost metric,
+/// one point per agent and model pairing, that shows which runs are
+/// good value.
+///
+/// A dashed line connects the value frontier: the runs that nothing
+/// else beats on both performance and cost. Shaded regions mark the
+/// efficient (better than median, cheaper than median) and inefficient
+/// corners. The cost axis is logarithmic.
+///
+/// The grid, regions, and frontier line are an SVG stretched to the plot
+/// area. The points, labels, and tooltip are HTML on top of it, so points
+/// are focusable buttons and text stays crisp at any size.
+class BenchValueChart extends StatefulComponent {
+  const BenchValueChart({
+    required this.entries,
+    required this.onPointSelected,
+    this.providerLogos = const {},
+    super.key,
+  });
+
+  /// The pairings to plot, already filtered.
+  final List<BenchComparisonEntry> entries;
+
+  /// Called when the user selects a point, to open its details.
+  final ValueChanged<BenchComparisonEntry> onPointSelected;
+
+  /// Logo image URLs keyed by lowercase model provider, such as `google`.
+  final Map<String, String> providerLogos;
+
+  @override
+  State<BenchValueChart> createState() => _BenchValueChartState();
+}
+
+class _BenchValueChartState extends State<BenchValueChart> {
+  ChartPerformanceMetric _performance = ChartPerformanceMetric.passAtK;
+  ChartCostMetric _cost = ChartCostMetric.cost;
+
+  /// The [BenchComparisonEntry.displayKey] of the point with a tooltip.
+  String? _activeKey;
+
+  @override
+  Component build(BuildContext context) {
+    final points = chartPointsFor(
+      component.entries,
+      performance: _performance,
+      cost: _cost,
+    );
+    final excludedCount = component.entries.length - points.length;
+
+    return section(classes: 'bench-value-chart', [
+      div(classes: 'chart-header', [
+        const h2(classes: 'bench-section-title', [
+          .text('Performance vs. cost'),
+        ]),
+        div(classes: 'chart-axis-pickers', [
+          _picker<ChartPerformanceMetric>(
+            id: 'bench-chart-performance',
+            labelText: 'Performance:',
+            options: ChartPerformanceMetric.values,
+            selected: _performance,
+            labelOf: (metric) => metric.label,
+            onChanged: (metric) => setState(() => _performance = metric),
+          ),
+          const span(classes: 'chart-axis-vs', [.text('vs')]),
+          _picker<ChartCostMetric>(
+            id: 'bench-chart-cost',
+            labelText: 'Cost:',
+            options: ChartCostMetric.values,
+            selected: _cost,
+            labelOf: (metric) => metric.label,
+            onChanged: (metric) => setState(() => _cost = metric),
+          ),
+        ]),
+      ]),
+      const p(classes: 'chart-intro', [
+        .text(
+          'Each point is an agent and model pairing. '
+          'The dashed line connects the best-value runs: '
+          'no other run performs better for less.',
+        ),
+      ]),
+      if (points.isEmpty)
+        p(classes: 'chart-empty', [
+          .text('No runs have ${_cost.label.toLowerCase()} data yet.'),
+        ])
+      else
+        _plot(points),
+      if (excludedCount > 0 && points.isNotEmpty)
+        p(classes: 'chart-note', [
+          .text(
+            '$excludedCount '
+            '${excludedCount == 1 ? 'run' : 'runs'} without '
+            '${_cost.label.toLowerCase()} data '
+            "${excludedCount == 1 ? "isn't" : "aren't"} shown.",
+          ),
+        ]),
+    ]);
+  }
+
+  Component _plot(List<ChartPoint> points) {
+    final xScale = LogScale.covering(
+      points.map((point) => point.x).reduce(math.min),
+      points.map((point) => point.x).reduce(math.max),
+    );
+    final yScale = PercentScale.covering(
+      points.map((point) => point.y).reduce(math.min),
+      points.map((point) => point.y).reduce(math.max),
+    );
+    final frontier = valueFrontier(points);
+    final frontierKeys = {for (final point in frontier) point.entry.displayKey};
+    final medianX = medianOf(points.map((point) => point.x))!;
+    final medianY = medianOf(points.map((point) => point.y))!;
+
+    // Positions as percentages of the plot area, with y measured from the top.
+    double left(double x) => xScale.fractionOf(x) * 100;
+    double top(double y) => (1 - yScale.fractionOf(y)) * 100;
+    String position(ChartPoint point) =>
+        'left: ${_pct(left(point.x))}; top: ${_pct(top(point.y))};';
+
+    final medianLeft = left(medianX);
+    final medianTop = top(medianY);
+    final active = [
+      for (final point in points)
+        if (point.entry.displayKey == _activeKey) point,
+    ].firstOrNull;
+
+    return figure(classes: 'chart-figure', [
+      div(classes: 'chart-y-label', [.text(_performance.label)]),
+      div(
+        classes: 'chart-y-ticks',
+        attributes: const {'aria-hidden': 'true'},
+        [
+          for (final tick in yScale.ticks)
+            span(
+              classes: 'chart-tick',
+              attributes: {'style': 'top: ${_pct(top(tick))};'},
+              [.text(formatPercent(tick, decimals: 0))],
+            ),
+        ],
+      ),
+      div(classes: 'chart-plot', [
+        svg(
+          viewBox: '0 0 100 100',
+          classes: 'chart-canvas',
+          attributes: const {
+            'preserveAspectRatio': 'none',
+            'aria-hidden': 'true',
+          },
+          [
+            rect(
+              classes: 'chart-region efficient',
+              x: '0',
+              y: '0',
+              width: _num(medianLeft),
+              height: _num(medianTop),
+              const [],
+            ),
+            rect(
+              classes: 'chart-region inefficient',
+              x: _num(medianLeft),
+              y: _num(medianTop),
+              width: _num(100 - medianLeft),
+              height: _num(100 - medianTop),
+              const [],
+            ),
+            for (final tick in yScale.ticks)
+              line(
+                classes: 'chart-grid',
+                x1: '0',
+                x2: '100',
+                y1: _num(top(tick)),
+                y2: _num(top(tick)),
+                const [],
+              ),
+            for (final tick in xScale.ticks)
+              line(
+                classes: 'chart-grid',
+                x1: _num(left(tick)),
+                x2: _num(left(tick)),
+                y1: '0',
+                y2: '100',
+                const [],
+              ),
+            if (frontier.length > 1)
+              polyline(
+                classes: 'chart-frontier',
+                points: [
+                  for (final point in frontier)
+                    '${_num(left(point.x))},${_num(top(point.y))}',
+                ].join(' '),
+                const [],
+              ),
+          ],
+        ),
+        const span(
+          classes: 'chart-region-label efficient',
+          attributes: {'aria-hidden': 'true'},
+          [.text('Efficient')],
+        ),
+        const span(
+          classes: 'chart-region-label inefficient',
+          attributes: {'aria-hidden': 'true'},
+          [.text('Inefficient')],
+        ),
+        for (final point in frontier)
+          span(
+            classes: 'chart-point-label',
+            attributes: {'aria-hidden': 'true', 'style': position(point)},
+            [.text('${point.entry.model} · ${point.entry.reasoningEffort}')],
+          ),
+        for (final point in points)
+          _point(point, position(point), frontierKeys),
+        if (active != null) _tooltip(active, position(active)),
+      ]),
+      div(
+        classes: 'chart-x-ticks',
+        attributes: const {'aria-hidden': 'true'},
+        [
+          for (final tick in xScale.ticks)
+            span(
+              classes: 'chart-tick',
+              attributes: {'style': 'left: ${_pct(left(tick))};'},
+              [.text(_cost.formatTick(tick))],
+            ),
+        ],
+      ),
+      div(classes: 'chart-x-label', [.text('${_cost.label} (log scale)')]),
+    ]);
+  }
+
+  Component _point(
+    ChartPoint point,
+    String position,
+    Set<String> frontierKeys,
+  ) {
+    final entry = point.entry;
+    final key = entry.displayKey;
+    final logo = component.providerLogos[entry.modelProvider.toLowerCase()];
+
+    return button(
+      classes: [
+        'chart-point',
+        if (frontierKeys.contains(key)) 'frontier',
+        if (key == _activeKey) 'active',
+      ].join(' '),
+      type: .button,
+      attributes: {
+        'style': position,
+        'aria-haspopup': 'dialog',
+        'aria-label':
+            '${entry.model} (${entry.reasoningEffort}), ${entry.agent}: '
+            '${_performance.label} ${_performance.format(point.y)}, '
+            '${_cost.label} ${_cost.format(point.x)}. Show details.',
+      },
+      events: {
+        'click': (_) => component.onPointSelected(entry),
+        'mouseenter': (_) => setState(() => _activeKey = key),
+        'focus': (_) => setState(() => _activeKey = key),
+        'mouseleave': (_) => _clearActive(key),
+        'blur': (_) => _clearActive(key),
+      },
+      [
+        if (logo != null)
+          img(src: logo, alt: '', width: 16, height: 16)
+        else
+          span(classes: 'chart-point-initial', [
+            .text(entry.modelProvider.isEmpty ? '?' : entry.modelProvider[0]),
+          ]),
+      ],
+    );
+  }
+
+  /// Hides the tooltip if it's still showing [key].
+  void _clearActive(String key) {
+    if (_activeKey == key) setState(() => _activeKey = null);
+  }
+
+  Component _tooltip(ChartPoint point, String position) {
+    final entry = point.entry;
+    return div(
+      classes: 'chart-tooltip',
+      // The point's `aria-label` already has these details.
+      attributes: {'aria-hidden': 'true', 'style': position},
+      [
+        strong([.text('${entry.model} · ${entry.reasoningEffort}')]),
+        span(classes: 'chart-tooltip-agent', [.text(entry.agent)]),
+        dl([
+          dt([.text(_performance.label)]),
+          dd([.text(_performance.format(point.y))]),
+          dt([.text(_cost.label)]),
+          dd([.text(_cost.format(point.x))]),
+        ]),
+      ],
+    );
+  }
+
+  /// A labeled dropdown that selects one of [options].
+  static Component _picker<T extends Enum>({
+    required String id,
+    required String labelText,
+    required List<T> options,
+    required T selected,
+    required String Function(T) labelOf,
+    required ValueChanged<T> onChanged,
+  }) {
+    return div(classes: 'bench-filter-group', [
+      label(
+        classes: 'filter-label',
+        attributes: {'for': id},
+        [.text(labelText)],
+      ),
+      select(
+        id: id,
+        onChange: (values) {
+          final name = values.firstOrNull;
+          for (final choice in options) {
+            if (choice.name == name) onChanged(choice);
+          }
+        },
+        [
+          for (final choice in options)
+            option(
+              value: choice.name,
+              selected: choice == selected,
+              [.text(labelOf(choice))],
+            ),
+        ],
+      ),
+    ]);
+  }
+}
+
+/// [value] as an SVG coordinate with at most two decimals.
+String _num(double value) => value.toStringAsFixed(2);
+
+/// [value] as a CSS percentage with at most two decimals.
+String _pct(double value) => '${value.toStringAsFixed(2)}%';
