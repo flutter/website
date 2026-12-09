@@ -436,12 +436,16 @@ You've successfully created a new Flutter app in your terminal!
 If you need help configuring your project or with the `flutter` CLI tool,
 check out the [Flutter CLI reference][cli-reference].
 
+[cli-reference]: /reference/flutter-cli
+
+## Next steps
+
 Ready to add data?
 Follow the [Persist data with Cloud Firestore][firestore-recipe] recipe
 for cloud storage with realtime sync,
-or browse the [persistence cookbook][] for on-device options.
+or browse the [persistence cookbook][] for other options,
+including on-device storage.
 
-[cli-reference]: /reference/flutter-cli
 [firestore-recipe]: /cookbook/persistence/firestore
 [persistence cookbook]: /cookbook/persistence
 
