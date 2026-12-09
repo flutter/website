@@ -245,8 +245,14 @@ the widget, such as a `Scaffold` background, cover those effects.
 
 There isn't a drop-in workaround for `Scaffold.of` or `ScaffoldMessenger.of`.
 Wrapping the widget in a legacy `Scaffold` creates a separate scaffold
-instead of connecting to your app's `Scaffold` or `ScaffoldMessenger`,
-so upgrade to a version of the dependency that uses `package:material_ui`.
+instead of connecting to your app's `Scaffold`.
+It also doesn't provide a `ScaffoldMessenger`,
+so `ScaffoldMessenger.of` still fails.
+Wrapping the widget in a legacy `ScaffoldMessenger` doesn't help either,
+because it can only show snack bars and banners on
+legacy `Scaffold` widgets, not on your app's `material_ui` `Scaffold`.
+Instead, upgrade to a version of the dependency that
+uses `package:material_ui`.
 
 :::warning
 Test your migrated screens in debug mode.
@@ -436,8 +442,8 @@ import 'package:material_ui/material_ui.dart' as material_ui;
 // ...
 MaterialApp(
   localizationsDelegates: [
+    // List the delegates your app already uses first.
     ...material_ui.GlobalMaterialLocalizations.delegates,
-    // Keep any delegates your app already lists.
   ],
   // ...
 );
