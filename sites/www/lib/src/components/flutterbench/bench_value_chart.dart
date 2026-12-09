@@ -45,7 +45,7 @@ class BenchValueChart extends StatefulComponent {
 }
 
 class _BenchValueChartState extends State<BenchValueChart> {
-  ChartPerformanceMetric _performance = ChartPerformanceMetric.passAtK;
+  ChartPerformanceMetric _performance = ChartPerformanceMetric.avgScore;
   ChartCostMetric _cost = ChartCostMetric.cost;
 
   /// The [BenchComparisonEntry.displayKey] of the point with a tooltip.
@@ -88,6 +88,8 @@ class _BenchValueChartState extends State<BenchValueChart> {
       const p(classes: 'chart-intro', [
         .text(
           'Each point is an agent and model pairing. '
+          'Cost is for one run through the benchmark: '
+          'one attempt at each task. '
           'The dashed line connects the best-value runs: '
           'no other run performs better for less.',
         ),
@@ -111,9 +113,11 @@ class _BenchValueChartState extends State<BenchValueChart> {
   }
 
   Component _plot(List<ChartPoint> points) {
-    final xScale = CostScale.covering(
-      points.map((point) => point.x).reduce(math.max),
-    );
+    // Very expensive runs are pinned beyond the right edge, off scale,
+    // so they don't squeeze everything else into the left edge.
+    final xScale = CostScale.covering(costAxisLimit(points));
+    bool isOffScale(ChartPoint point) => point.x > xScale.upper;
+    final offScaleCount = points.where(isOffScale).length;
     final yScale = PercentScale.covering(
       points.map((point) => point.y).reduce(math.min),
       points.map((point) => point.y).reduce(math.max),
@@ -124,109 +128,151 @@ class _BenchValueChartState extends State<BenchValueChart> {
     // Positions as percentages of the plot area, with y measured from the top.
     double left(double x) => xScale.fractionOf(x) * 100;
     double top(double y) => (1 - yScale.fractionOf(y)) * 100;
-    String position(ChartPoint point) =>
-        'left: ${_pct(left(point.x))}; top: ${_pct(top(point.y))};';
+    String position(ChartPoint point) {
+      final x = isOffScale(point)
+          ? 'calc(100% + $_offScaleOffset)'
+          : _pct(left(point.x));
+      return 'left: $x; top: ${_pct(top(point.y))};';
+    }
 
     final active = [
       for (final point in points)
         if (point.entry.displayKey == _activeKey) point,
     ].firstOrNull;
 
-    return figure(classes: 'chart-figure', [
-      div(classes: 'chart-y-label', [.text(_performance.label)]),
-      div(
-        classes: 'chart-y-ticks',
-        attributes: const {'aria-hidden': 'true'},
-        [
-          for (final tick in yScale.ticks)
-            span(
-              classes: 'chart-tick',
-              attributes: {'style': 'top: ${_pct(top(tick))};'},
-              [.text(formatPercent(tick, decimals: 0))],
-            ),
-        ],
-      ),
-      div(classes: 'chart-plot', [
-        svg(
-          viewBox: '0 0 100 100',
-          classes: 'chart-canvas',
-          attributes: const {
-            'preserveAspectRatio': 'none',
-            'aria-hidden': 'true',
-          },
+    final chart = figure(
+      classes: [
+        'chart-figure',
+        if (offScaleCount > 0) 'has-off-scale',
+      ].join(' '),
+      [
+        div(classes: 'chart-y-label', [.text(_performance.label)]),
+        div(
+          classes: 'chart-y-ticks',
+          attributes: const {'aria-hidden': 'true'},
           [
             for (final tick in yScale.ticks)
-              line(
-                classes: 'chart-grid',
-                x1: '0',
-                x2: '100',
-                y1: _num(top(tick)),
-                y2: _num(top(tick)),
-                const [],
-              ),
-            for (final tick in xScale.ticks)
-              line(
-                classes: 'chart-grid',
-                x1: _num(left(tick)),
-                x2: _num(left(tick)),
-                y1: '0',
-                y2: '100',
-                const [],
-              ),
-            if (frontier.length > 1)
-              polyline(
-                classes: 'chart-frontier',
-                points: [
-                  for (final point in frontier)
-                    '${_num(left(point.x))},${_num(top(point.y))}',
-                ].join(' '),
-                const [],
+              span(
+                classes: 'chart-tick',
+                attributes: {'style': 'top: ${_pct(top(tick))};'},
+                [.text(formatPercent(tick, decimals: 0))],
               ),
           ],
         ),
-        // Point toward the better and worse corners: higher performance
-        // for less cost is more efficient.
-        const span(
-          classes: 'chart-corner-label more-efficient',
-          attributes: {'aria-hidden': 'true'},
-          [.text('↖ More efficient')],
-        ),
-        const span(
-          classes: 'chart-corner-label less-efficient',
-          attributes: {'aria-hidden': 'true'},
-          [.text('Less efficient ↘')],
-        ),
-        for (final point in frontier)
-          span(
-            classes: 'chart-point-label',
-            attributes: {'aria-hidden': 'true', 'style': position(point)},
-            [.text('${point.entry.model} · ${point.entry.reasoningEffort}')],
+        div(classes: 'chart-plot', [
+          svg(
+            viewBox: '0 0 100 100',
+            classes: 'chart-canvas',
+            attributes: const {
+              'preserveAspectRatio': 'none',
+              'aria-hidden': 'true',
+            },
+            [
+              for (final tick in yScale.ticks)
+                line(
+                  classes: 'chart-grid',
+                  x1: '0',
+                  x2: '100',
+                  y1: _num(top(tick)),
+                  y2: _num(top(tick)),
+                  const [],
+                ),
+              for (final tick in xScale.ticks)
+                line(
+                  classes: 'chart-grid',
+                  x1: _num(left(tick)),
+                  x2: _num(left(tick)),
+                  y1: '0',
+                  y2: '100',
+                  const [],
+                ),
+              if (frontier.length > 1)
+                polyline(
+                  classes: 'chart-frontier',
+                  points: [
+                    // Off-scale frontier points end the line at the right
+                    // edge, level with their pinned markers.
+                    for (final point in frontier)
+                      '${_num(isOffScale(point) ? 100 : left(point.x))},'
+                          '${_num(top(point.y))}',
+                  ].join(' '),
+                  const [],
+                ),
+            ],
           ),
-        for (final point in points)
-          _point(point, position(point), frontierKeys),
-        if (active != null) _tooltip(active, position(active)),
-      ]),
-      div(
-        classes: 'chart-x-ticks',
-        attributes: const {'aria-hidden': 'true'},
-        [
-          for (final tick in xScale.ticks)
+          // Point toward the better and worse corners: higher performance
+          // for less cost is more efficient.
+          const span(
+            classes: 'chart-corner-label more-efficient',
+            attributes: {'aria-hidden': 'true'},
+            [.text('↖ More efficient')],
+          ),
+          const span(
+            classes: 'chart-corner-label less-efficient',
+            attributes: {'aria-hidden': 'true'},
+            [.text('Less efficient ↘')],
+          ),
+          for (final point in frontier)
             span(
-              classes: 'chart-tick',
-              attributes: {'style': 'left: ${_pct(left(tick))};'},
-              [.text(_cost.formatTick(tick))],
+              classes: 'chart-point-label',
+              attributes: {'aria-hidden': 'true', 'style': position(point)},
+              [.text('${point.entry.model} · ${point.entry.reasoningEffort}')],
             ),
-        ],
-      ),
-      div(classes: 'chart-x-label', [.text(_cost.label)]),
+          for (final point in points)
+            _point(
+              point,
+              position(point),
+              frontierKeys,
+              offScale: isOffScale(point),
+            ),
+          // Off-scale points show their value, since their position doesn't.
+          for (final point in points)
+            if (isOffScale(point))
+              span(
+                classes: 'chart-offscale-value',
+                attributes: {'aria-hidden': 'true', 'style': position(point)},
+                [.text(_cost.formatTick(point.x))],
+              ),
+          if (active != null) _tooltip(active, position(active)),
+        ]),
+        div(
+          classes: 'chart-x-ticks',
+          attributes: const {'aria-hidden': 'true'},
+          [
+            for (final tick in xScale.ticks)
+              span(
+                classes: 'chart-tick',
+                attributes: {'style': 'left: ${_pct(left(tick))};'},
+                [.text(_cost.formatTick(tick))],
+              ),
+          ],
+        ),
+        div(classes: 'chart-x-label', [.text(_cost.label)]),
+      ],
+    );
+
+    return .fragment([
+      chart,
+      if (offScaleCount > 0)
+        p(classes: 'chart-note', [
+          .text(
+            '$offScaleCount '
+            '${offScaleCount == 1 ? 'run is' : 'runs are'} above '
+            '${_cost.formatTick(xScale.upper)}, so '
+            "${offScaleCount == 1 ? "it's" : "they're"} shown off scale "
+            'at the right edge, labeled with '
+            "${offScaleCount == 1 ? 'its' : 'their'} value.",
+          ),
+        ]),
     ]);
   }
 
   Component _point(
     ChartPoint point,
     String position,
-    Set<String> frontierKeys,
-  ) {
+    Set<String> frontierKeys, {
+    required bool offScale,
+  }) {
     final entry = point.entry;
     final key = entry.displayKey;
     final logo = component.providerLogos[entry.modelProvider.toLowerCase()];
@@ -235,6 +281,7 @@ class _BenchValueChartState extends State<BenchValueChart> {
       classes: [
         'chart-point',
         if (frontierKeys.contains(key)) 'frontier',
+        if (offScale) 'off-scale',
         if (key == _activeKey) 'active',
       ].join(' '),
       type: .button,
@@ -323,6 +370,10 @@ class _BenchValueChartState extends State<BenchValueChart> {
     ]);
   }
 }
+
+/// How far beyond the plot's right edge off-scale points sit.
+/// Matches `$off-scale-offset` in `_flutterbench-chart.scss`.
+const _offScaleOffset = '32px';
 
 /// [value] as an SVG coordinate with at most two decimals.
 String _num(double value) => value.toStringAsFixed(2);

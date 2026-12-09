@@ -45,6 +45,28 @@ void main() {
     });
   });
 
+  group('costAxisLimit', () {
+    test('covers most runs and leaves outliers off scale', () {
+      final points = [
+        for (final (index, cost) in [1, 2, 3, 4, 5, 6, 7, 8, 9, 200].indexed)
+          _point('run-$index', x: cost.toDouble(), y: 0.5),
+      ];
+
+      // The 80th percentile is $8.
+      expect(costAxisLimit(points), closeTo(8.8, 1e-9));
+    });
+
+    test('never exceeds the most expensive run', () {
+      final points = [
+        _point('cheap', x: 1, y: 0.2),
+        _point('mid', x: 2, y: 0.3),
+        _point('pricy', x: 50, y: 0.9),
+      ];
+
+      expect(costAxisLimit(points), 50);
+    });
+  });
+
   group('CostScale', () {
     test('starts at zero and widens to whole 1, 2, or 5 × 10ⁿ steps', () {
       final scale = CostScale.covering(476.62);

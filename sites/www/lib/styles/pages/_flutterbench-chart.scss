@@ -15,6 +15,10 @@
 $point-size: 30px;
 $frontier-point-size: 34px;
 
+// How far beyond the plot's right edge off-scale points sit.
+// Matches `_offScaleOffset` in `bench_value_chart.dart`.
+$off-scale-offset: 32px;
+
 .flutterbench-page .bench-value-chart {
   margin-block: var(--spacer) var(--spacer-md);
 
@@ -111,6 +115,21 @@ $frontier-point-size: 34px;
       '.       .       x-label';
     margin: var(--spacer-md) 0 0;
     padding-right: 12px;
+
+    // Room for runs pinned beyond the right edge, off scale.
+    &.has-off-scale {
+      padding-right: calc(#{$off-scale-offset} + 28px);
+
+      // Marks where the scale ends.
+      .chart-plot::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        right: 0;
+        border-right: 2px dashed var(--grey-4);
+        pointer-events: none;
+      }
+    }
   }
 
   .chart-y-label {
@@ -262,6 +281,12 @@ $frontier-point-size: 34px;
       color: bench.$heading-color;
     }
 
+    // Pinned beyond the right edge; its position isn't to scale.
+    &.off-scale {
+      border-style: dashed;
+      border-color: var(--grey-5);
+    }
+
     &.frontier {
       z-index: 3;
       width: $frontier-point-size;
@@ -306,6 +331,19 @@ $frontier-point-size: 34px;
     @media (max-width: 767.98px) {
       font-size: 11px;
     }
+  }
+
+  // The value of an off-scale point, below its marker.
+  .chart-offscale-value {
+    position: absolute;
+    z-index: 1;
+    transform: translate(-50%, #{$point-size * 0.5 + 2px});
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    color: bench.$text-color;
+    white-space: nowrap;
+    pointer-events: none;
   }
 
   .chart-tooltip {

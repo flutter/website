@@ -13,9 +13,9 @@ import 'bench_format.dart';
 
 /// The performance metrics the value chart can plot on its y-axis.
 enum ChartPerformanceMetric {
+  avgScore('Avg Result Score (%)'),
   passAtK('Pass@K (%)'),
-  passRate('Pass^K (%)'),
-  avgScore('Avg Result Score (%)');
+  passRate('Pass^K (%)');
 
   const ChartPerformanceMetric(this.label);
 
@@ -114,6 +114,20 @@ List<ChartPoint> valueFrontier(Iterable<ChartPoint> points) {
     }
   }
   return frontier;
+}
+
+/// The largest cost the chart shows to scale.
+///
+/// A few very expensive runs would otherwise squeeze every other run into
+/// the left edge of a linear axis. The limit is the 80th percentile cost
+/// with 10% to spare, and never exceeds the most expensive run.
+/// Points above it, including any on the value frontier,
+/// are shown off scale.
+double costAxisLimit(List<ChartPoint> points) {
+  assert(points.isNotEmpty);
+  final costs = [for (final point in points) point.x]..sort();
+  final percentile80 = costs[((costs.length - 1) * 0.8).round()];
+  return math.min(percentile80 * 1.1, costs.last);
 }
 
 /// A linear scale for the cost axis, from zero.
