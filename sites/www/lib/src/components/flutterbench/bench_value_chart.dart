@@ -15,12 +15,13 @@ import '../../utils/bench_format.dart';
 /// one point per agent and model pairing, that shows which runs are
 /// good value.
 ///
-/// A dashed line connects the value frontier: the runs that nothing
-/// else beats on both performance and cost. Corner labels point toward
-/// more efficient (top left) and less efficient (bottom right) results.
-/// Both axes are linear, and the cost axis starts at zero.
+/// A faint trend curve shows the typical performance for the cost,
+/// so readers can see which runs do better or worse than typical without
+/// the chart singling any out. Corner labels point toward more efficient
+/// (top left) and less efficient (bottom right) results. Both axes are
+/// linear, and the cost axis starts at zero.
 ///
-/// The grid and frontier line are an SVG stretched to the plot
+/// The grid and trend curve are an SVG stretched to the plot
 /// area. The points, labels, and tooltip are HTML on top of it, so points
 /// are focusable buttons and text stays crisp at any size.
 class BenchValueChart extends StatefulComponent {
@@ -119,8 +120,7 @@ class _BenchValueChartState extends State<BenchValueChart> {
       points.map((point) => point.y).reduce(math.min),
       points.map((point) => point.y).reduce(math.max),
     );
-    final frontier = valueFrontier(points);
-    final frontierKeys = {for (final point in frontier) point.entry.displayKey};
+    final trend = ChartTrend.fit(points);
 
     // Positions as percentages of the plot area, with y measured from the top.
     double left(double x) => xScale.fractionOf(x) * 100;
@@ -130,6 +130,21 @@ class _BenchValueChartState extends State<BenchValueChart> {
           ? 'calc(100% + $_offScaleOffset)'
           : _pct(left(point.x));
       return 'left: $x; top: ${_pct(top(point.y))};';
+    }
+
+    // The trend, sampled from the cheapest run to the end of the scale.
+    // Positions are clamped to the plot, so it never leaves the frame.
+    final trendPoints = <({double left, double top})>[];
+    if (trend != null) {
+      final start = points.map((point) => point.x).reduce(math.min);
+      const samples = 48;
+      for (var i = 0; i <= samples; i++) {
+        final x = start + (xScale.upper - start) * i / samples;
+        trendPoints.add((
+          left: left(x),
+          top: top(trend.valueAt(x)).clamp(0, 100).toDouble(),
+        ));
+      }
     }
 
     final active = [
@@ -183,15 +198,12 @@ class _BenchValueChartState extends State<BenchValueChart> {
                   y2: '100',
                   const [],
                 ),
-              if (frontier.length > 1)
+              if (trendPoints.isNotEmpty)
                 polyline(
-                  classes: 'chart-frontier',
+                  classes: 'chart-trend',
                   points: [
-                    // Off-scale frontier points end the line at the right
-                    // edge, level with their pinned markers.
-                    for (final point in frontier)
-                      '${_num(isOffScale(point) ? 100 : left(point.x))},'
-                          '${_num(top(point.y))}',
+                    for (final point in trendPoints)
+                      '${_num(point.left)},${_num(point.top)}',
                   ].join(' '),
                   const [],
                 ),
@@ -209,19 +221,17 @@ class _BenchValueChartState extends State<BenchValueChart> {
             attributes: {'aria-hidden': 'true'},
             [.text('Less efficient ↘')],
           ),
-          for (final point in frontier)
+          if (trendPoints.lastOrNull case final end?)
             span(
-              classes: 'chart-point-label',
-              attributes: {'aria-hidden': 'true', 'style': position(point)},
-              [.text('${point.entry.model} · ${point.entry.reasoningEffort}')],
+              classes: 'chart-trend-label',
+              attributes: {
+                'aria-hidden': 'true',
+                'style': 'left: ${_pct(end.left)}; top: ${_pct(end.top)};',
+              },
+              const [.text('Trend')],
             ),
           for (final point in points)
-            _point(
-              point,
-              position(point),
-              frontierKeys,
-              offScale: isOffScale(point),
-            ),
+            _point(point, position(point), offScale: isOffScale(point)),
           // Off-scale points show their value, since their position doesn't.
           for (final point in points)
             if (isOffScale(point))
@@ -266,8 +276,7 @@ class _BenchValueChartState extends State<BenchValueChart> {
 
   Component _point(
     ChartPoint point,
-    String position,
-    Set<String> frontierKeys, {
+    String position, {
     required bool offScale,
   }) {
     final entry = point.entry;
@@ -277,7 +286,6 @@ class _BenchValueChartState extends State<BenchValueChart> {
     return button(
       classes: [
         'chart-point',
-        if (frontierKeys.contains(key)) 'frontier',
         if (offScale) 'off-scale',
         if (key == _activeKey) 'active',
       ].join(' '),

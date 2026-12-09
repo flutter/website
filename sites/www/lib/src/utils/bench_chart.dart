@@ -93,27 +93,43 @@ List<ChartPoint> chartPointsFor(
         ChartPoint(entry: entry, x: x, y: y),
 ];
 
-/// The points that no other point beats on both cost and performance,
-/// ordered from cheapest to most expensive.
+/// A trend of performance against cost, of the form
+/// `performance = intercept + slope × ln(cost)`.
 ///
-/// A point is on the frontier if every cheaper point performs worse.
-/// Of points with the same cost, only the best performer can be on it.
-List<ChartPoint> valueFrontier(Iterable<ChartPoint> points) {
-  final sorted = [...points]
-    ..sort((a, b) {
-      final byCost = a.x.compareTo(b.x);
-      return byCost != 0 ? byCost : b.y.compareTo(a.y);
-    });
+/// Performance tends to rise quickly with the first few dollars and then
+/// level off, so the trend is fitted against the logarithm of cost. On a
+/// linear cost axis, it draws as a curve that rises and then flattens.
+/// The logarithm also limits how much one very expensive run can tilt it.
+final class ChartTrend {
+  const ChartTrend({required this.intercept, required this.slope});
 
-  final frontier = <ChartPoint>[];
-  var best = double.negativeInfinity;
-  for (final point in sorted) {
-    if (point.y > best) {
-      frontier.add(point);
-      best = point.y;
+  /// The least-squares fit of [points], or `null` if there are fewer
+  /// than three points or they don't span more than one cost.
+  static ChartTrend? fit(List<ChartPoint> points) {
+    if (points.length < 3) return null;
+    final xs = [for (final point in points) math.log(point.x)];
+    final ys = [for (final point in points) point.y];
+    final meanX = xs.reduce((a, b) => a + b) / xs.length;
+    final meanY = ys.reduce((a, b) => a + b) / ys.length;
+    var covariance = 0.0;
+    var variance = 0.0;
+    for (var i = 0; i < xs.length; i++) {
+      covariance += (xs[i] - meanX) * (ys[i] - meanY);
+      variance += (xs[i] - meanX) * (xs[i] - meanX);
     }
+    if (variance == 0) return null;
+    final slope = covariance / variance;
+    return ChartTrend(intercept: meanY - slope * meanX, slope: slope);
   }
-  return frontier;
+
+  /// The performance where the trend crosses `ln(cost) = 0`, at a cost of 1.
+  final double intercept;
+
+  /// How much performance changes each time cost multiplies by e.
+  final double slope;
+
+  /// The trend's performance at [cost], which must be positive.
+  double valueAt(double cost) => intercept + slope * math.log(cost);
 }
 
 /// The largest cost the chart shows to scale.

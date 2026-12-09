@@ -2,46 +2,50 @@
 // Use of this source code is governed by a BSD-style license that
 // can be found in the LICENSE file.
 
+import 'dart:math' as math;
+
 import 'package:flutter_website/src/models/content/flutter_bench.dart';
 import 'package:flutter_website/src/utils/bench_chart.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('valueFrontier', () {
-    test('keeps points that nothing beats on both cost and performance', () {
-      final cheapWeak = _point('cheap-weak', x: 1, y: 0.2);
-      final cheapStrong = _point('cheap-strong', x: 2, y: 0.5);
-      final dominated = _point('dominated', x: 3, y: 0.4);
-      final pricyBest = _point('pricy-best', x: 10, y: 0.9);
-      final pricyWorse = _point('pricy-worse', x: 20, y: 0.8);
+  group('ChartTrend', () {
+    test('recovers an exact logarithmic relationship', () {
+      final points = [
+        for (final (index, cost) in [1.0, 2.0, 10.0, 50.0, 200.0].indexed)
+          _point('run-$index', x: cost, y: 0.5 + 0.05 * math.log(cost)),
+      ];
 
-      final frontier = valueFrontier([
-        pricyWorse,
-        dominated,
-        cheapStrong,
-        pricyBest,
-        cheapWeak,
-      ]);
+      final trend = ChartTrend.fit(points)!;
 
-      expect(frontier, [cheapWeak, cheapStrong, pricyBest]);
+      expect(trend.intercept, closeTo(0.5, 1e-9));
+      expect(trend.slope, closeTo(0.05, 1e-9));
+      expect(trend.valueAt(math.e), closeTo(0.55, 1e-9));
     });
 
-    test('keeps only the best of points with the same cost', () {
-      final worse = _point('worse', x: 5, y: 0.3);
-      final better = _point('better', x: 5, y: 0.6);
+    test('rises and then flattens on a linear cost axis', () {
+      final trend = ChartTrend.fit([
+        _point('a', x: 1, y: 0.7),
+        _point('b', x: 10, y: 0.85),
+        _point('c', x: 100, y: 0.95),
+      ])!;
 
-      expect(valueFrontier([worse, better]), [better]);
+      final earlyGain = trend.valueAt(11) - trend.valueAt(1);
+      final lateGain = trend.valueAt(101) - trend.valueAt(91);
+      expect(earlyGain, greaterThan(lateGain * 5));
     });
 
-    test('drops a costlier point that only ties on performance', () {
-      final cheaper = _point('cheaper', x: 1, y: 0.5);
-      final costlier = _point('costlier', x: 2, y: 0.5);
-
-      expect(valueFrontier([costlier, cheaper]), [cheaper]);
-    });
-
-    test('is empty without points', () {
-      expect(valueFrontier(const []), isEmpty);
+    test('needs at least three points spanning more than one cost', () {
+      expect(
+        ChartTrend.fit([_point('a', x: 1, y: 0.5), _point('b', x: 2, y: 0.6)]),
+        isNull,
+      );
+      expect(
+        ChartTrend.fit([
+          for (var i = 0; i < 3; i++) _point('same-$i', x: 5, y: 0.1 * i),
+        ]),
+        isNull,
+      );
     });
   });
 

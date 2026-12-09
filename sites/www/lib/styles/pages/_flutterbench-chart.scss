@@ -3,17 +3,16 @@
 // can be found in the LICENSE file.
 
 // The value chart below the leaderboard: a performance metric plotted
-// against a cost metric, with the value frontier and corner labels.
+// against a cost metric, with a trend curve and corner labels.
 //
 // The plot area is a positioning context. Its SVG (the grid and the
-// frontier line) stretches to fill it, with non-scaling strokes. Points,
+// trend curve) stretches to fill it, with non-scaling strokes. Points,
 // labels, and the tooltip are HTML placed with `left` and `top` percentages.
 
 @use '../core/breakpoints';
 @use 'flutterbench-shared' as bench;
 
 $point-size: 30px;
-$frontier-point-size: 34px;
 
 // How far beyond the plot's right edge off-scale points sit.
 // Matches `_offScaleOffset` in `bench_value_chart.dart`.
@@ -213,11 +212,12 @@ $off-scale-offset: 32px;
       vector-effect: non-scaling-stroke;
     }
 
-    .chart-frontier {
+    // Faint, so it reads as a reference rather than a highlight.
+    .chart-trend {
       fill: none;
-      stroke: var(--blue-6);
-      stroke-width: 2;
-      stroke-dasharray: 6 4;
+      stroke: var(--grey-5);
+      stroke-width: 1.5;
+      stroke-linecap: round;
       vector-effect: non-scaling-stroke;
     }
   }
@@ -287,12 +287,6 @@ $off-scale-offset: 32px;
       border-color: var(--grey-5);
     }
 
-    &.frontier {
-      z-index: 3;
-      width: $frontier-point-size;
-      height: $frontier-point-size;
-      border: 2px solid var(--blue-6);
-    }
 
     &:hover,
     &.active {
@@ -311,26 +305,22 @@ $off-scale-offset: 32px;
     }
   }
 
-  // Labels for frontier points, above each point.
-  .chart-point-label {
+  // Labels the trend curve at its right end.
+  .chart-trend-label {
     position: absolute;
     z-index: 1;
-    transform: translate(-50%, calc(-100% - #{$frontier-point-size * 0.5 + 4px}));
+    transform: translate(-100%, calc(-100% - 4px));
     font-family: var(--font-ui);
     font-size: 12px;
-    font-weight: var(--font-weight-bold);
-    color: bench.$heading-color;
+    font-style: italic;
+    color: bench.$muted-color;
     white-space: nowrap;
     pointer-events: none;
-    // A halo keeps labels readable over grid lines.
+    // A halo keeps the label readable over grid lines.
     text-shadow:
       0 0 3px var(--site-base-bgColor),
       0 0 3px var(--site-base-bgColor),
       0 0 3px var(--site-base-bgColor);
-
-    @media (max-width: 767.98px) {
-      font-size: 11px;
-    }
   }
 
   // The value of an off-scale point, below its marker.
@@ -355,7 +345,7 @@ $off-scale-offset: 32px;
     background: var(--site-base-fgColor);
     color: var(--site-base-bgColor);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transform: translate(-50%, calc(-100% - #{$frontier-point-size * 0.5 + 8px}));
+    transform: translate(-50%, calc(-100% - #{$point-size * 0.5 + 8px}));
     font-size: 13px;
     line-height: 1.4;
     pointer-events: none;
