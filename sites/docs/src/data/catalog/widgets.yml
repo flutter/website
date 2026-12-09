@@ -638,6 +638,8 @@
     - 'Cupertino'
   subcategories: []
   link: https://pub.dev/documentation/cupertino_ui/latest/cupertino_ui/CupertinoDialogRoute-class.html
+  image:
+    src: /assets/images/docs/widget-catalog/CupertinoDialogRoute.png
 - name: CupertinoDynamicColor
   description: >-
     A Color subclass that represents a family of colors, and the correct
@@ -720,6 +722,8 @@
     - 'Cupertino'
   subcategories: []
   link: https://pub.dev/documentation/cupertino_ui/latest/cupertino_ui/CupertinoMagnifier-class.html
+  image:
+    src: /assets/images/docs/widget-catalog/CupertinoMagnifier.png
 - name: CupertinoModalPopupRoute
   description: >-
     A route that shows a modal iOS-style popup that
@@ -729,6 +733,8 @@
   subcategories: []
   link: >-
     https://pub.dev/documentation/cupertino_ui/latest/cupertino_ui/CupertinoModalPopupRoute-class.html
+  image:
+    src: /assets/images/docs/widget-catalog/CupertinoModalPopupRoute.png
 - name: CupertinoNavigationBar
   description: >-
     Container at the top of a screen that uses the iOS style.
@@ -770,6 +776,8 @@
     - 'Cupertino'
   subcategories: []
   link: https://pub.dev/documentation/cupertino_ui/latest/cupertino_ui/CupertinoPageScaffold-class.html
+  image:
+    src: /assets/images/docs/widget-catalog/CupertinoPageScaffold.png
 - name: CupertinoPageTransition
   description: Provides an iOS-style page transition animation.
   categories:
@@ -802,6 +810,8 @@
     - 'Cupertino'
   subcategories: []
   link: https://pub.dev/documentation/cupertino_ui/latest/cupertino_ui/CupertinoPopupSurface-class.html
+  image:
+    src: /assets/images/docs/widget-catalog/CupertinoPopupSurface.png
 - name: CupertinoRadio
   description: >-
     A macOS-style radio button.
@@ -872,6 +882,8 @@
   subcategories:
     - 'Sliver widgets'
   link: https://pub.dev/documentation/cupertino_ui/latest/cupertino_ui/CupertinoSliverRefreshControl-class.html
+  image:
+    src: /assets/images/docs/widget-catalog/CupertinoSliverRefreshControl.png
 - name: CupertinoSpellCheckSuggestionsToolbar
   description: The default spell check suggestions toolbar for iOS.
   categories:
