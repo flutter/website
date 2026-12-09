@@ -10,11 +10,10 @@ description: >-
 
 <MetricLegend title="Metric definitions and formulas">
 
-<MetricDefinition icon="trending_up" title="Average Result Score (%)">
+<MetricDefinition icon="percent" title="Pass@K (%)">
 
-Mean Result Score across all tasks,
-computed as `Outcome (65%) + Quality (35%)`,
-shown with standard deviation (± SD).
+Percentage of tasks where at least one trial passed.
+The leaderboard is sorted by this column by default.
 
 </MetricDefinition>
 
@@ -26,10 +25,11 @@ so a passed trial can have a Result Score below `1.0`.
 
 </MetricDefinition>
 
-<MetricDefinition icon="percent" title="Pass@K (%)">
+<MetricDefinition icon="trending_up" title="Average Result Score (%)">
 
-Percentage of tasks where at least one trial passed.
-The leaderboard is sorted by this column by default.
+Mean Result Score across all tasks,
+computed as `Outcome (65%) + Quality (35%)`,
+shown with standard deviation (± SD).
 
 </MetricDefinition>
 
