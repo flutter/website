@@ -87,11 +87,8 @@ class _BenchValueChartState extends State<BenchValueChart> {
       ]),
       const p(classes: 'chart-intro', [
         .text(
-          'Each point is an agent and model pairing. '
           'Cost is for one run through the benchmark: '
-          'one attempt at each task. '
-          'The dashed line connects the best-value runs: '
-          'no other run performs better for less.',
+          'one attempt at each task.',
         ),
       ]),
       if (points.isEmpty)
@@ -360,11 +357,9 @@ class _BenchValueChartState extends State<BenchValueChart> {
         },
         [
           for (final choice in options)
-            option(
-              value: choice.name,
-              selected: choice == selected,
-              [.text(labelOf(choice))],
-            ),
+            option(value: choice.name, selected: choice == selected, [
+              .text(labelOf(choice)),
+            ]),
         ],
       ),
     ]);
