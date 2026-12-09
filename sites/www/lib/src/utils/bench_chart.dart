@@ -118,16 +118,19 @@ List<ChartPoint> valueFrontier(Iterable<ChartPoint> points) {
 
 /// The largest cost the chart shows to scale.
 ///
-/// A few very expensive runs would otherwise squeeze every other run into
-/// the left edge of a linear axis. The limit is the 80th percentile cost
-/// with 10% to spare, and never exceeds the most expensive run.
-/// Points above it, including any on the value frontier,
-/// are shown off scale.
-double costAxisLimit(List<ChartPoint> points) {
+/// One extremely expensive run would otherwise squeeze every other run
+/// into the left edge of a linear axis. Working down from the most
+/// expensive run, a run is left off scale while it costs more than
+/// [outlierRatio] times the next most expensive one. The limit is the
+/// most expensive run that remains.
+double costAxisLimit(List<ChartPoint> points, {double outlierRatio = 2}) {
   assert(points.isNotEmpty);
   final costs = [for (final point in points) point.x]..sort();
-  final percentile80 = costs[((costs.length - 1) * 0.8).round()];
-  return math.min(percentile80 * 1.1, costs.last);
+  var last = costs.length - 1;
+  while (last > 0 && costs[last] > costs[last - 1] * outlierRatio) {
+    last--;
+  }
+  return costs[last];
 }
 
 /// A linear scale for the cost axis, from zero.

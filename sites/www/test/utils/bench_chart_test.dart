@@ -46,24 +46,31 @@ void main() {
   });
 
   group('costAxisLimit', () {
-    test('covers most runs and leaves outliers off scale', () {
+    test('leaves a run more than twice the next cost off scale', () {
       final points = [
-        for (final (index, cost) in [1, 2, 3, 4, 5, 6, 7, 8, 9, 200].indexed)
-          _point('run-$index', x: cost.toDouble(), y: 0.5),
+        for (final (index, cost) in [1.0, 20.0, 140.0, 205.0, 477.0].indexed)
+          _point('run-$index', x: cost, y: 0.5),
       ];
 
-      // The 80th percentile is $8.
-      expect(costAxisLimit(points), closeTo(8.8, 1e-9));
+      expect(costAxisLimit(points), 205);
     });
 
-    test('never exceeds the most expensive run', () {
+    test('leaves several outliers off scale when each is far apart', () {
       final points = [
-        _point('cheap', x: 1, y: 0.2),
-        _point('mid', x: 2, y: 0.3),
-        _point('pricy', x: 50, y: 0.9),
+        for (final (index, cost) in [1.0, 2.0, 10.0, 50.0].indexed)
+          _point('run-$index', x: cost, y: 0.5),
       ];
 
-      expect(costAxisLimit(points), 50);
+      expect(costAxisLimit(points), 2);
+    });
+
+    test('keeps every run when costs grow gradually', () {
+      final points = [
+        for (final (index, cost) in [10.0, 15.0, 25.0, 40.0].indexed)
+          _point('run-$index', x: cost, y: 0.5),
+      ];
+
+      expect(costAxisLimit(points), 40);
     });
   });
 
