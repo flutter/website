@@ -362,5 +362,4 @@ into your assistant's configuration file.
   Authentication, and Firebase AI Logic, install skills from the
   [firebase/agent-skills](https://github.com/firebase/agent-skills)
   repository alongside the Flutter and Dart skills. To learn more, check out
-  [Firebase agent skills](
-  https://firebase.google.com/docs/ai-assistance/agent-skills).
+  [Firebase agent skills](https://firebase.google.com/docs/ai-assistance/agent-skills).
