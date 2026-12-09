@@ -32,7 +32,8 @@ so a passed trial can have a Result Score below `1.0`.
 <MetricDefinition icon="percent" title="Pass@K (%)">
 
 Percentage of tasks where at least one trial passed.
-The leaderboard is sorted by this column by default.
+The leaderboard is sorted by this column by default,
+with ties broken by Pass^K.
 
 </MetricDefinition>
 
