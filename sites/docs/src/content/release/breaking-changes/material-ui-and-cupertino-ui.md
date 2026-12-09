@@ -268,23 +268,25 @@ CupertinoApp(
 
 #### Apps that use gen-l10n
 
-In Flutter 3.50, `flutter gen-l10n` still imports
-`package:flutter_localizations/flutter_localizations.dart` in
-`app_localizations.dart` and builds
-`AppLocalizations.localizationsDelegates` with the deprecated delegates.
+Starting in Flutter 3.50.2 ([PR 194500][]), `flutter gen-l10n` checks
+your `pubspec.yaml` dependencies and generates
+`AppLocalizations.localizationsDelegates` using `material_ui` or
+`cupertino_ui` automatically.
+After migrating your dependencies, re-run `flutter gen-l10n` (or
+`flutter pub get`) to regenerate `app_localizations.dart`.
 
-In apps using `material_ui` or `cupertino_ui`, this causes two issues:
+In Flutter 3.50.0 and 3.50.1, `flutter gen-l10n` still imports
+`package:flutter_localizations/flutter_localizations.dart` and builds
+`AppLocalizations.localizationsDelegates` with the deprecated delegates
+([Issue 191072][]).
+In apps using `material_ui` or `cupertino_ui`, this causes
+`deprecated_member_use` warnings on the generated file, and non-English
+locales fail at runtime because `MaterialApp` and `CupertinoApp` only
+fall back to English-only default delegates.
 
-* `flutter analyze` reports `deprecated_member_use` warnings on the
-  generated file.
-* The deprecated delegates don't provide `material_ui`'s
-  `MaterialLocalizations` or `cupertino_ui`'s `CupertinoLocalizations`.
-  English still works because `MaterialApp` and `CupertinoApp` fall back
-  to English-only default delegates, but non-English locales fail at
-  runtime if you use `AppLocalizations.localizationsDelegates`.
-
-Until [Issue 191072][] ([PR 194500][]) lands in a stable release,
-you can work around both issues:
+Upgrade to Flutter 3.50.2 or later to resolve both issues.
+If you can't upgrade right away, you can work around them in
+Flutter 3.50.0 and 3.50.1:
 
 1.  Instead of `AppLocalizations.localizationsDelegates`,
     build the delegate list from `AppLocalizations.delegate` and
@@ -314,8 +316,7 @@ you can work around both issues:
     header: '// ignore_for_file: deprecated_member_use'
     ```
 
-    Remove this header once you upgrade to a Flutter release
-    that includes the `gen-l10n` fix.
+    Remove this header once you upgrade to Flutter 3.50.2 or later.
 
 ### Guidance for package authors
 

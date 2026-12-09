@@ -324,43 +324,18 @@ complete the following instructions:
    );
    ```
 
-   The `AppLocalizations` class also provides an
-   auto-generated `supportedLocales` list.
-   You can use it instead of providing the locales manually.
+   The `AppLocalizations` class also provides auto-generated
+   `localizationsDelegates` and `supportedLocales` lists.
+   You can use these instead of providing them manually.
 
    <?code-excerpt "gen_l10n_example/lib/examples.dart (material-app)"?>
-   ```dart highlightLines=7
+   ```dart highlightLines=3-4
    const MaterialApp(
      title: 'Localizations Sample App',
-     localizationsDelegates: [
-       AppLocalizations.delegate,
-       ...GlobalMaterialLocalizations.delegates,
-     ],
+     localizationsDelegates: AppLocalizations.localizationsDelegates,
      supportedLocales: AppLocalizations.supportedLocales,
    );
    ```
-
-   :::warning
-   `gen-l10n` also generates an `AppLocalizations.localizationsDelegates`
-   list, but in Flutter 3.50 it still populates that list with the
-   deprecated delegates from `flutter_localizations` instead of
-   `material_ui`.
-   Those delegates don't provide `material_ui`'s `MaterialLocalizations`
-   at all: English still works because `MaterialApp` falls back to its
-   English-only default delegate, but non-English locales fail at runtime.
-   Until [flutter/flutter#191072][] is resolved, build the list yourself
-   from `AppLocalizations.delegate` and
-   `GlobalMaterialLocalizations.delegates`, as in the preceding example.
-
-   The generated file also triggers `deprecated_member_use` warnings.
-   To ignore them until `gen-l10n` is updated, add a `header` to
-   `l10n.yaml` and re-run `flutter gen-l10n`:
-
-   <?code-excerpt "gen_l10n_example/l10n.yaml (header)"?>
-   ```yaml title="l10n.yaml"
-   header: '// ignore_for_file: deprecated_member_use'
-   ```
-   :::
 
 8. Once the Material app has started,
    you can use `AppLocalizations` anywhere in your app:
@@ -402,7 +377,6 @@ return MaterialApp(
 ```
 
 [App Resource Bundle]: https://github.com/google/app-resource-bundle
-[flutter/flutter#191072]: {{site.repo.flutter}}/issues/191072
 [`gen_l10n_example`]: {{site.repo.this}}/tree/main/examples/internationalization/gen_l10n_example
 [`MaterialApp.onGenerateTitle`]: {{site.material_ui}}/MaterialApp/onGenerateTitle.html
 
