@@ -5,17 +5,27 @@
 // The leaderboard row detail drawer, a native modal `<dialog>`,
 // and the row styles that open it.
 
+@use '../core/breakpoints';
 @use 'flutterbench-shared' as bench;
 
 .flutterbench-page {
-  // Leaderboard rows open the drawer.
+  // On wide screens, leaderboard rows open the drawer.
+  // `_flutterbench-table.scss` shows the right button for each width.
   table.bench-table tbody tr.bench-row {
-    cursor: pointer;
-    transition: background-color bench.$transition;
+    // Opaque, so the sticky first cell can inherit it.
+    background-color: var(--site-base-bgColor);
 
-    &:hover,
     &.selected {
       background-color: bench.$lavender-tint;
+    }
+
+    @include breakpoints.screen(lg) {
+      cursor: pointer;
+      transition: background-color bench.$transition;
+
+      &:hover {
+        background-color: bench.$lavender-tint;
+      }
     }
 
     // The row whose details are open.
@@ -25,7 +35,6 @@
     }
 
     .row-details-button {
-      display: flex;
       align-items: center;
       gap: 12px;
       padding: 0;

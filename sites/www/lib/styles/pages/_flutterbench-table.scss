@@ -3,14 +3,80 @@
 // can be found in the LICENSE file.
 
 // The leaderboard table.
+//
+// Below the `lg` breakpoint ($row-click-breakpoint), the table scrolls
+// sideways with a sticky first column, a swipe hint, a scroll indicator,
+// and a "More details" column. Rows are only click targets at `lg` and
+// wider, matching `BenchTable._isWideScreen`.
 
+@use '../core/breakpoints';
 @use 'flutterbench-shared' as bench;
 
+$row-click-breakpoint: lg;
+
 .flutterbench-page {
+  .bench-table-section {
+    // Lets the scroll indicator, a sibling of the scroller,
+    // use the scroller's timeline.
+    timeline-scope: --bench-table-scroll;
+    margin-bottom: var(--spacer-md);
+
+    .bench-swipe-hint {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      margin: 0 0 12px;
+      font-family: var(--font-ui);
+      font-size: var(--font-size-default);
+      font-weight: var(--font-weight-bold);
+      color: bench.$link-color;
+
+      @include breakpoints.screen($row-click-breakpoint) {
+        display: none;
+      }
+    }
+
+    // Hidden unless scroll-driven animations are supported.
+    .bench-scroll-indicator {
+      display: none;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .bench-table-scroll {
+        scroll-timeline: --bench-table-scroll inline;
+      }
+
+      .bench-scroll-indicator {
+        position: relative;
+        display: block;
+        height: 4px;
+        margin-top: 12px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: var(--grey-3);
+
+        @include breakpoints.screen($row-click-breakpoint) {
+          display: none;
+        }
+
+        .bench-scroll-thumb {
+          position: absolute;
+          inset-block: 0;
+          left: 0;
+          width: 30%;
+          border-radius: 2px;
+          background: bench.$heading-color;
+          animation: bench-scroll-thumb linear both;
+          animation-timeline: --bench-table-scroll;
+        }
+      }
+    }
+  }
+
   .bench-table-card {
     @include bench.card-surface($shadow: true);
     overflow: hidden;
-    margin-bottom: var(--spacer-md);
 
     .bench-table-scroll {
       overflow-x: auto;
@@ -31,6 +97,91 @@
       border-collapse: collapse;
       text-align: left;
       font-size: var(--font-size-default);
+
+      // Narrow screens: a sticky first column and a "More details" column.
+      th:first-child,
+      td.agent-model-cell {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        border-right: 1px solid var(--ui-border-color);
+      }
+
+      thead th:first-child {
+        z-index: 2;
+        background: var(--grey-1);
+      }
+
+      // Follows the row's hover and selected colors.
+      td.agent-model-cell {
+        background-color: inherit;
+      }
+
+      .row-details-button {
+        display: none;
+      }
+
+      .agent-model-static {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      th.view-more-col {
+        padding: 12px 20px;
+        text-align: center;
+      }
+
+      td.view-more-col {
+        text-align: center;
+
+        .view-more-button {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 4px;
+          border: none;
+          background: none;
+          font: inherit;
+          font-weight: var(--font-weight-bold);
+          color: bench.$link-color;
+          white-space: nowrap;
+          cursor: pointer;
+
+          &:hover {
+            color: bench.$link-hover-color;
+          }
+
+          &:focus-visible {
+            outline: 2px solid var(--site-primary-color);
+            outline-offset: 2px;
+            border-radius: 2px;
+          }
+        }
+      }
+
+      // Wide screens: rows are click targets, so the first column's button
+      // opens the details and the "More details" column isn't needed.
+      @include breakpoints.screen($row-click-breakpoint) {
+        th:first-child,
+        td.agent-model-cell {
+          position: static;
+          border-right: none;
+        }
+
+        th:first-child {
+          position: relative;
+        }
+
+        .row-details-button {
+          display: flex;
+        }
+
+        .agent-model-static,
+        .view-more-col {
+          display: none;
+        }
+      }
 
       thead {
         background: var(--grey-1);
@@ -195,5 +346,15 @@
         }
       }
     }
+  }
+}
+
+@keyframes bench-scroll-thumb {
+  from {
+    left: 0;
+  }
+
+  to {
+    left: 70%;
   }
 }

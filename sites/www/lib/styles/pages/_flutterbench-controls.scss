@@ -21,6 +21,27 @@
       gap: 12px;
       flex-wrap: wrap;
 
+      // Narrow screens: the two filters share the row equally.
+      @media (max-width: 639.98px) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+
+        .bench-filter-group {
+          min-width: 0;
+
+          select {
+            width: 100%;
+            min-width: 0;
+          }
+        }
+
+        .bench-clear-btn {
+          grid-column: 1 / -1;
+          justify-self: start;
+        }
+      }
+
       .bench-filter-group {
         display: flex;
         align-items: center;
