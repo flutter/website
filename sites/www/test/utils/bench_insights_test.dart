@@ -56,55 +56,6 @@ void main() {
       expect(summary.passRate, closeTo(0.4, 1e-9));
     });
   });
-
-  group('EffortComparison.fromRuns', () {
-    test("compares each model's lowest and highest effort", () {
-      final comparisons = EffortComparison.fromRuns([
-        _run(model: 'a', effort: 'max', score: 0.95, cost: 10, passedTasks: 6),
-        _run(model: 'a', effort: 'medium', score: 0.9, cost: 2, passedTasks: 3),
-        _run(model: 'a', effort: 'high', score: 0.93, cost: 5),
-        _run(model: 'b', effort: 'high', score: 0.8, cost: 1),
-      ]);
-
-      expect(comparisons, hasLength(1));
-      final comparison = comparisons.single;
-      expect(comparison.lower.reasoningEffort, 'medium');
-      expect(comparison.higher.reasoningEffort, 'max');
-      expect(comparison.scoreChange, closeTo(0.05, 1e-9));
-      expect(comparison.costMultiplier, closeTo(5, 1e-9));
-      expect(comparison.lower.metrics.passedTaskCount, 3);
-      expect(comparison.higher.metrics.passedTaskCount, 6);
-    });
-
-    test('groups by agent family across agent versions', () {
-      final comparisons = EffortComparison.fromRuns([
-        _run(model: 'a', agent: 'codex 1.0', effort: 'high', cost: 1),
-        _run(model: 'a', agent: 'codex 1.1', effort: 'max', cost: 2),
-      ]);
-
-      expect(comparisons, hasLength(1));
-    });
-
-    test('sorts by cost multiplier, highest first', () {
-      final comparisons = EffortComparison.fromRuns([
-        _run(model: 'a', effort: 'high', cost: 1),
-        _run(model: 'a', effort: 'max', cost: 2),
-        _run(model: 'b', effort: 'high', cost: 1),
-        _run(model: 'b', effort: 'max', cost: 8),
-      ]);
-
-      expect([for (final c in comparisons) c.model], ['b', 'a']);
-    });
-
-    test('skips runs without pricing', () {
-      final comparisons = EffortComparison.fromRuns([
-        _run(model: 'a', effort: 'high', cost: 1),
-        _run(model: 'a', effort: 'max', cost: null),
-      ]);
-
-      expect(comparisons, isEmpty);
-    });
-  });
 }
 
 /// A run of [model] whose single task costs [cost], unless [tasks] is given.

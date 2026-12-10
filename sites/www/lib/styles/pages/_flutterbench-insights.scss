@@ -2,9 +2,8 @@
 // Use of this source code is governed by a BSD-style license that
 // can be found in the LICENSE file.
 
-// Tables on the Flutter Bench insights page:
-// the task results table (`<DatasetTable results />`)
-// and the reasoning effort table (`<EffortTable />`).
+// The task results table on the Flutter Bench insights page
+// (`<DatasetTable results />`).
 
 @use 'sass:map';
 @use 'flutterbench-shared' as bench;
@@ -83,19 +82,6 @@ body.flutterbench-chapters {
         background: map.get($colors, bg);
         color: map.get($colors, fg);
       }
-    }
-  }
-
-  table.effort-table {
-    .num {
-      text-align: right;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    td.model {
-      font-weight: var(--font-weight-bold);
-      color: bench.$heading-color;
     }
   }
 

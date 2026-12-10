@@ -19,7 +19,7 @@ $point-size: 30px;
 $off-scale-offset: 32px;
 
 .flutterbench-page .bench-value-chart {
-  margin-block: var(--spacer) var(--spacer-md);
+  margin-block: 60px var(--spacer-md);
 
   .chart-header {
     display: flex;
@@ -27,7 +27,7 @@ $off-scale-offset: 32px;
     justify-content: space-between;
     align-items: center;
     gap: var(--spacer-sm);
-    margin-bottom: 8px;
+    margin: 24px 0;
 
     .bench-section-title {
       margin: 0;

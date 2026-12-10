@@ -1,6 +1,9 @@
 ---
 title: Flutter Bench
 layout: flutterbench
+subtitle: >-
+  This tool measures how effectively AI coding agents and models
+  create applications using Flutter and Dart.
 description: >-
   Measuring how effectively AI coding agents and models
   build Flutter and Dart applications.
@@ -13,7 +16,8 @@ description: >-
 <MetricDefinition icon="percent" title="Pass@K (%)">
 
 Percentage of tasks where at least one trial passed.
-The leaderboard is sorted by this column by default.
+The leaderboard is sorted by this column by default,
+with ties broken by Pass^K.
 
 </MetricDefinition>
 
@@ -49,5 +53,24 @@ Shows `—` when pricing isn't available for a model.
 </MetricDefinition>
 
 </MetricLegend>
+
+<div class="bench-methodology-card">
+
+## Methodology
+
+Flutter Bench evaluates AI coding agents across realistic
+Flutter and Dart development workflows.
+The benchmark covers tasks ranging from targeted fixes
+to building a complete app.
+Each task runs multiple independent times
+to ensure statistical repeatability.
+We grade solutions with a combination of code-based verification suites,
+rubric-guided LLM evaluation, and human-verified golden references,
+producing an overall Result Score weighted by functional Outcome (65%)
+and Quality (35%).
+
+[Read the complete methodology guide →](/flutterbench/methodology)
+
+</div>
 
 </FlutterBenchPage>
