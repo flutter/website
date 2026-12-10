@@ -48,6 +48,8 @@ import 'package:site_shared/components/common/client/back_to_top_button.dart'
     as _back_to_top_button;
 import 'package:site_shared/components/common/client/collapse_button.dart'
     as _collapse_button;
+import 'package:site_shared/components/common/client/simple_tooltip.dart'
+    as _simple_tooltip;
 import 'package:site_shared/components/dartpad/dartpad_injector.dart'
     as _dartpad_injector;
 import 'package:site_shared/components/layout/theme_switcher.dart'
@@ -166,6 +168,10 @@ ServerOptions get defaultServerOptions => ServerOptions(
           'site_shared:collapse_button',
           params: __collapse_buttonCollapseButton,
         ),
+    _simple_tooltip.SimpleTooltip: ClientTarget<_simple_tooltip.SimpleTooltip>(
+      'site_shared:simple_tooltip',
+      params: __simple_tooltipSimpleTooltip,
+    ),
     _dartpad_injector.DartPadInjector:
         ClientTarget<_dartpad_injector.DartPadInjector>(
           'site_shared:dartpad_injector',
@@ -200,7 +206,7 @@ Map<String, Object?> __headerHeader(_header.Header c) => {
   'contrastLogoSrc': c.contrastLogoSrc,
   'defaultLogoSrc': c.defaultLogoSrc,
   'darkLogoSrc': c.darkLogoSrc,
-  'banner': c.banner.toMap(),
+  'banner': c.banner,
   'pageUrl': c.pageUrl,
   'supportsDarkMode': c.supportsDarkMode,
 };
@@ -249,6 +255,9 @@ Map<String, Object?> __share_buttonShareButton(_share_button.ShareButton c) => {
 Map<String, Object?> __collapse_buttonCollapseButton(
   _collapse_button.CollapseButton c,
 ) => {'classes': c.classes, 'title': c.title};
+Map<String, Object?> __simple_tooltipSimpleTooltip(
+  _simple_tooltip.SimpleTooltip c,
+) => {'target': c.target, 'content': c.content};
 Map<String, Object?> __dartpad_injectorDartPadInjector(
   _dartpad_injector.DartPadInjector c,
 ) => {
