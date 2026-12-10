@@ -39,23 +39,23 @@ your Flutter UI, and the AI agent.
 | [`a2ui_core`][] | Processes A2UI protocol messages (v1.0 and v0.9), manages surface state, and evaluates data bindings and functions. |
 | [`a2ui_agent`][] | Negotiates catalogs with the renderer, generates system prompt instructions for the model, and parses streaming LLM responses into A2UI messages. |
 
+{:.table .table-striped}
+
 ## When should you use A2UI?
 
 Use A2UI on Flutter whenever you want an AI agent or LLM to generate or update
 native UI at runtime:
 
-* **Rich interactive flows.** Replace static text replies with clickable
-  product carousels, dynamic trip-planning forms, or multi-step wizards built
-  from your own widget catalog.
-* **Cross-platform agent backends.** Drive Flutter (mobile, web, desktop), web
-  (React, Angular, Lit), and native clients (SwiftUI, Jetpack Compose) from a
-  single A2UI agent stream.
-* **Remote or multi-agent boundaries.** Render UI safely from remote or
-  third-party agents using declarative JSON messages rather than executable
-  client code.
+* Replace static text replies with clickable product carousels,
+  dynamic trip-planning forms, or multi-step wizards built from
+  your own widget catalog.
+* Share one A2UI agent backend across your Flutter mobile, web,
+  and desktop apps.
+* Render UI safely from remote or third-party agents using declarative
+  JSON messages rather than executable client code.
 
-To learn more about the A2UI protocol and cross-platform SDKs, check out
-[a2ui.org][A2UI] and the [Getting started with GenUI video][]:
+To learn more about the A2UI protocol, check out [a2ui.org][A2UI] and
+the [Getting started with GenUI video][]:
 
 <YouTubeEmbed id="nWr6eZKM6no"
     title="Getting started with GenUI"></YouTubeEmbed>
