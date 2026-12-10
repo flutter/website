@@ -359,15 +359,15 @@ you can use. Here are a few of them:
 [Material Components]: /ui/widgets/material
 [`CupertinoApp`]: {{site.cupertino_ui}}/CupertinoApp-class.html
 [`CupertinoButton`]: {{site.cupertino_ui}}/CupertinoButton-class.html
-[`CupertinoPageRoute`]: {{site.cupertino_ui}}/CupertinoPageRoute-class.html
+[`CupertinoPageRoute`]: {{site.api}}/flutter/cupertino/CupertinoPageRoute-class.html
 [`CupertinoPageScaffold`]: {{site.cupertino_ui}}/CupertinoPageScaffold-class.html
 [`ElevatedButton`]: {{site.material_ui}}/ElevatedButton-class.html
 [`MaterialApp`]: {{site.material_ui}}/MaterialApp-class.html
-[`MaterialPageRoute`]: {{site.material_ui}}/MaterialPageRoute-class.html
+[`MaterialPageRoute`]: {{site.api}}/flutter/material/MaterialPageRoute-class.html
 [`Navigator.pop()`]: {{site.api}}/flutter/widgets/Navigator/pop.html
 [`Navigator.push()`]: {{site.api}}/flutter/widgets/Navigator/push.html
 [`Navigator`]: {{site.api}}/flutter/widgets/Navigator-class.html
-[`PageTransitionsTheme`]: {{site.material_ui}}/PageTransitionsTheme-class.html
+[`PageTransitionsTheme`]: {{site.api}}/flutter/material/PageTransitionsTheme-class.html
 [`pop`]: {{site.api}}/flutter/widgets/Navigator/pop.html
 [`popUntil`]: {{site.api}}/flutter/widgets/Navigator/popUntil.html
 [`push`]: {{site.api}}/flutter/widgets/Navigator/push.html
