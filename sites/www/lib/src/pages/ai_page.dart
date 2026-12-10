@@ -218,7 +218,8 @@ class AiPage extends StatelessComponent {
                 ]),
                 a(
                   classes: 'btn',
-                  href: 'https://github.com/google/flutter-mediapipe',
+                  href:
+                      'https://developers.google.com/edge/mediapipe/solutions',
                   target: Target.blank,
                   [.text('Get started')],
                 ),
