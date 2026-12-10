@@ -4,7 +4,7 @@ layout: flutterbench
 bodyTags: flutterbench-chapters
 description: >-
   The tasks in the Flutter Bench dataset,
-  including what each task asks for and what it evaluates.
+  including what each task asks for.
 ---
 
 <StoryChapter title="About the dataset" id="about-dataset" icon="info" tone="lavender">
@@ -39,9 +39,7 @@ Together, the tasks help answer these questions:
 <StoryChapter title="Tasks" id="tasks" icon="assignment_turned_in">
 
 For each task, **developer intent** summarizes
-what a developer wants to achieve with an agent,
-and **evaluates** describes, at a high level,
-what the task judges the agent on.
+what a developer wants to achieve with an agent.
 
 The dataset includes the following 14 tasks.
 

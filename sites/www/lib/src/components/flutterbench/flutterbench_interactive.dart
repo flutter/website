@@ -34,7 +34,7 @@ class FlutterBenchInteractive extends StatefulComponent {
   final Map<String, Object?> rawResultsJson;
 
   /// The contents of `content/flutterbench/dataset_tasks.json`,
-  /// used to describe what each task evaluates in the detail drawer.
+  /// used to describe each task in the detail drawer.
   final Map<String, Object?> rawDatasetJson;
 
   /// Logo image URLs keyed by model provider, such as `google`.
@@ -60,7 +60,7 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
   late BenchSnapshot _snapshot;
   late List<BenchComparisonEntry> _allComparisons;
 
-  /// What each task evaluates, keyed by both the dataset task's CUJ ID
+  /// Each task's developer intent, keyed by both the dataset task's CUJ ID
   /// (which matches [BenchTask.id]) and its name.
   late Map<String, String> _taskEvaluations;
 
@@ -78,9 +78,9 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
         .whereType<Map<String, Object?>>();
     return {
       for (final task in tasks)
-        if (task['evaluates'] case final String evaluates) ...{
-          if (task['name'] case final String name) name: evaluates,
-          if (task['cuj'] case final String cuj when cuj != '-') cuj: evaluates,
+        if (task['developer_request'] case final String intent) ...{
+          if (task['name'] case final String name) name: intent,
+          if (task['cuj'] case final String cuj when cuj != '-') cuj: intent,
         },
     };
   }

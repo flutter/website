@@ -19,7 +19,7 @@ import '../../utils/inline_code.dart';
 /// 2. Outcome and Quality breakdown cards,
 ///    weighted by the snapshot's scoring.
 /// 3. A per-task table, with rows that expand to show
-///    what each task evaluates.
+///    each task's developer intent.
 ///
 /// The drawer is a native `<dialog>` opened with `showModal()`,
 /// so the browser traps focus, makes the page behind it inert,
@@ -42,7 +42,7 @@ class BenchDetailDrawer extends StatefulComponent {
   /// Called after the drawer closes, however the user closed it.
   final VoidCallback onClose;
 
-  /// What each task evaluates, keyed by [BenchTask.id] or [BenchTask.name].
+  /// Each task's developer intent, keyed by [BenchTask.id] or [BenchTask.name].
   ///
   /// Tasks with an entry can be expanded in the per-task table
   /// to reveal the description.
@@ -234,7 +234,7 @@ class _BenchDetailDrawerState extends State<BenchDetailDrawer> {
 ///
 /// Each task with a description in `taskEvaluations` acts as
 /// an expansion panel: tapping anywhere on its row reveals
-/// a full-width row beneath it describing what the task evaluates.
+/// a full-width row beneath it describing what a developer wants from it.
 /// A full-width row is used rather than a tooltip so the description
 /// stays readable on narrow screens, where the table scrolls horizontally.
 class _TaskBreakdownTable extends StatefulComponent {
@@ -453,7 +453,7 @@ class _TaskBreakdownTableState extends State<_TaskBreakdownTable> {
               [
                 div(classes: 'task-detail', [
                   const span(classes: 'task-detail-label', [
-                    .text('What we evaluate'),
+                    .text('Developer intent'),
                   ]),
                   p(withInlineCode(evaluation)),
                 ]),

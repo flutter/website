@@ -21,6 +21,7 @@ import 'main.server.options.dart';
 import 'src/components/common/dash_image.dart';
 import 'src/components/common/image.dart';
 import 'src/components/flutterbench/dataset_table.dart';
+import 'src/components/flutterbench/effort_table.dart';
 import 'src/components/flutterbench/methodology_cards.dart';
 import 'src/components/flutterbench/metric_legend.dart';
 import 'src/components/flutterbench/story_chapter.dart';
@@ -152,6 +153,7 @@ void main() {
           defineComponentWithChild('StoryChapter', StoryChapter.fromAttrs),
           defineComponentWithAttrs('DatasetTable', DatasetTable.fromAttrs),
           defineComponent('TaskSpectrum', const TaskSpectrum()),
+          defineComponent('EffortTable', const EffortTable()),
           defineComponentWithChild(
             'ScoreDimensions',
             ScoreDimensions.fromAttrs,

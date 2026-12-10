@@ -1,0 +1,112 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// Tables on the Flutter Bench insights page:
+// the task results table (`<DatasetTable results />`)
+// and the reasoning effort table (`<EffortTable />`).
+
+@use 'sass:map';
+@use 'flutterbench-shared' as bench;
+
+// Status pill colors. Amber and red have no site tokens.
+$status-colors: (
+  'reliable': (
+    bg: var(--green-2),
+    fg: #0b695e,
+  ),
+  'inconsistent': (
+    bg: #fef3c7,
+    fg: #92400e,
+  ),
+  'challenge': (
+    bg: #fee2e2,
+    fg: #b91c1c,
+  ),
+);
+
+body.flutterbench-chapters {
+  table.dataset-table.with-results {
+    th:nth-child(n + 3) {
+      white-space: nowrap;
+    }
+
+    td.stat {
+      width: 150px;
+    }
+  }
+
+  // A percentage above a bar showing its size.
+  .stat-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 110px;
+
+    .stat-value {
+      font-family: var(--font-ui);
+      font-weight: var(--font-weight-bold);
+      font-variant-numeric: tabular-nums;
+      color: bench.$heading-color;
+    }
+
+    .stat-track {
+      display: block;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--grey-2);
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+    }
+
+    &.pass-rate .stat-fill {
+      background: var(--blue-6);
+    }
+
+    &.avg-score .stat-fill {
+      background: var(--grey-4);
+    }
+  }
+
+  .task-status {
+    @include bench.pill;
+    display: inline-block;
+    white-space: nowrap;
+
+    @each $status, $colors in $status-colors {
+      &.status-#{$status} {
+        background: map.get($colors, bg);
+        color: map.get($colors, fg);
+      }
+    }
+  }
+
+  table.effort-table {
+    .num {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td.model {
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
+    }
+  }
+
+  // On narrow screens, the bars in each task card span its width.
+  @media (max-width: 767.98px) {
+    table.dataset-table.with-results td.stat {
+      width: auto;
+    }
+
+    .stat-bar {
+      max-width: 320px;
+    }
+  }
+}
