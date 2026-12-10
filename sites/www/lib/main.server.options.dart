@@ -191,7 +191,11 @@ Map<String, Object?> __tabsTabs(_tabs.Tabs c) => {
 };
 Map<String, Object?> __flutterbench_interactiveFlutterBenchInteractive(
   _flutterbench_interactive.FlutterBenchInteractive c,
-) => {'rawResultsJson': c.rawResultsJson, 'rawDatasetJson': c.rawDatasetJson};
+) => {
+  'rawResultsJson': c.rawResultsJson,
+  'rawDatasetJson': c.rawDatasetJson,
+  'providerLogos': c.providerLogos,
+};
 Map<String, Object?> __headerHeader(_header.Header c) => {
   'contrastLogoSrc': c.contrastLogoSrc,
   'defaultLogoSrc': c.defaultLogoSrc,

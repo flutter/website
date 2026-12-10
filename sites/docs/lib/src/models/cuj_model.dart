@@ -67,7 +67,7 @@ final class Cuj {
   /// The tasks that contribute to [goal].
   final List<CujTask> tasks;
 
-  /// The number of [tasks] that FlutterBench evaluates.
+  /// The number of [tasks] that Flutter Bench evaluates.
   int get evaluatedTaskCount => tasks.where((t) => t.isEvaluated).length;
 
   /// The identifier of the card element that renders this journey.
@@ -105,13 +105,13 @@ final class CujTask {
   /// The reader-facing task description.
   final String task;
 
-  /// The IDs of the FlutterBench tasks that evaluate this task,
-  /// matching `tasks[].id` in the FlutterBench results file.
+  /// The IDs of the Flutter Bench tasks that evaluate this task,
+  /// matching `tasks[].id` in the Flutter Bench results file.
   ///
-  /// Empty if FlutterBench doesn't evaluate this task yet.
+  /// Empty if Flutter Bench doesn't evaluate this task yet.
   final List<String> flutterbench;
 
-  /// Whether at least one FlutterBench task evaluates this task.
+  /// Whether at least one Flutter Bench task evaluates this task.
   bool get isEvaluated => flutterbench.isNotEmpty;
 
   /// A JSON-compatible representation of this task.

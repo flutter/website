@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import '../../utils/data_utils.dart';
 
-/// A chart of the range of tasks in the FlutterBench launch suite,
+/// A chart of the range of tasks in the Flutter Bench launch suite,
 /// anchored by one focused task on the left
 /// and one open-ended greenfield app task on the right.
 ///

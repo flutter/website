@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that
 // can be found in the LICENSE file.
 
-// The `/flutterbench` hero banner: the page heading beside the
-// decorative background art.
+// The hero banner at the top of every Flutter Bench page: the page heading
+// and a link to the leaderboard beside the decorative background art.
 
 @use '../core/breakpoints';
 
@@ -11,6 +11,11 @@
   // The hero band starts right under the site header.
   &.has-hero {
     padding-top: 0;
+  }
+
+  // The page header (hero and sub-navigation) sits flush above the content.
+  &.bench-page-header {
+    padding-bottom: 0;
   }
 
   .bench-hero {
@@ -51,8 +56,19 @@
     .bench-header {
       margin-bottom: 0;
 
-      .bench-snapshot-meta {
+      .bench-hero-cta {
         margin-top: var(--spacer-md);
+        border: 1px solid var(--blue-6);
+        background-color: var(--site-base-bgColor);
+
+        &:hover {
+          background-color: var(--blue-1);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--site-primary-color);
+          outline-offset: 2px;
+        }
       }
     }
 

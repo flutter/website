@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/material_symbols.dart';
 
-// Card components for FlutterBench's methodology page.
+// Card components for Flutter Bench's methodology page.
 //
 // They take their body content as Markdown children,
 // so the copy stays in the page's Markdown file.
@@ -102,7 +102,7 @@ class ScoreDimensions extends StatelessComponent {
 /// </DimensionCard>
 /// ```
 ///
-/// The [category] (`outcome` or `quality`) sets the accent color.
+/// The [category] (`outcome`, `quality`, or `accent`) sets the accent color.
 class DimensionCard extends StatelessComponent {
   const DimensionCard({
     required this.title,
@@ -133,7 +133,7 @@ class DimensionCard extends StatelessComponent {
   /// The Material Symbols icon name, such as `check_circle`.
   final String? icon;
 
-  /// The accent color category: `outcome` or `quality`.
+  /// The accent color category: `outcome`, `quality`, or `accent`.
   final String? category;
 
   /// Optional text shown below the card body.

@@ -6,9 +6,11 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../models/content/flutter_bench.dart';
+import '../../utils/bench_sort.dart';
 import 'bench_controls.dart';
 import 'bench_detail_drawer.dart';
 import 'bench_table.dart';
+import 'bench_value_chart.dart';
 
 /// Client-hydrated interactive leaderboard.
 ///
@@ -24,6 +26,7 @@ class FlutterBenchInteractive extends StatefulComponent {
   const FlutterBenchInteractive({
     required this.rawResultsJson,
     required this.rawDatasetJson,
+    this.providerLogos = const {},
     super.key,
   });
 
@@ -34,6 +37,12 @@ class FlutterBenchInteractive extends StatefulComponent {
   /// used to describe what each task evaluates in the detail drawer.
   final Map<String, Object?> rawDatasetJson;
 
+  /// Logo image URLs keyed by model provider, such as `google`.
+  ///
+  /// Resolved on the server, because asset paths can't be resolved
+  /// on the client.
+  final Map<String, String> providerLogos;
+
   @override
   State<FlutterBenchInteractive> createState() =>
       _FlutterBenchInteractiveState();
@@ -42,7 +51,7 @@ class FlutterBenchInteractive extends StatefulComponent {
 class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
   String? _selectedAgent;
   String? _selectedModel;
-  SortColumn _sortColumn = SortColumn.avgScore;
+  SortColumn _sortColumn = SortColumn.passAtK;
   bool _sortAscending = false;
 
   /// The pairing shown in the detail drawer, or `null` if it's closed.
@@ -78,21 +87,23 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
 
   @override
   Component build(BuildContext context) {
-    final availableAgents = {for (final c in _allComparisons) c.agent}.toList()
-      ..sort();
+    // Agents are grouped by family, without their versions.
+    final availableAgents = {
+      for (final c in _allComparisons) c.agentFamily,
+    }.toList()..sort();
     // Only offer models that the selected agent was evaluated with.
     final availableModels = {
       for (final c in _allComparisons)
-        if (_selectedAgent == null || c.agent == _selectedAgent) c.model,
+        if (_selectedAgent == null || c.agentFamily == _selectedAgent) c.model,
     }.toList()..sort();
 
     final filtered = [
       for (final entry in _allComparisons)
-        if ((_selectedAgent == null || entry.agent == _selectedAgent) &&
+        if ((_selectedAgent == null || entry.agentFamily == _selectedAgent) &&
             (_selectedModel == null || entry.model == _selectedModel))
           entry,
     ];
-    _sort(filtered);
+    sortEntries(filtered, column: _sortColumn, ascending: _sortAscending);
 
     return div(classes: 'bench-interactive', [
       div(classes: 'container', [
@@ -100,6 +111,7 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
           selectedAgent: _selectedAgent,
           selectedModel: _selectedModel,
           availableAgents: availableAgents,
+          agentLabel: agentFamilyLabel,
           availableModels: availableModels,
           onAgentChanged: (agent) => setState(() {
             _selectedAgent = agent;
@@ -111,10 +123,15 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
             _selectedAgent = null;
             _selectedModel = null;
           }),
+          snapshotLabel:
+              '${_snapshot.label} results · '
+              'Flutter ${_snapshot.environment.flutterVersion} · '
+              'Dart ${_snapshot.environment.dartVersion}',
         ),
         BenchTable(
           entries: filtered,
           snapshot: _snapshot,
+          providerLogos: component.providerLogos,
           sortColumn: _sortColumn,
           sortAscending: _sortAscending,
           onSort: (column) => setState(() {
@@ -126,6 +143,12 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
             }
           }),
           onRowSelected: (entry) => setState(() => _selectedEntry = entry),
+          selectedEntry: _selectedEntry,
+        ),
+        BenchValueChart(
+          entries: filtered,
+          providerLogos: component.providerLogos,
+          onPointSelected: (entry) => setState(() => _selectedEntry = entry),
         ),
       ]),
       BenchDetailDrawer(
@@ -135,38 +158,5 @@ class _FlutterBenchInteractiveState extends State<FlutterBenchInteractive> {
         onClose: () => setState(() => _selectedEntry = null),
       ),
     ]);
-  }
-
-  /// Sorts [entries] in place by the selected column.
-  ///
-  /// Missing values, such as unavailable cost, always sort last.
-  void _sort(List<BenchComparisonEntry> entries) {
-    num? valueOf(BenchComparisonEntry entry) {
-      final metrics = entry.baselineMetrics;
-      return switch (_sortColumn) {
-        SortColumn.agentModel => null,
-        SortColumn.avgScore => metrics?.avgScore,
-        SortColumn.passRate => metrics?.passRate,
-        SortColumn.passAtK => metrics?.passAtKRate,
-        SortColumn.tokens => metrics?.totalTokens,
-        SortColumn.cost => metrics?.totalCost,
-      };
-    }
-
-    entries.sort((first, second) {
-      if (_sortColumn == SortColumn.agentModel) {
-        final cmp = first.displayKey.compareTo(second.displayKey);
-        return _sortAscending ? cmp : -cmp;
-      }
-
-      final aVal = valueOf(first);
-      final bVal = valueOf(second);
-      if (aVal == null || bVal == null) {
-        if (aVal == bVal) return 0;
-        return aVal == null ? 1 : -1;
-      }
-      final cmp = aVal.compareTo(bVal);
-      return _sortAscending ? cmp : -cmp;
-    });
   }
 }

@@ -78,14 +78,14 @@ final class _CujCard extends StatelessComponent {
             ),
             if (cuj.evaluatedTaskCount case final evaluated when evaluated > 0)
               Tag(
-                'FlutterBench · $evaluated/$taskCount',
+                'Flutter Bench · $evaluated/$taskCount',
                 icon: _evaluatedIcon,
                 color: TagColor.green,
                 size: TagSize.small,
                 title:
                     '$evaluated of $taskCount '
                     '${taskCount == 1 ? 'task is' : 'tasks are'} '
-                    'evaluated by FlutterBench',
+                    'evaluated by Flutter Bench',
               ),
           ]),
           h2(classes: 'card-title', [.text(cuj.goal)]),
@@ -127,7 +127,7 @@ final class _CujCard extends StatelessComponent {
                 Icon(
                   _evaluatedIcon,
                   title:
-                      'Evaluated by FlutterBench: '
+                      'Evaluated by Flutter Bench: '
                       '${task.flutterbench.join(', ')}',
                 ),
             ]),
@@ -137,5 +137,5 @@ final class _CujCard extends StatelessComponent {
   }
 }
 
-/// The Material Symbols icon that marks FlutterBench coverage.
-const _evaluatedIcon = MaterialSymbols.check_circle;
+/// The Material Symbols icon that marks Flutter Bench coverage.
+const IconData _evaluatedIcon = MaterialSymbols.check_circle;

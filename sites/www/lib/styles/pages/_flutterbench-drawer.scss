@@ -5,20 +5,38 @@
 // The leaderboard row detail drawer, a native modal `<dialog>`,
 // and the row styles that open it.
 
+@use '../core/breakpoints';
 @use 'flutterbench-shared' as bench;
 
 .flutterbench-page {
-  // Leaderboard rows open the drawer.
+  // On wide screens, leaderboard rows open the drawer.
+  // `_flutterbench-table.scss` shows the right button for each width.
   table.bench-table tbody tr.bench-row {
-    cursor: pointer;
-    transition: background-color bench.$transition;
+    // Opaque, so the sticky first cell can inherit it.
+    background-color: var(--site-base-bgColor);
 
-    &:hover {
-      background-color: var(--blue-1);
+    &.selected {
+      background-color: bench.$lavender-tint;
+    }
+
+    @include breakpoints.screen(lg) {
+      cursor: pointer;
+      transition: background-color bench.$transition;
+
+      &:hover {
+        background-color: bench.$lavender-tint;
+      }
+    }
+
+    // The row whose details are open.
+    &.selected td {
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
     }
 
     .row-details-button {
-      display: block;
+      align-items: center;
+      gap: 12px;
       padding: 0;
       border: none;
       background: none;
@@ -116,26 +134,25 @@ dialog.bench-drawer {
     justify-content: space-between;
     align-items: flex-start;
     padding: 24px 28px;
-    border-bottom: 1px solid var(--ui-border-color);
-    background: var(--grey-1);
+    background: bench.$lavender-tint;
 
     .drawer-title-group {
       .drawer-agent-badge {
         display: inline-block;
         margin-bottom: 6px;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 11px;
+        padding: 2px 10px;
+        border-radius: bench.$pill-radius;
+        font-size: 12px;
         font-weight: var(--font-weight-bold);
         text-transform: uppercase;
         letter-spacing: bench.$label-letter-spacing;
-        color: var(--blue-6);
-        background: var(--blue-1);
+        color: bench.$heading-color;
+        background: bench.$lavender-strong;
       }
 
       h2.drawer-model-title {
         margin: 0 0 4px 0;
-        font-size: 22px;
+        font-size: 28px;
         font-weight: var(--font-weight-bolder);
         color: bench.$heading-color;
       }
@@ -148,21 +165,22 @@ dialog.bench-drawer {
 
     .drawer-close-btn {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
-      border: 1px solid var(--ui-border-color);
+      width: 48px;
+      height: 48px;
+      border: none;
       border-radius: 50%;
-      background: none;
-      font-size: 18px;
-      color: bench.$text-color;
+      background: var(--site-base-bgColor);
+      box-shadow: var(--ui-drop-shadow-sm);
+      font-size: 20px;
+      color: bench.$heading-color;
       cursor: pointer;
       transition: all bench.$transition;
 
       &:hover {
-        background: var(--grey-3);
-        color: bench.$heading-color;
+        background: var(--grey-2);
       }
 
       &:focus-visible {
@@ -186,7 +204,7 @@ dialog.bench-drawer {
 
     .metric-cards-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 12px;
       margin-bottom: 24px;
 
@@ -194,10 +212,7 @@ dialog.bench-drawer {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: 14px 16px;
-        border: 1px solid var(--ui-border-color);
-        border-radius: var(--ui-border-radius-sm);
-        background: var(--grey-1);
+        padding: 8px 16px;
 
         .card-label {
           @include bench.label;
@@ -214,7 +229,7 @@ dialog.bench-drawer {
       }
     }
 
-    // Pill top-left, large number bottom-right.
+    // Pill on the left, large value on the right.
     .breakdown-cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -224,15 +239,14 @@ dialog.bench-drawer {
       .breakdown-card {
         @include bench.card-surface;
         display: flex;
-        flex-direction: column;
         justify-content: space-between;
-        min-height: 96px;
-        padding: 16px;
+        align-items: center;
+        gap: 12px;
+        padding: 24px;
         box-shadow: bench.$light-card-shadow;
 
         .pill-label {
           @include bench.pill;
-          align-self: flex-start;
 
           @each $category in (outcome, quality) {
             &.pill-#{$category} {
@@ -242,13 +256,20 @@ dialog.bench-drawer {
         }
 
         .large-value {
-          align-self: flex-end;
-          font-size: 26px;
+          font-size: 28px;
           font-weight: var(--font-weight-bolder);
           color: bench.$heading-color;
           font-variant-numeric: tabular-nums;
         }
       }
+    }
+
+    // Why some tasks ran fewer trials than planned.
+    .per-task-note {
+      margin: 12px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: bench.$text-color;
     }
 
     .per-task-table-wrapper {
@@ -271,6 +292,31 @@ dialog.bench-drawer {
 
           &.num {
             text-align: right;
+          }
+
+          // Sorts the tasks by this column.
+          .task-sort-button {
+            padding: 0;
+            border: none;
+            background: none;
+            font: inherit;
+            color: inherit;
+            text-align: inherit;
+            white-space: nowrap;
+            cursor: pointer;
+
+            &:focus-visible {
+              outline: 2px solid var(--site-primary-color);
+              outline-offset: 2px;
+              border-radius: 2px;
+            }
+
+            .sort-indicator {
+              display: inline-block;
+              margin-left: 4px;
+              font-size: 10px;
+              color: var(--blue-6);
+            }
           }
         }
 
@@ -367,6 +413,155 @@ dialog.bench-drawer {
             letter-spacing: 0.04em;
             text-transform: uppercase;
             color: bench.$heading-color;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Narrow screens: a full-width sheet, a 2×2 metric grid, stacked breakdown
+// cards, and the per-task table as a stack of cards, labeled from each
+// cell's `data-label` attribute.
+@media (max-width: 767.98px) {
+  dialog.bench-drawer {
+    width: 100vw;
+    max-width: 100vw;
+
+    .drawer-header {
+      padding: 20px;
+    }
+
+    .drawer-body {
+      padding: 20px;
+
+      .metric-cards-grid {
+        grid-template-columns: 1fr 1fr;
+
+        .summary-metric-card {
+          padding: 8px 0;
+        }
+      }
+
+      .breakdown-cards-grid {
+        grid-template-columns: 1fr 1fr;
+
+        .breakdown-card {
+          flex-direction: column;
+          justify-content: center;
+          padding: 16px 12px;
+        }
+      }
+
+      .per-task-table-wrapper {
+        overflow: visible;
+        border: none;
+        border-radius: 0;
+
+        table.per-task-table {
+          display: block;
+
+          // Visually hidden, but still read by screen readers.
+          thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+
+          tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          }
+
+          tr.task-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding-bottom: 16px;
+            overflow: hidden;
+            border: 1px solid var(--ui-border-color);
+            border-radius: var(--ui-border-radius-sm);
+
+            td {
+              display: block;
+              padding: 0 20px;
+              border: none;
+              text-align: left;
+            }
+
+            // Only the header row is gray, even when the task is hovered
+            // or expanded.
+            &.expandable:hover td,
+            &.expanded td {
+              background: none;
+            }
+
+            // The task name and its expand toggle, across the card's top.
+            td:first-child {
+              grid-column: 1 / -1;
+              padding-block: 14px;
+              background: var(--grey-1);
+            }
+
+            td.num {
+              font-weight: var(--font-weight-bold);
+              color: bench.$heading-color;
+
+              &::before {
+                content: attr(data-label);
+                display: block;
+                margin-bottom: 2px;
+                font-weight: var(--font-weight-normal);
+                color: bench.$text-color;
+              }
+
+              strong {
+                font-weight: inherit;
+              }
+            }
+
+            &.expanded {
+              border-bottom: none;
+              border-bottom-left-radius: 0;
+              border-bottom-right-radius: 0;
+            }
+          }
+
+          .task-toggle {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: space-between;
+            width: 100%;
+          }
+
+          // The open description continues the task's card.
+          tr.task-detail-row {
+            display: block;
+            margin-top: -12px;
+            border: 1px solid var(--ui-border-color);
+            border-top: none;
+            border-radius: 0 0 var(--ui-border-radius-sm)
+              var(--ui-border-radius-sm);
+
+            &[hidden] {
+              display: none;
+            }
+
+            td {
+              display: block;
+              padding: 16px 20px;
+              border: none;
+            }
+
+            .task-detail {
+              position: static;
+              max-width: none;
+              padding: 0;
+            }
           }
         }
       }

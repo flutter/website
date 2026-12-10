@@ -10,6 +10,7 @@ import 'package:markdown/markdown.dart' as md;
 import 'package:site_shared/blog.dart';
 import 'package:site_shared/components/blog/blog_index.dart';
 import 'package:site_shared/components/common/fragment_target.dart';
+import 'package:site_shared/components/common/ide_explorer/markdown_component.dart';
 import 'package:site_shared/components/common/youtube_embed.dart';
 import 'package:site_shared/components/utils/define_component.dart';
 import 'package:site_shared/markdown.dart';
@@ -21,6 +22,7 @@ import 'src/components/common/dash_image.dart';
 import 'src/components/common/image.dart';
 import 'src/components/flutterbench/dataset_table.dart';
 import 'src/components/flutterbench/methodology_cards.dart';
+import 'src/components/flutterbench/metric_legend.dart';
 import 'src/components/flutterbench/story_chapter.dart';
 import 'src/components/flutterbench/task_spectrum.dart';
 import 'src/extensions/same_page_link_extension.dart';
@@ -159,12 +161,18 @@ void main() {
           defineComponentWithChild('AuditOutcome', AuditOutcome.fromAttrs),
           defineComponentWithChild('ResultScale', ResultScale.fromAttrs),
           defineComponentWithChild('ScaleBand', ScaleBand.fromAttrs),
+          defineComponentWithChild('MetricLegend', MetricLegend.fromAttrs),
+          defineComponentWithChild(
+            'MetricDefinition',
+            MetricDefinition.fromAttrs,
+          ),
           defineComponent('BlogIndex', const BlogIndex()),
           defineComponentWithAttrs('Image', Image.fromAttrs),
 
           const DashImage(),
           const YoutubeEmbed(),
           const FileTree(),
+          const IdeExplorerMarkdownComponent(),
           const FragmentTargetMarkdownComponent(),
         ],
         layouts: [

@@ -1,0 +1,382 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// The value chart below the leaderboard: a performance metric plotted
+// against a cost metric, with a trend curve and corner labels.
+//
+// The plot area is a positioning context. Its SVG (the grid and the
+// trend curve) stretches to fill it, with non-scaling strokes. Points,
+// labels, and the tooltip are HTML placed with `left` and `top` percentages.
+
+@use '../core/breakpoints';
+@use 'flutterbench-shared' as bench;
+
+$point-size: 30px;
+
+// How far beyond the plot's right edge off-scale points sit.
+// Matches `_offScaleOffset` in `bench_value_chart.dart`.
+$off-scale-offset: 32px;
+
+.flutterbench-page .bench-value-chart {
+  margin-block: var(--spacer) var(--spacer-md);
+
+  .chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacer-sm);
+    margin-bottom: 8px;
+
+    .bench-section-title {
+      margin: 0;
+      font-size: var(--font-size-heading-3);
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
+    }
+  }
+
+  // Matches the leaderboard filters.
+  .chart-axis-pickers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+
+    .chart-axis-vs {
+      font-family: var(--font-ui);
+      color: bench.$muted-color;
+    }
+
+    .bench-filter-group {
+      display: flex;
+      align-items: center;
+      padding: 4px 10px;
+      border: 1px solid var(--ui-border-color);
+      border-radius: var(--ui-border-radius-sm);
+      background: var(--site-base-bgColor);
+
+      &:focus-within {
+        border-color: var(--blue-5);
+        box-shadow: 0 0 0 2px var(--blue-2);
+      }
+
+      .filter-label {
+        @include bench.label;
+        margin-right: 8px;
+        font-size: 13px;
+      }
+
+      select {
+        padding-block: 4px;
+        border: none;
+        background: transparent;
+        font-family: var(--font-ui);
+        font-size: var(--font-size-default);
+        color: bench.$heading-color;
+        cursor: pointer;
+        // The group's `:focus-within` ring shows focus instead.
+        outline: none;
+      }
+    }
+  }
+
+  .chart-intro,
+  .chart-note,
+  .chart-empty {
+    margin: 0 0 var(--spacer-sm);
+    font-size: 14px;
+    color: bench.$text-color;
+  }
+
+  .chart-note {
+    margin-top: var(--spacer-sm);
+    font-style: italic;
+  }
+
+  .chart-empty {
+    padding: var(--spacer-md);
+    border: 1px dashed var(--ui-border-color);
+    border-radius: var(--ui-border-radius-sm);
+    text-align: center;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Chart layout: y-axis label and ticks, the plot, then the x-axis.
+  // ---------------------------------------------------------------------------
+  .chart-figure {
+    display: grid;
+    grid-template-columns: auto 44px minmax(0, 1fr);
+    grid-template-areas:
+      'y-label y-ticks plot'
+      '.       .       x-ticks'
+      '.       .       x-label';
+    margin: var(--spacer-md) 0 0;
+    padding-right: 12px;
+
+    // Room for runs pinned beyond the right edge, off scale.
+    &.has-off-scale {
+      padding-right: calc(#{$off-scale-offset} + 28px);
+
+      // Marks where the scale ends.
+      .chart-plot::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        right: 0;
+        border-right: 2px dashed var(--grey-4);
+        pointer-events: none;
+      }
+    }
+  }
+
+  .chart-y-label {
+    grid-area: y-label;
+    align-self: center;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    color: bench.$text-color;
+  }
+
+  .chart-x-label {
+    grid-area: x-label;
+    margin-top: 4px;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    color: bench.$text-color;
+  }
+
+  .chart-y-ticks,
+  .chart-x-ticks {
+    position: relative;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: bench.$muted-color;
+    font-variant-numeric: tabular-nums;
+
+    .chart-tick {
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  .chart-y-ticks {
+    grid-area: y-ticks;
+
+    .chart-tick {
+      right: 8px;
+      transform: translateY(-50%);
+    }
+  }
+
+  .chart-x-ticks {
+    grid-area: x-ticks;
+    height: 24px;
+
+    .chart-tick {
+      top: 6px;
+      transform: translateX(-50%);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Plot area
+  // ---------------------------------------------------------------------------
+  .chart-plot {
+    grid-area: plot;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-left: 1px solid var(--grey-5);
+    border-bottom: 1px solid var(--grey-5);
+
+    @include breakpoints.screen(md) {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  .chart-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+
+    .chart-grid {
+      stroke: var(--grey-3);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+      vector-effect: non-scaling-stroke;
+    }
+
+    // Faint, so it reads as a reference rather than a highlight.
+    .chart-trend {
+      fill: none;
+      stroke: var(--grey-5);
+      stroke-opacity: 0.55;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  // Point toward the more and less efficient corners.
+  .chart-corner-label {
+    position: absolute;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: bench.$label-letter-spacing;
+    text-transform: uppercase;
+    pointer-events: none;
+
+    &.more-efficient {
+      top: 8px;
+      left: 10px;
+      color: var(--blue-6);
+    }
+
+    &.less-efficient {
+      right: 10px;
+      bottom: 8px;
+      color: bench.$muted-color;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Points, labels, and tooltip
+  // ---------------------------------------------------------------------------
+  .chart-point {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $point-size;
+    height: $point-size;
+    padding: 0;
+    border: 1px solid var(--grey-4);
+    border-radius: 50%;
+    background: var(--site-base-bgColor);
+    box-shadow: var(--ui-drop-shadow-sm);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition:
+      transform bench.$transition,
+      border-color bench.$transition;
+
+    img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    .chart-point-initial {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: var(--font-weight-bold);
+      text-transform: uppercase;
+      color: bench.$heading-color;
+    }
+
+    // Pinned beyond the right edge; its position isn't to scale.
+    &.off-scale {
+      border-style: dashed;
+      border-color: var(--grey-5);
+    }
+
+
+    &:hover,
+    &.active {
+      z-index: 4;
+      border-color: var(--blue-6);
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--site-primary-color);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  // Labels the trend curve at its right end.
+  .chart-trend-label {
+    position: absolute;
+    z-index: 1;
+    // Inset from the plot's right edge.
+    transform: translate(calc(-100% - 12px), calc(-100% - 4px));
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-style: italic;
+    color: bench.$muted-color;
+    white-space: nowrap;
+    pointer-events: none;
+    // A halo keeps the label readable over grid lines.
+    text-shadow:
+      0 0 3px var(--site-base-bgColor),
+      0 0 3px var(--site-base-bgColor),
+      0 0 3px var(--site-base-bgColor);
+  }
+
+  // The value of an off-scale point, below its marker.
+  .chart-offscale-value {
+    position: absolute;
+    z-index: 1;
+    transform: translate(-50%, #{$point-size * 0.5 + 2px});
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    color: bench.$text-color;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .chart-tooltip {
+    position: absolute;
+    z-index: 5;
+    min-width: 180px;
+    padding: 10px 12px;
+    border-radius: var(--ui-border-radius-sm);
+    background: var(--site-base-fgColor);
+    color: var(--site-base-bgColor);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transform: translate(-50%, calc(-100% - #{$point-size * 0.5 + 8px}));
+    font-size: 13px;
+    line-height: 1.4;
+    pointer-events: none;
+
+    strong {
+      display: block;
+    }
+
+    .chart-tooltip-agent {
+      display: block;
+      margin-bottom: 6px;
+      opacity: 0.8;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 2px 12px;
+      margin: 0;
+
+      dt {
+        opacity: 0.8;
+      }
+
+      dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+}

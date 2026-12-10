@@ -22,6 +22,7 @@
 @use 'components/header';
 @use 'components/hero';
 @use 'package:site_shared/_sass/components/icon';
+@use 'package:site_shared/_sass/components/ide-explorer';
 @use 'components/icon' as www-icon;
 @use 'components/image-zoombox';
 @use 'components/insert';
@@ -42,6 +43,7 @@
 @use 'pages/flip';
 @use 'pages/flutter_create';
 @use 'pages/flutterbench-chapters';
+@use 'pages/flutterbench-chart';
 @use 'pages/flutterbench-controls';
 @use 'pages/flutterbench-drawer';
 @use 'pages/flutterbench-hero';

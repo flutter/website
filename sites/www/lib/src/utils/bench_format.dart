@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that
 // can be found in the LICENSE file.
 
-/// Display formatting for FlutterBench metrics.
+/// Display formatting for Flutter Bench metrics.
 ///
 /// Metrics arrive pre-aggregated in the results file,
 /// so this file only handles presentation.
