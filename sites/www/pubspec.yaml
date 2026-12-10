@@ -17,8 +17,8 @@ dependencies:
   http: ^1.6.0
   image: ^4.13.1
   intl: ^0.20.3
-  jaspr: ^0.24.0-beta.2
-  jaspr_content: ^0.6.0-beta.1
+  jaspr: 0.24.0-beta.2
+  jaspr_content: 0.6.0-beta.1
   markdown: ^7.3.1
   path: ^1.9.1
   site_shared:
@@ -34,8 +34,8 @@ dev_dependencies:
   dart_mappable_builder: ^4.11.0
   dart_style: ^3.1.14
   html: ^0.15.7
-  jaspr_builder: ^0.24.0-beta.2
-  jaspr_cli: ^0.24.0-beta.2
+  jaspr_builder: 0.24.0-beta.2
+  jaspr_cli: 0.24.0-beta.2
   sass_builder: ^2.4.1
   sealed_countries: ^3.5.0
   test: ^1.33.0
