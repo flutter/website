@@ -5,12 +5,13 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
+import 'package:site_shared/components/layout/banner.dart' show BannerContent;
 import 'package:site_shared/server_util.dart';
 
+import '../components/layout/banner.dart';
 import '../components/layout/footer.dart';
 import '../components/layout/header.dart';
 import '../components/pages/consultants_cookie_snack.dart';
-import '../models/content/banner_content.dart';
 import '../utils/asset_utils.dart';
 import '../utils/data_utils.dart';
 
@@ -99,7 +100,7 @@ class DefaultLayout extends PageLayout {
         );
         final banner = context.decodeJsonObject(
           'banner',
-          BannerContent.fromJson,
+          BannerContent.fromMap,
         );
 
         return Document(
@@ -248,7 +249,7 @@ class DefaultLayout extends PageLayout {
               contrastLogoSrc: context.asset('/images/flutter-logo-white.svg'),
               defaultLogoSrc: context.asset('/images/flutter-logo.svg'),
               darkLogoSrc: context.asset('/images/flutter-logo-dark.svg'),
-              banner: banner,
+              banner: Banner(banner: banner),
             ),
             child,
             const Footer(),

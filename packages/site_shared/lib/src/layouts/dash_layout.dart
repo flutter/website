@@ -275,8 +275,8 @@ function glueCookieNotificationBarLoaded() {
         (page.data.site['showBanner'] as bool?) ??
         false;
     if (showBanner) {
-      if (page.data['banner'] case final List<Object?> bannerData) {
-        return DashBanner(BannerContent.fromList(bannerData));
+      if (page.data['banner'] case final Map<Object?, Object?> bannerData) {
+        return DashBanner(BannerContent.fromMap(bannerData));
       }
     }
 
