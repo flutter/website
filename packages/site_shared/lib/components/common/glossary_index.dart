@@ -21,7 +21,6 @@ final class GlossaryIndex extends StatelessComponent {
     this.glossaryData,
     this.introText =
         'The following are definitions of terms used across the documentation.',
-    this.filledCards = true,
   ]);
 
   /// The raw glossary data to display. If `null`, the data will be
@@ -30,9 +29,6 @@ final class GlossaryIndex extends StatelessComponent {
 
   /// Introductory paragraph shown above the search bar.
   final String introText;
-
-  /// Whether expandable glossary cards use the filled card style.
-  final bool filledCards;
 
   @override
   Component build(BuildContext context) {
@@ -46,8 +42,7 @@ final class GlossaryIndex extends StatelessComponent {
         const GlossarySearchSection(),
         section(id: 'content-search-results', [
           div(classes: 'card-list', [
-            for (final entry in glossary.entries)
-              GlossaryCard(entry: entry, filled: filledCards),
+            for (final entry in glossary.entries) GlossaryCard(entry: entry),
           ]),
         ]),
       ],
@@ -60,11 +55,9 @@ final class GlossaryCard extends StatelessComponent {
   const GlossaryCard({
     super.key,
     required this.entry,
-    this.filled = true,
   });
 
   final GlossaryEntry entry;
-  final bool filled;
 
   @override
   Component build(BuildContext context) {
@@ -80,7 +73,7 @@ final class GlossaryCard extends StatelessComponent {
     return Card.expandable(
       id: cardId,
       outlined: true,
-      filled: filled,
+      filled: true,
       additionalClasses: 'glossary-card',
       attributes: {
         'data-partial-matches': partialMatches,
