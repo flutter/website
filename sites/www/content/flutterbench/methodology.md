@@ -212,12 +212,12 @@ and because Harbor is language-agnostic,
 we write and maintain our verification and scoring package in Dart.
 
 To run these evaluations at scale across frontier models,
-we execute them on [Kaggle](https://www.kaggle.com/).
+we execute them on Kaggle.
 Kaggle provides the hosted infrastructure necessary
 for large-scale evaluation runs, and access to GPUs.
 Kaggle also provides a community,
 and we've published our performance results directly on
-Kaggle's benchmarking platform as well as on flutter.dev.
+[Kaggle's benchmarking platform](https://www.kaggle.com/benchmarks/flutter-dev/flutter-bench/leaderboard) as well as on flutter.dev.
 
 ### Execution environment
 

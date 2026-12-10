@@ -277,6 +277,6 @@ two buckets:
 We built Flutter Bench to move the entire Flutter and Dart ecosystem forward,
 and we'd love your input as it evolves. **Explore the results:** Check out the
 live leaderboard, dataset, and full methodology on the [Flutter Bench
-site](/flutterbench) and on [Kaggle](https://www.kaggle.com/).
+site](/flutterbench) and on [Kaggle](https://www.kaggle.com/benchmarks/flutter-dev/flutter-bench/leaderboard).
 
 Finally, we'd like to give a big thank you to [CodeMate](https://codemate.com/), who helped us implement FlutterBench since day one, as well as [Kaggle](https://kaggle.com), the [AndroidBench](https://developer.android.com/bench) team, and [Google DeepMind](https://deepmind.google/) for their help and contributions.
