@@ -136,11 +136,11 @@ class SecondRoute extends StatelessWidget {
 
 To switch to a new route, use the [`Navigator.push()`][]
 method. The `push()` method adds a `Route` to the stack of routes managed by
-the `Navigator`. Where does the `Route` come from?
-You can create your own, or use  a platform-specific route
-such as [`MaterialPageRoute`][] or [`CupertinoPageRoute`][].
-A platform-specific route is useful because it transitions
-to the new route using a platform-specific animation.
+the `Navigator`. You can create your own route or use a built-in route.
+For a Material app, use [`MaterialPageRoute`][] on both Android and iOS.
+It uses the app's page transition theme to choose an animation for the
+current platform automatically. To explicitly use an iOS-style transition,
+use [`CupertinoPageRoute`][].
 
 In the `build()` method of the `FirstRoute` widget,
 update the `onPressed()` callback:
