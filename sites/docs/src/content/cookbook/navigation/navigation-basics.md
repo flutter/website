@@ -138,9 +138,9 @@ To switch to a new route, use the [`Navigator.push()`][]
 method. The `push()` method adds a `Route` to the stack of routes managed by
 the `Navigator`. You can create your own route or use a built-in route.
 For a Material app, use [`MaterialPageRoute`][] on both Android and iOS.
-It uses the app's page transition theme to choose an animation for the
-current platform automatically. To explicitly use an iOS-style transition,
-use [`CupertinoPageRoute`][].
+The app's [`PageTransitionsTheme`][] picks an animation for the current
+platform. The iOS tab below shows a Cupertino app, which uses
+[`CupertinoPageRoute`][].
 
 In the `build()` method of the `FirstRoute` widget,
 update the `onPressed()` callback:
@@ -367,6 +367,7 @@ you can use. Here are a few of them:
 [`Navigator.pop()`]: {{site.api}}/flutter/widgets/Navigator/pop.html
 [`Navigator.push()`]: {{site.api}}/flutter/widgets/Navigator/push.html
 [`Navigator`]: {{site.api}}/flutter/widgets/Navigator-class.html
+[`PageTransitionsTheme`]: {{site.material_ui}}/PageTransitionsTheme-class.html
 [`pop`]: {{site.api}}/flutter/widgets/Navigator/pop.html
 [`popUntil`]: {{site.api}}/flutter/widgets/Navigator/popUntil.html
 [`push`]: {{site.api}}/flutter/widgets/Navigator/push.html
