@@ -81,9 +81,6 @@ while costing about 4 times as much.
 On the other hand, the biggest gains, from Gemini 4 Neon and Hydrogen,
 came at twice the cost or less.
 
-The following table compares each model's lowest and highest
-reasoning effort in this run.
-
 To find the right balance for your workflow and budget,
 sort the [leaderboard](/flutterbench) by cost,
 or explore the cost and performance chart below it.
