@@ -12,8 +12,9 @@ description: >-
 Android apps that use deferred components must depend on
 `com.google.android.play:feature-delivery` instead of
 `com.google.android.play:core`.
-Apps that still depend on Play Core build successfully,
-but crash with a `java.lang.NoSuchMethodError`
+Apps that still depend on Play Core can fail to build in release mode
+with `Missing class com.google.android.gms.tasks.Task` errors from R8,
+or crash with a `java.lang.NoSuchMethodError`
 when they load a deferred component.
 
 ## Background
@@ -41,8 +42,16 @@ Play Feature Delivery 2.1.0.
 The embedding doesn't declare Play Feature Delivery as a dependency,
 so apps that use deferred components must add it themselves.
 
-Apps that haven't migrated still build successfully,
-but crash when they call `loadLibrary()` on a deferred import
+In release builds of apps that haven't migrated,
+R8 can fail with errors like the following:
+
+```plaintext
+Missing class com.google.android.gms.tasks.Task (referenced from: void io.flutter.embedding.engine.deferredcomponents.PlayStoreDeferredComponentManager.installDeferredComponent(int, java.lang.String))
+```
+
+If the build succeeds, for example because another dependency
+includes the `com.google.android.gms.tasks` classes,
+the app crashes when it calls `loadLibrary()` on a deferred import
 with an error like the following:
 
 ```plaintext
@@ -126,9 +135,16 @@ If your app uses `FlutterPlayStoreSplitApplication`,
 `SplitCompatApplication`, or `SplitCompat`,
 you don't need to change your `AndroidManifest.xml` or app code.
 
-If your ProGuard rules include `-dontwarn` rules for
-`com.google.android.play.core.tasks` classes,
-you can remove them.
+If R8 reports missing `com.google.android.gms.tasks` or
+`com.google.android.play.core` classes,
+add the Play Feature Delivery dependency
+instead of adding `-dontwarn` rules.
+`-dontwarn` rules hide the missing dependency
+until the app crashes at runtime.
+If your app doesn't use deferred components,
+these errors usually come from a broad keep rule,
+such as `-keep class io.flutter.** { *; }`.
+Narrow that rule instead.
 
 ## Timeline
 
@@ -147,5 +163,5 @@ Relevant PRs:
 
 [deferred components guide]: /perf/deferred-components
 [Issue 195160]: {{site.repo.flutter}}/issues/195160
-[Migrate deferred components to Play Feature Delivery]: {{site.repo.flutter}}/pull/195272
+[Migrate deferred components to Play Feature Delivery]: {{site.repo.flutter}}/pull/197794
 [Play Core migration guide]: {{site.android-dev}}/guide/playcore#playcore-migration
