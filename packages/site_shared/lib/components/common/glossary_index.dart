@@ -36,8 +36,9 @@ final class GlossaryIndex extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final rawGlossary = glossaryData ?? context.page.data['glossary'];
     final glossary = Glossary.fromList(
-      glossaryData ?? context.page.data['glossary'] as List<Object?>,
+      rawGlossary is List<Object?> ? rawGlossary : const [],
     );
     return .fragment(
       [
@@ -72,7 +73,7 @@ final class GlossaryCard extends StatelessComponent {
 
     final partialMatches = [
       entry.term.toLowerCase(),
-      ...entry.labels,
+      ...entry.labels.map((l) => l.toLowerCase()),
     ].join(' ');
     final fullMatches = entry.alternate.map((e) => e.toLowerCase()).join(',');
 

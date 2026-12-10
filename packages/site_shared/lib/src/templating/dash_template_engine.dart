@@ -67,6 +67,10 @@ final class DashTemplateEngine implements TemplateEngine {
         return value[0];
       }
 
+      if (value.length == 2) {
+        return '${value[0]} and ${value[1]}';
+      }
+
       final result = StringBuffer();
 
       for (var i = 0; i < value.length; i++) {
