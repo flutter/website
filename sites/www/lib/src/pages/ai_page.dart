@@ -177,38 +177,38 @@ class AiPage extends StatelessComponent {
                   .text(
                     'Run Google\'s on-device ML pipelines across mobile, '
                     'desktop, and the web with MediaPipe Tasks for Flutter '
-                    'using official pub.dev packages (',
+                    'using the ',
                   ),
                   a(
                     href: 'https://pub.dev/packages/mediapipe_vision',
                     target: Target.blank,
-                    [.text('mediapipe_vision')],
-                  ),
-                  .text(', '),
-                  a(
-                    href: 'https://pub.dev/packages/mediapipe_text',
-                    target: Target.blank,
-                    [.text('mediapipe_text')],
+                    [.text('Vision')],
                   ),
                   .text(', '),
                   a(
                     href: 'https://pub.dev/packages/mediapipe_audio',
                     target: Target.blank,
-                    [.text('mediapipe_audio')],
+                    [.text('Audio')],
+                  ),
+                  .text(', '),
+                  a(
+                    href: 'https://pub.dev/packages/mediapipe_text',
+                    target: Target.blank,
+                    [.text('Text')],
                   ),
                   .text(', '),
                   a(
                     href: 'https://pub.dev/packages/mediapipe_decision',
                     target: Target.blank,
-                    [.text('mediapipe_decision')],
+                    [.text('Decision')],
                   ),
-                  .text(', and '),
+                  .text(', or '),
                   a(
                     href: 'https://pub.dev/packages/mediapipe_retrieval',
                     target: Target.blank,
-                    [.text('mediapipe_retrieval')],
+                    [.text('Retrieval')],
                   ),
-                  .text(') or explore the '),
+                  .text(' Flutter packages, or explore the '),
                   a(
                     href: 'https://google.github.io/flutter-mediapipe/',
                     target: Target.blank,
