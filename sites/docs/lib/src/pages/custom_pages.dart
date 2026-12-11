@@ -35,7 +35,11 @@ MemoryPage get _glossaryPage => MemoryPage.builder(
     },
   },
   builder: (_) {
-    return const GlossaryIndex();
+    return const GlossaryIndex(
+      null,
+      'The following are definitions of terms used '
+      'across the Flutter documentation.',
+    );
   },
 );
 
