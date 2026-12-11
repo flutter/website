@@ -109,7 +109,7 @@ final class Glossary {
             throw FormatException(
               'The "short_description" of the glossary entry for '
               '"$term" contains a blank line. '
-              'Short descriptions must be a single paragraph.'
+              'Short descriptions must be a single paragraph. '
               'Move any additional paragraphs to "long_description".',
             );
           }
