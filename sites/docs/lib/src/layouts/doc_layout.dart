@@ -5,18 +5,21 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
+import 'package:site_shared/components/common/page_header.dart';
+import 'package:site_shared/components/layout/trailing_content.dart';
+import 'package:site_shared/markdown.dart';
+import 'package:site_shared/navigation.dart';
 
-import '../components/common/page_header.dart';
-import '../components/common/prev_next.dart';
 import '../components/layout/toc.dart';
-import '../components/layout/trailing_content.dart';
-import '../models/page_navigation_model.dart';
 import 'flutter_layout.dart';
 
 /// The Jaspr Content layout to use for normal docs pages,
 /// adding elements such as breadcrumbs, TOC, and prev/next cards.
 class DocLayout extends FlutterDocsLayout {
   const DocLayout();
+
+  static final CanonicalMarkdownOutput _canonicalMarkdownOutput =
+      CanonicalMarkdownOutput();
 
   @override
   String get name => 'docs';
@@ -37,8 +40,8 @@ class DocLayout extends FlutterDocsLayout {
 
     final pageData = page.data.page;
     return (
-      prerender: {?_pathFromPageInfo(pageData['next'])},
-      prefetch: {?_pathFromPageInfo(pageData['prev'])},
+      prerender: {?PageNavigationEntry.urlFromData(pageData['next'])},
+      prefetch: {?PageNavigationEntry.urlFromData(pageData['prev'])},
     );
   }
 
@@ -81,6 +84,7 @@ class DocLayout extends FlutterDocsLayout {
                 title: pageTitle,
                 description: pageDescription,
                 showBreadcrumbs: showBreadcrumbsFor(page),
+                markdownUrl: _canonicalMarkdownOutput.routeForPage(page),
               ),
 
               child,
@@ -88,20 +92,16 @@ class DocLayout extends FlutterDocsLayout {
                 previousPage: PageNavigationEntry.fromData(pageData['prev']),
                 nextPage: PageNavigationEntry.fromData(pageData['next']),
               ),
-              const TrailingContent(),
+              const TrailingContent(
+                productName: 'Flutter',
+                versionKey: 'documentedFlutterVersion',
+                versionConfigPath: 'sites/docs/src/data/site.yml',
+                versionExample: '3.47',
+              ),
             ]),
           ]),
         ],
       ),
     );
   }
-}
-
-/// Extracts and returns the `path` value from a page info map,
-/// or `null` if [data] is not a map or has no `path` entry.
-String? _pathFromPageInfo(Object? data) {
-  if (data case {'path': final String path}) {
-    return path;
-  }
-  return null;
 }

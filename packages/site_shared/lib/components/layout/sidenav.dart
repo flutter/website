@@ -4,80 +4,16 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/components/common/client/expandable.dart';
-import 'package:site_shared/components/common/icon.dart';
-import 'package:site_shared/material_symbols.dart';
-import 'package:site_shared/util.dart';
 
-import '../../models/sidenav_model.dart';
-import '../../utils/active_nav.dart';
+import '../../material_symbols.dart';
+import '../../src/models/sidenav_model.dart';
+import '../../util.dart';
+import '../common/client/expandable.dart';
+import '../common/icon.dart';
 
-/// The site-wide side navigation menu,
-/// with entries loaded from files in the `src/data/sidenav` directory.
-final class DashSideNav extends StatelessComponent {
-  const DashSideNav({
-    super.key,
-    required this.navEntries,
-    required this.currentPageUrl,
-  });
-
-  final List<NavEntry> navEntries;
-
-  /// The URL of the current page to mark as active, alongside its ancestors.
-  final String currentPageUrl;
-
-  @override
-  Component build(BuildContext context) {
-    final activeEntry = activeNavEntry(context.page.url);
-
-    return div(id: 'sidenav', [
-      ul(classes: 'navbar-nav', [
-        _TopNavItem(
-          href: '/',
-          label: 'Guides',
-          icon: MaterialSymbols.asterisk,
-          active: activeEntry == ActiveNavEntry.home,
-        ),
-        _TopNavItem(
-          href: '/learn/pathway',
-          label: 'Learn',
-          icon: MaterialSymbols.play_lesson,
-          active: activeEntry == ActiveNavEntry.learn,
-        ),
-        _TopNavItem(
-          href: '/ai/get-started',
-          label: 'AI',
-          icon: MaterialSymbols.smart_toy,
-          active: activeEntry == ActiveNavEntry.ai,
-        ),
-        const _TopNavItem(
-          href: 'https://api.flutter.dev',
-          label: 'Reference',
-          icon: MaterialSymbols.api,
-        ),
-        const _SideNavDivider(),
-      ]),
-
-      nav([
-        _SideNavLevel(
-          entries: navEntries,
-          parentId: 'sidenav',
-          currentLevel: 0,
-          possiblyActive: true,
-          currentPageUrl: currentPageUrl,
-          activePath: _ActiveNavigationPath.findActive(
-            entries: navEntries,
-            currentPageUrl: currentPageUrl,
-          ),
-        ),
-      ]),
-    ]);
-  }
-}
-
-class _TopNavItem extends StatelessComponent {
-  const _TopNavItem({
+/// A top-level destination link displayed at the top of [DashSideNav].
+final class SideNavTopItem {
+  const SideNavTopItem({
     required this.href,
     required this.label,
     required this.icon,
@@ -88,21 +24,79 @@ class _TopNavItem extends StatelessComponent {
   final String label;
   final IconData icon;
   final bool active;
+}
+
+/// The site-wide side navigation menu.
+final class DashSideNav extends StatelessComponent {
+  const DashSideNav({
+    super.key,
+    required this.navEntries,
+    required this.currentPageUrl,
+    this.topNavItems = const [],
+    this.leading,
+  });
+
+  final List<NavEntry> navEntries;
+
+  /// The URL of the current page to mark as active, alongside its ancestors.
+  final String currentPageUrl;
+
+  /// Top-level site section links shown above the hierarchical [navEntries].
+  final List<SideNavTopItem> topNavItems;
+
+  /// Optional component rendered at the top of `#sidenav`.
+  final Component? leading;
+
+  @override
+  Component build(BuildContext context) {
+    return div(
+      id: 'sidenav',
+      classes: navEntries.isEmpty ? 'empty' : null,
+      [
+        ?leading,
+        if (topNavItems.isNotEmpty)
+          ul(classes: 'navbar-nav', [
+            if (leading != null) const _SideNavDivider(),
+            for (final item in topNavItems) _TopNavItem(item),
+            const _SideNavDivider(),
+          ]),
+        nav([
+          _SideNavLevel(
+            entries: navEntries,
+            parentId: 'sidenav',
+            currentLevel: 0,
+            possiblyActive: true,
+            currentPageUrl: currentPageUrl,
+            activePath: _ActiveNavigationPath.findActive(
+              entries: navEntries,
+              currentPageUrl: currentPageUrl,
+            ),
+          ),
+        ]),
+      ],
+    );
+  }
+}
+
+final class _TopNavItem extends StatelessComponent {
+  const _TopNavItem(this.item);
+
+  final SideNavTopItem item;
 
   @override
   Component build(BuildContext _) => li(classes: 'nav-item', [
     a(
-      href: href,
-      classes: ['nav-button', if (active) 'active'].toClasses,
+      href: item.href,
+      classes: ['nav-button', if (item.active) 'active'].toClasses,
       [
-        Icon(icon),
-        .text(label),
+        Icon(item.icon),
+        .text(item.label),
       ],
     ),
   ]);
 }
 
-class _SideNavLevel extends StatelessComponent {
+final class _SideNavLevel extends StatelessComponent {
   const _SideNavLevel({
     required this.entries,
     required this.parentId,
@@ -164,7 +158,7 @@ class _SideNavLevel extends StatelessComponent {
   String _generateChildId(int entryIndex) => '$parentId-${entryIndex + 1}';
 }
 
-class _SideNavDivider extends StatelessComponent {
+final class _SideNavDivider extends StatelessComponent {
   const _SideNavDivider();
 
   @override
@@ -174,7 +168,7 @@ class _SideNavDivider extends StatelessComponent {
   );
 }
 
-class _SideNavHeader extends StatelessComponent {
+final class _SideNavHeader extends StatelessComponent {
   const _SideNavHeader({required this.title});
 
   final String title;
@@ -183,7 +177,7 @@ class _SideNavHeader extends StatelessComponent {
   Component build(BuildContext _) => li(classes: 'nav-header', [.text(title)]);
 }
 
-class _SideNavCollapsibleSection extends StatelessComponent {
+final class _SideNavCollapsibleSection extends StatelessComponent {
   const _SideNavCollapsibleSection({
     required this.section,
     required this.id,
@@ -211,7 +205,11 @@ class _SideNavCollapsibleSection extends StatelessComponent {
       // render as a sidenav link if a permalink exists, otherwise as text.
       return section.permalink != null
           ? _SideNavLink(
-              NavLink(section.title, section.permalink!),
+              NavLink(
+                section.title,
+                section.permalink!,
+                icon: section.icon,
+              ),
               isActive: isInActivePath,
               leadingIconId: currentLevel == 0 ? section.icon : null,
             )
@@ -296,8 +294,12 @@ class _SideNavCollapsibleSection extends StatelessComponent {
   }
 }
 
-class _SideNavLink extends StatelessComponent {
-  const _SideNavLink(this.link, {this.isActive = false, this.leadingIconId});
+final class _SideNavLink extends StatelessComponent {
+  const _SideNavLink(
+    this.link, {
+    this.isActive = false,
+    this.leadingIconId,
+  });
 
   final NavLink link;
   final bool isActive;
