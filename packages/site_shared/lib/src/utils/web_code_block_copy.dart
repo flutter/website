@@ -89,9 +89,13 @@ Future<void> copyToClipboardWithFeedback(
   final existing = _pendingResets.remove(button);
   existing?.timer.cancel();
 
-  final originalTitle = existing?.title ?? button.getAttribute('title');
-  final originalAriaLabel =
-      existing?.ariaLabel ?? button.getAttribute('aria-label');
+  // A saved `null` means the attribute was absent before the first copy.
+  final originalTitle = existing != null
+      ? existing.title
+      : button.getAttribute('title');
+  final originalAriaLabel = existing != null
+      ? existing.ariaLabel
+      : button.getAttribute('aria-label');
   final wasIconButton =
       existing?.wasIconButton ?? button.classList.contains('icon-button');
   final originalButtonText =
