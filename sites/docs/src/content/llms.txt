@@ -51,6 +51,9 @@ This index provides a curated list of official documentation and resources cover
 - [Navigation and routing](https://docs.flutter.dev/ui/navigation.md): An introduction to navigating between different screens in your app.
 - [Navigate to a new screen and back](https://docs.flutter.dev/cookbook/navigation/navigation-basics.md): The most basic navigation pattern.
 - [Send data to a new screen](https://docs.flutter.dev/cookbook/navigation/passing-data.md): Pass data to another screen.
+- [Deep linking](https://docs.flutter.dev/ui/navigation/deep-linking.md): Handle incoming URLs and navigate directly to specific screens on Android, iOS, and web.
+- [Set up app links for Android](https://docs.flutter.dev/cookbook/navigation/set-up-app-links.md): Configure `go_router`, `AndroidManifest.xml`, and `assetlinks.json` for Android App Links.
+- [Set up universal links for iOS](https://docs.flutter.dev/cookbook/navigation/set-up-universal-links.md): Configure `go_router`, Xcode Associated Domains, and `apple-app-site-association` for iOS universal links.
 
 ## Animation
 
@@ -94,6 +97,7 @@ This index provides a curated list of official documentation and resources cover
 - [An introduction to widget testing](https://docs.flutter.dev/cookbook/testing/widget/introduction.md): Use the `flutter_test` package to create, find, and verify widgets.
 - [Debugging Flutter apps](https://docs.flutter.dev/testing/debugging.md): Techniques and tools for finding and fixing issues in your code.
 - [Flutter DevTools](https://docs.flutter.dev/tools/devtools.md): An introduction to the suite of performance and debugging tools for Flutter and Dart.
+- [Validate deep links in DevTools](https://docs.flutter.dev/tools/devtools/deep-links.md): Use the DevTools Deep Links view to validate Android App Links and iOS universal links, inspect web and app checks, and troubleshoot configuration errors.
 - [Video: Dive into DevTools](https://www.youtube.com/watch?v=_EYk-E29edo): Video covering DevTools techniques for debugging and optimizing app performance.
 
 ## AI-assisted development

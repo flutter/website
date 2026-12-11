@@ -877,7 +877,7 @@
       { "source": "/to/crash-reporting", "destination": "/reference/crash-reporting", "type": 301 },
       { "source": "/to/debug-mode", "destination": "/testing/build-modes#debug", "type": 301 },
       { "source": "/to/debug-render-layer", "destination": "/testing/code-debugging#print-the-render-tree", "type": 301 },
-      { "source": "/to/deep-link-tool", "destination": "/ui/navigation/deep-linking", "type": 301 },
+      { "source": "/to/deep-link-tool", "destination": "/tools/devtools/deep-links", "type": 301 },
       { "source": "/to/deep-linking", "destination": "/ui/navigation/deep-linking", "type": 301 },
       { "source": "/to/develop-packages", "destination": "/packages-and-plugins/developing-packages", "type": 301 },
       { "source": "/to/develop-plugins", "destination": "/packages-and-plugins/developing-packages#plugin", "type": 301 },
