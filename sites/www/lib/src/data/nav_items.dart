@@ -43,6 +43,10 @@ final List<NavItem> headerNavItems = [
     href: '/showcase',
   ),
   NavItem(
+    label: 'Flutter Bench',
+    href: '/flutterbench',
+  ),
+  NavItem(
     label: 'Blog',
     href: '/blog',
   ),

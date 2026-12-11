@@ -4,99 +4,85 @@
       "id": "SHT-01",
       "name": "Fix Layout Overflows",
       "cuj": "overflow-bug",
-      "developer_request": "Fix a layout overflow error that appears on smaller screens.",
-      "evaluates": "Diagnosing and fixing layout issues in an existing app."
+      "developer_request": "Fix a layout overflow error that appears on smaller screens."
     },
     {
       "id": "SHT-02",
       "name": "Adapt to Material and Cupertino",
       "cuj": "adaptive-material-cupertino",
-      "developer_request": "Make an Android-first app feel native on iOS and desktop.",
-      "evaluates": "Building adaptive UIs that follow each platform's conventions."
+      "developer_request": "Make an Android-first app feel native on iOS and adapt its navigation to tablet and desktop screens."
     },
     {
       "id": "SHT-03",
       "name": "Fetch Data from a REST API",
       "cuj": "app-with-rest-api",
-      "developer_request": "Replace an app's hard-coded data with live data from a REST API.",
-      "evaluates": "Networking, JSON data modeling, and handling loading, error, and offline states."
+      "developer_request": "Replace an app's hard-coded data with live data from a REST API."
     },
     {
       "id": "SHT-04",
       "name": "Manage State with Provider",
       "cuj": "manage-state-with-provider",
-      "developer_request": "Add a feature with state that's shared across screens, using `provider`.",
-      "evaluates": "Managing app state with `provider`."
+      "developer_request": "Add a shopping cart to an existing app that has no state management yet."
     },
     {
       "id": "SHT-05",
-      "name": "Add Firebase Storage Photos",
+      "name": "Upload Files to Firebase Storage",
       "cuj": "firebase-storage",
-      "developer_request": "Let users manage their own photos, stored in Firebase.",
-      "evaluates": "Integrating Firebase Storage into an app."
+      "developer_request": "Let users upload and view files stored in Firebase."
     },
     {
       "id": "SHT-06",
-      "name": "Persist Sessions with Secure Storage",
+      "name": "Store Tokens Securely",
       "cuj": "secure-token-storage",
-      "developer_request": "Keep users signed in between app launches without storing tokens in plain text.",
-      "evaluates": "Storing auth tokens securely on the device and restoring sessions on launch."
+      "developer_request": "Store a user's login token securely on the device."
     },
     {
       "id": "SHT-07",
-      "name": "Deploy a Genkit Dart Endpoint to Cloud Run",
+      "name": "Add a Genkit Endpoint on Cloud Run",
       "cuj": "add-genkit-cloud-run-endpoint",
-      "developer_request": "Add an AI-powered backend endpoint in Dart with Genkit, ready to deploy to Cloud Run.",
-      "evaluates": "Building server-side AI features with Genkit Dart and packaging them for Cloud Run."
+      "developer_request": "Build an AI-powered backend endpoint written in Dart that is ready to run on Cloud Run."
     },
     {
       "id": "SHT-08",
       "name": "Add Unit, Widget, and Integration Tests",
       "cuj": "add-unit-widget-integration-tests",
-      "developer_request": "Add tests to an untested feature.",
-      "evaluates": "Writing effective unit, widget, and integration tests."
+      "developer_request": "Add a test suite to an existing app."
     },
     {
       "id": "SHT-09",
       "name": "Add Localization",
       "cuj": "add-localization",
-      "developer_request": "Translate an app into more languages.",
-      "evaluates": "Internationalizing and localizing a Flutter app."
+      "developer_request": "Translate an app into multiple languages."
     },
     {
       "id": "SHT-10",
       "name": "Add Web Support",
       "cuj": "add-web-support",
-      "developer_request": "Bring a mobile-only app to the web.",
-      "evaluates": "Adapting an existing app to work well in the browser."
+      "developer_request": "Make an existing mobile app work well in the browser."
     },
     {
       "id": "SHT-11",
       "name": "Add Routing and Deep Links",
       "cuj": "add-routing-and-deep-links",
-      "developer_request": "Add URL-based routing so links from outside the app open the right screen.",
-      "evaluates": "Declarative navigation and deep linking with `go_router`."
+      "developer_request": "Add deep links and nested routes."
     },
     {
       "id": "SHT-12",
       "name": "Add Local Storage",
       "cuj": "add-local-storage",
-      "developer_request": "Keep a user's cart and preferences on the device between app launches.",
-      "evaluates": "Persisting app data locally with `shared_preferences`."
+      "developer_request": "Keep the user's cart when the app restarts."
     },
     {
       "id": "SHT-13",
       "name": "Add Firebase Authentication",
       "cuj": "firebase-authentication",
-      "developer_request": "Add Firebase sign-in to an app.",
-      "evaluates": "Adding authentication and restricting parts of an app to signed-in users."
+      "developer_request": "Add sign-in, protect checkout and profile screens, and keep a guest's cart after they sign up."
     },
     {
       "id": "LHT-01",
-      "name": "Build a Greenfield Fitness App",
+      "name": "Build a Fitness App from Scratch",
       "cuj": "greenfield-fitness-app",
-      "developer_request": "Build a complete fitness app from a product spec.",
-      "evaluates": "End-to-end app development over many turns, from project structure through architecture, UI, and data."
+      "developer_request": "Build a complete fitness tracking app from a product spec."
     }
   ]
 }

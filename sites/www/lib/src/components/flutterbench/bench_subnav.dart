@@ -8,7 +8,8 @@ import 'package:jaspr/jaspr.dart';
 /// The pages in the Flutter Bench section's sub-navigation.
 enum BenchPage {
   leaderboard('Leaderboard', '/flutterbench'),
-  dataset('Dataset', '/flutterbench/dataset');
+  methodology('Methodology', '/flutterbench/methodology'),
+  insights('Insights', '/flutterbench/insights');
 
   const BenchPage(this.label, this.href);
 

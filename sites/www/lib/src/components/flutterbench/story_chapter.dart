@@ -9,7 +9,7 @@ import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/material_symbols.dart';
 
 /// One chapter of a long-form Flutter Bench page,
-/// such as the Dataset page.
+/// such as the Insights page.
 ///
 /// Each chapter has an anchored `h2` heading,
 /// optionally with an icon tile beside it.
