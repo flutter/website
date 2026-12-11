@@ -391,7 +391,7 @@ The leaderboard aggregates task-level trials into five headline metrics:
 | :--- | :--- | :--- |
 | **Pass@K Rate (%)** | `pass@K` | Percentage of tasks where _at least one_ trial passed with a perfect Outcome score (`1.0`) across K trials. Measures capability ceiling. Default leaderboard sort, with ties broken by Pass^K. |
 | **Pass^K (%)** | `pass^K` | Percentage of tasks where _every_ trial passed with a perfect Outcome score (`1.0`). Measures strict, repeatable consistency. |
-| **Average Score (%)** | `± SD` | Mean Result Score across all tasks (`(Outcome × 0.65) + (Quality × 0.35)`), shown with standard deviation. |
+| **Average Score (%)** | `± 95% CI` | Mean Result Score across all tasks (`(Outcome × 0.65) + (Quality × 0.35)`), shown with its 95% confidence interval. |
 | **Avg Total Tokens** | `—` | Average token usage to run the full benchmark once: the sum of each task's mean tokens across its trials. |
 | **Avg Total Cost** | `USD` | Average estimated API cost to run the full benchmark once, at public token rates (shown as `—` when pricing isn't available). |
 
