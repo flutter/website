@@ -73,162 +73,234 @@ import 'package:site_shared/components/tutorial/models/quiz_model.dart'
 ///   runApp(...);
 /// }
 /// ```
-ClientOptions get defaultClientOptions => ClientOptions(
-  clients: {
-    'download_latest_button': ClientLoader(
-      (p) => _download_latest_button.DownloadLatestButton(
-        os: p.get<String>('os'),
-        arch: p.get<String?>('arch'),
-      ),
-      loader: _download_latest_button.loadLibrary,
+ClientOptions get defaultClientOptions => ClientOptions(clients: _$clients);
+
+// A top-level function, so hot reload picks up added or removed clients.
+Map<String, ClientLoader> _$clients() => {
+  'download_latest_button': ClientLoader(
+    (p) => _download_latest_button.DownloadLatestButton(
+      os: p.get<String>('os'),
+      arch: p.get<String?>('arch'),
     ),
-    'os_selector': ClientLoader(
-      (p) => _os_selector.OsSelector(),
-      loader: _os_selector.loadLibrary,
+    loader: _download_latest_button.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:docs_flutter_dev_site/src/components/common/client/download_latest_button.dart'
+        : null,
+  ),
+  'os_selector': ClientLoader(
+    (p) => _os_selector.OsSelector(),
+    loader: _os_selector.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:docs_flutter_dev_site/src/components/common/client/os_selector.dart'
+        : null,
+  ),
+  'pagenav': ClientLoader(
+    (p) => _pagenav.PageNav(
+      breadcrumbs: p.get<List<Object?>>('breadcrumbs').cast<String>(),
+      pageNumber: p.get<int?>('pageNumber'),
+      initialHeading: p.get<String>('initialHeading'),
+      content: p.mount(p.get<String>('content')),
     ),
-    'pagenav': ClientLoader(
-      (p) => _pagenav.PageNav(
-        breadcrumbs: p.get<List<Object?>>('breadcrumbs').cast<String>(),
-        pageNumber: p.get<int?>('pageNumber'),
-        initialHeading: p.get<String>('initialHeading'),
-        content: p.mount(p.get<String>('content')),
-      ),
-      loader: _pagenav.loadLibrary,
+    loader: _pagenav.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:docs_flutter_dev_site/src/components/layout/client/pagenav.dart'
+        : null,
+  ),
+  'archive_table': ClientLoader(
+    (p) => _archive_table.ArchiveTable(
+      os: p.get<String>('os'),
+      channel: p.get<String>('channel'),
     ),
-    'archive_table': ClientLoader(
-      (p) => _archive_table.ArchiveTable(
-        os: p.get<String>('os'),
-        channel: p.get<String>('channel'),
-      ),
-      loader: _archive_table.loadLibrary,
+    loader: _archive_table.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:docs_flutter_dev_site/src/components/pages/archive_table.dart'
+        : null,
+  ),
+  'cuj_filters': ClientLoader(
+    (p) => _cuj_filters.CujFilters(),
+    loader: _cuj_filters.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:docs_flutter_dev_site/src/components/pages/cuj/cuj_filters.dart'
+        : null,
+  ),
+  'cuj_filters_sidebar': ClientLoader(
+    (p) => _cuj_filters_sidebar.CujFiltersSidebar(
+      showCoverageFilter: p.get<bool>('showCoverageFilter'),
     ),
-    'cuj_filters': ClientLoader(
-      (p) => _cuj_filters.CujFilters(),
-      loader: _cuj_filters.loadLibrary,
+    loader: _cuj_filters_sidebar.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:docs_flutter_dev_site/src/components/pages/cuj/cuj_filters_sidebar.dart'
+        : null,
+  ),
+  'learning_resource_filters': ClientLoader(
+    (p) => _learning_resource_filters.LearningResourceFilters(),
+    loader: _learning_resource_filters.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:docs_flutter_dev_site/src/components/pages/learning_resource_filters.dart'
+        : null,
+  ),
+  'learning_resource_filters_sidebar': ClientLoader(
+    (p) => _learning_resource_filters_sidebar.LearningResourceFiltersSidebar(),
+    loader: _learning_resource_filters_sidebar.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:docs_flutter_dev_site/src/components/pages/learning_resource_filters_sidebar.dart'
+        : null,
+  ),
+  'site_shared:collapse_button': ClientLoader(
+    (p) => _collapse_button.CollapseButton(
+      classes: p.get<List<Object?>>('classes').cast<String>(),
+      title: p.get<String?>('title'),
     ),
-    'cuj_filters_sidebar': ClientLoader(
-      (p) => _cuj_filters_sidebar.CujFiltersSidebar(
-        showCoverageFilter: p.get<bool>('showCoverageFilter'),
-      ),
-      loader: _cuj_filters_sidebar.loadLibrary,
+    loader: _collapse_button.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/collapse_button.dart'
+        : null,
+  ),
+  'site_shared:download_button': ClientLoader(
+    (p) => _download_button.DownloadButton(name: p.get<String>('name')),
+    loader: _download_button.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/download_button.dart'
+        : null,
+  ),
+  'site_shared:expandable': ClientLoader(
+    (p) => _expandable.Expandable(
+      id: p.get<String?>('id'),
+      initiallyExpanded: p.get<bool>('initiallyExpanded'),
+      child: p.mount(p.get<String>('child')),
     ),
-    'learning_resource_filters': ClientLoader(
-      (p) => _learning_resource_filters.LearningResourceFilters(),
-      loader: _learning_resource_filters.loadLibrary,
+    loader: _expandable.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/expandable.dart'
+        : null,
+  ),
+  'site_shared:feedback': ClientLoader(
+    (p) => _feedback.FeedbackComponent(issueUrl: p.get<String>('issueUrl')),
+    loader: _feedback.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/feedback.dart'
+        : null,
+  ),
+  'site_shared:glossary_search_section': ClientLoader(
+    (p) => _glossary_search_section.GlossarySearchSection(),
+    loader: _glossary_search_section.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/glossary_search_section.dart'
+        : null,
+  ),
+  'site_shared:on_this_page_button': ClientLoader(
+    (p) => _on_this_page_button.OnThisPageButton(),
+    loader: _on_this_page_button.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/on_this_page_button.dart'
+        : null,
+  ),
+  'site_shared:page_header_options': ClientLoader(
+    (p) => _page_header_options.PageHeaderOptions(
+      title: p.get<String>('title'),
+      markdownUrl: p.get<String?>('markdownUrl'),
+      sourceUrl: p.get<String?>('sourceUrl'),
+      issueUrl: p.get<String?>('issueUrl'),
     ),
-    'learning_resource_filters_sidebar': ClientLoader(
-      (p) =>
-          _learning_resource_filters_sidebar.LearningResourceFiltersSidebar(),
-      loader: _learning_resource_filters_sidebar.loadLibrary,
+    loader: _page_header_options.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/page_header_options.dart'
+        : null,
+  ),
+  'site_shared:simple_tooltip': ClientLoader(
+    (p) => _simple_tooltip.SimpleTooltip(
+      target: p.mount(p.get<String>('target')),
+      content: p.mount(p.get<String>('content')),
     ),
-    'site_shared:collapse_button': ClientLoader(
-      (p) => _collapse_button.CollapseButton(
-        classes: p.get<List<Object?>>('classes').cast<String>(),
-        title: p.get<String?>('title'),
-      ),
-      loader: _collapse_button.loadLibrary,
+    loader: _simple_tooltip.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/simple_tooltip.dart'
+        : null,
+  ),
+  'site_shared:tabs': ClientLoader(
+    (p) => _tabs.InteractiveDashTabs(
+      id: p.get<String>('id'),
+      tabs: p
+          .get<List<Object?>>('tabs')
+          .cast<Map<String, Object?>>()
+          .map((i) => _tabs.DashTab.decode(i, p.mount))
+          .toList(),
+      saveKey: p.get<String?>('saveKey'),
+      wrapped: p.get<bool>('wrapped'),
     ),
-    'site_shared:download_button': ClientLoader(
-      (p) => _download_button.DownloadButton(name: p.get<String>('name')),
-      loader: _download_button.loadLibrary,
+    loader: _tabs.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/tabs.dart'
+        : null,
+  ),
+  'site_shared:trigger': ClientLoader(
+    (p) => _trigger.Trigger(child: p.mount(p.get<String>('child'))),
+    loader: _trigger.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/common/client/trigger.dart'
+        : null,
+  ),
+  'site_shared:dartpad_injector': ClientLoader(
+    (p) => _dartpad_injector.DartPadInjector(
+      title: p.get<String>('title'),
+      theme: p.get<String?>('theme'),
+      height: p.get<String?>('height'),
+      runAutomatically: p.get<bool>('runAutomatically'),
     ),
-    'site_shared:expandable': ClientLoader(
-      (p) => _expandable.Expandable(
-        id: p.get<String?>('id'),
-        initiallyExpanded: p.get<bool>('initiallyExpanded'),
-        child: p.mount(p.get<String>('child')),
-      ),
-      loader: _expandable.loadLibrary,
+    loader: _dartpad_injector.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/dartpad/dartpad_injector.dart'
+        : null,
+  ),
+  'site_shared:menu_toggle': ClientLoader(
+    (p) => _menu_toggle.MenuToggle(),
+    loader: _menu_toggle.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/layout/menu_toggle.dart'
+        : null,
+  ),
+  'site_shared:site_switcher': ClientLoader(
+    (p) => _site_switcher.SiteSwitcher(isFlutter: p.get<bool>('isFlutter')),
+    loader: _site_switcher.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/layout/site_switcher.dart'
+        : null,
+  ),
+  'site_shared:theme_switcher': ClientLoader(
+    (p) => _theme_switcher.ThemeSwitcher(),
+    loader: _theme_switcher.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/layout/theme_switcher.dart'
+        : null,
+  ),
+  'site_shared:quiz': ClientLoader(
+    (p) => _quiz.InteractiveQuiz(
+      title: p.get<String?>('title'),
+      questions: p
+          .get<List<Object?>>('questions')
+          .cast<Map<Object?, Object?>>()
+          .map((i) => _quiz_model.Question.fromMap(i))
+          .toList(),
     ),
-    'site_shared:feedback': ClientLoader(
-      (p) => _feedback.FeedbackComponent(issueUrl: p.get<String>('issueUrl')),
-      loader: _feedback.loadLibrary,
+    loader: _quiz.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/tutorial/client/quiz.dart'
+        : null,
+  ),
+  'site_shared:stepper': ClientLoader(
+    (p) => _stepper.InteractiveStepper(
+      steps: p
+          .get<List<Object?>>('steps')
+          .cast<Map<String, Object?>>()
+          .map((i) => _stepper.Step.decode(i, p.mount))
+          .toList(),
+      collapsible: p.get<bool>('collapsible'),
+      showActions: p.get<bool>('showActions'),
+      showFinish: p.get<bool>('showFinish'),
     ),
-    'site_shared:glossary_search_section': ClientLoader(
-      (p) => _glossary_search_section.GlossarySearchSection(),
-      loader: _glossary_search_section.loadLibrary,
-    ),
-    'site_shared:on_this_page_button': ClientLoader(
-      (p) => _on_this_page_button.OnThisPageButton(),
-      loader: _on_this_page_button.loadLibrary,
-    ),
-    'site_shared:page_header_options': ClientLoader(
-      (p) => _page_header_options.PageHeaderOptions(
-        title: p.get<String>('title'),
-        markdownUrl: p.get<String?>('markdownUrl'),
-        sourceUrl: p.get<String?>('sourceUrl'),
-        issueUrl: p.get<String?>('issueUrl'),
-      ),
-      loader: _page_header_options.loadLibrary,
-    ),
-    'site_shared:simple_tooltip': ClientLoader(
-      (p) => _simple_tooltip.SimpleTooltip(
-        target: p.mount(p.get<String>('target')),
-        content: p.mount(p.get<String>('content')),
-      ),
-      loader: _simple_tooltip.loadLibrary,
-    ),
-    'site_shared:tabs': ClientLoader(
-      (p) => _tabs.InteractiveDashTabs(
-        id: p.get<String>('id'),
-        tabs: p
-            .get<List<Object?>>('tabs')
-            .cast<Map<String, Object?>>()
-            .map((i) => _tabs.DashTab.decode(i, p.mount))
-            .toList(),
-        saveKey: p.get<String?>('saveKey'),
-        wrapped: p.get<bool>('wrapped'),
-      ),
-      loader: _tabs.loadLibrary,
-    ),
-    'site_shared:trigger': ClientLoader(
-      (p) => _trigger.Trigger(child: p.mount(p.get<String>('child'))),
-      loader: _trigger.loadLibrary,
-    ),
-    'site_shared:dartpad_injector': ClientLoader(
-      (p) => _dartpad_injector.DartPadInjector(
-        title: p.get<String>('title'),
-        theme: p.get<String?>('theme'),
-        height: p.get<String?>('height'),
-        runAutomatically: p.get<bool>('runAutomatically'),
-      ),
-      loader: _dartpad_injector.loadLibrary,
-    ),
-    'site_shared:menu_toggle': ClientLoader(
-      (p) => _menu_toggle.MenuToggle(),
-      loader: _menu_toggle.loadLibrary,
-    ),
-    'site_shared:site_switcher': ClientLoader(
-      (p) => _site_switcher.SiteSwitcher(isFlutter: p.get<bool>('isFlutter')),
-      loader: _site_switcher.loadLibrary,
-    ),
-    'site_shared:theme_switcher': ClientLoader(
-      (p) => _theme_switcher.ThemeSwitcher(),
-      loader: _theme_switcher.loadLibrary,
-    ),
-    'site_shared:quiz': ClientLoader(
-      (p) => _quiz.InteractiveQuiz(
-        title: p.get<String?>('title'),
-        questions: p
-            .get<List<Object?>>('questions')
-            .cast<Map<Object?, Object?>>()
-            .map((i) => _quiz_model.Question.fromMap(i))
-            .toList(),
-      ),
-      loader: _quiz.loadLibrary,
-    ),
-    'site_shared:stepper': ClientLoader(
-      (p) => _stepper.InteractiveStepper(
-        steps: p
-            .get<List<Object?>>('steps')
-            .cast<Map<String, Object?>>()
-            .map((i) => _stepper.Step.decode(i, p.mount))
-            .toList(),
-        collapsible: p.get<bool>('collapsible'),
-        showActions: p.get<bool>('showActions'),
-        showFinish: p.get<bool>('showFinish'),
-      ),
-      loader: _stepper.loadLibrary,
-    ),
-  },
-);
+    loader: _stepper.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/components/tutorial/client/stepper.dart'
+        : null,
+  ),
+};
