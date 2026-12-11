@@ -224,10 +224,10 @@ Map<String, Object?> __dartpad_injectorDartPadInjector(
 ) => {
   'archive': c.archive,
   'file': c.file,
-  'source': c.source.toId(),
+  'source': c.source,
   'title': c.title,
-  'theme': c.theme,
   'height': c.height,
+  'theme': c.theme,
 };
 Map<String, Object?> __site_switcherSiteSwitcher(
   _site_switcher.SiteSwitcher c,

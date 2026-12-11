@@ -13,7 +13,6 @@ import 'package:opal/opal.dart' as opal;
 
 import '../../components/common/wrapped_code_block.dart';
 import '../../components/dartpad/dartpad_injector.dart';
-import '../../components/utils/component_ref.dart';
 import '../dartpad/project.dart';
 import '../highlight/theme/dark.dart';
 import '../highlight/theme/light.dart';
@@ -66,14 +65,10 @@ final class CodeBlockProcessor implements PageExtension {
               DartPadInjector(
                 archive: project.archive,
                 file: project.file,
-                source: ref(
-                  dom.pre([
-                    dom.code([.text(source)]),
-                  ]),
-                ),
+                source: dom.code([.text(source)]),
                 title: title ?? defaultTitle,
+                height: _parseDartPadHeight(metadata),
                 theme: metadata['theme'],
-                height: '${_parseDartPadHeight(metadata)}px',
               ),
             );
           }

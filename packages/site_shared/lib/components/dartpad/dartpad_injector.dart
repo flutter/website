@@ -6,8 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import '../utils/component_ref.dart';
-
 /// The DartPad deployment that serves archive-backed embeds.
 const _dartPadHost = 'dartpad.dev';
 
@@ -19,19 +17,19 @@ class DartPadInjector extends StatefulComponent {
     required this.file,
     required this.source,
     required this.title,
+    required this.height,
     this.theme,
-    this.height,
     super.key,
-  });
+  }) : assert(height > 0);
 
   final String archive;
   final String? file;
-  final ComponentRef source;
+  final Component source;
   final String title;
   final String? theme;
 
-  /// The CSS height of the embedded DartPad, such as `520px`.
-  final String? height;
+  /// The height of the embedded DartPad in pixels.
+  final int height;
 
   @override
   State<DartPadInjector> createState() => _DartPadInjectorState();
@@ -93,26 +91,34 @@ class _DartPadInjectorState extends State<DartPadInjector> {
   }
 
   Component _frame({Uri? url, String? message}) {
+    const classes = 'embedded-dartpad';
+    final styles = Styles(height: component.height.px);
     return Component.fragment([
-      div(attributes: {if (url != null) 'hidden': ''}, [component.source]),
-      if (message != null) p([.text(message)]),
-      if (url != null) ...[
-        // Archive-backed embeds can't run on load, so prompt the reader to.
-        const p(classes: 'embedded-dartpad-hint', [
-          .text('Select '),
-          strong([.text('Run')]),
-          .text(' to start the example.'),
-        ]),
+      if (message != null)
+        p([.text(message)])
+      else
+        // Reserve space for the Run hint while the source is visible.
+        p(
+          classes: 'embedded-dartpad-hint',
+          styles: url == null ? const Styles(visibility: .hidden) : null,
+          const [
+            .text('Select '),
+            strong([.text('Run')]),
+            .text(' to start the example.'),
+          ],
+        ),
+      if (url == null)
+        pre(classes: classes, styles: styles, [component.source])
+      else
         iframe(
           const [],
-          classes: 'embedded-dartpad',
+          classes: classes,
           src: url.toString(),
           loading: MediaLoading.lazy,
           allow: 'clipboard-write',
           attributes: {'title': component.title},
-          styles: Styles(raw: {'height': ?component.height}),
+          styles: styles,
         ),
-      ],
     ]);
   }
 }

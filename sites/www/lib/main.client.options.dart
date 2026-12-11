@@ -50,8 +50,6 @@ import 'package:site_shared/components/common/client/back_to_top_button.dart'
     deferred as _back_to_top_button;
 import 'package:site_shared/components/common/client/collapse_button.dart'
     deferred as _collapse_button;
-import 'package:site_shared/components/common/client/simple_tooltip.dart'
-    deferred as _simple_tooltip;
 import 'package:site_shared/components/dartpad/dartpad_injector.dart'
     deferred as _dartpad_injector;
 import 'package:site_shared/components/layout/theme_switcher.dart'
@@ -247,21 +245,14 @@ ClientOptions get defaultClientOptions => ClientOptions(
       ),
       loader: _collapse_button.loadLibrary,
     ),
-    'site_shared:simple_tooltip': ClientLoader(
-      (p) => _simple_tooltip.SimpleTooltip(
-        target: p.mount(p.get<String>('target')),
-        content: p.mount(p.get<String>('content')),
-      ),
-      loader: _simple_tooltip.loadLibrary,
-    ),
     'site_shared:dartpad_injector': ClientLoader(
       (p) => _dartpad_injector.DartPadInjector(
-        archive: p['archive'] as String,
-        file: p['file'] as String?,
-        source: _component_ref.ComponentRef.fromId(p['source'] as String),
-        title: p['title'] as String,
-        theme: p['theme'] as String?,
-        height: p['height'] as String?,
+        archive: p.get<String>('archive'),
+        file: p.get<String?>('file'),
+        source: p.mount(p.get<String>('source')),
+        title: p.get<String>('title'),
+        height: p.get<int>('height'),
+        theme: p.get<String?>('theme'),
       ),
       loader: _dartpad_injector.loadLibrary,
     ),
