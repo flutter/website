@@ -82,6 +82,7 @@ This index provides a curated list of official documentation and resources cover
 - [GenUI SDK for Flutter](https://docs.flutter.dev/ai/genui.md): Learn how to use the GenUI SDK for Flutter to build more interactive experiences in your apps.
 - [Genkit Dart](https://genkit.dev/docs/dart/overview.md): An open-source, model-agnostic framework for building AI-powered apps in Dart and Flutter with type-safe schemas, flows, and built-in observability.
 - [Genkit Flutter tutorial](https://genkit.dev/docs/app-frameworks/flutter.md): Connect a Flutter web UI to a Genkit backend and display structured results as they stream in.
+- [MediaPipe Tasks for Flutter](https://developers.google.com/edge/mediapipe/solutions/setup_flutter.md.txt): Set up and run Google's on-device ML pipelines across mobile, desktop, and the web using the official MediaPipe Tasks Flutter packages.
 
 ## Testing & debugging
 
