@@ -331,7 +331,11 @@ final class _SideNavLink extends StatelessComponent {
 }
 
 /// Represents the active navigation path in the sidenav.
+///
+/// Encapsulates the logic for determining and checking
+/// the active navigation path based on the current page URL.
 final class _ActiveNavigationPath {
+  /// The indices representing the path to the active navigation entry.
   final List<int> _indices;
 
   const _ActiveNavigationPath(this._indices);
