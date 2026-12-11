@@ -2,134 +2,125 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'package:http/http.dart' as http;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import '../../src/utils/retake_element.dart';
-import 'embedded_dartpad.dart';
-
-/// Prepares a code block that will be replaced with an embedded
-/// DartPad when the site is loaded.
-final class DartPadWrapper extends StatefulComponent {
-  DartPadWrapper({
-    super.key,
-    required this.content,
+/// Replaces a server-rendered code example with its DartPad project.
+@client
+final class DartPadInjector extends StatefulComponent {
+  const DartPadInjector({
+    required this.archive,
+    required this.file,
+    required this.source,
     required this.title,
     required this.height,
     this.theme,
-    this.runAutomatically = false,
+    super.key,
   }) : assert(height > 0);
 
-  final String content;
+  /// The project archive's path in a static build or data URL in development.
+  final String archive;
+
+  /// The file to open if the entrypoint isn't `lib/main.dart`.
+  final String? file;
+
+  /// The code to display until DartPad can load the project.
+  final Component source;
   final String title;
   final String? theme;
 
   /// The height of the embedded DartPad in pixels.
   final int height;
 
-  final bool runAutomatically;
-
-  @override
-  State<StatefulComponent> createState() => _DartPadWrapperState();
-}
-
-final class _DartPadWrapperState extends State<DartPadWrapper> {
-  @override
-  Component build(BuildContext context) {
-    return DartPadInjector(
-      title: component.title,
-      theme: component.theme,
-      height: '${component.height}px',
-      runAutomatically: component.runAutomatically,
-      // We don't pass the content here, so it's not part of the client
-      // component data. It will be retrieved by DartPadInjector automatically.
-    );
-  }
-}
-
-@client
-class DartPadInjector extends StatefulComponent {
-  const DartPadInjector({
-    required this.title,
-    this.theme,
-    this.height,
-    this.runAutomatically = false,
-    super.key,
-  });
-
-  final String title;
-  final String? theme;
-
-  /// The CSS height of the embedded DartPad, such as `520px`.
-  final String? height;
-
-  final bool runAutomatically;
-
   @override
   State<DartPadInjector> createState() => _DartPadInjectorState();
 }
 
-class _DartPadInjectorState extends State<DartPadInjector> {
-  static int _injectedIndex = 0;
+final class _DartPadInjectorState extends State<DartPadInjector> {
+  late final Uri _archiveUri = Uri.base.resolve(component.archive);
 
-  final String _frameId = () {
-    final nextId = _injectedIndex;
-    _injectedIndex += 1;
-    return 'embedded-dartpad-$nextId';
-  }();
+  // DartPad can't fetch a loopback URL.
+  // Load a locally served static archive once and
+  // pass it to DartPad as a data URL.
+  late final Future<String>? _localArchive = switch (_archiveUri.host) {
+    'localhost' || '127.0.0.1' || '::1' => _loadLocalArchive(),
+    _ => null,
+  };
 
-  String _content = '';
-
-  @override
-  void initState() {
-    super.initState();
-
-    if (kIsWeb) {
-      // During hydration, extract the content from the pre-rendered code block.
-      _content = extractContent(context as Element);
-    }
+  /// Returns the local archive as a data URL that DartPad can load.
+  Future<String> _loadLocalArchive() async {
+    final bytes = await http.readBytes(_archiveUri);
+    return Uri.dataFromBytes(bytes, mimeType: 'application/gzip').toString();
   }
 
   @override
   Component build(BuildContext context) {
-    // Give the pre-rendered placeholder and the hydrated iframe
-    // the same class and height so they reserve the same space.
-    const classes = 'embedded-dartpad';
-    final styles = Styles(raw: {'height': component.height ?? '400px'});
-
-    if (!kIsWeb) {
-      // During pre-rendering, get the content from the nearest DartPadWrapper.
-      final content = context
-          .findAncestorStateOfType<_DartPadWrapperState>()
-          ?.component
-          .content;
-      return pre(
-        classes: classes,
-        styles: styles,
-        [
-          code(
-            attributes: {'title': component.title},
-            [.text(content ?? '')],
-          ),
-        ],
+    if (!kIsWeb) return _frame();
+    if (_localArchive case final local?) {
+      return FutureBuilder<String>(
+        future: local,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return _frame(message: 'Could not load the local DartPad archive.');
+          }
+          if (snapshot.data case final archive?) return _embed(archive);
+          return _frame();
+        },
       );
     }
+    return _embed(_archiveUri.toString());
+  }
 
-    return .apply(
-      classes: classes,
-      styles: styles,
-      attributes: {'title': component.title},
-      child: EmbeddedDartPad.create(
-        iframeId: _frameId,
-        theme: switch (component.theme) {
-          'auto' => DartPadTheme.auto,
-          'dark' => DartPadTheme.dark,
-          _ => DartPadTheme.light,
-        },
-        embedLayout: true,
-        runAutomatically: component.runAutomatically,
-        code: _content,
-      ),
-    );
+  Component _embed(String archive) {
+    final url = Uri.https('dartpad.dev', '/', {
+      'embed': 'true',
+      'url': archive,
+      'file': ?component.file,
+      if (component.theme != 'auto') 'theme': component.theme ?? 'light',
+    });
+    // The request target includes the path, the question mark, and the query.
+    const maxRequestBytes = 8 * 1024;
+    if (archive.startsWith('data:') &&
+        url.path.length + 1 + url.query.length >= maxRequestBytes) {
+      return _frame(
+        message:
+            'Open this page on a Firebase preview channel to run this example. '
+            'Its project is too large for a local DartPad URL.',
+      );
+    }
+    return _frame(url: url);
+  }
+
+  Component _frame({Uri? url, String? message}) {
+    const classes = 'embedded-dartpad';
+    final styles = Styles(height: component.height.px);
+    return Component.fragment([
+      if (message != null)
+        p([.text(message)])
+      else
+        // Reserve space for the Run hint while the source is visible.
+        p(
+          classes: 'embedded-dartpad-hint',
+          styles: url == null ? const Styles(visibility: .hidden) : null,
+          const [
+            .text('Select '),
+            strong([.text('Run')]),
+            .text(' to start the example.'),
+          ],
+        ),
+      if (url == null)
+        pre(classes: classes, styles: styles, [component.source])
+      else
+        iframe(
+          const [],
+          classes: classes,
+          src: url.toString(),
+          loading: MediaLoading.lazy,
+          allow: 'clipboard-write',
+          attributes: {'title': component.title},
+          styles: styles,
+        ),
+    ]);
   }
 }

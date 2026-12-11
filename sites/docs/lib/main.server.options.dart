@@ -222,10 +222,12 @@ Map<String, Object?> __triggerTrigger(_trigger.Trigger c) => {'child': c.child};
 Map<String, Object?> __dartpad_injectorDartPadInjector(
   _dartpad_injector.DartPadInjector c,
 ) => {
+  'archive': c.archive,
+  'file': c.file,
+  'source': c.source,
   'title': c.title,
-  'theme': c.theme,
   'height': c.height,
-  'runAutomatically': c.runAutomatically,
+  'theme': c.theme,
 };
 Map<String, Object?> __site_switcherSiteSwitcher(
   _site_switcher.SiteSwitcher c,

@@ -187,10 +187,12 @@ ClientOptions get defaultClientOptions => ClientOptions(
     ),
     'site_shared:dartpad_injector': ClientLoader(
       (p) => _dartpad_injector.DartPadInjector(
+        archive: p.get<String>('archive'),
+        file: p.get<String?>('file'),
+        source: p.mount(p.get<String>('source')),
         title: p.get<String>('title'),
+        height: p.get<int>('height'),
         theme: p.get<String?>('theme'),
-        height: p.get<String?>('height'),
-        runAutomatically: p.get<bool>('runAutomatically'),
       ),
       loader: _dartpad_injector.loadLibrary,
     ),
