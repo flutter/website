@@ -3,16 +3,34 @@
 // found in the LICENSE file.
 
 import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/components/tutorial/models/tutorial_model.dart';
+
+import '../../components/tutorial/models/tutorial_model.dart';
 
 /// A page extension for Jaspr Content that adds
-/// page navigation to the current tutorial page.
+/// prev/next chapter navigation to tutorial pages under [pathPrefix].
 final class TutorialNavigationExtension implements PageExtension {
-  const TutorialNavigationExtension();
+  const TutorialNavigationExtension({
+    this.pathPrefix = 'learn/pathway/',
+    this.nextKey = 'next',
+    this.prevKey = 'prev',
+    this.urlKey = 'path',
+  });
+
+  /// The path prefix identifying tutorial chapter pages.
+  final String pathPrefix;
+
+  /// The page metadata key written for the next chapter.
+  final String nextKey;
+
+  /// The page metadata key written for the previous chapter.
+  final String prevKey;
+
+  /// The URL field key written inside each navigation entry map.
+  final String urlKey;
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async {
-    if (!page.path.startsWith('learn/pathway/')) {
+    if (!page.path.startsWith(pathPrefix)) {
       return nodes;
     }
 
@@ -57,9 +75,9 @@ final class TutorialNavigationExtension implements PageExtension {
       data: {
         'page': {
           if (nextChapter != null)
-            'next': {'title': nextChapter.title, 'path': nextChapter.url},
+            nextKey: {'title': nextChapter.title, urlKey: nextChapter.url},
           if (prevChapter != null)
-            'prev': {'title': prevChapter.title, 'path': prevChapter.url},
+            prevKey: {'title': prevChapter.title, urlKey: prevChapter.url},
         },
       },
     );

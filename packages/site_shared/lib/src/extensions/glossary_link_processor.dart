@@ -5,18 +5,28 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/components/common/client/simple_tooltip.dart';
 
-import '../pages/glossary.dart';
+import '../../components/common/client/simple_tooltip.dart';
+import '../models/glossary.dart';
 
-/// A node-processing, page extension for Jaspr Content that looks for links to
+/// A node-processing page extension for Jaspr Content that looks for links to
 /// glossary entries and enhances them with interactive glossary tooltips.
-class GlossaryLinkProcessor implements PageExtension {
-  const GlossaryLinkProcessor();
+final class GlossaryLinkProcessor implements PageExtension {
+  const GlossaryLinkProcessor({
+    this.glossaryUrl = '/resources/glossary',
+  });
+
+  /// The base path of the site's glossary page, such as `/resources/glossary`.
+  final String glossaryUrl;
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async {
-    final glossary = Glossary.fromList(page.data['glossary'] as List<Object?>);
+    final rawGlossary = page.data['glossary'];
+    if (rawGlossary is! List<Object?>) {
+      return nodes;
+    }
+
+    final glossary = Glossary.fromList(rawGlossary);
     return _processNodes(nodes, glossary);
   }
 
@@ -26,10 +36,9 @@ class GlossaryLinkProcessor implements PageExtension {
     for (final node in nodes) {
       if (node is ElementNode &&
           node.tag == 'a' &&
-          node.attributes['href']?.startsWith('/resources/glossary') == true) {
+          node.attributes['href']?.startsWith(glossaryUrl) == true) {
         // Found a glossary link, extract its id from the url and
         // create the tooltip component.
-
         final id = Uri.parse(node.attributes['href']!).fragment;
         final entry = glossary.entries.where((e) => e.id == id).firstOrNull;
 
@@ -44,7 +53,10 @@ class GlossaryLinkProcessor implements PageExtension {
           attributes: node.attributes,
           [const NodesBuilder([]).build(node.children)],
         );
-        final content = GlossaryTooltipContent(entry: entry);
+        final content = GlossaryTooltipContent(
+          entry: entry,
+          glossaryUrl: glossaryUrl,
+        );
 
         processedNodes.add(
           ComponentNode(
@@ -68,10 +80,16 @@ class GlossaryLinkProcessor implements PageExtension {
   }
 }
 
-class GlossaryTooltipContent extends StatelessComponent {
-  const GlossaryTooltipContent({required this.entry});
+/// Tooltip content shown when hovering or focusing a glossary link.
+final class GlossaryTooltipContent extends StatelessComponent {
+  const GlossaryTooltipContent({
+    super.key,
+    required this.entry,
+    this.glossaryUrl = '/resources/glossary',
+  });
 
   final GlossaryEntry entry;
+  final String glossaryUrl;
 
   @override
   Component build(BuildContext context) {
@@ -80,7 +98,7 @@ class GlossaryTooltipContent extends StatelessComponent {
       span([
         .text('${entry.shortDescription} '),
         a(
-          href: '/resources/glossary#${entry.id}',
+          href: '$glossaryUrl#${entry.id}',
           attributes: {
             'title':
                 'Learn more about \'${entry.term}\' and '

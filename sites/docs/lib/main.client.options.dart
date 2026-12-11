@@ -18,8 +18,6 @@ import 'package:docs_flutter_dev_site/src/components/pages/cuj/cuj_filters_sideb
     deferred as _cuj_filters_sidebar;
 import 'package:docs_flutter_dev_site/src/components/pages/archive_table.dart'
     deferred as _archive_table;
-import 'package:docs_flutter_dev_site/src/components/pages/glossary_search_section.dart'
-    deferred as _glossary_search_section;
 import 'package:docs_flutter_dev_site/src/components/pages/learning_resource_filters.dart'
     deferred as _learning_resource_filters;
 import 'package:docs_flutter_dev_site/src/components/pages/learning_resource_filters_sidebar.dart'
@@ -32,6 +30,8 @@ import 'package:site_shared/components/common/client/expandable.dart'
     deferred as _expandable;
 import 'package:site_shared/components/common/client/feedback.dart'
     deferred as _feedback;
+import 'package:site_shared/components/common/client/glossary_search_section.dart'
+    deferred as _glossary_search_section;
 import 'package:site_shared/components/common/client/on_this_page_button.dart'
     deferred as _on_this_page_button;
 import 'package:site_shared/components/common/client/page_header_options.dart'
@@ -112,10 +112,6 @@ ClientOptions get defaultClientOptions => ClientOptions(
       ),
       loader: _cuj_filters_sidebar.loadLibrary,
     ),
-    'glossary_search_section': ClientLoader(
-      (p) => _glossary_search_section.GlossarySearchSection(),
-      loader: _glossary_search_section.loadLibrary,
-    ),
     'learning_resource_filters': ClientLoader(
       (p) => _learning_resource_filters.LearningResourceFilters(),
       loader: _learning_resource_filters.loadLibrary,
@@ -147,6 +143,10 @@ ClientOptions get defaultClientOptions => ClientOptions(
     'site_shared:feedback': ClientLoader(
       (p) => _feedback.FeedbackComponent(issueUrl: p.get<String>('issueUrl')),
       loader: _feedback.loadLibrary,
+    ),
+    'site_shared:glossary_search_section': ClientLoader(
+      (p) => _glossary_search_section.GlossarySearchSection(),
+      loader: _glossary_search_section.loadLibrary,
     ),
     'site_shared:on_this_page_button': ClientLoader(
       (p) => _on_this_page_button.OnThisPageButton(),
