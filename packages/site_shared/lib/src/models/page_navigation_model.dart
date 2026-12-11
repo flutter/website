@@ -145,36 +145,24 @@ final class PageNavigationEntry {
 
   /// Parses a [PageNavigationEntry] from page or collection metadata.
   ///
-  /// Accepts both `path` and `url` keys for the target URL.
+  /// Resolves the target URL using [urlFromData].
   static PageNavigationEntry? fromData(Object? data) {
-    if (data case {
-      'type': 'divider',
-      'title': final String title,
-    }) {
-      return PageNavigationEntry.divider(title: title);
-    }
-
-    if (data case {
-      'title': final String title,
-      'path': final String path,
-    }) {
-      return PageNavigationEntry(title: title, url: path);
-    }
-
-    if (data case {
-      'title': final String title,
-      'url': final String url,
-    }) {
-      return PageNavigationEntry(title: title, url: url);
+    if (data case {'title': final String title}) {
+      if (data['type'] == 'divider') {
+        return PageNavigationEntry.divider(title: title);
+      }
+      if (urlFromData(data) case final url?) {
+        return PageNavigationEntry(title: title, url: url);
+      }
     }
 
     return null;
   }
 
-  /// Extracts a `url` or `path` string from raw metadata, if present.
+  /// Extracts the target URL, preferring `path` over `url` when both are set.
   static String? urlFromData(Object? data) => switch (data) {
-    {'url': final String url} => url,
     {'path': final String path} => path,
+    {'url': final String url} => url,
     _ => null,
   };
 

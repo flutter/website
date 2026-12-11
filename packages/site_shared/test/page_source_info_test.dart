@@ -51,10 +51,34 @@ void main() {
         customBranchPage.sourceInfo.sourceUrl,
         'https://github.com/dart-lang/site-www/blob/beta/src/content/guide.md',
       );
+      final issueUri = Uri.parse(customBranchPage.sourceInfo.issueUrl);
       expect(
-        customBranchPage.sourceInfo.issueUrl,
-        contains('page-url=https://dart.dev/docs/guide'),
+        issueUri.queryParameters['page-url'],
+        'https://dart.dev/docs/guide',
       );
+    });
+
+    test('preserves special characters in source and issue URLs', () {
+      final page = _createPage(
+        url: '/docs/guide?view=full&lang=en',
+        data: {
+          'page': {'inputPath': './src/content/setup guide.md'},
+          'site': {
+            'url': 'https://docs.flutter.dev',
+            'branch': 'feature/docs#123',
+          },
+        },
+      );
+      final info = page.sourceInfo;
+      const sourceUrl =
+          'https://github.com/flutter/website/blob/feature/docs%23123/'
+          'src/content/setup%20guide.md';
+      expect(info.sourceUrl, sourceUrl);
+      expect(Uri.parse(info.issueUrl).queryParameters, {
+        'template': '1_page_issue.yml',
+        'page-url': 'https://docs.flutter.dev/docs/guide?view=full&lang=en',
+        'page-source': sourceUrl,
+      });
     });
 
     test('omits sourceUrl and page-source query when inputPath is absent', () {
@@ -68,15 +92,12 @@ void main() {
           },
         },
       );
-      expect(noSourcePage.sourceInfo.sourceUrl, isNull);
-      expect(
-        noSourcePage.sourceInfo.issueUrl,
-        isNot(contains('page-source=')),
-      );
-      expect(
-        noSourcePage.sourceInfo.issueUrl,
-        contains('page-url=https://dart.dev/custom'),
-      );
+      final info = noSourcePage.sourceInfo;
+      expect(info.sourceUrl, isNull);
+      expect(Uri.parse(info.issueUrl).queryParameters, {
+        'template': '1_page_issue.yml',
+        'page-url': 'https://dart.dev/custom',
+      });
     });
   });
 }

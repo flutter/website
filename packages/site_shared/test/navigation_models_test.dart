@@ -50,6 +50,17 @@ void main() {
       expect(PageNavigationEntry.urlFromData({'path': '/b'}), '/b');
       expect(PageNavigationEntry.urlFromData({'title': 'Nope'}), isNull);
     });
+
+    test('navigation and preloading both prefer path over url', () {
+      const data = {
+        'title': 'Next chapter',
+        'path': '/next-chapter',
+        'url': '/old-chapter',
+      };
+
+      expect(PageNavigationEntry.fromData(data)?.url, '/next-chapter');
+      expect(PageNavigationEntry.urlFromData(data), '/next-chapter');
+    });
   });
 
   group('navEntriesFromData', () {

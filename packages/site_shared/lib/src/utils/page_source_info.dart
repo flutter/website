@@ -29,32 +29,38 @@ extension PageSourceInfoExtension on Page {
     final siteData = data.site;
     final branch = siteData['branch'] as String? ?? 'main';
     final repoLinks = siteData['repo'] as Map<String, Object?>? ?? {};
-    final repoUrl =
-        repoLinks['this'] as String? ?? 'https://github.com/flutter/website';
+    final repoUri = Uri.parse(
+      repoLinks['this'] as String? ?? 'https://github.com/flutter/website',
+    );
     final inputPath = pageData['inputPath'] as String?;
     final siteUrl = siteData['url'] as String? ?? '';
 
-    final fullPageUrl = '$siteUrl$pageUrl';
-    final String? pageSourceUrl;
-    final String issueUrl;
-
+    String? sourceUrl;
     if (inputPath != null) {
-      final cleanPath = inputPath.replaceAll('./', '');
-      pageSourceUrl = '$repoUrl/blob/$branch/$cleanPath';
-      issueUrl =
-          '$repoUrl/issues/new?template=1_page_issue.yml&'
-          'page-url=$fullPageUrl&'
-          'page-source=$pageSourceUrl';
-    } else {
-      pageSourceUrl = null;
-      issueUrl =
-          '$repoUrl/issues/new?template=1_page_issue.yml&'
-          'page-url=$fullPageUrl';
+      sourceUrl = repoUri
+          .replace(
+            pathSegments: [
+              ...repoUri.pathSegments,
+              'blob',
+              ...branch.split('/'),
+              ...inputPath.split('/'),
+            ],
+          )
+          .toString();
     }
 
+    final issueUri = repoUri.replace(
+      pathSegments: [...repoUri.pathSegments, 'issues', 'new'],
+      queryParameters: {
+        'template': '1_page_issue.yml',
+        'page-url': '$siteUrl$pageUrl',
+        'page-source': ?sourceUrl,
+      },
+    );
+
     return PageSourceInfo(
-      issueUrl: issueUrl,
-      sourceUrl: pageSourceUrl,
+      issueUrl: issueUri.toString(),
+      sourceUrl: sourceUrl,
     );
   }
 }
