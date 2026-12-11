@@ -17,25 +17,30 @@ import 'client/trigger.dart';
 /// A glossary component that displays a
 /// searchable list of terms and definitions.
 final class GlossaryIndex extends StatelessComponent {
-  const GlossaryIndex([
-    this.glossaryData,
-    this.introText =
-        'The following are definitions of terms used across the documentation.',
-  ]);
+  /// The [introText] used when a constructor doesn't specify one.
+  static const String _defaultIntroText =
+      'The following are definitions of terms used across the documentation.';
 
-  /// The raw glossary data to display. If `null`, the data will be
-  /// loaded from the `glossary.yml` data entry.
-  final List<Object?>? glossaryData;
+  /// Displays the entries of [_glossary].
+  const GlossaryIndex(
+    this._glossary, {
+    this.introText = _defaultIntroText,
+  });
+
+  /// Displays the glossary loaded into the current page's `glossary` data,
+  /// such as from a `glossary.yml` data file.
+  const GlossaryIndex.fromPageData({this.introText = _defaultIntroText})
+    : _glossary = null;
+
+  /// The glossary to display, or `null` to load it from page data.
+  final Glossary? _glossary;
 
   /// Introductory paragraph shown above the search bar.
   final String introText;
 
   @override
   Component build(BuildContext context) {
-    final rawGlossary = glossaryData ?? context.page.data['glossary'];
-    final glossary = Glossary.fromList(
-      rawGlossary is List<Object?> ? rawGlossary : const [],
-    );
+    final glossary = _glossary ?? _glossaryFromPageData(context.page);
     return .fragment(
       [
         p([.text(introText)]),
@@ -46,6 +51,16 @@ final class GlossaryIndex extends StatelessComponent {
           ]),
         ]),
       ],
+    );
+  }
+
+  /// Parses the `glossary` entry of [page]'s data into a [Glossary].
+  ///
+  /// Returns an empty glossary if the entry is missing or isn't a list.
+  static Glossary _glossaryFromPageData(Page page) {
+    final rawGlossary = page.data['glossary'];
+    return Glossary.fromList(
+      rawGlossary is List<Object?> ? rawGlossary : const [],
     );
   }
 }
