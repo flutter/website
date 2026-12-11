@@ -21,11 +21,11 @@ final class GlossaryIndex extends StatelessComponent {
   static const String _defaultIntroText =
       'The following are definitions of terms used across the documentation.';
 
-  /// Displays the entries of [_glossary].
+  /// Displays the entries of [glossary].
   const GlossaryIndex(
-    this._glossary, {
+    Glossary glossary, {
     this.introText = _defaultIntroText,
-  });
+  }) : _glossary = glossary;
 
   /// Displays the glossary loaded into the current page's `glossary` data,
   /// such as from a `glossary.yml` data file.
