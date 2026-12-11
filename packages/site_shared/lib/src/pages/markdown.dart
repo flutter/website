@@ -36,18 +36,14 @@ final class CanonicalMarkdownOutput extends MarkdownOutput {
 
   @override
   Component build(Page page) {
-    final customBody = createBody?.call(page);
-    if (customBody == null) {
-      return super.build(page);
-    }
-
     return Builder(
       builder: (context) {
         final pageContent = StringBuffer();
         if (createHeader case final createHeader?) {
           pageContent.writeln(createHeader(page));
         }
-        pageContent.writeln(customBody);
+
+        pageContent.writeln(createBody?.call(page) ?? page.content);
 
         context.setHeader('Content-Type', 'text/markdown; charset=utf-8');
         context.setStatusCode(200, responseBody: pageContent.toString());
