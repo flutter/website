@@ -1,6 +1,6 @@
 ---
-title: FlutterBench agent evaluations
-shortTitle: FlutterBench
+title: Flutter Bench agent evaluations
+shortTitle: Flutter Bench
 description: >-
   How the Flutter team implements agent evals, and the results of those evals.
 ---

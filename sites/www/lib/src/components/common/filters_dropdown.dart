@@ -6,10 +6,11 @@ import 'dart:async';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/web.dart' as web;
 
 import 'filters.dart';
-import 'icon.dart';
 
 class FiltersDropdown extends StatefulComponent {
   const FiltersDropdown({
@@ -161,10 +162,7 @@ class _FiltersDropdownState extends State<FiltersDropdown> {
               const .text(')'),
             ])
           else
-            const Icon(
-              symbol: 'expand_more',
-              size: .md,
-            ),
+            const Icon(MaterialSymbols.keyboard_arrow_down),
         ],
       ),
       if (_isOpen)
@@ -183,7 +181,7 @@ class _FiltersDropdownState extends State<FiltersDropdown> {
               [
                 const span([.text('Filters')]),
                 span(events: events(onClick: toggleDropdown), const [
-                  Icon(symbol: 'close'),
+                  Icon(MaterialSymbols.close),
                 ]),
               ],
             ),
@@ -218,10 +216,7 @@ class _FiltersDropdownState extends State<FiltersDropdown> {
         events: events(onClick: () => toggleMobileDropdown(type)),
         [
           .text(type.title),
-          const Icon(
-            symbol: 'expand_more',
-            size: .md,
-          ),
+          const Icon(MaterialSymbols.keyboard_arrow_down),
         ],
       ),
       div(

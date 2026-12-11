@@ -1,0 +1,627 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// Cards and charts for Flutter Bench's methodology page:
+// formulas, scoring dimensions, the task spectrum,
+// the audit grid, and the Result Score scale.
+//
+// Nested under `.chapter-content` to take precedence over the
+// long-form prose styles in _flutterbench-chapters.scss.
+
+@use 'sass:map';
+@use 'flutterbench-shared' as bench;
+
+// -----------------------------------------------------------------------------
+// Tokens
+// -----------------------------------------------------------------------------
+$prose-max-width: 760px;
+$icon-size: 2.75rem;
+$accent-bar-width: 3px;
+
+// Accent colors with no site token. The focused and open-ended colors match
+// the last two chapter colors in _flutterbench-chapters.scss.
+$quality-color: bench.category-color(quality, fg);
+$focused-color: #0369a1;
+$focused-bg: #e0f2fe;
+$focused-border: #bae6fd;
+$open-ended-color: #92400e;
+$open-ended-bg: #fef3c7;
+$open-ended-border: #fde68a;
+$poor-color: #c2410c;
+$poor-bg: #ffedd5;
+$failure-bg: #fee2e2;
+
+// Body text inside cards, matching the leaderboard's card copy.
+@mixin _card-body-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: bench.$text-color;
+  overflow-wrap: anywhere;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 0 0 var(--spacer-sm);
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding-left: 1.1rem;
+
+    li {
+      margin-bottom: 4px;
+      font-size: inherit;
+      line-height: inherit;
+      color: inherit;
+    }
+  }
+
+  strong {
+    color: bench.$strong-color;
+  }
+
+  code {
+    @include bench.inline-code;
+  }
+}
+
+// Accent bar along a card's leading edge, in `$color`.
+@mixin _accent-bar($color) {
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: $accent-bar-width;
+    background-color: $color;
+  }
+}
+
+body.flutterbench-chapters section.content .chapter-content {
+  // Plain-text formulas, styled like the leaderboard legend card.
+  > p.formula {
+    @include bench.card-surface;
+    max-width: $prose-max-width;
+    margin-block: 4px 16px;
+    padding: 16px 24px;
+    font-family: var(--font-code);
+    font-size: 14px;
+    line-height: 1.5;
+    color: bench.$heading-color;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Scoring dimensions: one card with a stacked row per dimension.
+  // ---------------------------------------------------------------------------
+  // Each row is a grid:
+  //   [icon] [title          ] [badge]
+  //   [    ] [body                    ]
+  // The header and footer wrappers use `display: contents` so their
+  // children can be placed directly on the row's grid.
+  .dimension-cards-grid {
+    @include bench.card-surface($shadow: true);
+    width: 100%;
+    margin-block: 4px 16px;
+    overflow: hidden;
+
+    .score-weight-bar {
+      display: flex;
+      width: 100%;
+      border-bottom: 1px solid var(--ui-border-color);
+
+      .weight-segment {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 14px;
+        font-family: var(--font-ui);
+        font-size: 12px;
+        font-weight: var(--font-weight-bold);
+        letter-spacing: bench.$label-letter-spacing;
+        text-transform: uppercase;
+        white-space: nowrap;
+
+        & + .weight-segment {
+          border-left: 2px solid #fff;
+        }
+
+        @each $category in map.keys(bench.$category-colors) {
+          &.#{$category} {
+            @include bench.category-tint($category);
+          }
+        }
+      }
+    }
+
+    .dimension-card {
+      --dimension-accent: #{bench.$link-color};
+
+      position: relative;
+      display: grid;
+      grid-template-columns: $icon-size minmax(0, 1fr) auto;
+      grid-template-rows: minmax($icon-size, auto) auto;
+      grid-template-areas:
+        'icon title badge'
+        '.    body  body';
+      align-items: center;
+      column-gap: 16px;
+      row-gap: var(--spacer-sm);
+      padding: 20px 24px 20px calc(24px + #{$accent-bar-width});
+      @include _accent-bar(var(--dimension-accent));
+
+      & + .dimension-card {
+        border-top: 1px solid var(--ui-border-color);
+      }
+
+      .card-header-row,
+      .card-footer-info {
+        display: contents;
+      }
+
+      .card-icon-wrap {
+        grid-area: icon;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: $icon-size;
+        height: $icon-size;
+        border-radius: var(--ui-border-radius-sm);
+
+        .icon {
+          --icon-size: var(--font-size-heading-3);
+        }
+      }
+
+      h4 {
+        @include bench.card-title;
+        grid-area: title;
+        margin: 0;
+      }
+
+      .badge {
+        @include bench.pill;
+        grid-area: badge;
+        justify-self: end;
+        white-space: nowrap;
+      }
+
+      // Optional footer text, shown under the body.
+      .card-footer-info > span:not(.badge) {
+        @include bench.label;
+        grid-column: 2 / -1;
+      }
+
+      .card-body {
+        @include _card-body-text;
+        grid-area: body;
+        align-self: start;
+        max-width: $prose-max-width;
+      }
+
+      @each $category in map.keys(bench.$category-colors) {
+        &.#{$category} {
+          --dimension-accent: #{bench.category-color($category, fg)};
+        }
+
+        .card-icon-wrap.#{$category},
+        .badge.#{$category} {
+          @include bench.category-tint($category);
+        }
+      }
+
+      // On narrow screens, stack the badge and let the body span the row.
+      @media (max-width: 600px) {
+        grid-template-columns: $icon-size minmax(0, 1fr);
+        grid-template-rows: minmax($icon-size, auto) auto auto;
+        grid-template-areas:
+          'icon  title'
+          'badge badge'
+          'body  body';
+        padding-inline: 16px;
+        padding-inline-start: calc(16px + #{$accent-bar-width});
+
+        .badge {
+          justify-self: start;
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Task spectrum (<TaskSpectrum />)
+  // ---------------------------------------------------------------------------
+  .task-spectrum-card {
+    @include bench.card-surface($shadow: true);
+    width: 100%;
+    margin-block: 4px 16px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    .spectrum-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacer-sm);
+
+      h4 {
+        @include bench.card-title;
+        margin: 0;
+      }
+
+      .spectrum-total-pill {
+        @include bench.pill;
+        background: var(--grey-2);
+        color: bench.$heading-color;
+        font-family: var(--font-code);
+      }
+    }
+
+    .spectrum-axis-labels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      @include bench.label;
+
+      @media (max-width: 560px) {
+        font-size: 11px;
+      }
+    }
+
+    // A gradient track spanning from focused edits to greenfield apps.
+    .spectrum-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 28px;
+      padding-inline: 2px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline: 8px;
+        top: 50%;
+        height: 8px;
+        transform: translateY(-50%);
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          $focused-border 0%,
+          var(--violet-1) 50%,
+          $open-ended-border 100%
+        );
+        border: 1px solid var(--ui-border-color);
+      }
+
+      .spectrum-node {
+        position: relative;
+        z-index: 1;
+        border-radius: 50%;
+        flex-shrink: 0;
+
+        &.anchor-start,
+        &.anchor-end {
+          width: 16px;
+          height: 16px;
+          border: 3px solid #fff;
+        }
+
+        &.anchor-start {
+          background: $focused-color;
+          box-shadow: 0 0 0 1.5px $focused-color;
+        }
+
+        &.anchor-end {
+          background: $open-ended-color;
+          box-shadow: 0 0 0 1.5px $open-ended-color;
+        }
+
+        &.mid {
+          width: 7px;
+          height: 7px;
+          background: rgba(255, 255, 255, 0.85);
+          border: 1.5px solid var(--grey-5);
+        }
+      }
+    }
+
+    .spectrum-anchors {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: start;
+      gap: 12px 16px;
+
+      @media (max-width: 680px) {
+        grid-template-columns: 1fr;
+      }
+
+      .spectrum-anchor {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        &.start {
+          align-items: flex-start;
+
+          .anchor-pill {
+            background: $focused-bg;
+            border: 1px solid $focused-border;
+            color: $focused-color;
+          }
+        }
+
+        &.end {
+          align-items: flex-end;
+          text-align: right;
+
+          .anchor-pill {
+            background: $open-ended-bg;
+            border: 1px solid $open-ended-border;
+            color: $open-ended-color;
+          }
+
+          @media (max-width: 680px) {
+            align-items: flex-start;
+            text-align: left;
+          }
+        }
+
+        .anchor-pill {
+          display: inline-block;
+          padding: 4px 10px;
+          border-radius: var(--ui-border-radius-sm);
+          font-family: var(--font-ui);
+          font-size: 13px;
+          font-weight: var(--font-weight-bold);
+        }
+
+        .anchor-caption {
+          margin: 0;
+          font-size: 13px;
+          line-height: 1.4;
+          color: bench.$text-color;
+        }
+      }
+
+      .spectrum-middle-note {
+        align-self: center;
+        font-size: 12px;
+        font-style: italic;
+        color: bench.$muted-color;
+        text-align: center;
+        white-space: nowrap;
+
+        @media (max-width: 680px) {
+          text-align: left;
+          white-space: normal;
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Audit grid (<AuditGrid> and <AuditOutcome>)
+  // ---------------------------------------------------------------------------
+  .audit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin-block: 4px 16px;
+
+    @media (max-width: 680px) {
+      grid-template-columns: 1fr;
+    }
+
+    .audit-outcome {
+      --audit-fg: #{bench.$link-color};
+      --audit-bg: var(--blue-1);
+
+      @include bench.card-surface;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 18px 16px calc(18px + #{$accent-bar-width});
+      box-shadow: bench.$light-card-shadow;
+      overflow: hidden;
+      @include _accent-bar(var(--audit-fg));
+
+      &.pass {
+        --audit-fg: #{$quality-color};
+        --audit-bg: var(--green-2);
+      }
+
+      &.fail {
+        --audit-fg: var(--blue-8);
+        --audit-bg: var(--blue-2);
+      }
+
+      &.false-positive {
+        --audit-fg: var(--red);
+        --audit-bg: #{$failure-bg};
+      }
+
+      &.false-negative {
+        --audit-fg: #{$open-ended-color};
+        --audit-bg: #{$open-ended-bg};
+      }
+
+      .audit-outcome-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+
+        .audit-icon-wrap {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 30px;
+          height: 30px;
+          border-radius: var(--ui-border-radius-sm);
+          background: var(--audit-bg);
+          color: var(--audit-fg);
+          flex-shrink: 0;
+        }
+
+        h4 {
+          @include bench.card-title;
+          margin: 0;
+          flex: 1 1 auto;
+        }
+
+        .audit-badge {
+          @include bench.pill;
+          background: var(--audit-bg);
+          color: var(--audit-fg);
+          white-space: nowrap;
+        }
+      }
+
+      .card-body {
+        @include _card-body-text;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Result Score scale (<ResultScale> and <ScaleBand>)
+  // ---------------------------------------------------------------------------
+  .result-scale-card {
+    @include bench.card-surface($shadow: true);
+    position: relative;
+    width: 100%;
+    margin-block: 4px 16px;
+    overflow: hidden;
+
+    // A gradient rail centered behind the score column.
+    &::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      bottom: 28px;
+      left: 56px;
+      width: 4px;
+      border-radius: 2px;
+      background: linear-gradient(
+        180deg,
+        $quality-color 0%,
+        var(--blue-6) 30%,
+        $open-ended-color 62%,
+        var(--red) 100%
+      );
+      opacity: 0.45;
+    }
+
+    .scale-band {
+      --band-color: #{bench.$link-color};
+      --band-bg: var(--blue-1);
+
+      position: relative;
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      padding: 16px 24px 16px 12px;
+
+      & + .scale-band {
+        border-top: 1px solid var(--ui-border-color);
+      }
+
+      &.perfect {
+        --band-color: #{$quality-color};
+        --band-bg: var(--green-2);
+      }
+
+      &.minor {
+        --band-color: var(--blue-7);
+        --band-bg: var(--blue-2);
+      }
+
+      &.partial {
+        --band-color: #{$open-ended-color};
+        --band-bg: #{$open-ended-bg};
+      }
+
+      &.poor {
+        --band-color: #{$poor-color};
+        --band-bg: #{$poor-bg};
+      }
+
+      &.failure {
+        --band-color: var(--red);
+        --band-bg: #{$failure-bg};
+      }
+
+      .scale-score-col {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+
+        .scale-score-pill {
+          display: inline-block;
+          padding: 4px 10px;
+          border-radius: bench.$pill-radius;
+          background: var(--band-bg);
+          border: 1px solid var(--band-color);
+          font-family: var(--font-code);
+          font-size: 13px;
+          font-weight: var(--font-weight-bolder);
+          font-variant-numeric: tabular-nums;
+          color: var(--band-color);
+        }
+
+        .scale-score-dot {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background: #fff;
+          border: 3px solid var(--band-color);
+        }
+      }
+
+      .scale-band-content {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        h4 {
+          @include bench.card-title;
+          margin: 0;
+          color: var(--band-color);
+        }
+
+        .card-body {
+          @include _card-body-text;
+          max-width: $prose-max-width;
+        }
+      }
+
+      @media (max-width: 560px) {
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 10px;
+        padding: 14px 16px 14px 8px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      &::before {
+        left: 38px;
+      }
+    }
+  }
+}

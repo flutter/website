@@ -62,4 +62,4 @@ This short answer is Yes! In this survey, we asked users who had experience usin
 
 We thank everyone who filled out the survey. The Flutter team has learned a lot, both quantitatively and qualitatively. We plan to run a user survey regularly to learn from you as we improve and grow.
 
-The announcement of the survey was made on [Twitter](https://twitter.com/flutterio), [Reddit](https://www.reddit.com/r/FlutterDev/), [Google Groups](https://groups.google.com/d/forum/flutter-dev), [Flutter documentation website](https://flutter.io/docs/), and the [Gitter chat room](https://gitter.im/flutter/flutter). Join our community, and keep your eye out for the next one! You can also [sign up](https://flutter.io/research-signup) for future user experience studies.
+The announcement of the survey was made on [Twitter](https://twitter.com/flutterio), [Reddit](https://www.reddit.com/r/FlutterDev/), [Google Groups](https://groups.google.com/d/forum/flutter-dev), [Flutter documentation website](https://flutter.io/docs/), and the [Gitter chat room](https://gitter.im/flutter/flutter). Join our community, and keep your eye out for the next one!

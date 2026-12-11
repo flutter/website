@@ -26,7 +26,7 @@ The Getting Started experience is a multi-disciplinary learning pathway for prog
 
 ### A quick install guide for those who just want to try Flutter out.
 
-Since the release of hot reload on the web, Flutter learners can have the full Flutter experience without having to download platform-specific development environments until they need them. We wrote [a new quick install guide](https://docs.flutter.dev/learn/learn/pathway/quick-install) to reduce the friction of *trying* Flutter. We don’t want it to feel like a commitment before you even start!
+Since the release of hot reload on the web, Flutter learners can have the full Flutter experience without having to download platform-specific development environments until they need them. We wrote [a new quick install guide](https://docs.flutter.dev/learn/pathway/quick-install) to reduce the friction of *trying* Flutter. We don’t want it to feel like a commitment before you even start!
 
 ### Two full tutorials: one for Dart, one for Flutter.
 

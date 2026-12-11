@@ -99,6 +99,11 @@ body.buildWithAI {
           border-radius: 50%;
           transform: translate(-50px, -10px);
         }
+
+        img.mediapipe-logo {
+          width: 200px;
+          max-width: 200px !important;
+        }
       }
 
       .text {
@@ -132,7 +137,8 @@ body.buildWithAI {
         .media {
           margin-bottom: 2rem;
 
-          img.genkit-logo {
+          img.genkit-logo,
+          img.mediapipe-logo {
             max-width: 200px !important;
           }
         }

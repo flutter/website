@@ -5,6 +5,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../../material_symbols.dart';
 import '../../util.dart';
 import '../common/button.dart';
 import '../common/dropdown.dart';
@@ -19,7 +20,10 @@ final class SiteSwitcher extends StatelessComponent {
   Component build(BuildContext _) {
     return Dropdown(
       id: 'site-switcher',
-      toggle: const Button(icon: 'apps', title: 'Visit related sites.'),
+      toggle: const Button(
+        icon: MaterialSymbols.apps,
+        title: 'Visit related sites.',
+      ),
       content: nav(
         classes: 'dropdown-menu',
         attributes: const {'role': 'menu'},
@@ -44,7 +48,7 @@ final class SiteSwitcher extends StatelessComponent {
               const _SiteWordMarkListEntry(
                 name: 'Flutter',
                 subtype: 'Blog',
-                href: 'https://blog.flutter.dev',
+                href: 'https://flutter.dev/blog',
               ),
               const DropdownDivider(),
             ],
@@ -121,6 +125,7 @@ class _SiteWordMarkListEntry extends StatelessComponent {
                 src: '/assets/images/branding/flutter/logo/default.svg',
                 alt: 'Flutter logo',
                 width: 28,
+                height: 35,
               ),
             span(
               classes: 'name',

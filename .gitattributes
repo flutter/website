@@ -11,3 +11,6 @@ examples/**/*.dart -linguist-documentation
 *.dart  text eol=lf
 dart    text eol=lf
 flutter text eol=lf
+
+# Mark generated Material Symbols data as generated.
+packages/site_shared/lib/src/icon/material_symbols_data.dart linguist-generated=true

@@ -14,7 +14,7 @@ items:
   - title: Preview the Rolodex app you'll build
     icon: preview
   - title: Set up a project with Cupertino widgets
-    icon: phone_iphone
+    icon: mobile
   - title: Create data models for contacts and groups
     icon: data_object
 </SummaryCard>
@@ -557,7 +557,7 @@ items:
       To make your app feel polished and native on any device,
       you'll learn adaptive layouts, slivers, navigation, and theming.
   - title: Set up a project with Cupertino widgets
-    icon: phone_iphone
+    icon: mobile
     details: >-
       Unlike the previous lessons,
       this app uses `CupertinoApp` instead of `MaterialApp`.

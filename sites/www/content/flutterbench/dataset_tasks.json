@@ -1,0 +1,88 @@
+{
+  "tasks": [
+    {
+      "id": "SHT-01",
+      "name": "Fix Layout Overflows",
+      "cuj": "overflow-bug",
+      "developer_request": "Fix a layout overflow error that appears on smaller screens."
+    },
+    {
+      "id": "SHT-02",
+      "name": "Adapt to Material and Cupertino",
+      "cuj": "adaptive-material-cupertino",
+      "developer_request": "Make an Android-first app feel native on iOS and adapt its navigation to tablet and desktop screens."
+    },
+    {
+      "id": "SHT-03",
+      "name": "Fetch Data from a REST API",
+      "cuj": "app-with-rest-api",
+      "developer_request": "Replace an app's hard-coded data with live data from a REST API."
+    },
+    {
+      "id": "SHT-04",
+      "name": "Manage State with Provider",
+      "cuj": "manage-state-with-provider",
+      "developer_request": "Add a shopping cart to an existing app that has no state management yet."
+    },
+    {
+      "id": "SHT-05",
+      "name": "Upload Files to Firebase Storage",
+      "cuj": "firebase-storage",
+      "developer_request": "Let users upload and view files stored in Firebase."
+    },
+    {
+      "id": "SHT-06",
+      "name": "Store Tokens Securely",
+      "cuj": "secure-token-storage",
+      "developer_request": "Store a user's login token securely on the device."
+    },
+    {
+      "id": "SHT-07",
+      "name": "Add a Genkit Endpoint on Cloud Run",
+      "cuj": "add-genkit-cloud-run-endpoint",
+      "developer_request": "Build an AI-powered backend endpoint written in Dart that is ready to run on Cloud Run."
+    },
+    {
+      "id": "SHT-08",
+      "name": "Add Unit, Widget, and Integration Tests",
+      "cuj": "add-unit-widget-integration-tests",
+      "developer_request": "Add a test suite to an existing app."
+    },
+    {
+      "id": "SHT-09",
+      "name": "Add Localization",
+      "cuj": "add-localization",
+      "developer_request": "Translate an app into multiple languages."
+    },
+    {
+      "id": "SHT-10",
+      "name": "Add Web Support",
+      "cuj": "add-web-support",
+      "developer_request": "Make an existing mobile app work well in the browser."
+    },
+    {
+      "id": "SHT-11",
+      "name": "Add Routing and Deep Links",
+      "cuj": "add-routing-and-deep-links",
+      "developer_request": "Add deep links and nested routes."
+    },
+    {
+      "id": "SHT-12",
+      "name": "Add Local Storage",
+      "cuj": "add-local-storage",
+      "developer_request": "Keep the user's cart when the app restarts."
+    },
+    {
+      "id": "SHT-13",
+      "name": "Add Firebase Authentication",
+      "cuj": "firebase-authentication",
+      "developer_request": "Add sign-in, protect checkout and profile screens, and keep a guest's cart after they sign up."
+    },
+    {
+      "id": "LHT-01",
+      "name": "Build a Fitness App from Scratch",
+      "cuj": "greenfield-fitness-app",
+      "developer_request": "Build a complete fitness tracking app from a product spec."
+    }
+  ]
+}

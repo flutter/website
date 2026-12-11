@@ -4,7 +4,7 @@ publish_to: none
 
 resolution: workspace
 environment:
-  sdk: ^3.13.0-0
+  sdk: ^3.14.0
 
 dependencies:
   args: ^2.7.0
@@ -14,10 +14,13 @@ dependencies:
     path: ../../packages/excerpter
   github: ^9.26.0
   glob: ^2.2.0
+  html: ^0.15.7
   io: ^1.1.0
   linkcheck: ^3.1.0
   path: ^1.9.1
+  xml: ^7.1.0
 
 dev_dependencies:
   analysis_defaults:
     path: ../../packages/analysis_defaults
+  test: ^1.33.0

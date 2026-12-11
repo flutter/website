@@ -1,0 +1,179 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// Flutter Bench's methodology page: its prose width and closing call to
+// action, plus the methodology summary card on the leaderboard page.
+
+@use 'flutterbench-shared' as bench;
+
+$prose-max-width: 760px;
+
+// On narrow screens, the rollup metrics table (a plain Markdown table)
+// becomes a stack of cards: the metric and its notation, then its definition.
+@media (max-width: 767.98px) {
+  body.flutterbench-methodology section.content
+    .chapter-content
+    .table-wrapper:not(.dataset-table-wrapper) {
+    overflow: visible;
+
+    table {
+      display: block;
+
+      // Visually hidden, but still read by screen readers.
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      tbody {
+        display: block;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 12px;
+        padding: 16px 20px;
+      }
+
+      td {
+        padding: 0;
+      }
+
+      td:nth-child(2) {
+        justify-self: end;
+      }
+
+      td:nth-child(3) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}
+
+// On the methodology page, tables and cards match the prose width.
+// The Insights page keeps the full width for its task table.
+body.flutterbench-methodology section.content {
+  .story-chapter .chapter-content {
+    max-width: 900px;
+  }
+
+  // Closing call to action at the end of the page.
+  .methodology-cta-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 20px 24px;
+    background: var(--grey-1);
+    border: 1px solid var(--ui-border-color);
+    border-radius: var(--ui-border-radius-sm);
+
+    p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: bench.$heading-color;
+      font-weight: var(--font-weight-bold);
+    }
+
+    .cta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: var(--ui-border-radius-sm);
+        font-family: var(--font-ui);
+        font-size: 14px;
+        font-weight: var(--font-weight-bold);
+        text-decoration: none;
+        transition:
+          background-color bench.$transition,
+          border-color bench.$transition,
+          color bench.$transition;
+
+        @media (prefers-reduced-motion: reduce) {
+          transition: none;
+        }
+
+        &.cta-primary {
+          background: bench.$link-color;
+          color: #fff;
+
+          &:hover {
+            background: bench.$link-hover-color;
+            color: #fff;
+          }
+        }
+
+        &.cta-secondary {
+          background: #fff;
+          border: 1px solid var(--ui-border-color);
+          color: bench.$heading-color;
+
+          &:hover {
+            border-color: bench.$link-color;
+            color: bench.$link-color;
+          }
+        }
+      }
+    }
+  }
+}
+
+// The methodology summary card below the leaderboard.
+.flutterbench-page .bench-methodology-card {
+  padding: 32px 40px;
+  margin-block: var(--spacer) var(--spacer-md);
+  background: var(--grey-1);
+  border: 1px solid var(--ui-border-color);
+  border-radius: 24px;
+
+  @media (max-width: 767.98px) {
+    padding: 24px;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    font-family: var(--font-ui);
+    font-size: 18px;
+    font-weight: var(--font-weight-bold);
+    color: bench.$heading-color;
+  }
+
+  p {
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: bench.$text-color;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: var(--font-weight-bold);
+    color: bench.$link-color;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      color: bench.$link-hover-color;
+    }
+  }
+}

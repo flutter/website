@@ -8,7 +8,7 @@ import 'package:universal_web/web.dart' as web;
 
 import '../../util.dart';
 import '../utils/global_event_listener.dart';
-import 'material_icon.dart';
+import 'icon.dart';
 
 /// A set of Material Design-like chips for configuration.
 class ChipSet extends StatelessComponent {
@@ -44,7 +44,7 @@ class InfoChip extends StatelessComponent {
   });
 
   final String label;
-  final String? icon;
+  final IconData? icon;
   final String? iconPath;
   final int iconSize;
   final String iconViewBox;
@@ -61,7 +61,7 @@ class InfoChip extends StatelessComponent {
       attributes: attributes,
       [
         if (icon case final icon?)
-          MaterialIcon(icon, title: title, classes: ['chip-icon'])
+          Icon(icon, title: title, classes: ['chip-icon'])
         else if (iconPath case final iconPath?)
           svg(
             classes: 'chip-icon',
@@ -97,7 +97,7 @@ class FilterChip extends StatelessComponent {
   });
 
   final String label;
-  final String? icon;
+  final IconData? icon;
   final String? iconPath;
   final int iconSize;
   final String iconViewBox;
@@ -137,7 +137,7 @@ class FilterChip extends StatelessComponent {
             ],
           )
         else if (icon case final icon?)
-          MaterialIcon(icon, classes: ['chip-icon', 'leading-icon'])
+          Icon(icon, classes: ['chip-icon', 'leading-icon'])
         else if (iconPath case final iconPath?)
           svg(
             classes: 'chip-icon leading-icon',
@@ -299,7 +299,7 @@ class SelectMenuItem<T> {
 
   final String label;
   final T value;
-  final String? icon;
+  final IconData? icon;
   final String? iconPath;
   final int iconSize;
   final String iconViewBox;
@@ -315,7 +315,7 @@ class SelectMenuItem<T> {
         events: {'click': (_) => onTap?.call()},
         [
           if (icon case final icon?)
-            MaterialIcon(icon)
+            Icon(icon)
           else if (iconPath case final iconPath?)
             svg(
               classes: 'menu-icon',

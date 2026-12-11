@@ -1,3 +1,4 @@
+@use 'package:site_shared/_sass/base/mixins';
 @use '../components/filterable-index';
 
 $font-size-sm: 0.875rem;
@@ -76,10 +77,7 @@ $transition-normal: 0.2s ease;
 
       .icon-button {
         border-radius: $spacing-lg;
-
-        > span {
-          font-size: $font-size-xl;
-        }
+        --icon-size: 1.5rem;
       }
     }
 
@@ -98,7 +96,7 @@ $transition-normal: 0.2s ease;
       padding-block-start: $spacing-sm;
     }
 
-    &.collapsed {
+    &:not(.expanded) {
       .card-content {
         display: none;
       }
@@ -130,7 +128,20 @@ $transition-normal: 0.2s ease;
         &:last-child {
           margin-block-end: 0;
         }
+
+        &.evaluated .icon {
+          --icon-size: 1rem;
+          margin-inline-start: $spacing-xs;
+          vertical-align: text-bottom;
+          color: var(--site-tag-green-bgColor);
+        }
       }
+    }
+
+    .cuj-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: $spacing-xs;
     }
   }
 }

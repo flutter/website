@@ -12,7 +12,7 @@ the Flutter framework's documentation and marketing websites:
 - `docs.flutter.dev`:
   The Flutter framework's documentation website.
 - `flutter.dev`:
-  Flutter's homepage and marketing website.
+  Flutter's homepage, marketing website, and blog.
 
 The API docs at `api.flutter.dev` are embedded in the Flutter SDK source
 and are maintained in the <https://github.com/flutter/flutter> repository.
@@ -36,6 +36,8 @@ they use [Jaspr Content](https://docs.jaspr.site/content).
       for the sidenav, glossary, and various indices.
     - `sites/docs/src/_includes/`:
       Liquid partial files written in Markdown.
+    - `sites/docs/lib/`:
+      Dart source code for the site.
     - `sites/docs/firebase.json`:
       Firebase Hosting configuration for docs.flutter.dev.
   - `sites/www/`:
@@ -47,6 +49,13 @@ they use [Jaspr Content](https://docs.jaspr.site/content).
       Dart source code for the site.
     - `sites/www/firebase.json`:
       Firebase Hosting configuration for flutter.dev.
+  - `sites/blog_redirects/`:
+    Firebase Hosting redirects from legacy `blog.flutter.dev` URLs
+    to `flutter.dev/blog`.
+- `packages/`:
+  Shared Dart packages used across the sites and tooling,
+  including `packages/site_shared/` for shared Jaspr components,
+  Markdown extensions, and utilities.
 - `examples/`:
   A pub workspace containing Dart and Flutter code examples,
   referenced by code excerpts in the docs Markdown files.
@@ -73,10 +82,16 @@ dart run dash_site --site=www build
 # Sync docs code excerpts to Markdown files:
 dart run dash_site --site=docs refresh-excerpts
 
+# Check Dart formatting, analysis, and tests (and docs code excerpts):
+dart run dash_site check-all
+
 # Convert PNG and JPEG images,
 # specified relative to the repository root, to WebP.
 # This doesn't update references to them, so do that afterward:
 dart run dash_site optimize-images <image paths...>
+
+# Download Material Symbols SVGs and update the generated Dart icon data:
+dart run dash_site update-icons
 
 # Learn what other commands are available:
 dart run dash_site --help
@@ -99,6 +114,23 @@ try to keep each line under 80 characters long.
 Avoid using "see", "see the", or "for more information, see" to introduce
 links or references. Prefer action-oriented or descriptive phrasings such as
 "refer to", "consult", or "visit" (for example, "To learn about X, visit Y").
+
+## Agent skills
+
+The skills in `.agents/skills/` whose names begin with `site-skills-`
+are installed copies of the shared skills in `packages/site_skills/skills/`.
+The `dart-lang/site-www` repository also uses these shared skills.
+
+To change one of these skills,
+edit the source in `packages/site_skills/skills/`,
+then update the installed copies:
+
+```bash
+dart run skills@ get --package site_skills --all --agent generic
+```
+
+Don't edit the installed copies directly.
+To learn more, refer to `packages/site_skills/README.md`.
 
 ## Coding guidelines
 

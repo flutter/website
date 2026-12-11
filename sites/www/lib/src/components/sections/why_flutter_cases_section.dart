@@ -4,9 +4,11 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/web.dart' as web;
 
-import '../common/icon.dart';
+import '../common/link_arrow_icon.dart';
 
 /// Describes a single success-case card.
 typedef _Case = ({
@@ -120,12 +122,12 @@ class _WhyFlutterCasesSectionState extends State<WhyFlutterCasesSection> {
       ]),
       div(classes: 'why-flutter-case-arrows', [
         _ArrowButton(
-          symbol: 'arrow_back',
+          symbol: MaterialSymbols.arrow_back,
           label: 'Previous success case',
           onPressed: () => _step(-1),
         ),
         _ArrowButton(
-          symbol: 'arrow_forward',
+          symbol: MaterialSymbols.arrow_forward,
           label: 'Next success case',
           onPressed: () => _step(1),
         ),
@@ -167,7 +169,7 @@ class _CaseCard extends StatelessComponent {
           if (study.storyUrl case final url?)
             a(href: url, classes: 'why-flutter-case-link', const [
               .text('Read story'),
-              Icon.linkArrow(),
+              LinkArrowIcon(),
             ]),
         ]),
         div(classes: 'why-flutter-case-media', [
@@ -217,7 +219,7 @@ class _ArrowButton extends StatelessComponent {
     required this.onPressed,
   });
 
-  final String symbol;
+  final IconData symbol;
   final String label;
   final void Function() onPressed;
 
@@ -227,7 +229,7 @@ class _ArrowButton extends StatelessComponent {
       classes: 'why-flutter-arrow',
       attributes: {'aria-label': label},
       onClick: onPressed,
-      [Icon(symbol: symbol)],
+      [Icon(symbol)],
     );
   }
 }

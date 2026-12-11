@@ -1,0 +1,85 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// The `/flutterbench` page shell: page heading and metric definitions.
+
+@use '../core/breakpoints';
+@use 'flutterbench-shared' as bench;
+
+.flutterbench-page {
+  padding-block: var(--spacer-md) var(--spacer);
+  font-family: var(--font-body);
+  color: bench.$text-color;
+
+  .bench-header {
+    margin-bottom: var(--spacer-sm);
+
+    .bench-title {
+      font-size: var(--font-size-heading-1);
+      font-weight: var(--font-weight-bolder);
+      color: bench.$heading-color;
+      margin-bottom: var(--spacer-sm);
+      line-height: 1.15;
+    }
+
+    .bench-subtitle {
+      font-size: var(--font-size-heading-4);
+      color: bench.$text-color;
+      line-height: 1.5;
+      max-width: 820px;
+    }
+  }
+
+  // Metric definitions: a section heading and a grid of icon, title, and
+  // description items.
+  .bench-metric-legend {
+    margin-block: var(--spacer) var(--spacer-md);
+
+    .bench-section-title {
+      margin-bottom: var(--spacer-md);
+      font-size: var(--font-size-heading-3);
+      font-weight: var(--font-weight-bold);
+      color: bench.$heading-color;
+    }
+
+    .bench-metric-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--spacer-md) var(--spacer);
+
+      @include breakpoints.screen(md) {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .bench-metric {
+      .bench-icon-tile {
+        @include bench.icon-tile;
+        margin-bottom: 16px;
+      }
+
+      .bench-metric-title {
+        margin-bottom: 12px;
+        font-family: var(--font-ui);
+        font-size: var(--font-size-heading-5);
+        font-weight: var(--font-weight-bold);
+        color: var(--site-base-fgColor);
+      }
+
+      .bench-metric-body {
+        font-size: 14px;
+        line-height: 1.6;
+        color: bench.$text-color;
+
+        p {
+          margin: 0;
+        }
+
+        code {
+          @include bench.inline-code;
+        }
+      }
+    }
+  }
+}

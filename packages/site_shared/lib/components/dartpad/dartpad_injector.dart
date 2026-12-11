@@ -29,6 +29,8 @@ class DartPadInjector extends StatefulComponent {
   final ComponentRef source;
   final String title;
   final String? theme;
+
+  /// The CSS height of the embedded DartPad, such as `520px`.
   final String? height;
 
   @override

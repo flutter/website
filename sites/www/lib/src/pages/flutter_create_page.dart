@@ -4,8 +4,9 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 
-import '../components/common/icon.dart';
 import '../components/pages/flutter_create_countdown.dart';
 import '../components/pages/flutter_create_signup.dart';
 import '../utils/asset_utils.dart';
@@ -206,7 +207,7 @@ class _HeroCard extends StatelessComponent {
             [
               span(classes: 'fc-live-dot', []),
               span([.text('Flutter Create livestream')]),
-              Icon(symbol: 'open_in_new', size: .xs),
+              Icon(MaterialSymbols.open_in_new),
             ],
           ),
           div(classes: 'fc-countdown-circled', [
@@ -228,23 +229,24 @@ class _HeroCard extends StatelessComponent {
 class _About extends StatelessComponent {
   const _About();
 
-  static const List<({String icon, String label, String tone})> _highlights = [
-    (
-      icon: 'live_tv',
-      label: 'Single-day global livestream',
-      tone: 'yellow',
-    ),
-    (
-      icon: 'rocket_launch',
-      label: 'Launches alongside the next release',
-      tone: 'coral',
-    ),
-    (
-      icon: 'diversity_3',
-      label: 'Co-hosted with partners and community',
-      tone: 'teal',
-    ),
-  ];
+  static const List<({IconData icon, String label, String tone})> _highlights =
+      [
+        (
+          icon: MaterialSymbols.live_tv,
+          label: 'Single-day global livestream',
+          tone: 'yellow',
+        ),
+        (
+          icon: MaterialSymbols.rocket_launch,
+          label: 'Launches alongside the next release',
+          tone: 'coral',
+        ),
+        (
+          icon: MaterialSymbols.diversity_3,
+          label: 'Co-hosted with partners and community',
+          tone: 'teal',
+        ),
+      ];
 
   @override
   Component build(BuildContext context) {
@@ -279,7 +281,7 @@ class _About extends StatelessComponent {
             ul(classes: 'fc-chips', [
               for (final highlight in _highlights)
                 li(classes: 'fc-chip fc-chip-${highlight.tone}', [
-                  span(classes: 'fc-chip-icon', [Icon(symbol: highlight.icon)]),
+                  span(classes: 'fc-chip-icon', [Icon(highlight.icon)]),
                   span(classes: 'fc-chip-text', [.text(highlight.label)]),
                 ]),
             ]),

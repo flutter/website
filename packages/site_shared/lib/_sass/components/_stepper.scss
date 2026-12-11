@@ -65,7 +65,7 @@
         }
       }
 
-      span.material-symbols {
+      .icon {
         position: absolute;
         right: 0;
         transition: transform 300ms ease;
@@ -80,7 +80,7 @@
         color: var(--site-onPrimary-color-lightest);
       }
 
-      span.material-symbols {
+      .icon {
         transform: rotate(0);
       }
     }
@@ -106,7 +106,7 @@
     user-select: initial;
     cursor: default;
 
-    span.material-symbols {
+    .icon {
       display: none;
     }
   }

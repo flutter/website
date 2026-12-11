@@ -1,0 +1,369 @@
+// Copyright 2026, the Flutter authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that
+// can be found in the LICENSE file.
+
+// The leaderboard table.
+//
+// Below the `lg` breakpoint ($row-click-breakpoint), the table scrolls
+// sideways with a sticky first column, a swipe hint, a scroll indicator,
+// and a "More details" column. Rows are only click targets at `lg` and
+// wider, matching `BenchTable._isWideScreen`.
+
+@use '../core/breakpoints';
+@use 'flutterbench-shared' as bench;
+
+$row-click-breakpoint: lg;
+
+.flutterbench-page {
+  .bench-table-section {
+    // Lets the scroll indicator, a sibling of the scroller,
+    // use the scroller's timeline.
+    timeline-scope: --bench-table-scroll;
+    margin-bottom: var(--spacer-md);
+
+    .bench-swipe-hint {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      margin: 0 0 12px;
+      font-family: var(--font-ui);
+      font-size: var(--font-size-default);
+      font-weight: var(--font-weight-bold);
+      color: bench.$link-color;
+
+      @include breakpoints.screen($row-click-breakpoint) {
+        display: none;
+      }
+    }
+
+    // Hidden unless scroll-driven animations are supported.
+    .bench-scroll-indicator {
+      display: none;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .bench-table-scroll {
+        scroll-timeline: --bench-table-scroll inline;
+      }
+
+      .bench-scroll-indicator {
+        position: relative;
+        display: block;
+        height: 4px;
+        margin-top: 12px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: var(--grey-3);
+
+        @include breakpoints.screen($row-click-breakpoint) {
+          display: none;
+        }
+
+        .bench-scroll-thumb {
+          position: absolute;
+          inset-block: 0;
+          left: 0;
+          width: 30%;
+          border-radius: 2px;
+          background: bench.$heading-color;
+          animation: bench-scroll-thumb linear both;
+          animation-timeline: --bench-table-scroll;
+        }
+      }
+    }
+  }
+
+  .bench-table-card {
+    @include bench.card-surface($shadow: true);
+    overflow: hidden;
+
+    .bench-table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .bench-table-footnote {
+      margin: 0;
+      padding: 10px 16px;
+      border-top: 1px solid var(--ui-border-color);
+      font-size: 13px;
+      color: bench.$text-color;
+    }
+
+    table.bench-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--font-size-default);
+
+      // Narrow screens: a sticky first column and a "More details" column.
+      th:first-child,
+      td.agent-model-cell {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        border-right: 1px solid var(--ui-border-color);
+      }
+
+      thead th:first-child {
+        z-index: 2;
+        background: var(--grey-1);
+      }
+
+      // Follows the row's hover and selected colors.
+      td.agent-model-cell {
+        background-color: inherit;
+      }
+
+      .row-details-button {
+        display: none;
+      }
+
+      .agent-model-static {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      th.view-more-col {
+        padding: 12px 20px;
+        text-align: center;
+      }
+
+      td.view-more-col {
+        text-align: center;
+
+        .view-more-button {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 4px;
+          border: none;
+          background: none;
+          font: inherit;
+          font-weight: var(--font-weight-bold);
+          color: bench.$link-color;
+          white-space: nowrap;
+          cursor: pointer;
+
+          &:hover {
+            color: bench.$link-hover-color;
+          }
+
+          &:focus-visible {
+            outline: 2px solid var(--site-primary-color);
+            outline-offset: 2px;
+            border-radius: 2px;
+          }
+        }
+      }
+
+      // Wide screens: rows are click targets, so the first column's button
+      // opens the details and the "More details" column isn't needed.
+      @include breakpoints.screen($row-click-breakpoint) {
+        th:first-child,
+        td.agent-model-cell {
+          position: static;
+          border-right: none;
+        }
+
+        th:first-child {
+          position: relative;
+        }
+
+        .row-details-button {
+          display: flex;
+        }
+
+        .agent-model-static,
+        .view-more-col {
+          display: none;
+        }
+      }
+
+      thead {
+        background: var(--grey-1);
+        border-bottom: 2px solid var(--ui-border-color);
+
+        th {
+          @include bench.table-head-cell;
+          position: relative;
+          padding: 0;
+          white-space: nowrap;
+          transition: background-color bench.$transition;
+
+          &:hover {
+            background: var(--grey-2);
+          }
+
+          &.num {
+            text-align: right;
+          }
+
+          // Fills the cell, so the whole header is the sort target.
+          .sort-button {
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            font: inherit;
+            color: inherit;
+            text-align: inherit;
+            white-space: inherit;
+            cursor: pointer;
+            user-select: none;
+
+            &:focus-visible {
+              outline: 2px solid var(--site-primary-color);
+              outline-offset: -2px;
+            }
+          }
+
+          .sort-indicator {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 11px;
+            color: var(--blue-6);
+          }
+
+          // A visual cue that the header has a tooltip.
+          .bench-th-info {
+            display: inline-flex;
+            margin-left: 4px;
+            vertical-align: middle;
+            color: bench.$muted-color;
+          }
+
+          // Shown while the header is hovered or its sort button has focus.
+          // It stays visible while the pointer is over it.
+          .bench-th-tooltip {
+            position: absolute;
+            top: calc(100% - 4px);
+            left: 12px;
+            z-index: 10;
+            width: max-content;
+            max-width: 260px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: var(--site-base-fgColor);
+            color: var(--site-base-bgColor);
+            font-size: 13px;
+            font-weight: var(--font-weight-normal);
+            line-height: 1.4;
+            text-align: left;
+            white-space: normal;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            visibility: hidden;
+            opacity: 0;
+            transition:
+              opacity bench.$transition,
+              visibility bench.$transition;
+          }
+
+          &.num .bench-th-tooltip {
+            left: auto;
+            right: 12px;
+          }
+
+          // Hover only where a pointer can hover, so a tap on a touch
+          // screen doesn't leave the tooltip stuck open.
+          @media (hover: hover) {
+            &:hover .bench-th-tooltip {
+              visibility: visible;
+              opacity: 1;
+            }
+          }
+
+          // Keyboard focus, but not the focus a click or tap leaves behind.
+          &:has(.sort-button:focus-visible) .bench-th-tooltip {
+            visibility: visible;
+            opacity: 1;
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .bench-th-tooltip {
+              transition: none;
+            }
+          }
+        }
+      }
+
+      tbody {
+        tr.bench-row {
+          border-bottom: 1px solid var(--ui-border-color);
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          td {
+            padding: 10px 20px;
+            vertical-align: middle;
+
+            &.num {
+              text-align: right;
+              font-variant-numeric: tabular-nums;
+            }
+
+            &.agent-model-cell {
+              font-family: var(--font-ui);
+              font-weight: var(--font-weight-bold);
+              color: bench.$heading-color;
+
+              // The model provider's logo, before the agent and model names.
+              .provider-logo {
+                flex-shrink: 0;
+                width: 20px;
+                height: 20px;
+                object-fit: contain;
+              }
+
+              .agent-model-names {
+                min-width: 0;
+              }
+
+              .agent-name {
+                @include bench.label;
+                display: block;
+                margin-bottom: 1px;
+                font-size: 11px;
+                line-height: 1.2;
+              }
+
+              .model-name {
+                font-size: 14px;
+                line-height: 1.3;
+                color: bench.$strong-color;
+
+                .reasoning-effort {
+                  display: inline-block;
+                  margin-left: 8px;
+                  padding: 1px 8px;
+                  border-radius: bench.$pill-radius;
+                  background: var(--grey-2);
+                  font-size: 11px;
+                  font-weight: var(--font-weight-bold);
+                  color: bench.$text-color;
+                  vertical-align: middle;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes bench-scroll-thumb {
+  from {
+    left: 0;
+  }
+
+  to {
+    left: 70%;
+  }
+}
