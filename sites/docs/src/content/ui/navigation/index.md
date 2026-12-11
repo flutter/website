@@ -6,19 +6,21 @@ description: Overview of Flutter's navigation and routing features
 Flutter lets users move between screens and open an app to a particular
 screen from a link.
 
+Navigation in Flutter uses the following terms:
+
 * A [`Route`][] is an entry in the navigation stack. It can represent a
   screen or a dialog.
-* A [`Page`][] describes a route to the [`Navigator`][]. The navigator
+* A [`Page`][] describes the configuration of a route. The [`Navigator`][]
   creates a route from each page in its list of pages.
 * A _deep link_ is a URL that takes the user to a specific screen or piece
-  of content, such as an item in a shopping app. See [Deep linking][] for
-  setup instructions.
+  of content, such as an item in a shopping app.
+  Refer to [Deep linking][] for setup instructions.
 
 For a complete example of opening a screen and going back, start with
 [Navigate to a new screen and back][].
 
 Small apps without complex deep linking can use the [`Navigator`][] directly.
-Apps with more complex navigation or deep linking needs can use the
+Apps with more complex navigation or deep linking needs should use the
 [`Router`][] to handle links on Android and iOS and keep the app in sync with
 the browser address bar on the web.
 
