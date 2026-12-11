@@ -11,22 +11,10 @@ import '../../components/tutorial/models/tutorial_model.dart';
 final class TutorialNavigationExtension implements PageExtension {
   const TutorialNavigationExtension({
     this.pathPrefix = 'learn/pathway/',
-    this.nextKey = 'next',
-    this.prevKey = 'prev',
-    this.urlKey = 'path',
   });
 
   /// The path prefix identifying tutorial chapter pages.
   final String pathPrefix;
-
-  /// The page metadata key written for the next chapter.
-  final String nextKey;
-
-  /// The page metadata key written for the previous chapter.
-  final String prevKey;
-
-  /// The URL field key written inside each navigation entry map.
-  final String urlKey;
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async {
@@ -75,9 +63,9 @@ final class TutorialNavigationExtension implements PageExtension {
       data: {
         'page': {
           if (nextChapter != null)
-            nextKey: {'title': nextChapter.title, urlKey: nextChapter.url},
+            'next': {'title': nextChapter.title, 'path': nextChapter.url},
           if (prevChapter != null)
-            prevKey: {'title': prevChapter.title, urlKey: prevChapter.url},
+            'prev': {'title': prevChapter.title, 'path': prevChapter.url},
         },
       },
     );
