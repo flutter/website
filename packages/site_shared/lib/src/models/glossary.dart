@@ -92,6 +92,10 @@ final class Glossary {
   /// Create a [Glossary] from parsed data.
   ///
   /// Expects the format used by `glossary.yml`.
+  ///
+  /// Throws a [FormatException] if an entry's `short_description`
+  /// contains a blank line, as it's rendered inline in
+  /// glossary cards and tooltips and must be a single paragraph.
   factory Glossary.fromList(List<Object?> rawData) {
     final entries = <GlossaryEntry>[];
 
@@ -101,6 +105,15 @@ final class Glossary {
         final shortDescription = item['short_description'] as String?;
 
         if (term != null && shortDescription != null) {
+          if (_blankLinePattern.hasMatch(shortDescription)) {
+            throw FormatException(
+              'The "short_description" of the glossary entry for '
+              '"$term" contains a blank line. '
+              'Short descriptions must be a single paragraph.'
+              'Move any additional paragraphs to "long_description".',
+            );
+          }
+
           final relatedLinks = <RelatedLink>[];
           final rawLinks = item['related_links'] as List<Object?>?;
 
@@ -145,3 +158,6 @@ final class Glossary {
     return Glossary(entries: entries);
   }
 }
+
+/// Matches a blank line, which separates Markdown paragraphs.
+final RegExp _blankLinePattern = RegExp(r'\n[ \t]*\n');
