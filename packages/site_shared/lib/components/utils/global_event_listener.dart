@@ -103,6 +103,8 @@ class _GlobalEventListenerState extends State<GlobalEventListener> {
     void Function(T)? Function(GlobalEventListener) callbackOf,
   ) {
     if (callbackOf(component) == null) {
+      // Canceling removes the document listener synchronously,
+      // so its returned future has nothing to wait for.
       unawaited(subscription?.cancel());
       return null;
     }
@@ -115,6 +117,8 @@ class _GlobalEventListenerState extends State<GlobalEventListener> {
 
   @override
   void dispose() {
+    // Each cancel removes its document listener synchronously,
+    // so there's nothing to wait for before disposing.
     unawaited(_clickSubscription?.cancel());
     unawaited(_keyDownSubscription?.cancel());
     unawaited(_scrollSubscription?.cancel());
