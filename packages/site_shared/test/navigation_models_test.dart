@@ -2,7 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/navigation.dart';
+import 'package:site_shared/page_extensions.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -82,6 +84,57 @@ void main() {
       expect(section.hiddenChildren, isTrue);
       expect(section.icon, 'widgets');
       expect(section.children, hasLength(1));
+    });
+
+    test('throws ArgumentError on invalid entry', () {
+      expect(
+        () => navEntriesFromData([
+          {'title': 'Missing permalink'},
+        ]),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('GetPageNavigationData', () {
+    Page createPage({Map<String, Object?> data = const {}}) => Page(
+      path: 'docs/test.md',
+      url: '/docs/test',
+      content: '',
+      initialData: data,
+      config: const PageConfig(),
+      loader: MemoryLoader(pages: const []),
+    );
+
+    test('returns toc only when showToc is true and >= 2 headings', () {
+      const twoHeaders = [
+        ContentHeader(level: 2, text: 'One', attributes: {'id': 'a'}),
+        ContentHeader(level: 2, text: 'Two', attributes: {'id': 'b'}),
+      ];
+
+      final hiddenTocPage = createPage(
+        data: {
+          'page': {'showToc': false},
+          'contentHeaders': twoHeaders,
+        },
+      );
+      expect(hiddenTocPage.navigationData, isNull);
+
+      final tooFewHeadingsPage = createPage(
+        data: {
+          'page': {'showToc': true},
+          'contentHeaders': [twoHeaders.first],
+        },
+      );
+      expect(tooFewHeadingsPage.navigationData?.toc, isNull);
+
+      final validTocPage = createPage(
+        data: {
+          'page': <String, Object?>{},
+          'contentHeaders': twoHeaders,
+        },
+      );
+      expect(validTocPage.navigationData?.toc?.topLevelEntries, hasLength(2));
     });
   });
 }

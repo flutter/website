@@ -34,12 +34,6 @@ final class DashSideNav extends StatelessComponent {
     required this.currentPageUrl,
     this.topNavItems = const [],
     this.leading,
-    this.rootParentId = 'sidenav',
-    this.wrapInNav = true,
-    this.navListClasses,
-    this.emptyClass = false,
-    this.showTopDivider = false,
-    this.expanderIcon = MaterialSymbols.keyboard_arrow_down,
   });
 
   final List<NavEntry> navEntries;
@@ -53,52 +47,32 @@ final class DashSideNav extends StatelessComponent {
   /// Optional component rendered at the top of `#sidenav`.
   final Component? leading;
 
-  /// Prefix used when generating collapsible IDs (`$rootParentId-1`, ...).
-  final String rootParentId;
-
-  /// Whether to wrap the top-level [_SideNavLevel] in a `<nav>` element.
-  final bool wrapInNav;
-
-  /// Optional CSS classes for the top-level [_SideNavLevel] `<ul>`.
-  final String? navListClasses;
-
-  /// Whether to add the `'empty'` class when [navEntries] is empty.
-  final bool emptyClass;
-
-  /// Whether to include a divider before [topNavItems].
-  final bool showTopDivider;
-
-  /// Icon displayed on collapsible section triggers.
-  final IconData expanderIcon;
-
   @override
   Component build(BuildContext context) {
-    final navLevel = _SideNavLevel(
-      entries: navEntries,
-      parentId: rootParentId,
-      currentLevel: 0,
-      possiblyActive: true,
-      currentPageUrl: currentPageUrl,
-      activePath: _ActiveNavigationPath.findActive(
-        entries: navEntries,
-        currentPageUrl: currentPageUrl,
-      ),
-      classes: navListClasses,
-      expanderIcon: expanderIcon,
-    );
-
     return div(
       id: 'sidenav',
-      classes: emptyClass && navEntries.isEmpty ? 'empty' : null,
+      classes: navEntries.isEmpty ? 'empty' : null,
       [
         ?leading,
         if (topNavItems.isNotEmpty)
           ul(classes: 'navbar-nav', [
-            if (showTopDivider) const _SideNavDivider(),
+            if (leading != null) const _SideNavDivider(),
             for (final item in topNavItems) _TopNavItem(item),
             const _SideNavDivider(),
           ]),
-        if (wrapInNav) nav([navLevel]) else navLevel,
+        nav([
+          _SideNavLevel(
+            entries: navEntries,
+            parentId: 'sidenav',
+            currentLevel: 0,
+            possiblyActive: true,
+            currentPageUrl: currentPageUrl,
+            activePath: _ActiveNavigationPath.findActive(
+              entries: navEntries,
+              currentPageUrl: currentPageUrl,
+            ),
+          ),
+        ]),
       ],
     );
   }
@@ -130,7 +104,6 @@ final class _SideNavLevel extends StatelessComponent {
     required this.possiblyActive,
     required this.currentPageUrl,
     required this.activePath,
-    required this.expanderIcon,
     this.classes,
     this.id,
   });
@@ -141,7 +114,6 @@ final class _SideNavLevel extends StatelessComponent {
   final bool possiblyActive;
   final String currentPageUrl;
   final _ActiveNavigationPath activePath;
-  final IconData expanderIcon;
   final String? classes;
   final String? id;
 
@@ -174,7 +146,6 @@ final class _SideNavLevel extends StatelessComponent {
         currentLevel: currentLevel,
         currentPageUrl: currentPageUrl,
         activePath: activePath,
-        expanderIcon: expanderIcon,
       ),
       NavLink() => _SideNavLink(
         entry,
@@ -214,7 +185,6 @@ final class _SideNavCollapsibleSection extends StatelessComponent {
     required this.currentLevel,
     required this.currentPageUrl,
     required this.activePath,
-    required this.expanderIcon,
   });
 
   final NavSection section;
@@ -223,7 +193,6 @@ final class _SideNavCollapsibleSection extends StatelessComponent {
   final int currentLevel;
   final String currentPageUrl;
   final _ActiveNavigationPath activePath;
-  final IconData expanderIcon;
 
   @override
   Component build(BuildContext _) {
@@ -280,7 +249,10 @@ final class _SideNavCollapsibleSection extends StatelessComponent {
                   ),
                 span([.text(section.title)]),
               ]),
-              Icon(expanderIcon, classes: const ['expander']),
+              const Icon(
+                MaterialSymbols.keyboard_arrow_down,
+                classes: ['expander'],
+              ),
             ],
           ),
         ),
@@ -291,7 +263,6 @@ final class _SideNavCollapsibleSection extends StatelessComponent {
           possiblyActive: isInActivePath,
           currentPageUrl: currentPageUrl,
           activePath: activePath,
-          expanderIcon: expanderIcon,
           classes: 'nav',
           id: id,
         ),

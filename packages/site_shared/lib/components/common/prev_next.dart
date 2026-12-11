@@ -17,46 +17,40 @@ final class PrevNext extends StatelessComponent {
     super.key,
     this.previousPage,
     this.nextPage,
-    this.markdownTitle = true,
   });
 
   final PageNavigationEntry? previousPage;
   final PageNavigationEntry? nextPage;
-  final bool markdownTitle;
 
   @override
   Component build(BuildContext context) {
-    if (previousPage == null && nextPage == null) {
+    final prev = switch (previousPage) {
+      final entry? when !entry.isDivider => entry,
+      _ => null,
+    };
+    final next = switch (nextPage) {
+      final entry? when !entry.isDivider => entry,
+      _ => null,
+    };
+
+    if (prev == null && next == null) {
       return const Component.empty();
     }
 
     return nav(id: 'site-prev-next', [
-      if (previousPage case final previousPage?)
-        _PrevNextCard(
-          page: previousPage,
-          isPrevious: true,
-          markdownTitle: markdownTitle,
-        ),
-      if (nextPage case final nextPage?)
-        _PrevNextCard(
-          page: nextPage,
-          isPrevious: false,
-          markdownTitle: markdownTitle,
-        ),
+      if (prev case final previousPage?)
+        _PrevNextCard(page: previousPage, isPrevious: true),
+      if (next case final nextPage?)
+        _PrevNextCard(page: nextPage, isPrevious: false),
     ]);
   }
 }
 
 final class _PrevNextCard extends StatelessComponent {
-  const _PrevNextCard({
-    required this.page,
-    required this.isPrevious,
-    required this.markdownTitle,
-  });
+  const _PrevNextCard({required this.page, required this.isPrevious});
 
   final PageNavigationEntry page;
   final bool isPrevious;
-  final bool markdownTitle;
 
   @override
   Component build(BuildContext context) {
@@ -73,10 +67,7 @@ final class _PrevNextCard extends StatelessComponent {
           [.text(subtitle)],
         ),
         span(classes: 'prev-next-title', [
-          if (markdownTitle)
-            DashMarkdown(inline: true, content: page.title)
-          else
-            .text(page.title),
+          DashMarkdown(inline: true, content: page.title),
         ]),
       ]),
       if (!isPrevious) const Icon(MaterialSymbols.chevron_right),

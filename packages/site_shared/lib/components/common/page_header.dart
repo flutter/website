@@ -22,7 +22,6 @@ final class PageHeader extends StatelessComponent {
     this.wrap = true,
     this.showBreadcrumbs = true,
     this.splitTitleByUnderscores = false,
-    this.markdownTitle = true,
     this.markdownUrl,
   });
 
@@ -31,7 +30,6 @@ final class PageHeader extends StatelessComponent {
   final bool wrap;
   final bool showBreadcrumbs;
   final bool splitTitleByUnderscores;
-  final bool markdownTitle;
   final String? markdownUrl;
 
   @override
@@ -47,10 +45,8 @@ final class PageHeader extends StatelessComponent {
         h1(id: 'document-title', [
           if (splitTitleByUnderscores)
             ...splitByUnderscore(title)
-          else if (markdownTitle)
-            DashMarkdown(content: title, inline: true)
           else
-            .text(title),
+            DashMarkdown(content: title, inline: true),
         ]),
         if (description case final description? when description.isNotEmpty)
           p(

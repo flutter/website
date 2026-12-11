@@ -56,5 +56,27 @@ void main() {
         contains('page-url=https://dart.dev/docs/guide'),
       );
     });
+
+    test('omits sourceUrl and page-source query when inputPath is absent', () {
+      final noSourcePage = _createPage(
+        url: '/custom',
+        data: {
+          'page': <String, Object?>{},
+          'site': {
+            'url': 'https://dart.dev',
+            'repo': {'this': 'https://github.com/dart-lang/site-www'},
+          },
+        },
+      );
+      expect(noSourcePage.sourceInfo.sourceUrl, isNull);
+      expect(
+        noSourcePage.sourceInfo.issueUrl,
+        isNot(contains('page-source=')),
+      );
+      expect(
+        noSourcePage.sourceInfo.issueUrl,
+        contains('page-url=https://dart.dev/custom'),
+      );
+    });
   });
 }
