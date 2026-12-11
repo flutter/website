@@ -6,7 +6,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  archive: ^4.5.2
+  archive: ^4.7.1
   collection: ^1.19.1
   crypto: ^3.0.8
   html: ^0.15.7

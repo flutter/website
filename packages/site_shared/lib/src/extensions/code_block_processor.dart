@@ -55,19 +55,20 @@ final class CodeBlockProcessor implements PageExtension {
           final title = metadata['title'];
 
           if (language == 'dartpad') {
+            final height = _parseDartPadHeight(metadata);
             final source = firstChild.innerText;
-            final project = projects.build(
+            final (:archive, :file) = projects.build(
               source,
               excerpt: excerpt,
               dependencies: metadata['dependencies'],
             );
             return ComponentNode(
               DartPadInjector(
-                archive: project.archive,
-                file: project.file,
+                archive: archive,
+                file: file,
                 source: dom.code([.text(source)]),
                 title: title ?? defaultTitle,
-                height: _parseDartPadHeight(metadata),
+                height: height,
                 theme: metadata['theme'],
               ),
             );

@@ -6,12 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-/// The DartPad deployment that serves archive-backed embeds.
-const _dartPadHost = 'dartpad.dev';
-
-/// Replaces a server-rendered code example with an archive-backed DartPad.
+/// Replaces a server-rendered code example with its DartPad project.
 @client
-class DartPadInjector extends StatefulComponent {
+final class DartPadInjector extends StatefulComponent {
   const DartPadInjector({
     required this.archive,
     required this.file,
@@ -22,8 +19,13 @@ class DartPadInjector extends StatefulComponent {
     super.key,
   }) : assert(height > 0);
 
+  /// The project archive's path in a static build or data URL in development.
   final String archive;
+
+  /// The file to open if the entrypoint isn't `lib/main.dart`.
   final String? file;
+
+  /// The code to display until DartPad can load the project.
   final Component source;
   final String title;
   final String? theme;
@@ -35,23 +37,22 @@ class DartPadInjector extends StatefulComponent {
   State<DartPadInjector> createState() => _DartPadInjectorState();
 }
 
-class _DartPadInjectorState extends State<DartPadInjector> {
+final class _DartPadInjectorState extends State<DartPadInjector> {
   late final Uri _archiveUri = Uri.base.resolve(component.archive);
 
-  // A hosted iframe can't fetch a loopback URL. When serving a static build
-  // locally, read its archive from the parent page's origin instead.
+  // DartPad can't fetch a loopback URL.
+  // Load a locally served static archive once and
+  // pass it to DartPad as a data URL.
   late final Future<String>? _localArchive = switch (_archiveUri.host) {
-    'localhost' || '127.0.0.1' || '::1' =>
-      http
-          .readBytes(_archiveUri)
-          .then(
-            (bytes) => Uri.dataFromBytes(
-              bytes,
-              mimeType: 'application/gzip',
-            ).toString(),
-          ),
+    'localhost' || '127.0.0.1' || '::1' => _loadLocalArchive(),
     _ => null,
   };
+
+  /// Returns the local archive as a data URL that DartPad can load.
+  Future<String> _loadLocalArchive() async {
+    final bytes = await http.readBytes(_archiveUri);
+    return Uri.dataFromBytes(bytes, mimeType: 'application/gzip').toString();
+  }
 
   @override
   Component build(BuildContext context) {
@@ -72,15 +73,16 @@ class _DartPadInjectorState extends State<DartPadInjector> {
   }
 
   Component _embed(String archive) {
-    final url = Uri.https(_dartPadHost, '/', {
+    final url = Uri.https('dartpad.dev', '/', {
       'embed': 'true',
       'url': archive,
       'file': ?component.file,
       if (component.theme != 'auto') 'theme': component.theme ?? 'light',
     });
-    // Keep local archive URLs under the 8 KiB request-target limit.
+    // The request target includes the path, the question mark, and the query.
+    const maxRequestBytes = 8 * 1024;
     if (archive.startsWith('data:') &&
-        url.path.length + 1 + url.query.length >= 8192) {
+        url.path.length + 1 + url.query.length >= maxRequestBytes) {
       return _frame(
         message:
             'Open this page on a Firebase preview channel to run this example. '

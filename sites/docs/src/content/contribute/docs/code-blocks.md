@@ -26,31 +26,35 @@ This document is a work in progress.
 
 ## DartPad
 
-To embed an example that readers can run and edit in DartPad,
+To let readers edit and run an example in DartPad,
 use `dartpad` as the code block's language.
-DartPad runs each example as a project with its own pubspec,
-so the site needs to know the example's dependencies.
+Include a complete program with a `main()` function.
 
-If a `<?code-excerpt?>` instruction syncs the code block from
-an example in the `/examples` directory,
-the DartPad project uses that example's pubspec.
-To change the dependencies, edit the example's `pubspec.yaml` file.
+If you sync the block with a [code excerpt][],
+the site uses the dependencies from the example's `pubspec.yaml`.
+Edit that file to change the dependencies.
 
-Otherwise, specify the dependencies with the `dependencies` option.
-Its value is a flow-style YAML map of package names to
-[package descriptors][], in double quotes.
-Separate each name from its descriptor with a colon and a space.
-For example, a Flutter example that uses `package:provider`
-might start with the following code block:
+For a block without an excerpt, set the `dependencies` option instead.
+Enclose the YAML map in double quotes and
+separate each package name from its [package descriptor][] with
+a colon and a space.
+This example uses Flutter and the `material_ui` package.
 
 ````markdown
-```dartpad title="Flutter provider example" dependencies="{flutter: {sdk: flutter}, provider: ^6.1.0}"
-import 'package:flutter/widgets.dart';
-import 'package:provider/provider.dart';
+```dartpad dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(
+    const MaterialApp(
+      home: Scaffold(body: Center(child: Text('Hello, Flutter!'))),
+    ),
+  );
+}
 ```
 ````
 
-A code block can't have both an excerpt instruction and
-the `dependencies` option.
+For a Dart program without package dependencies, use `dependencies="{}"`.
 
-[package descriptors]: {{site.dart-site}}/tools/pub/dependencies#package-descriptors
+[code excerpt]: /contribute/docs/excerpts
+[package descriptor]: {{site.dart-site}}/tools/pub/dependencies#package-descriptors
