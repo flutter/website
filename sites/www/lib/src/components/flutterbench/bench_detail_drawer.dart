@@ -175,7 +175,7 @@ class _BenchDetailDrawerState extends State<BenchDetailDrawer> {
     return div(classes: 'metric-cards-grid', [
       _buildSummaryCard(
         label: 'Average Result Score',
-        value: formatScoreWithSd(metrics?.avgScore, metrics?.scoreSd),
+        value: formatScoreWithCi(metrics?.avgScore, metrics?.scoreCi95),
       ),
       _buildSummaryCard(
         label: 'Pass@K',

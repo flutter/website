@@ -108,7 +108,7 @@ class BenchTable extends StatelessComponent {
                       'Mean Result Score across tasks: '
                       'Outcome (${scoring.outcomePercent}%) + '
                       'Quality (${scoring.qualityPercent}%), '
-                      'shown with standard deviation (± SD).',
+                      'shown with its 95% confidence interval (± 95% CI).',
                 ),
                 _buildHeader(
                   label: 'Avg Total Tokens',
@@ -170,9 +170,9 @@ class BenchTable extends StatelessComponent {
                     ),
                     _metricCell(formatPercent(entry.baselineMetrics?.passRate)),
                     _metricCell(
-                      formatScoreWithSd(
+                      formatScoreWithCi(
                         entry.baselineMetrics?.avgScore,
-                        entry.baselineMetrics?.scoreSd,
+                        entry.baselineMetrics?.scoreCi95,
                       ),
                     ),
                     _metricCell(

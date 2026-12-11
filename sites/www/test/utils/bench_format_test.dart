@@ -15,9 +15,10 @@ void main() {
     expect(formatPercent(null), missingValue);
   });
 
-  test('formatScoreWithSd', () {
-    expect(formatScoreWithSd(0.854, 0.042), '85.4% ± 4.2%');
-    expect(formatScoreWithSd(null, 0.042), missingValue);
+  test('formatScoreWithCi', () {
+    expect(formatScoreWithCi(0.854, 0.0116), '85.4% ± 1.2%');
+    expect(formatScoreWithCi(0.854, null), '85.4%');
+    expect(formatScoreWithCi(null, 0.0116), missingValue);
   });
 
   test('formatTokens', () {
