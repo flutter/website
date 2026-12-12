@@ -204,7 +204,7 @@ class _GamePageState extends State<GamePage> {
 }
 ```
 
-Now, when you type a legal guess into the `TextInput` and submit it,
+Now, when you type a five-letter guess into the `TextInput` and submit it,
 the application will reflect the user's guess.
 If you were to call `_game.guess(guess)` *without* a calling `setState`,
 the internal game data would change, but Flutter wouldn't know it
