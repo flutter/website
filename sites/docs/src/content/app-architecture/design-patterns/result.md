@@ -323,6 +323,16 @@ obtain the value using the `value` property.
 In the `Error<UserProfile>` case,
 obtain the error object using the `error` property.
 
+Returning `Result.error` doesn't rethrow the exception. This example stores
+only the exception, not its stack trace. If you need the original stack trace
+for diagnostics, capture it with `catch (exception, stackTrace)` and carry it
+alongside the exception.
+
+Handle expected failures in the calling code. To send an unexpected exception
+you've caught to `FlutterError.onError`, report it explicitly. For example,
+pass a `FlutterErrorDetails` with the exception and its captured stack trace
+to [`FlutterError.reportError`][].
+
 ## Improving control flow
 
 Wrapping code in a `try-catch` block ensures that
@@ -466,6 +476,7 @@ final class Error<T> extends Result<T> {
 [pub.dev]: {{site.pub}}
 [`result_dart`]: {{site.pub-pkg}}/result_dart
 [`result_type`]: {{site.pub-pkg}}/result_type
+[`FlutterError.reportError`]: {{site.api}}/flutter/foundation/FlutterError/reportError.html
 [`multiple_result`]: {{site.pub-pkg}}/multiple_result
 [`sealed`]: {{site.dart-site}}/language/class-modifiers#sealed
 [switch result or expression]: {{site.dart-site}}/language/branches#switch-statements
