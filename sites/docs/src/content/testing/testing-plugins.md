@@ -93,7 +93,7 @@ native UI interactions.
 [JUnit]: https://github.com/junit-team/junit4/wiki/Getting-started
 [mocked in tests]: /testing/plugins-in-tests#mock-the-platform-channel
 [`patrol`]: {{site.pub-pkg}}/patrol
-[plugin-tests]: /packages-and-plugins/developing-packages#step-1-create-the-package-1
+[plugin-tests]: /packages-and-plugins/developing-packages#plugin
 [unit tests]: /cookbook/testing/unit/introduction
 [widget tests]: /cookbook/testing/widget/introduction
 [won't be loaded]: /testing/plugins-in-tests
