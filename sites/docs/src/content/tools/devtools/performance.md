@@ -205,6 +205,45 @@ enable the **Track Paints** option:
 
 [Watch this video for an example of tracking paints][track-paints]
 
+### Set tracing options in code
+
+The options in the enhance tracing dropdown are reset
+every time your app restarts.
+To keep one of them on while you work on a performance problem,
+set the matching debug flag in your app's `main()` function
+before calling `runApp()`:
+
+| DevTools option                      | Debug flag                                 |
+| ------------------------------------ | ------------------------------------------ |
+| **Trace widget builds**              | [`debugProfileBuildsEnabled`][]            |
+| **Trace user-created widget builds** | [`debugProfileBuildsEnabledUserWidgets`][] |
+| **Trace layouts**                    | [`debugProfileLayoutsEnabled`][]           |
+| **Trace paints**                     | [`debugProfilePaintsEnabled`][]            |
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+void main() {
+  if (!kReleaseMode) {
+    debugProfileBuildsEnabled = true;
+    debugProfileLayoutsEnabled = true;
+    debugProfilePaintsEnabled = true;
+  }
+  runApp(const MyApp());
+}
+```
+
+These flags have the same overhead as the DevTools options,
+so remove them when you're done.
+They work in debug and profile mode, and are ignored in release mode.
+
+[`debugProfileBuildsEnabled`]: {{site.api}}/flutter/widgets/debugProfileBuildsEnabled.html
+[`debugProfileBuildsEnabledUserWidgets`]: {{site.api}}/flutter/widgets/debugProfileBuildsEnabledUserWidgets.html
+[`debugProfileLayoutsEnabled`]: {{site.api}}/flutter/rendering/debugProfileLayoutsEnabled.html
+[`debugProfilePaintsEnabled`]: {{site.api}}/flutter/rendering/debugProfilePaintsEnabled.html
+
 ## More debugging options
 
 To diagnose performance problems related to rendering layers,
@@ -240,6 +279,15 @@ to the jank you saw in your app.
   try to reduce the use of physical modeling effects in your app.
 
 ![Screenshot of more debugging options](/assets/images/docs/tools/devtools/more-debugging-options.png)
+
+To turn off these layers from code instead, set
+[`debugDisableClipLayers`][], [`debugDisableOpacityLayers`][], or
+[`debugDisablePhysicalShapeLayers`][] to `true`
+in your app's `main()` function.
+
+[`debugDisableClipLayers`]: {{site.api}}/flutter/rendering/debugDisableClipLayers.html
+[`debugDisableOpacityLayers`]: {{site.api}}/flutter/rendering/debugDisableOpacityLayers.html
+[`debugDisablePhysicalShapeLayers`]: {{site.api}}/flutter/rendering/debugDisablePhysicalShapeLayers.html
 
 ## Import and export
 
