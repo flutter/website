@@ -16,7 +16,7 @@ dependencies:
   liquify: ^1.6.1
   markdown: ^7.3.1
   markdown_description_list: ^0.2.0
-  mermaid_core: ^0.5.0
+  mermaid_core: ^0.8.0
   meta: ^1.19.0
   mime: ^2.1.0
   nanoid2: ^2.1.0
