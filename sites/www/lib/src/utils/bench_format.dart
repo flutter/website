@@ -18,13 +18,17 @@ String formatPercent(double? fraction, {int decimals = 1}) => fraction == null
     ? missingValue
     : '${(fraction * 100).toStringAsFixed(decimals)}%';
 
-/// Formats a score with its standard deviation, such as `85.4% ± 4.2%`.
+/// Formats a score with its 95% confidence interval,
+/// such as `85.4% ± 1.2%`.
 ///
-/// Both [mean] and [sd] are fractions from 0 to 1.
-String formatScoreWithSd(double? mean, double? sd) {
-  if (mean == null || sd == null) return missingValue;
-  return '${(mean * 100).toStringAsFixed(1)}% ± '
-      '${(sd * 100).toStringAsFixed(1)}%';
+/// Both [mean] and [ci95], the interval's half-width,
+/// are fractions from 0 to 1.
+/// If [ci95] is `null`, formats only the score.
+String formatScoreWithCi(double? mean, double? ci95) {
+  if (mean == null) return missingValue;
+  final score = formatPercent(mean);
+  if (ci95 == null) return score;
+  return '$score ± ${(ci95 * 100).toStringAsFixed(1)}%';
 }
 
 /// Formats a token count with thousands separators, such as `1,234,567`.

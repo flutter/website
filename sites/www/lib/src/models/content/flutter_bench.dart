@@ -254,7 +254,7 @@ class BenchRunMetrics {
     required this.passAtKRate,
     required this.passAt1Rate,
     required this.avgScore,
-    required this.scoreSd,
+    required this.scoreCi95,
     required this.avgOutcome,
     required this.avgQuality,
     required this.avgTokens,
@@ -280,7 +280,7 @@ class BenchRunMetrics {
     passAtKRate: _doubleOrNull(json['passAtKRate']),
     passAt1Rate: _doubleOrNull(json['passAt1Rate']) ?? passAt1RateOf(tasks),
     avgScore: _doubleOrNull(json['avgScore']),
-    scoreSd: _doubleOrNull(json['scoreSd']),
+    scoreCi95: _doubleOrNull(json['scoreCi95']),
     avgOutcome: _doubleOrNull(json['avgOutcome']),
     avgQuality: _doubleOrNull(json['avgQuality']),
     avgTokens: (json['avgTokens'] as num?)?.round(),
@@ -314,8 +314,9 @@ class BenchRunMetrics {
 
   final double? avgScore;
 
-  /// The sample standard deviation of task result scores.
-  final double? scoreSd;
+  /// The half-width of the 95% confidence interval for [avgScore],
+  /// such as `0.0116` for ± 1.2%.
+  final double? scoreCi95;
 
   final double? avgOutcome;
   final double? avgQuality;

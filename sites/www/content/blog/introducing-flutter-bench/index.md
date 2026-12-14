@@ -182,10 +182,10 @@ trial counts as a pass only when it earns a perfect 1.0 Outcome Score:
   the task even if it isn't yet consistent.
 * **Pass^K (%):** The percentage of tasks where *every* trial passed. This
   measures consistent perfection of the outcome.
-* **Average Score (% ± SD):** The mean Result Score (Outcome × 0.65 + Quality ×
-  0.35) across all tasks, with standard deviation. This separates nearly
-  complete solutions from completely wrong ones, showing how close an agent got
-  to a production-ready result.
+* **Average Score (% ± 95% CI):** The mean Result Score (Outcome × 0.65 +
+  Quality × 0.35) across all tasks, with a 95% confidence interval (margin of
+  error). This separates nearly complete solutions from completely wrong ones,
+  showing how close an agent got to a production-ready result.
 * **Avg Tokens:** Mean token consumption per benchmark run.
 * **Avg Cost:** Estimated USD cost per benchmark run. Most developers don't have
   infinite token budgets, so efficiency matters right alongside accuracy.
