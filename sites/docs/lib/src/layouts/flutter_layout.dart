@@ -8,13 +8,14 @@ import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/common/breadcrumbs.dart';
 import 'package:site_shared/layouts.dart';
 import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
+import 'package:site_shared/navigation.dart';
 import 'package:site_shared/structured_data.dart';
 import 'package:site_shared/util.dart';
 
 import '../components/layout/footer.dart';
 import '../components/layout/header.dart';
-import '../components/layout/sidenav.dart';
-import '../models/sidenav_model.dart';
+import '../utils/active_nav.dart';
 
 /// The base Jaspr Content layout for wrapping site content.
 abstract class FlutterDocsLayout extends DashLayout {
@@ -106,6 +107,7 @@ abstract class FlutterDocsLayout extends DashLayout {
     );
 
     final obsolete = pageData['obsolete'] == true;
+    final activeEntry = activeNavEntry(page.url);
 
     return .fragment([
       const DashHeader(),
@@ -114,6 +116,31 @@ abstract class FlutterDocsLayout extends DashLayout {
           DashSideNav(
             navEntries: sideNavEntries,
             currentPageUrl: pageUrl,
+            topNavItems: [
+              SideNavTopItem(
+                href: '/',
+                label: 'Guides',
+                icon: MaterialSymbols.asterisk,
+                active: activeEntry == ActiveNavEntry.home,
+              ),
+              SideNavTopItem(
+                href: '/learn/pathway',
+                label: 'Learn',
+                icon: MaterialSymbols.play_lesson,
+                active: activeEntry == ActiveNavEntry.learn,
+              ),
+              SideNavTopItem(
+                href: '/ai/get-started',
+                label: 'AI',
+                icon: MaterialSymbols.smart_toy,
+                active: activeEntry == ActiveNavEntry.ai,
+              ),
+              const SideNavTopItem(
+                href: 'https://api.flutter.dev',
+                label: 'Reference',
+                icon: MaterialSymbols.api,
+              ),
+            ],
           ),
           main_(
             id: 'page-content',
