@@ -1335,3 +1335,23 @@
     - "Small-to-medium Business"
     - "Enterprise"
   options_GCP_partner: false
+- title: "Meraky Development"
+  summary: "Meraky is a digital product agency specializing in mobile, web, AI, gaming, and e-commerce solutions. The company is dedicated to delivering impactful software that respects its clients' time, trust, and investment."
+  card: "images/third_party/partners/Meraky_logo.png"
+  external_url: "https://meraky.dev/flutter/"
+  options_location:
+    - "Asia"
+  options_customer_size:
+    - "Small-to-medium Business"
+  options_GCP_partner: false
+- title: "Rlogical Techsoft Pvt Ltd"
+  summary: "An AI, Data, and Digital Innovation company and global technology partner, helping enterprises elevate strategies through advanced solutions that drive exceptional experiences and measurable outcomes."
+  card: "images/third_party/partners/Rlogical_logo.png"
+  external_url: "https://www.rlogical.com/flutter-app-development/"
+  options_location:
+    - "Asia"
+  options_customer_size:
+    - "Startup"
+    - "Small-to-medium Business"
+    - "Enterprise"
+  options_GCP_partner: false
