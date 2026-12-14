@@ -49,8 +49,8 @@ Here are some resources that you might find useful:
 [Android large screen guidelines]: {{site.android-dev}}/docs/quality-guidelines/large-screen-app-quality
 [Build high quality apps (Android)]: {{site.android-dev}}/quality
 [How to build Adaptive UI with Flutter]: {{site.yt.watch}}?v=LeKLGzpsz9I
-[Material guidelines on applying layout]: {{site.material}}/foundations/layout/applying-layout/window-size-classes
-[Material guidelines on canonical layouts]: {{site.material}}/foundations/layout/canonical-layouts/overview
+[Material guidelines on applying layout]: {{site.material}}/foundations/layout/breakpoints/overview
+[Material guidelines on canonical layouts]: {{site.material}}/foundations/layout/canonical-examples/overview
 [Human interface guidelines (Apple)]: {{site.apple-dev}}/design/human-interface-guidelines/
 [Material design for large screens]: {{site.material2}}/blog/material-design-for-large-screens
 [Machine sizes and breakpoints (Microsoft)]: https://learn.microsoft.com/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design
