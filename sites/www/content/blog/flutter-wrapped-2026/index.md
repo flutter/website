@@ -1,8 +1,8 @@
 ---
 title: "Flutter Wrapped 2026"
 description: >-
-  A look back at the past 12 months in the Flutter GitHub organization
-  (December 1, 2025 to November 30, 2026)
+  A look back at a year of community contributions across the Flutter GitHub
+  organization
 publishDate: 2026-12-15
 author: piinks
 coverImage:
@@ -15,7 +15,7 @@ category: news
 layout: blog
 ---
 
-Welcome back to Flutter Wrapped! Just like [last year](https://g.dev/flutter/blog-wrapped26-2025), we pulled the numbers across [`github.com/flutter`](https://g.dev/flutter/blog-wrapped26-github-org) to see what the community built together over the last 12 months.
+Welcome back to Flutter Wrapped! Just like [last year](https://g.dev/flutter/blog-wrapped26-2025), we pulled the numbers across [`github.com/flutter`](https://g.dev/flutter/blog-wrapped26-github-org) from December 1, 2025 through November 30, 2026\* to see what the community built together.
 
 The short version: we shipped a lot more code, welcomed a lot more new contributors, and saw a much quieter issue tracker. What makes those gains even cooler is that they happened while Material and Cupertino were under a code freeze from April through August so we could decouple them from the Flutter SDK into their own packages.
 
@@ -186,4 +186,4 @@ Per-repo top 5 (by unique merged PRs reviewed):
 
 Thanks to everyone who filed an issue, reviewed a PR, shipped a fix, or jumped into a discussion this year. If you want to get involved in 2027, check out [`flutter/contributors`](https://g.dev/flutter/blog-wrapped26-contributors), browse open proposals in [`flutter/rfc`](https://g.dev/flutter/blog-wrapped26-rfc), or come say hi on the [Flutter Discord](https://g.dev/flutter/blog-wrapped26-discord). See you next year!
 
-_Note on year-over-year comparisons: Last year's Flutter Wrapped was compiled on December 12, 2025 (covering Jan 1 to Dec 12, 2025), while this post covers a full 12 months (Dec 1, 2025 to Nov 30, 2026)._
+_\*Note on year-over-year comparisons: Last year's Flutter Wrapped was compiled on December 12, 2025 (covering Jan 1 to Dec 12, 2025), while this post covers a full 12 months (Dec 1, 2025 to Nov 30, 2026)._
