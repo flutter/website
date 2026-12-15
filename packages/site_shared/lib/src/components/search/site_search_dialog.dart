@@ -9,7 +9,8 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
-import '../../../components/common/material_icon.dart';
+import '../../../components/common/icon.dart';
+import '../../../material_symbols.dart';
 import '../../../util.dart';
 import '../../search/pagefind_client.dart';
 
@@ -28,8 +29,11 @@ final class SiteSearchDialog extends StatelessComponent {
     this.triggerLabel = 'Search',
     this.triggerAriaLabel = 'Search the site',
     this.placeholder = 'Search...',
+    this.crossSiteToggleLabel,
+    this.initialIncludeCrossSite = false,
     this.allSitesSearchUrl,
     this.allSitesSearchLabel = 'Search more sites',
+    this.devBuildCommand = 'dart run dash_site build',
     this.enableSlashShortcut = true,
     this.openFromQueryParam = false,
     this.maxResults = 16,
@@ -45,8 +49,17 @@ final class SiteSearchDialog extends StatelessComponent {
   final String triggerLabel;
   final String triggerAriaLabel;
   final String placeholder;
+
+  /// Label for the optional toggle that merges `optional` [mergedIndexes]
+  /// (e.g. `'Include Dart (dart.dev)'` or `'Include Flutter sites'`).
+  final String? crossSiteToggleLabel;
+
+  /// Whether optional cross-site indexes start enabled.
+  final bool initialIncludeCrossSite;
+
   final String? allSitesSearchUrl;
   final String allSitesSearchLabel;
+  final String devBuildCommand;
   final bool enableSlashShortcut;
   final bool openFromQueryParam;
   final int maxResults;
@@ -65,8 +78,11 @@ final class SiteSearchDialog extends StatelessComponent {
       triggerLabel: triggerLabel,
       triggerAriaLabel: triggerAriaLabel,
       placeholder: placeholder,
+      crossSiteToggleLabel: crossSiteToggleLabel,
+      initialIncludeCrossSite: initialIncludeCrossSite,
       allSitesSearchUrl: allSitesSearchUrl,
       allSitesSearchLabel: allSitesSearchLabel,
+      devBuildCommand: devBuildCommand,
       enableSlashShortcut: enableSlashShortcut,
       openFromQueryParam: openFromQueryParam,
       maxResults: maxResults,
@@ -77,9 +93,9 @@ final class SiteSearchDialog extends StatelessComponent {
 
 /// Unannotated search button and accessible Pagefind modal dialog.
 ///
-/// Renders a trigger button plus a top-layer `<dialog>` with ARIA combobox /
-/// listbox semantics, `aria-live` result announcements, facet filter chips,
-/// sub-result deep-links, and keyboard shortcuts (`⌘K` / `Ctrl+K`, `/`).
+/// Renders a trigger button plus a top-layer `<dialog>` with `aria-live`
+/// result announcements, facet filter chips, an optional cross-site search
+/// toggle, sub-result deep-links, and keyboard shortcuts (`⌘K` / `Ctrl+K`, `/`).
 final class SiteSearchDialogView extends StatefulComponent {
   const SiteSearchDialogView({
     super.key,
@@ -88,8 +104,11 @@ final class SiteSearchDialogView extends StatefulComponent {
     this.triggerLabel = 'Search',
     this.triggerAriaLabel = 'Search the site',
     this.placeholder = 'Search...',
+    this.crossSiteToggleLabel,
+    this.initialIncludeCrossSite = false,
     this.allSitesSearchUrl,
     this.allSitesSearchLabel = 'Search more sites',
+    this.devBuildCommand = 'dart run dash_site build',
     this.enableSlashShortcut = true,
     this.openFromQueryParam = false,
     this.maxResults = 16,
@@ -102,8 +121,11 @@ final class SiteSearchDialogView extends StatefulComponent {
   final String triggerLabel;
   final String triggerAriaLabel;
   final String placeholder;
+  final String? crossSiteToggleLabel;
+  final bool initialIncludeCrossSite;
   final String? allSitesSearchUrl;
   final String allSitesSearchLabel;
+  final String devBuildCommand;
   final bool enableSlashShortcut;
   final bool openFromQueryParam;
   final int maxResults;
@@ -116,12 +138,15 @@ final class SiteSearchDialogView extends StatefulComponent {
   State<SiteSearchDialogView> createState() => _SiteSearchDialogViewState();
 }
 
-const _dialogId = 'site-search-dialog';
-const _inputId = 'site-search-input';
-const _listboxId = 'site-search-listbox';
-
 final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
-  late final PagefindClient _client;
+  static int _nextInstanceId = 0;
+
+  late final int _instanceId = _nextInstanceId++;
+  String get _dialogId => 'site-search-dialog-$_instanceId';
+  String get _inputId => 'site-search-input-$_instanceId';
+  String _hitId(int index) => 'site-search-hit-$_instanceId-$index';
+
+  late PagefindClient _client;
   StreamSubscription<web.KeyboardEvent>? _shortcuts;
   web.HTMLElement? _previouslyFocused;
 
@@ -130,6 +155,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   bool _loadingIndex = false;
   bool _searching = false;
   bool _missingDevIndex = false;
+  late bool _includeCrossSite = component.initialIncludeCrossSite;
   String? _error;
 
   String _query = '';
@@ -142,12 +168,23 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   Map<String, Map<String, int>> _availableFilters = const {};
   final Map<String, Set<String>> _selectedFilters = {};
 
+  bool get _hasOptionalIndexes =>
+      component.mergedIndexes.any((indexSource) => indexSource.optional);
+
   @override
   void initState() {
     super.initState();
+    if (kIsWeb && component.openFromQueryParam) {
+      final allParam = Uri.base.queryParameters['all']?.toLowerCase();
+      if (allParam == '1' || allParam == 'true') {
+        _includeCrossSite = true;
+      }
+    }
+
     _client = PagefindClient(
       bundlePath: component.bundlePath,
       mergedIndexes: component.mergedIndexes,
+      includeOptionalIndexes: _includeCrossSite,
     );
     if (!kIsWeb) return;
 
@@ -158,12 +195,55 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
 
     if (component.openFromQueryParam) {
       final q = Uri.base.queryParameters['q']?.trim();
-      if (q != null && q.isNotEmpty) {
+      final allParam = Uri.base.queryParameters['all']?.toLowerCase();
+      if ((q != null && q.isNotEmpty) ||
+          allParam == '1' ||
+          allParam == 'true') {
         context.binding.addPostFrameCallback(() {
-          _openDialog(initialQuery: q);
+          if (!mounted) return;
+          _openDialog(initialQuery: q ?? '');
         });
       }
     }
+  }
+
+  @override
+  void didUpdateComponent(covariant SiteSearchDialogView oldComponent) {
+    super.didUpdateComponent(oldComponent);
+    if (oldComponent.bundlePath != component.bundlePath ||
+        !_sameIndexSources(
+          oldComponent.mergedIndexes,
+          component.mergedIndexes,
+        )) {
+      _client = PagefindClient(
+        bundlePath: component.bundlePath,
+        mergedIndexes: component.mergedIndexes,
+        includeOptionalIndexes: _includeCrossSite,
+      );
+      _availableFilters = const {};
+      _selectedFilters.clear();
+      if (_open) {
+        unawaited(_initFilters());
+        if (_query.trim().isNotEmpty) {
+          unawaited(_runSearch(_query));
+        }
+      }
+    }
+  }
+
+  static bool _sameIndexSources(
+    List<SearchIndexSource> a,
+    List<SearchIndexSource> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].bundlePath != b[i].bundlePath ||
+          a[i].baseUrl != b[i].baseUrl ||
+          a[i].optional != b[i].optional) {
+        return false;
+      }
+    }
+    return true;
   }
 
   @override
@@ -222,15 +302,16 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     if (_open) return;
 
     final active = web.document.activeElement;
-    _previouslyFocused =
-        active != null && active.isA<web.HTMLElement>()
-            ? active as web.HTMLElement
-            : null;
+    _previouslyFocused = active != null && active.isA<web.HTMLElement>()
+        ? active as web.HTMLElement
+        : null;
 
     setState(() {
       _open = true;
       _shown = false;
       _selected = 0;
+      _error = null;
+      _missingDevIndex = false;
       _query = initialQuery;
       _hits = const [];
       _totalCount = 0;
@@ -242,6 +323,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     }
 
     context.binding.addPostFrameCallback(() {
+      if (!mounted) return;
       final node = _dialogNode;
       if (node != null && !node.open) {
         node.showModal();
@@ -257,19 +339,22 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     });
   }
 
-  void _close() {
+  void _close({bool restoreFocus = true}) {
     if (!_open) return;
     _dialogNode?.close();
-    final restoreTarget = _previouslyFocused;
+    final restoreTarget = restoreFocus ? _previouslyFocused : null;
     _previouslyFocused = null;
     setState(() {
       _open = false;
       _shown = false;
     });
     if (restoreTarget != null) {
-      // JS interop extension type methods cannot be torn off.
-      // ignore: unnecessary_lambdas
-      context.binding.addPostFrameCallback(() => restoreTarget.focus());
+      context.binding.addPostFrameCallback(() {
+        if (!mounted) return;
+        // JS interop extension type methods cannot be torn off.
+        // ignore: unnecessary_lambdas
+        restoreTarget.focus();
+      });
     }
   }
 
@@ -302,6 +387,36 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         _missingDevIndex =
             message.contains('404') || message.contains('Failed to fetch');
         _error = 'Could not load search index ($error).';
+      });
+    }
+  }
+
+  Future<void> _toggleCrossSite() async {
+    final next = !_includeCrossSite;
+    setState(() {
+      _includeCrossSite = next;
+      _searching = _query.trim().isNotEmpty;
+      _selectedFilters.clear();
+      _error = null;
+    });
+
+    try {
+      await _client.setOptionalIndexesEnabled(next);
+      final filters = await _client.loadFilters();
+      if (!mounted) return;
+      setState(() {
+        _availableFilters = filters;
+      });
+      if (_query.trim().isNotEmpty) {
+        await _runSearch(_query);
+      } else {
+        setState(() => _searching = false);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _searching = false;
+        _error = 'Could not update search scope ($error).';
       });
     }
   }
@@ -342,12 +457,10 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         _selected = 0;
         _hits = response.hits;
         _totalCount = response.totalCount;
-        if (response.filters.isNotEmpty) {
-          _availableFilters = response.filters;
-        }
+        _availableFilters = response.filters;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || seq != _searchSeq) return;
       final message = '$error';
       setState(() {
         _searching = false;
@@ -382,8 +495,9 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   void _scrollSelectedIntoView() {
     if (!kIsWeb) return;
     context.binding.addPostFrameCallback(() {
+      if (!mounted) return;
       web.document
-          .getElementById('site-search-option-$_selected')
+          .getElementById(_hitId(_selected))
           ?.scrollIntoView({'block': 'nearest'}.jsify()!);
     });
   }
@@ -391,13 +505,15 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   void _openSelected() {
     if (_selected >= _hits.length) return;
     final targetUrl = _hits[_selected].url;
-    _close();
+    _close(restoreFocus: !targetUrl.startsWith('#'));
     web.window.location.href = targetUrl;
   }
 
   void _onInputKey(web.Event event) {
     if (!event.isA<web.KeyboardEvent>()) return;
-    switch ((event as web.KeyboardEvent).key) {
+    final keyEvent = event as web.KeyboardEvent;
+    if (keyEvent.isComposing) return;
+    switch (keyEvent.key) {
       case 'ArrowDown':
         event.preventDefault();
         _move(1);
@@ -426,11 +542,13 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       attributes: {
         'type': 'button',
         'aria-label': component.triggerAriaLabel,
-        'aria-keyshortcuts': 'Meta+K Control+K /',
+        'aria-keyshortcuts': component.enableSlashShortcut
+            ? 'Meta+K Control+K /'
+            : 'Meta+K Control+K',
       },
       onClick: _openDialog,
       [
-        const MaterialIcon('search'),
+        const Icon(MaterialSymbols.search),
         span(classes: 'site-search-trigger-label', [
           Component.text(component.triggerLabel),
         ]),
@@ -444,9 +562,6 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   }
 
   Component _dialog() {
-    final activeOptionId =
-        _hits.isNotEmpty ? 'site-search-option-$_selected' : null;
-
     return dialog(
       id: _dialogId,
       open: _shown,
@@ -466,17 +581,12 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       [
         div(classes: 'site-search-panel', [
           div(classes: 'site-search-field', [
-            const MaterialIcon('search'),
+            const Icon(MaterialSymbols.search),
             input(
               id: _inputId,
               type: InputType.search,
               attributes: {
-                'role': 'combobox',
-                'aria-expanded': _hits.isNotEmpty ? 'true' : 'false',
-                if (_hits.isNotEmpty) 'aria-controls': _listboxId,
-                'aria-autocomplete': 'list',
                 'aria-label': 'Search query',
-                'aria-activedescendant': ?activeOptionId,
                 'placeholder': component.placeholder,
                 'autocomplete': 'off',
                 'spellcheck': 'false',
@@ -498,7 +608,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
                   Component.text('Esc'),
                 ]),
                 span(classes: 'site-search-dismiss-icon', [
-                  MaterialIcon('close'),
+                  Icon(MaterialSymbols.close),
                 ]),
               ],
             ),
@@ -506,7 +616,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
           if (_query.trim().isNotEmpty && _availableFilters.isNotEmpty)
             _filterBar(),
           div(
-            classes: 'site-search-status-sr',
+            classes: 'site-search-sr-only',
             attributes: const {'aria-live': 'polite', 'role': 'status'},
             [Component.text(_statusAnnouncement)],
           ),
@@ -521,7 +631,11 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     if (_error != null) return _error!;
     if (_loadingIndex || _searching || _query.trim().isEmpty) return '';
     if (_hits.isEmpty) return 'No results for $_query.';
-    return '$_totalCount results for $_query. Showing ${_hits.length}.';
+    final noun = _totalCount == 1 ? 'result' : 'results';
+    if (_totalCount == _hits.length) {
+      return '$_totalCount $noun for $_query.';
+    }
+    return '$_totalCount $noun for $_query. Showing ${_hits.length}.';
   }
 
   Component _filterBar() {
@@ -572,13 +686,10 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   Component _results() {
     if (_missingDevIndex) {
       return _statePanel('dev-missing', [
-        const p([
-          Component.text(
-            'Search index not built locally yet. '
-            'Run ',
-          ),
-          code([Component.text('dart run dash_site build')]),
-          Component.text(' to generate it.'),
+        p([
+          const Component.text('Search index not built locally yet. Run '),
+          code([Component.text(component.devBuildCommand)]),
+          const Component.text(' to generate it.'),
         ]),
       ]);
     }
@@ -592,7 +703,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     }
     if (_query.trim().isEmpty) {
       return _statePanel('idle', [
-        const Component.text('Type to search documentation, guides, and APIs.'),
+        const Component.text('Type to search documentation and guides.'),
       ]);
     }
     if (_searching && _hits.isEmpty) {
@@ -601,7 +712,18 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     if (_hits.isEmpty) {
       return _statePanel('no-results', [
         Component.text('No matches for “$_query”.'),
-        if (_allSitesSearchHref case final url?)
+        if (_hasOptionalIndexes &&
+            !_includeCrossSite &&
+            component.crossSiteToggleLabel != null)
+          p(classes: 'site-search-fallback', [
+            button(
+              classes: 'site-search-cross-site-cta',
+              attributes: const {'type': 'button'},
+              onClick: () => unawaited(_toggleCrossSite()),
+              [Component.text(component.crossSiteToggleLabel!)],
+            ),
+          ])
+        else if (_allSitesSearchHref case final url?)
           p(classes: 'site-search-fallback', [
             a(href: url, [Component.text(component.allSitesSearchLabel)]),
           ]),
@@ -609,42 +731,33 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     }
 
     return ul(
-      id: _listboxId,
       classes: 'site-search-hit-list',
-      attributes: const {'role': 'listbox', 'aria-label': 'Search results'},
+      attributes: const {'aria-label': 'Search results'},
       [
         for (final (index, hit) in _hits.indexed)
           li(
-            id: 'site-search-option-$index',
+            id: _hitId(index),
             classes: 'site-search-hit-item',
             attributes: {
-              'role': 'option',
-              'aria-selected': index == _selected ? 'true' : 'false',
+              if (index == _selected) 'data-selected': 'true',
+            },
+            events: {
+              'mouseenter': (_) {
+                if (_selected != index) {
+                  setState(() => _selected = index);
+                }
+              },
             },
             [
-              div(
+              a(
+                href: hit.url,
                 classes: 'site-search-hit',
-                attributes: {
-                  if (index == _selected) 'data-selected': 'true',
-                },
-                events: {
-                  'mouseenter': (_) => setState(() => _selected = index),
-                  'click': (event) {
-                    final target = event.target as web.Element?;
-                    if (target?.closest('a') != null) return;
-                    _close();
-                    web.window.location.href = hit.url;
-                  },
-                },
+                onClick: () => _close(restoreFocus: !hit.url.startsWith('#')),
                 [
                   div(classes: 'site-search-hit-header', [
-                    a(
-                      href: hit.url,
-                      classes: 'site-search-hit-title',
-                      attributes: const {'tabindex': '-1'},
-                      onClick: _close,
-                      [Component.text(hit.title)],
-                    ),
+                    span(classes: 'site-search-hit-title', [
+                      Component.text(hit.title),
+                    ]),
                     for (final badge in _badgesFor(hit))
                       span(classes: 'site-search-hit-badge', [
                         Component.text(badge),
@@ -654,23 +767,23 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
                     div(classes: 'site-search-hit-snippet', [
                       ..._renderExcerpt(hit.excerptSegments),
                     ]),
-                  if (hit.subResults.isNotEmpty)
-                    div(classes: 'site-search-subresults', [
-                      for (final sub in hit.subResults.take(2))
-                        a(
-                          href: sub.url,
-                          classes: 'site-search-subresult',
-                          attributes: const {'tabindex': '-1'},
-                          onClick: _close,
-                          [
-                            span(classes: 'site-search-subresult-title', [
-                              Component.text('# ${sub.title}'),
-                            ]),
-                          ],
-                        ),
-                    ]),
                 ],
               ),
+              if (hit.subResults.isNotEmpty)
+                div(classes: 'site-search-subresults', [
+                  for (final sub in hit.subResults.take(2))
+                    a(
+                      href: sub.url,
+                      classes: 'site-search-subresult',
+                      onClick: () =>
+                          _close(restoreFocus: !sub.url.startsWith('#')),
+                      [
+                        span(classes: 'site-search-subresult-title', [
+                          Component.text('# ${sub.title}'),
+                        ]),
+                      ],
+                    ),
+                ]),
             ],
           ),
       ],
@@ -710,25 +823,55 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     children,
   );
 
+  List<Component> _footerShortcutHints() {
+    return const [
+      div(classes: 'site-search-shortcuts', [
+        span([
+          Component.element(tag: 'kbd', children: [Component.text('↑')]),
+          Component.element(tag: 'kbd', children: [Component.text('↓')]),
+          Component.text(' navigate'),
+        ]),
+        span([
+          Component.element(tag: 'kbd', children: [Component.text('↵')]),
+          Component.text(' open'),
+        ]),
+        span([
+          Component.element(tag: 'kbd', children: [Component.text('esc')]),
+          Component.text(' close'),
+        ]),
+      ]),
+    ];
+  }
+
   Component _footer() => div(classes: 'site-search-footer', [
-    const div(classes: 'site-search-shortcuts', [
-      span([
-        Component.element(tag: 'kbd', children: [Component.text('↑')]),
-        Component.element(tag: 'kbd', children: [Component.text('↓')]),
-        Component.text(' navigate'),
-      ]),
-      span([
-        Component.element(tag: 'kbd', children: [Component.text('↵')]),
-        Component.text(' open'),
-      ]),
-      span([
-        Component.element(tag: 'kbd', children: [Component.text('esc')]),
-        Component.text(' close'),
-      ]),
+    ..._footerShortcutHints(),
+    div(classes: 'site-search-footer-actions', [
+      if (_hasOptionalIndexes && component.crossSiteToggleLabel != null)
+        button(
+          classes: [
+            'site-search-cross-site-toggle',
+            if (_includeCrossSite) 'active',
+          ].toClasses,
+          attributes: {
+            'type': 'button',
+            'role': 'switch',
+            'aria-checked': _includeCrossSite ? 'true' : 'false',
+          },
+          events: {
+            'mousedown': (event) => event.preventDefault(),
+          },
+          onClick: () => unawaited(_toggleCrossSite()),
+          [
+            const span(classes: 'site-search-toggle-track', [
+              span(classes: 'site-search-toggle-thumb', []),
+            ]),
+            Component.text(component.crossSiteToggleLabel!),
+          ],
+        ),
+      if (_allSitesSearchHref case final url?)
+        a(href: url, classes: 'site-search-all-link', [
+          Component.text(component.allSitesSearchLabel),
+        ]),
     ]),
-    if (_allSitesSearchHref case final url?)
-      a(href: url, classes: 'site-search-all-link', [
-        Component.text(component.allSitesSearchLabel),
-      ]),
   ]);
 }

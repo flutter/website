@@ -193,6 +193,10 @@
       margin-inline-end: 0.75rem;
     }
 
+    &.mobile-nav-open .site-search-trigger {
+      display: none;
+    }
+
     .search {
       display: none;
       align-items: center;

@@ -13,6 +13,15 @@ import 'package:site_shared/util.dart';
 
 import '../../utils/active_nav.dart';
 
+const String _dartBaseUrl = String.fromEnvironment(
+  'DART_BASE_URL',
+  defaultValue: 'https://dart.dev',
+);
+const String _dartPagefindUrl = String.fromEnvironment(
+  'DART_PAGEFIND_URL',
+  defaultValue: '$_dartBaseUrl/pagefind/',
+);
+
 /// The site-wide top navigation bar.
 class DashHeader extends StatelessComponent {
   const DashHeader({super.key});
@@ -77,13 +86,21 @@ class DashHeader extends StatelessComponent {
         div(
           classes: 'navbar-contents',
           [
-            const SiteSearchDialog(
+            SiteSearchDialog(
               triggerLabel: 'Search',
               triggerAriaLabel: 'Search Flutter docs',
               placeholder: 'Search Flutter docs…',
-              allSitesSearchUrl: '/search-all',
-              allSitesSearchLabel: 'Search across all Flutter and Dart sites',
+              crossSiteToggleLabel: 'Include Dart (dart.dev)',
               openFromQueryParam: true,
+              mergedIndexes: [
+                const SearchIndexSource(
+                  bundlePath: _dartPagefindUrl,
+                  baseUrl: _dartBaseUrl,
+                  label: 'Dart',
+                  mergeFilter: {'site': 'Dart'},
+                  optional: true,
+                ).toMap(),
+              ],
             ),
             const ThemeSwitcher(),
             const SiteSwitcher(),

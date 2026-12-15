@@ -168,7 +168,20 @@
           },
           {
             "key": "Cache-Control",
-            "value": "max-age=3600"
+            "value": "max-age=86400"
+          }
+        ]
+      },
+      {
+        "source": "/pagefind/@(pagefind-entry.json|pagefind.js|pagefind-worker.js)",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
           }
         ]
       },

@@ -56,6 +56,8 @@ import 'package:site_shared/components/tutorial/client/stepper.dart'
     deferred as _stepper;
 import 'package:site_shared/components/tutorial/models/quiz_model.dart'
     as _quiz_model;
+import 'package:site_shared/src/components/search/site_search_dialog.dart'
+    deferred as _site_search_dialog;
 
 /// Default [ClientOptions] for use with your Jaspr project.
 ///
@@ -303,6 +305,32 @@ Map<String, ClientLoader> _$clients() => {
     loader: _stepper.loadLibrary,
     libraryId: kDebugMode
         ? 'package:site_shared/components/tutorial/client/stepper.dart'
+        : null,
+  ),
+  'site_shared:site_search_dialog': ClientLoader(
+    (p) => _site_search_dialog.SiteSearchDialog(
+      bundlePath: p.get<String>('bundlePath'),
+      mergedIndexes: p
+          .get<List<Object?>>('mergedIndexes')
+          .cast<Map<String, Object?>>(),
+      triggerLabel: p.get<String>('triggerLabel'),
+      triggerAriaLabel: p.get<String>('triggerAriaLabel'),
+      placeholder: p.get<String>('placeholder'),
+      crossSiteToggleLabel: p.get<String?>('crossSiteToggleLabel'),
+      initialIncludeCrossSite: p.get<bool>('initialIncludeCrossSite'),
+      allSitesSearchUrl: p.get<String?>('allSitesSearchUrl'),
+      allSitesSearchLabel: p.get<String>('allSitesSearchLabel'),
+      devBuildCommand: p.get<String>('devBuildCommand'),
+      enableSlashShortcut: p.get<bool>('enableSlashShortcut'),
+      openFromQueryParam: p.get<bool>('openFromQueryParam'),
+      maxResults: p.get<int>('maxResults'),
+      visibleFilterKeys: p
+          .get<List<Object?>?>('visibleFilterKeys')
+          ?.cast<String>(),
+    ),
+    loader: _site_search_dialog.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/src/components/search/site_search_dialog.dart'
         : null,
   ),
 };

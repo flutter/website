@@ -96,6 +96,13 @@ class DocLayout extends FlutterDocsLayout {
                 },
               },
               [
+                if (!isNoIndexFlag(pageData['noindex']) &&
+                    pageData['sitemap'] != false)
+                  span(
+                    classes: 'site-search-sr-only',
+                    attributes: const {'data-pagefind-meta': 'title'},
+                    [.text(pageTitle)],
+                  ),
                 PageHeader(
                   title: pageTitle,
                   description: pageDescription,
@@ -104,20 +111,23 @@ class DocLayout extends FlutterDocsLayout {
                 ),
 
                 child,
-                div(attributes: const {'data-pagefind-ignore': 'all'}, [
-                  PrevNext(
-                    previousPage: PageNavigationEntry.fromData(
-                      pageData['prev'],
+                div(
+                  attributes: const {'data-pagefind-ignore': 'all'},
+                  [
+                    PrevNext(
+                      previousPage: PageNavigationEntry.fromData(
+                        pageData['prev'],
+                      ),
+                      nextPage: PageNavigationEntry.fromData(pageData['next']),
                     ),
-                    nextPage: PageNavigationEntry.fromData(pageData['next']),
-                  ),
-                  const TrailingContent(
-                    productName: 'Flutter',
-                    versionKey: 'documentedFlutterVersion',
-                    versionConfigPath: 'sites/docs/src/data/site.yml',
-                    versionExample: '3.47',
-                  ),
-                ]),
+                    const TrailingContent(
+                      productName: 'Flutter',
+                      versionKey: 'documentedFlutterVersion',
+                      versionConfigPath: 'sites/docs/src/data/site.yml',
+                      versionExample: '3.47',
+                    ),
+                  ],
+                ),
               ],
             ),
           ]),

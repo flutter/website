@@ -25,6 +25,14 @@ const String _docsPagefindUrl = String.fromEnvironment(
   'DOCS_PAGEFIND_URL',
   defaultValue: '$_docsBaseUrl/pagefind/',
 );
+const String _dartBaseUrl = String.fromEnvironment(
+  'DART_BASE_URL',
+  defaultValue: 'https://dart.dev',
+);
+const String _dartPagefindUrl = String.fromEnvironment(
+  'DART_PAGEFIND_URL',
+  defaultValue: '$_dartBaseUrl/pagefind/',
+);
 
 @client
 class Header extends StatefulComponent {
@@ -104,8 +112,9 @@ class _HeaderState extends State<Header> {
         (uri.scheme == 'http' &&
             (uri.host == 'localhost' || uri.host == '127.0.0.1'));
     final validHost =
-        uri.host.endsWith('.web.app') ||
-        uri.host.endsWith('.firebaseapp.com') ||
+        ((uri.host.endsWith('.web.app') ||
+                uri.host.endsWith('.firebaseapp.com')) &&
+            uri.host.startsWith('flutter-')) ||
         uri.host == 'localhost' ||
         uri.host == '127.0.0.1';
     if (!validScheme || !validHost) return null;
@@ -268,8 +277,7 @@ class _HeaderState extends State<Header> {
               triggerLabel: 'Search',
               triggerAriaLabel: 'Search Flutter and Flutter docs',
               placeholder: 'Search Flutter & Docs…',
-              allSitesSearchUrl: '$_effectiveDocsBaseUrl/search-all',
-              allSitesSearchLabel: 'Search across all Flutter and Dart sites',
+              crossSiteToggleLabel: 'Include Dart (dart.dev)',
               visibleFilterKeys: const ['site'],
               mergedIndexes: [
                 SearchIndexSource(
@@ -279,6 +287,13 @@ class _HeaderState extends State<Header> {
                   baseUrl: _effectiveDocsBaseUrl,
                   label: 'Docs',
                   mergeFilter: const {'site': 'Docs'},
+                ),
+                const SearchIndexSource(
+                  bundlePath: _dartPagefindUrl,
+                  baseUrl: _dartBaseUrl,
+                  label: 'Dart',
+                  mergeFilter: {'site': 'Dart'},
+                  optional: true,
                 ),
               ],
             ),

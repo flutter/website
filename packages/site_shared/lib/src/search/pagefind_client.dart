@@ -15,6 +15,7 @@ final class SearchIndexSource {
     this.label,
     this.weight,
     this.mergeFilter,
+    this.optional = false,
   });
 
   factory SearchIndexSource.fromMap(Map<String, Object?> map) {
@@ -30,6 +31,7 @@ final class SearchIndexSource {
                 '${entry.key}': '${entry.value}',
             }
           : null,
+      optional: map['optional'] as bool? ?? false,
     );
   }
 
@@ -49,12 +51,16 @@ final class SearchIndexSource {
   /// Optional Pagefind `mergeFilter` tags attached to results from this index.
   final Map<String, String>? mergeFilter;
 
+  /// Whether this index is only merged when cross-site search is toggled on.
+  final bool optional;
+
   Map<String, Object?> toMap() => {
     'bundlePath': bundlePath,
     if (baseUrl != null) 'baseUrl': baseUrl,
     if (label != null) 'label': label,
     if (weight != null) 'weight': weight,
     if (mergeFilter != null) 'mergeFilter': mergeFilter,
+    if (optional) 'optional': optional,
   };
 }
 
@@ -160,25 +166,126 @@ String _decodeEntities(String input) => input
     .replaceAll('&quot;', '"')
     .replaceAll('&#39;', "'")
     .replaceAll('&#x27;', "'")
+    .replaceAll('&apos;', "'")
+    .replaceAll('&nbsp;', ' ')
     .replaceAll('&amp;', '&');
+
+/// Parses a raw Pagefind result map into a [SearchHit].
+SearchHit parseSearchHit(
+  Map<Object?, Object?> data, {
+  List<SearchIndexSource> mergedIndexes = const [],
+}) {
+  final url = data['url'] as String? ?? '';
+  final meta = data['meta'];
+  final title = meta is Map ? (meta['title'] as String? ?? url) : url;
+  final excerpt = data['excerpt'] as String? ?? '';
+
+  final rawSubResults = data['sub_results'];
+  final subResults = <SearchSubResult>[];
+  if (rawSubResults is List) {
+    for (final sub in rawSubResults) {
+      if (sub is! Map) continue;
+      final subUrl = sub['url'] as String? ?? url;
+      final subTitle = sub['title'] as String? ?? '';
+      final subExcerpt = sub['excerpt'] as String? ?? '';
+      if (subTitle.isEmpty || subUrl == url || subTitle == title) continue;
+      subResults.add(
+        SearchSubResult(
+          title: subTitle,
+          url: subUrl,
+          excerptSegments: parsePagefindExcerpt(subExcerpt),
+        ),
+      );
+    }
+  }
+
+  final rawFilters = data['filters'];
+  final filters = <String, List<String>>{};
+  if (rawFilters is Map) {
+    for (final entry in rawFilters.entries) {
+      final key = '${entry.key}';
+      final val = entry.value;
+      if (val is List) {
+        filters[key] = [for (final v in val) '$v'];
+      }
+    }
+  }
+
+  for (final source in mergedIndexes) {
+    final base = source.baseUrl;
+    if (base == null || !url.startsWith(base)) continue;
+
+    if (source.mergeFilter case final mergeFilter?) {
+      for (final entry in mergeFilter.entries) {
+        final existing = filters.putIfAbsent(entry.key, () => []);
+        if (!existing.contains(entry.value)) {
+          existing.add(entry.value);
+        }
+      }
+    } else if (source.label case final label?) {
+      final existing = filters.putIfAbsent('site', () => []);
+      if (!existing.contains(label)) {
+        existing.add(label);
+      }
+    }
+  }
+
+  return SearchHit(
+    url: url,
+    title: title,
+    excerptSegments: parsePagefindExcerpt(excerpt),
+    subResults: subResults,
+    filters: filters,
+  );
+}
+
+/// Parses a raw Pagefind filter-counts map.
+Map<String, Map<String, int>> parseFilterCounts(Object? raw) {
+  if (raw is! Map) return const {};
+  final parsed = <String, Map<String, int>>{};
+  for (final entry in raw.entries) {
+    final facetName = '${entry.key}';
+    final facetValues = entry.value;
+    if (facetValues is! Map) continue;
+    final counts = <String, int>{};
+    for (final valueEntry in facetValues.entries) {
+      final count = valueEntry.value;
+      if (count is num) {
+        counts['${valueEntry.key}'] = count.toInt();
+      }
+    }
+    if (counts.isNotEmpty) {
+      parsed[facetName] = counts;
+    }
+  }
+  return parsed;
+}
 
 /// Client wrapper around Pagefind's browser JS API (`/pagefind/pagefind.js`).
 final class PagefindClient {
   PagefindClient({
     this.bundlePath = '/pagefind/',
     this.mergedIndexes = const [],
-  });
+    bool includeOptionalIndexes = false,
+  }) : _optionalEnabled = includeOptionalIndexes;
 
   final String bundlePath;
   final List<SearchIndexSource> mergedIndexes;
 
+  bool _optionalEnabled;
   _PagefindModule? _module;
   Future<_PagefindModule>? _loading;
+  final Set<String> _mergedOptionalBundles = {};
 
-  /// Lazily loads and initializes the Pagefind module and any [mergedIndexes].
+  bool get includeOptionalIndexes => _optionalEnabled;
+
+  /// Lazily loads and initializes the Pagefind module and active indexes.
   Future<_PagefindModule> _ensureLoaded() {
     if (_module case final loaded?) return Future.value(loaded);
-    return _loading ??= _loadModule();
+    return _loading ??= _loadModule().catchError((Object error, StackTrace st) {
+      _loading = null;
+      Error.throwWithStackTrace(error, st);
+    });
   }
 
   Future<_PagefindModule> _loadModule() async {
@@ -195,7 +302,9 @@ final class PagefindClient {
         .toDart;
 
     await Future.wait([
-      for (final source in mergedIndexes) _tryMergeIndex(module, source),
+      for (final source in mergedIndexes)
+        if (!source.optional || _optionalEnabled)
+          _tryMergeIndex(module, source),
     ]);
 
     _module = module;
@@ -209,6 +318,8 @@ final class PagefindClient {
     final bundle = source.bundlePath.endsWith('/')
         ? source.bundlePath
         : '${source.bundlePath}/';
+    if (source.optional && _mergedOptionalBundles.contains(bundle)) return;
+
     final mergeOptions = <String, Object?>{
       if (source.baseUrl != null) 'baseUrl': source.baseUrl,
       if (source.weight != null) 'indexWeight': source.weight,
@@ -224,17 +335,53 @@ final class PagefindClient {
           .toDart;
       if (!probe.ok) return;
       await module.mergeIndex(bundle.toJS, mergeOptions.jsify()!).toDart;
+      if (source.optional) {
+        _mergedOptionalBundles.add(bundle);
+      }
     } catch (_) {
       // Remote index unavailable (e.g., not yet deployed or offline);
       // keep primary index search functional.
     }
   }
 
+  /// Toggles whether `optional` [mergedIndexes] are included in searches.
+  ///
+  /// Turning optional indexes on lazily merges them without reloading the
+  /// primary index; turning them off destroys and re-initializes the module
+  /// (served from browser HTTP cache) so merged results and facets are removed.
+  Future<void> setOptionalIndexesEnabled(bool enabled) async {
+    if (_optionalEnabled == enabled) return;
+    _optionalEnabled = enabled;
+
+    final module = _module;
+    if (module == null) return;
+
+    if (enabled) {
+      await Future.wait([
+        for (final source in mergedIndexes)
+          if (source.optional) _tryMergeIndex(module, source),
+      ]);
+      return;
+    }
+
+    if (_mergedOptionalBundles.isEmpty) return;
+
+    try {
+      await module.destroy().toDart;
+    } catch (_) {
+      // Ignore teardown errors and re-initialize cleanly.
+    }
+    _module = null;
+    _loading = null;
+    _mergedOptionalBundles.clear();
+    await _ensureLoaded();
+  }
+
   /// Ensures Pagefind is loaded and returns available filter facets.
   Future<Map<String, Map<String, int>>> loadFilters() async {
     final module = await _ensureLoaded();
     final raw = (await module.filters().toDart).dartify();
-    return _parseFilterCounts(raw);
+    return parseFilterCounts(raw);
   }
 
   /// Executes a debounced Pagefind search.
@@ -268,102 +415,29 @@ final class PagefindClient {
     final slice = results.take(maxResults).toList(growable: false);
 
     final resolved = await Future.wait(
-      slice.map((entry) => entry.data().toDart),
+      slice.map((entry) async {
+        try {
+          return await entry.data().toDart;
+        } catch (_) {
+          return null;
+        }
+      }),
     );
 
     final hits = <SearchHit>[];
     for (final item in resolved) {
+      if (item == null) continue;
       final data = item.dartify();
       if (data is! Map) continue;
-      hits.add(_parseHit(data));
+      hits.add(parseSearchHit(data, mergedIndexes: mergedIndexes));
     }
 
-    final filterCounts = _parseFilterCounts(searchObj.filters.dartify());
+    final filterCounts = parseFilterCounts(searchObj.filters.dartify());
     return SearchResponse(
       hits: hits,
       totalCount: totalCount,
       filters: filterCounts,
     );
-  }
-
-  SearchHit _parseHit(Map<Object?, Object?> data) {
-    final url = data['url'] as String? ?? '';
-    final meta = data['meta'];
-    final title = meta is Map ? (meta['title'] as String? ?? url) : url;
-    final excerpt = data['excerpt'] as String? ?? '';
-
-    final rawSubResults = data['sub_results'];
-    final subResults = <SearchSubResult>[];
-    if (rawSubResults is List) {
-      for (final sub in rawSubResults) {
-        if (sub is! Map) continue;
-        final subUrl = sub['url'] as String? ?? url;
-        final subTitle = sub['title'] as String? ?? '';
-        final subExcerpt = sub['excerpt'] as String? ?? '';
-        if (subTitle.isEmpty || subUrl == url || subTitle == title) continue;
-        subResults.add(
-          SearchSubResult(
-            title: subTitle,
-            url: subUrl,
-            excerptSegments: parsePagefindExcerpt(subExcerpt),
-          ),
-        );
-      }
-    }
-
-    final rawFilters = data['filters'];
-    final filters = <String, List<String>>{};
-    if (rawFilters is Map) {
-      for (final entry in rawFilters.entries) {
-        final key = '${entry.key}';
-        final val = entry.value;
-        if (val is List) {
-          filters[key] = [for (final v in val) '$v'];
-        }
-      }
-    }
-
-    for (final source in mergedIndexes) {
-      final base = source.baseUrl;
-      final mergeFilter = source.mergeFilter;
-      if (base != null && mergeFilter != null && url.startsWith(base)) {
-        for (final entry in mergeFilter.entries) {
-          final existing = filters.putIfAbsent(entry.key, () => []);
-          if (!existing.contains(entry.value)) {
-            existing.add(entry.value);
-          }
-        }
-      }
-    }
-
-    return SearchHit(
-      url: url,
-      title: title,
-      excerptSegments: parsePagefindExcerpt(excerpt),
-      subResults: subResults,
-      filters: filters,
-    );
-  }
-
-  Map<String, Map<String, int>> _parseFilterCounts(Object? raw) {
-    if (raw is! Map) return const {};
-    final parsed = <String, Map<String, int>>{};
-    for (final entry in raw.entries) {
-      final facetName = '${entry.key}';
-      final facetValues = entry.value;
-      if (facetValues is! Map) continue;
-      final counts = <String, int>{};
-      for (final valueEntry in facetValues.entries) {
-        final count = valueEntry.value;
-        if (count is num) {
-          counts['${valueEntry.key}'] = count.toInt();
-        }
-      }
-      if (counts.isNotEmpty) {
-        parsed[facetName] = counts;
-      }
-    }
-    return parsed;
   }
 }
 
@@ -371,6 +445,7 @@ extension type _PagefindModule(JSObject _) implements JSObject {
   external JSPromise<JSAny?> options(JSAny options);
   external JSPromise<JSAny?> mergeIndex(JSString bundlePath, JSAny options);
   external JSPromise<JSAny?> filters();
+  external JSPromise<JSAny?> destroy();
   external JSPromise<JSAny?> debouncedSearch(
     JSString query,
     JSAny options,
