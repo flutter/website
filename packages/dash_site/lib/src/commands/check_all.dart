@@ -7,9 +7,10 @@ import 'dart:io';
 
 import 'package:args/command_runner.dart';
 
-import '../sites.dart';
+import '../runner.dart';
 import '../utils.dart';
 
+/// Runs the configured suite of repository verification commands.
 final class CheckAllCommand extends Command<int> {
   @override
   String get description => 'Run all code related tests and validation.';
@@ -19,16 +20,10 @@ final class CheckAllCommand extends Command<int> {
 
   @override
   Future<int> run() async {
-    final selectedSite = this.selectedSite;
-    final verificationTasks = [
-      ['format-dart', '--check'],
-      ['analyze-dart'],
-      ['test-dart'],
-      if (selectedSite.supportsCodeExcerpts)
-        ['refresh-excerpts', '--fail-on-update', '--dry-run'],
-    ];
-
-    final siteName = selectedSite.name;
+    final config = dashSiteConfig;
+    final site = selectedSite;
+    final root = verifiedRepositoryRoot(config.rootSentinelPath);
+    final verificationTasks = config.checkAllTasks(site);
 
     var seenFailure = false;
 
@@ -37,9 +32,9 @@ final class CheckAllCommand extends Command<int> {
       final process = await Process.start(Platform.resolvedExecutable, [
         'run',
         'dash_site',
-        '--$siteOptionName=$siteName',
+        if (config.hasMultipleSites) '--$siteOptionName=${site.name}',
         ...task,
-      ]);
+      ], workingDirectory: root);
       await stdout.addStream(process.stdout);
       await stderr.addStream(process.stderr);
       final processExitCode = await process.exitCode;

@@ -7,9 +7,11 @@ import 'dart:io';
 import 'package:args/command_runner.dart';
 import 'package:path/path.dart' as path;
 
-import '../sites.dart';
+import '../config.dart';
+import '../runner.dart';
 import '../utils.dart';
 
+/// Checks built HTML files for unrendered Markdown reference-style links.
 final class CheckLinkReferencesCommand extends Command<int> {
   @override
   String get description =>
@@ -20,16 +22,16 @@ final class CheckLinkReferencesCommand extends Command<int> {
   String get name => 'check-link-references';
 
   @override
-  Future<int> run() async => _checkLinkReferences(selectedSite);
+  Future<int> run() async => _checkLinkReferences(dashSiteConfig, selectedSite);
 }
 
-int _checkLinkReferences(Site site) {
+int _checkLinkReferences(DashSiteConfig config, SiteConfig site) {
   print('Checking for broken Markdown link references...');
 
-  final directory = findBuildOutputDirectory(site);
+  final directory = findBuildOutputDirectory(config, site);
   if (directory == null) return 1;
 
-  final filesToInvalidReferences = _findInvalidLinkReferences(directory);
+  final filesToInvalidReferences = findInvalidLinkReferences(directory);
 
   if (filesToInvalidReferences.isNotEmpty) {
     stderr.writeln('Error: Invalid link references found!');
@@ -49,13 +51,13 @@ int _checkLinkReferences(Site site) {
   return 0;
 }
 
-/// Find all invalid link references within generated HTML files
+/// Finds all invalid link references within generated HTML files
 /// in the specified [directory].
-Map<String, List<String>> _findInvalidLinkReferences(Directory directory) {
+Map<String, List<String>> findInvalidLinkReferences(Directory directory) {
   final invalidReferences = <String, List<String>>{};
 
   for (final file in listHtmlFiles(directory)) {
-    final results = _findInContent(file.readAsStringSync());
+    final results = findInvalidLinkReferencesInHtml(file.readAsStringSync());
     if (results.isNotEmpty) {
       invalidReferences[path.relative(file.path, from: directory.path)] =
           results;
@@ -65,19 +67,13 @@ Map<String, List<String>> _findInvalidLinkReferences(Directory directory) {
   return invalidReferences;
 }
 
-List<String> _findInContent(String content) {
+/// Finds unrendered Markdown reference-style link patterns in raw [content].
+List<String> findInvalidLinkReferencesInHtml(String content) {
   var transformedContent = content;
   for (final replacement in _allReplacements) {
     transformedContent = transformedContent.replaceAll(replacement, '');
   }
 
-  // Use a regular expression to find all links that displayed abnormally,
-  // since a valid reference link should be an `<a>` tag after rendered:
-  //
-  // - `[flutter.dev][]`
-  // - `[GitHub repo][repo]`
-  // See also:
-  // - https://github.github.com/gfm/#reference-link
   final invalidFound = _invalidLinkReferencePattern.allMatches(
     transformedContent,
   );
@@ -92,49 +88,17 @@ List<String> _findInContent(String content) {
       .toList(growable: false);
 }
 
-/// Ignore blocks with TODOs:
-///
-/// ```html
-/// <!-- TODO(somebody): [Links here][are not rendered]. -->
-/// ```
 final RegExp _htmlCommentPattern = RegExp(r'<!--.*?-->', dotAll: true);
-
-/// Ignore blocks with code:
-///
-/// ```dart
-/// [[highlight]]flutter[[/highlight]]
-/// ```
 final RegExp _codeBlockPattern = RegExp(r'<pre.*?</pre>', dotAll: true);
-
-/// Ignore PR titles that look like a link
-/// directly embedded in a paragraph
-/// and often found in release notes:
-///
-/// ```html
-/// <p><a href="https://github.com/flutter/engine/pull/27070">27070</a>
-/// [web][felt] Fix stdout inheritance for sub-processes
-/// (cla: yes, waiting for tree to go green, platform-web, needs tests)
-/// </p>
-/// ```
 final RegExp _pullRequestTitlePattern = RegExp(
   r'<p><a href="https://github.com/.*?/pull/\d+">\d+</a>.*?</p>',
   dotAll: true,
 );
-
-/// Ignore PR titles that look like a link,
-/// directly embedded in a `<li>`
-/// and often found in release notes:
-///
-/// ```html
-/// <li>[docs][FWW] DropdownButton, ScaffoldMessenger, and StatefulBuilder links
-/// by @craiglabenz in https://github.com/flutter/flutter/pull/100316</li>
-/// ```
 final RegExp _pullRequestTitleInListItemPattern = RegExp(
-  r'<li>(?:(?!<li>).)*?in\s+(?:(?!<li>).)*?</li>',
+  r'<li>(?:(?!<li>).)*?in\s+(?:<a[^>]*?href="https://github\.com/[^/]+/[^/]+/pull/\d+">[\d]+</a>|https://github\.com/[^/]+/[^/]+/pull/\d+)(?:(?!<li>).)*?</li>',
   dotAll: true,
 );
 
-/// All replacements to run on a file content before finding invalid references.
 final List<RegExp> _allReplacements = [
   _htmlCommentPattern,
   _codeBlockPattern,

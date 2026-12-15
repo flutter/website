@@ -9,14 +9,17 @@ import 'package:args/command_runner.dart';
 import 'package:excerpter/excerpter.dart';
 import 'package:path/path.dart' as path;
 
-import '../sites.dart';
+import '../config.dart';
+import '../runner.dart';
 import '../utils.dart';
 
+/// Updates or validates code excerpts embedded in Markdown pages.
 final class RefreshExcerptsCommand extends Command<int> {
   static const String _verboseFlag = 'verbose';
   static const String _dryRunFlag = 'dry-run';
   static const String _failOnUpdateFlag = 'fail-on-update';
 
+  /// Creates the `refresh-excerpts` command.
   RefreshExcerptsCommand() {
     argParser.addFlag(
       _verboseFlag,
@@ -26,7 +29,7 @@ final class RefreshExcerptsCommand extends Command<int> {
     argParser.addFlag(
       _dryRunFlag,
       defaultsTo: false,
-      help: 'Don\'t refresh excerpts, just check if they are up to date.',
+      help: "Don't refresh excerpts, just check if they are up to date.",
     );
     argParser.addFlag(
       _failOnUpdateFlag,
@@ -43,6 +46,7 @@ final class RefreshExcerptsCommand extends Command<int> {
 
   @override
   Future<int> run() => _refreshExcerpts(
+    config: dashSiteConfig,
     site: selectedSite,
     verboseLogging: argResults.get<bool>(_verboseFlag, false),
     dryRun: argResults.get<bool>(_dryRunFlag, false),
@@ -51,34 +55,31 @@ final class RefreshExcerptsCommand extends Command<int> {
 }
 
 Future<int> _refreshExcerpts({
-  required Site site,
+  required DashSiteConfig config,
+  required SiteConfig site,
   bool verboseLogging = false,
   bool dryRun = false,
   bool failOnUpdate = false,
 }) async {
-  if (!site.supportsCodeExcerpts) {
+  final excerptConfig = site.excerptConfig;
+  if (excerptConfig == null) {
     stderr.writeln(
       'Error: The ${site.name} site does not support code excerpts.',
     );
     return 1;
   }
 
+  final root = verifiedRepositoryRoot(config.rootSentinelPath);
   final updater = Updater(
-    baseSourcePath: path.join(repositoryRoot, 'examples'),
+    baseSourcePath: path.join(root, 'examples'),
     defaultPlasterContent: '···',
     validTargetExtensions: const {'.md'},
-    defaultTransforms: [
-      // Workaround for https://github.com/dart-lang/dart_style/issues/1644
-      // to remove extra new lines after block close.
-      SimpleReplaceTransform(RegExp(r'[\r\n]+$'), ''),
-      // Compress extra empty lines, working around formatting oddities.
-      SimpleReplaceTransform(RegExp(r'\n{3,}'), '\n\n'),
-    ],
+    defaultTransforms: excerptConfig.defaultTransforms,
   );
 
   print('Running the code excerpt updater...');
   final updateResult = await updater.update(
-    path.join(repositoryRoot, site.contentDirectory),
+    path.join(root, excerptConfig.contentDirectory),
     makeUpdates: !dryRun,
   );
 
@@ -95,29 +96,28 @@ Future<int> _refreshExcerpts({
   final errors = updateResult.errors;
   final errorCount = errors.length;
 
-  final hadErrors = errorCount > 0;
-
-  if (verboseLogging || hadErrors) {
-    if (hadErrors || warningCount > 0) {
-      for (final error in errors) {
-        print('  error - $error');
-      }
-      for (final warning in warnings) {
-        print('warning - $warning');
-      }
-      print('\n$errorCount errors and $warningCount warnings found!\n');
-    }
+  if (warningCount > 0 && verboseLogging) {
+    print('Warnings:');
+    warnings.forEach(print);
+    print('');
   }
 
-  if (hadErrors) {
-    stderr.writeln('\nError: There were errors when updating excerpts!');
-    return 1;
-  } else if (failOnUpdate && updateResult.excerptsNeedingUpdates > 0) {
-    stderr.writeln('Error: Some code excerpts needed to be updated!');
-    stderr.writeln('  Run `dart run dash_site refresh-excerpts` to update.');
+  if (errorCount > 0) {
+    stderr.writeln('Errors:');
+    errors.forEach(stderr.writeln);
+    stderr.writeln('');
+  }
+
+  print('Finished with $errorCount errors and $warningCount warnings!');
+
+  if (errorCount > 0) {
     return 1;
   }
 
-  print('Refresh excerpts script ran successfully!');
+  if (failOnUpdate && updateResult.excerptsNeedingUpdates > 0) {
+    stderr.writeln('Error: Excerpts needed updates!');
+    return 1;
+  }
+
   return 0;
 }

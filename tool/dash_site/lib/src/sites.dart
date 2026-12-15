@@ -3,7 +3,10 @@
 // found in the LICENSE file.
 
 import 'package:args/command_runner.dart';
+import 'package:dash_site_core/dash_site_core.dart';
 import 'package:path/path.dart' as path;
+
+import '../dash_site.dart' show docsExcerptTransforms;
 
 /// The sites maintained in this repository.
 enum Site {
@@ -82,6 +85,7 @@ enum Site {
   List<String> get previewPathPatterns => [
     'sites/$name/**',
     'sites/*/pubspec_overrides.yaml',
+    'packages/dash_site/**',
     'packages/site_shared/**',
     'tool/dash_site/**',
     'cloud_build/**',
@@ -96,17 +100,36 @@ enum Site {
   /// The port is derived from this site's declaration order in [Site] so
   /// that multiple sites can be served concurrently without port conflicts.
   int get jasprPort => _jasprDefaultSitePort + index + 1;
-}
 
-/// The name of the global `--site` option.
-const String siteOptionName = 'site';
+  /// Converts this site definition into a shared [SiteConfig].
+  SiteConfig toSiteConfig() => SiteConfig(
+    name: name,
+    host: host,
+    directory: directory,
+    buildOutputDirectory: buildOutputDirectory,
+    firebaseConfigPath: firebaseConfigPath,
+    firebaseEmulatorPort: firebaseEmulatorPort,
+    defaultFirebaseProjectId: defaultFirebaseProjectId,
+    jasprPort: jasprPort,
+    jasprBuildArgs: const [
+      '-O4',
+      '--extra-js-compiler-option=--no-source-maps',
+    ],
+    excerptConfig: supportsCodeExcerpts
+        ? ExcerptConfig(
+            contentDirectory: contentDirectory,
+            defaultTransforms: docsExcerptTransforms,
+          )
+        : null,
+  );
+}
 
 const int _jasprDefaultSitePort = 8080;
 
 extension CommandSiteResolution<T> on Command<T> {
   /// The [Site] selected with the global `--site` option,
   /// defaulting to [Site.docs].
-  Site get selectedSite {
+  Site get selectedFlutterSite {
     if (globalResults?.option(siteOptionName) case final siteName?) {
       return Site.values.byName(siteName);
     }

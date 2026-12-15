@@ -7,12 +7,11 @@ import 'dart:io';
 import 'package:args/command_runner.dart';
 import 'package:path/path.dart' as path;
 
-import '../sites.dart';
+import '../runner.dart';
 import '../utils.dart';
 
+/// Cleans the Jaspr build cache and generated site output directory.
 final class CleanSiteCommand extends Command<int> {
-  CleanSiteCommand();
-
   @override
   String get description => 'Clean the site output folder and tooling.';
 
@@ -23,12 +22,13 @@ final class CleanSiteCommand extends Command<int> {
   Future<int> run() async {
     print('Cleaning the Jaspr setup...');
 
-    final selectedSite = this.selectedSite;
+    final site = selectedSite;
+    final root = verifiedRepositoryRoot(dashSiteConfig.rootSentinelPath);
 
     final process = await Process.start(
       Platform.resolvedExecutable,
       ['run', 'jaspr_cli:jaspr', 'clean', '--kill'],
-      workingDirectory: selectedSite.directory,
+      workingDirectory: path.join(root, site.directory),
       mode: ProcessStartMode.inheritStdio,
     );
 
@@ -36,7 +36,7 @@ final class CleanSiteCommand extends Command<int> {
 
     print('Cleaning the site output directory...');
     final outputDirectory = Directory(
-      path.join(repositoryRoot, selectedSite.buildOutputDirectory),
+      path.join(root, site.buildOutputDirectory),
     );
     if (outputDirectory.existsSync()) {
       outputDirectory.deleteSync(recursive: true);
