@@ -14,6 +14,75 @@ import '../utils/cache_busted_build_asset_url.dart';
 import '../utils/theme_script.dart';
 
 /// The base Jaspr Content layout for all sites.
+///
+/// Builds the `<head>` and `<body>` shell in [buildLayout] and [buildHead],
+/// resolving each `<head>` item according to its targets and resolution rules:
+///
+/// - **Title**
+///   - *Targets*: `<title>`, `meta[name="twitter:title"]`,
+///     `meta[property="og:title"]`
+///   - *Resolution*: Base title from `page.title ?? site.title` (trimmed).
+///     `twitter:title` and `og:title` use the base title directly; `<title>`
+///     appends ` | <titleBase>` when a base is resolved from
+///     `page.titleBase ?? titleBase ?? site.titleBase`.
+/// - **Description**
+///   - *Targets*: `meta[name="description"]`,
+///     `meta[name="twitter:description"]`, `meta[property="og:description"]`
+///   - *Resolution*: `page.description` (trimmed); omitted when null or empty.
+/// - **Robots**
+///   - *Targets*: `meta[name="robots"]`
+///   - *Resolution*: Emits `noindex` when `page.noindex` is `true` or `'true'`;
+///     otherwise omitted.
+/// - **Canonical & Page URL**
+///   - *Targets*: `link[rel="canonical"]`, `meta[property="og:url"]`
+///   - *Resolution*: `canonical` is omitted if `page.canonical` is `false` or
+///     `'false'`; if `page.canonical` is a non-empty string, it is resolved
+///     against `site.url`; otherwise defaults to the absolute page URL unless
+///     `noindex` is set (then omitted). `og:url` uses the resolved canonical
+///     URL if present, falling back to the absolute page URL.
+/// - **Alternate JSON**
+///   - *Targets*: `link[rel="alternate"][type="application/json"]`
+///   - *Resolution*: `page.alternateJson` (trimmed); omitted when null or
+///     empty.
+/// - **Client Redirect**
+///   - *Targets*: Inline `<script>` (`window.location.replace(...)`)
+///   - *Resolution*: `page.redirectTo`; omitted when null or empty.
+/// - **Icons**
+///   - *Targets*: `link[rel="icon"]`, `link[rel="apple-touch-icon"]`
+///   - *Resolution*: Always emits [iconUrl] (`64x64`) and [iconUrlApple]
+///     (unsized); optionally emits [iconUrlApple152] (`152x152`),
+///     [iconUrlApple180] (`180x180`), and [iconUrlApple167] (`167x167`) when
+///     non-null. All URLs pass through [resolveAssetUrl].
+/// - **Social Image & Card**
+///   - *Targets*: `meta[name="twitter:card"]`, `meta[name="twitter:site"]`,
+///     `meta[name="twitter:image"]`, `meta[name="twitter:image:alt"]`,
+///     `meta[property="og:image"]`, `meta[property="og:image:alt"]`
+///   - *Resolution*: Page image takes the first non-empty string from
+///     `page.socialImage` -> `page.coverImage.url` -> `page.image`, falling
+///     back to [resolveAssetUrl] on [twitterDefaultImageUrl], then resolved
+///     against `site.url`. `twitter:card` is `summary_large_image` when a page
+///     image is set, else `summary`. `twitter:site` uses [twitterSiteTag].
+///     `og:image` is always emitted; `twitter:image` is omitted when no page
+///     image is set and [omitDefaultTwitterImage] is `true`. Alt text
+///     (`twitter:image:alt`, `og:image:alt`) is omitted when `page.socialImage`
+///     is set, otherwise uses `page.coverImage.alt` if non-empty.
+/// - **Site Verification**
+///   - *Targets*: `meta[name="google-site-verification"]`
+///   - *Resolution*: [googleSiteVerification] when non-null in production
+///     builds; otherwise omitted.
+/// - **Fonts & Stylesheets**
+///   - *Targets*: `link[rel="preconnect"]`, `link[rel="stylesheet"]`
+///   - *Resolution*: Preconnects to Google Fonts and `www.gstatic.com`, then
+///     emits [fontUrls], the Glue cookie notification CSS, and cache-busted
+///     [stylesUrl].
+/// - **Scripts & Speculation Rules**
+///   - *Targets*: `<script>`, `<script type="speculationrules">`,
+///     `link[rel="prefetch"]`
+///   - *Resolution*: Emits production GTM initialization ([tagManagerId]), the
+///     Glue cookie banner script ([cookieNotificationCategory], [siteHost]),
+///     per-page `page.js` entries (`{url, defer}`), [buildExtraHead], the
+///     `lite-youtube` module script, and speculation rules plus prefetch
+///     fallback links from [speculationUrls].
 abstract class DashLayout implements PageLayout {
   const DashLayout();
 

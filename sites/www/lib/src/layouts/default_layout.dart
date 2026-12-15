@@ -83,8 +83,8 @@ class DefaultLayout extends DashLayout {
   @override
   Component buildLayout(Page page, Component child) {
     final pageData = page.data.page;
-    final title = (pageData['title'] as String).trim();
-    final description = (pageData['description'] as String).trim();
+    final title = (pageData['title'] as String?)?.trim() ?? '';
+    final description = (pageData['description'] as String?)?.trim() ?? '';
 
     if (title.isEmpty) {
       throw Exception('Page at ${page.path} can\'t have an empty title.');
