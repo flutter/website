@@ -25,9 +25,20 @@
   }
 
   // Remove DartPad iframes since they are not functional.
-  .embedded-dartpad,
+  iframe.embedded-dartpad,
   .embedded-dartpad-hint {
     display: none;
+  }
+
+  // Override the inline height so the entire DartPad source prints.
+  pre.embedded-dartpad {
+    height: auto !important;
+    overflow: visible;
+
+    > code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
   }
 
   // Display underlines under links.

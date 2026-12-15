@@ -86,7 +86,8 @@ void main() {
         final url = iframeUrl().queryParameters['url']!;
         expect(Uri.parse(url).data!.contentAsBytes(), [1, 2, 3]);
 
-        archive.value = 'http://localhost/second.tar.gz';
+        // Local previews can also use a LAN address.
+        archive.value = 'http://192.168.1.20/second.tar.gz';
         await pumpEventQueue();
         expect(root.querySelector('iframe'), isNull);
         final source = root.querySelector('pre')!;

@@ -52,7 +52,7 @@ final class _DartPadInjectorState extends State<DartPadInjector> {
   /// The absolute URL of the project on the current page.
   late Uri _archiveUri;
 
-  /// The pending or completed data URL for a loopback archive, if needed.
+  /// The pending or completed data URL for a local archive, if needed.
   Future<Uri>? _localArchive;
 
   @override
@@ -73,12 +73,13 @@ final class _DartPadInjectorState extends State<DartPadInjector> {
   ///
   /// DartPad can load a public URL or a data URL directly, but it can't
   /// fetch an archive from a local preview of the static site.
+  /// Previews can use any host, such as a LAN address, but only they use HTTP.
   void _resolveArchive() {
     _archiveUri = Uri.base.resolve(component.archive);
-    _localArchive = switch (_archiveUri.host) {
-      'localhost' || '127.0.0.1' || '::1' => _loadLocalArchive(_archiveUri),
-      _ => null,
-    };
+    final isLocal =
+        _archiveUri.isScheme('http') ||
+        const {'localhost', '127.0.0.1', '::1'}.contains(_archiveUri.host);
+    _localArchive = isLocal ? _loadLocalArchive(_archiveUri) : null;
   }
 
   /// Downloads the archive at [uri] and encodes it as a data URL.
