@@ -31,15 +31,7 @@ final class DartPadProjects {
     final packages = _parseDependencies(dependencies);
     final isFlutter = packages.containsKey('flutter');
     final file = isFlutter ? 'lib/main.dart' : 'bin/main.dart';
-    final files = {file: source};
-    if (packages.containsKey('video_player')) {
-      files[file] = _registerVideoPlayer(source);
-      files['lib/dartpad_plugins.dart'] = _videoPlugin;
-      packages['flutter_web_plugins'] = {'sdk': 'flutter'};
-      packages.putIfAbsent('video_player_web', () => '^2.4.0');
-    }
-
-    files['pubspec.yaml'] = YamlWriter(allowUnquotedStrings: true).write({
+    final pubspec = YamlWriter(allowUnquotedStrings: true).write({
       'name': 'dartpad_example',
       // Keep the SDK constraint in sync with examples/pubspec.yaml.
       'environment': {'sdk': '^3.14.0'},
@@ -48,7 +40,10 @@ final class DartPadProjects {
     });
 
     // DartPad opens `lib/main.dart` by default.
-    return (archive: _archiveUrl(files), file: isFlutter ? null : file);
+    return (
+      archive: _archiveUrl({file: source, 'pubspec.yaml': pubspec}),
+      file: isFlutter ? null : file,
+    );
   }
 
   String _archiveUrl(Map<String, String> files) {
@@ -72,7 +67,7 @@ final class DartPadProjects {
     return '/$path';
   }
 
-  Map<String, Object?> _parseDependencies(String? dependencies) {
+  YamlMap _parseDependencies(String? dependencies) {
     if (dependencies == null) {
       throw StateError(
         'A dartpad code block in ${_page.path} is missing the dependencies '
@@ -96,48 +91,6 @@ final class DartPadProjects {
         );
       }
     }
-    return Map<String, Object?>.from(parsed);
+    return parsed;
   }
 }
-
-// DartPad runs the open file and skips Flutter's generated plugin registrant.
-// Register the web plugin in the archived copy of main().
-String _registerVideoPlayer(String source) {
-  final lastImport = RegExp(
-    r'^import .*;$',
-    multiLine: true,
-  ).allMatches(source).lastOrNull;
-  final main = RegExp(
-    r'^void main\(\) (?:=> (.*);|\{)$',
-    multiLine: true,
-  ).firstMatch(source);
-  if (lastImport == null || main == null) {
-    throw StateError(
-      'A video_player DartPad example needs an import and '
-      'a one-line or block-bodied `void main()`.',
-    );
-  }
-  const registration = 'dartpad.registerVideoPlayer();';
-  final registered = switch (main[1]) {
-    final call? => 'void main() {\n  $registration\n  $call;\n}',
-    null => 'void main() {\n  $registration',
-  };
-  // Edit main before the earlier imports so the import offset stays valid.
-  return source
-      .replaceRange(main.start, main.end, registered)
-      .replaceRange(
-        lastImport.end,
-        lastImport.end,
-        "\n\nimport 'dartpad_plugins.dart' as dartpad;",
-      );
-}
-
-const String _videoPlugin = '''
-import 'package:flutter_web_plugins/flutter_web_plugins.dart';
-import 'package:video_player_web/video_player_web.dart';
-
-void registerVideoPlayer() {
-  VideoPlayerPlugin.registerWith(webPluginRegistrar);
-  webPluginRegistrar.registerMessageHandler();
-}
-''';
