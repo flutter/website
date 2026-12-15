@@ -33,7 +33,7 @@ so a passed trial can have a Result Score below `1.0`.
 
 Mean Result Score across all tasks,
 computed as `Outcome (65%) + Quality (35%)`,
-shown with standard deviation (± SD).
+shown with its 95% confidence interval (± 95% CI).
 
 </MetricDefinition>
 

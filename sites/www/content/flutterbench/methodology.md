@@ -10,16 +10,13 @@ description: >-
   measuring AI coding agent capability across Flutter and Dart applications.
 ---
 
-<StoryChapter title="Overview and goals" id="overview-goals" icon="target">
+<StoryChapter title="Overview" id="overview-goals" icon="target">
 
-As AI coding agents and LLMs take on more day-to-day software engineering work,
-measuring how well they perform on multi-platform app development
-has become essential for Flutter.
 Flutter Bench provides an objective, repeatable standard for measuring
 how effectively AI coding agents build, refactor, and debug
 Dart and Flutter applications.
 
-### Core questions answered
+### What Flutter Bench measures
 
 Flutter Bench is designed to answer three questions:
 
@@ -30,13 +27,13 @@ Flutter Bench is designed to answer three questions:
 - **Architectural fidelity and code quality:** Does the generated code follow
   idiomatic Flutter and Dart conventions
   ([Effective Dart](https://dart.dev/effective-dart)
-  and sound state/architecture patterns),
+  and sound state and architecture patterns),
   or does it leave behind lint warnings, memory leaks, dead code,
   and brittle workarounds?
 - **Reliability and efficiency:** Can the agent solve the task _consistently_
   across multiple independent runs, and at what token and dollar cost?
 
-### How to use these results
+### Compare results appropriately
 
 Flutter Bench is built for comparing agents and models _within_ Flutter Bench—not
 for drawing apples-to-apples comparisons against benchmarks for other frameworks
@@ -50,16 +47,16 @@ and those choices directly affect both pass rates and token counts.
 <StoryChapter title="Dataset design" id="dataset-design" icon="design_services" tone="cream">
 
 The fundamental unit of a test in Flutter Bench is the task.
-Every task derives from Flutter's canonical Critical User Journeys (CUJs)—the
+Every task derives from Flutter's canonical critical user journeys (CUJs)—the
 real workflows developers perform every day.
 Domain experts across the Dart and Flutter teams review tasks
 grounded in production Flutter development.
 
 :::note Working in the open
-Publishing our task prompts, starter repositories, graders,
-or golden reference solutions would contaminate the benchmark
-and allow models to memorize answers.
-Instead, we publish our complete methodology, our canonical list of CUJs,
+Publishing task prompts, starter repositories, graders,
+or reference solutions could contaminate the benchmark
+and let models memorize answers.
+Instead, the Flutter team publishes the complete methodology
 and high-level summaries of every task.
 :::
 
@@ -73,37 +70,35 @@ Each CUJ defines three things:
 - The sequential steps required to reach that goal.
 
 CUJs and evaluation tasks don't map strictly one-to-one.
-The CUJ list acts as our coverage map to make sure
+The CUJ list acts as a coverage map to verify that
 core developer workflows are represented.
-In some cases, multiple CUJs combine into a single task;
-our most ambitious tasks span many CUJs at once.
-You can review the full list on the
-[Flutter and Dart CUJ page](https://docs.flutter.dev/ai/flutter-bench/cujs).
+Multiple CUJs can combine into a single task,
+and the most complex tasks span many CUJs at once.
 
-### Tasks
+### Task scope
 
-Our launch suite includes [14 tasks](/flutterbench/insights#tasks)
-that cover a broad spectrum
-of real-world software engineering challenges—ranging from focused,
-specific requests inside an existing codebase
-to larger, open-ended application development projects.
+The benchmark suite includes [14 tasks](/flutterbench/insights#tasks)
+covering a broad spectrum of real-world software engineering challenges,
+from focused requests inside an existing codebase
+to open-ended application development projects.
 
 <TaskSpectrum />
 
-On one end of the spectrum, we have targeted app modifications:
-Substantial, realistic requests to add or change features
-within existing Flutter or Dart applications—such as fixing layout overflows, adapting an app for Material and Cupertino,
+On one end of the spectrum are targeted app modifications:
+substantial, realistic requests to add or change features
+in existing Flutter or Dart applications—such as fixing layout overflows,
+adapting an app for Material and Cupertino,
 managing state with `provider`, adding localization,
 integrating Firebase Authentication or Storage,
 adding deep links with `go_router`, or bringing a mobile app to the web.
 These tasks are focused in scope,
 but still represent multi-step, production-grade work
-that goes well beyond single-turn benchmarks.
+beyond single-turn benchmarks.
 
 On the other end of that spectrum,
-our biggest task covers end-to-end application development:
-Building a complete Flutter application end-to-end
-from a product specification over many turns,
+the largest task covers end-to-end application development:
+building a complete Flutter application from a product specification
+over many turns,
 evaluating project structure, architecture, UI, and data layers together.
 
 ### Task design principles
@@ -111,9 +106,9 @@ evaluating project structure, architecture, UI, and data layers together.
 Two design principles shape every task in the dataset:
 
 - **Evals are integration tests, not unit tests.**
-  We don't test isolated API trivia in a vacuum.
-  Our state management task, for example,
-  doesn't just check that a provider is wired up—it tests
+  Tasks don't test isolated API trivia in a vacuum.
+  The state management task, for example,
+  doesn't only check that a provider is wired up—it tests
   how the agent integrates state management into a working multi-screen app
   without breaking existing behavior.
 - **Prompts mirror real developers.**
@@ -122,15 +117,14 @@ Two design principles shape every task in the dataset:
   rather than heavily engineered prompts optimized for benchmarks.
 
 The following table shows two example tasks from the dataset.
-To browse all 14 tasks and how agents performed on them,
-visit the [Insights](/flutterbench/insights#tasks) page.
+To browse all 14 tasks, visit the [Insights](/flutterbench/insights#tasks) page.
 
 <DatasetTable limit="2" />
 
 ### Task lifecycle and human audit
 
-Not unlike most software, new tasks move through two stages,
-development and production, before appearing on the public leaderboard.
+New tasks move through two stages, development and production,
+before appearing on the public leaderboard.
 To eliminate grading noise, every task undergoes a human engineering audit
 before graduating into the core suite.
 
@@ -174,10 +168,13 @@ until all false positives and false negatives are resolved.
 
 ### Task implementation
 
-We author all tasks using [Harbor](https://harborframework.com/),
-an open-source framework for containerized agent evaluations.
+Flutter Bench uses [Harbor](https://harborframework.com/),
+an open-source framework for containerized agent evaluations,
+to define and run tasks.
 
-Each Harbor task is self-contained and follows a standard structure:
+The tasks themselves are private,
+but each one is a self-contained Harbor task
+that follows the same standard structure:
 
 <FileTree>
 
@@ -188,7 +185,7 @@ Each Harbor task is self-contained and follows a standard structure:
     - Dockerfile Containerized Dart/Flutter SDK and starter app
   - tests/
     - graders.dart Outcome and Quality graders for this task
-    - pubspec.yaml Dependency on our internal Dart eval scoring package
+    - pubspec.yaml Dependency on the internal Dart eval scoring package
     - test.sh Runs verification and writes reward.json (0.0–1.0)
 
 </FileTree>
@@ -202,27 +199,22 @@ execution, standardizing toolchains, and capturing full execution telemetry.
 
 ### Harbor and Kaggle
 
-[Harbor](https://harborframework.com/) is the framework
-that we use to author and run tasks,
-and we execute those tasks at scale on [Kaggle](https://www.kaggle.com/).
+Flutter Bench uses [Harbor](https://harborframework.com/)
+to author and run tasks in isolated, containerized execution environments
+that mirror real developer workspaces.
+Because Harbor is language-agnostic,
+the verification and scoring package is written and maintained in Dart.
 
-Harbor gives us isolated and containerized execution environments
-that we configure to mirror real developer workspaces,
-and because Harbor is language-agnostic,
-we write and maintain our verification and scoring package in Dart.
-
-To run these evaluations at scale across frontier models,
-we execute them on Kaggle.
-Kaggle provides the hosted infrastructure necessary
-for large-scale evaluation runs, and access to GPUs.
-Kaggle also provides a community,
-and we've published our performance results directly on
-[Kaggle's benchmarking platform](https://www.kaggle.com/benchmarks/flutter-dev/flutter-bench/leaderboard) as well as on flutter.dev.
+To evaluate frontier models at scale, runs execute on
+[Kaggle](https://www.kaggle.com/benchmarks/flutter-dev/flutter-bench/leaderboard),
+which provides hosted infrastructure, GPU access,
+and a public benchmarking community
+where Flutter Bench results are published alongside flutter.dev.
 
 ### Execution environment
 
-For our initial launch, tasks run in sandboxed Linux Docker containers
-pre-configured with the pinned Flutter and Dart SDK versions for that snapshot,
+Tasks run in sandboxed Linux Docker containers
+pre-configured with the pinned Flutter and Dart SDK versions for each snapshot,
 along with the Android build toolchain and Chrome for web verification.
 Each leaderboard snapshot records the exact Flutter and Dart SDK versions used.
 
@@ -237,28 +229,36 @@ Different agents use different system prompts, context budgets,
 and tool-loading strategies, so the same model can succeed in one harness
 and struggle in another.
 
-We evaluate frontier models inside the CLI coding harnesses
-Flutter developers use most:
+Flutter Bench evaluates frontier models inside common CLI coding harnesses:
 
 - **Antigravity CLI:** Gemini model family
 - **Claude Code:** Claude model family
 - **Codex:** GPT model family
 
+The current results are a **baseline**:
+agents run without Flutter and Dart agent skills
+or the Dart MCP server loaded.
+Each model also runs at one or more **reasoning effort** levels,
+such as `medium`, `high`, `xhigh`, or `max`.
+Reasoning effort is the model provider's setting
+for how much the model reasons before it responds.
+Level names and scales differ between providers,
+so compare them within a model rather than across models.
+
 </StoryChapter>
 
 <StoryChapter title="Grading and scoring design" id="grading-scoring-design" icon="bar_chart">
 
-We quickly learned that grading an eval is the hardest part of writing evals.
-A pass/fail binary alone hides too much signal:
-it treats a solution that works except for one lint warning
+A binary pass-or-fail score hides too much signal:
+it treats a working solution with one lint warning
 the same as code that doesn't compile.
 At the same time, noisy process metrics can distort
-whether an agent actually solved the developer's problem.
+whether an agent actually solved the task.
 
 ### Two-dimension Result Score
 
-Each completed trial is scored on a normalized 0.0 to 1.0 scale
-via a unified **Result Score** written to Harbor's `reward.json`:
+Flutter Bench scores each completed trial on a normalized 0.0 to 1.0 scale
+with a unified **Result Score** written to Harbor's `reward.json`:
 
 <p class="formula">Result Score = (Outcome × 0.65) + (Quality × 0.35)</p>
 
@@ -280,14 +280,14 @@ Dart and Flutter engineering standards.
 
 </ScoreDimensions>
 
-We also collect diagnostic telemetry on factors that may or may not matter
-to a developer, depending on context, like execution smoothness and retry loops.
-For example, should an agent be penalized because it had to retry many times?
-That depends entirely on how the user feels about quality versus resources spent.
-We capture these critical execution signals as ungraded diagnostics
-rather than forcing them into the primary Result Score.
+Flutter Bench also collects ungraded diagnostic telemetry
+for execution signals that depend on your priorities,
+such as execution smoothness and retry loops.
+For example, whether to penalize an agent for retrying several times
+depends on how you weigh code quality against resources spent.
+Recording these signals separately keeps the primary Result Score objective.
 
-### Outcome graders (65%)
+### Outcome graders
 
 Outcome combines deterministic execution checks
 with interactive app verification.
@@ -296,32 +296,32 @@ functional scoring is heavily penalized.
 
 | Grader | Type | What it verifies |
 | :--- | :--- | :--- |
-| **Build & Run** | `Code-based` | Binary gate: runs `flutter build` / `flutter run` (or Dart compilation) to confirm zero compile errors and a clean launch. |
-| **Testing** | `Code-based` | Executes unit, widget, and integration tests via `flutter test` or `dart test`, scoring the ratio of passing tests to affected tests. |
+| **Build and Run** | `Code-based` | Binary gate: runs `flutter build` or `flutter run` (or Dart compilation) to confirm zero compile errors and a clean launch. |
+| **Testing** | `Code-based` | Executes unit, widget, and integration tests with `flutter test` or `dart test`, scoring the ratio of passing tests to affected tests. |
 | **Outcome Heuristics** | `Code-based` or `LLM-based` | Task-specific micro-checks confirming required deliverables (for example, adding a required package dependency or implementing a target endpoint). |
-| **Functional & Visual Verification** | `LLM-based` | Drives the running app via [Marionette](https://pub.dev/packages/marionette_flutter), captures screenshots, monitors for runtime errors, and answers concrete yes/no questions about UI behavior and visual layout. |
+| **Functional and Visual Verification** | `LLM-based` | Drives the running app using [Marionette](https://pub.dev/packages/marionette_flutter), captures screenshots, monitors for runtime errors, and answers concrete yes/no questions about UI behavior and visual layout. |
 
-### Quality graders (35%)
+### Quality graders
 
 Quality verifies that working code is also clean, idiomatic,
 and maintainable—not a brittle workaround.
 
 | Grader | Type | What it verifies |
 | :--- | :--- | :--- |
-| **Static Analysis** | `Code-based` | Runs `dart analyze` / `flutter analyze` with strict rules from `package:flutter_lints`, `package:dart_flutter_team_lints`, and targeted rules such as `unawaited_futures`. Errors yield `0.0`; warnings and unique infos deduct incrementally. |
+| **Static Analysis** | `Code-based` | Runs `dart analyze` or `flutter analyze` with strict rules from `package:flutter_lints`, `package:dart_flutter_team_lints`, and targeted rules such as `unawaited_futures`. Errors yield `0.0`; warnings and unique info-level diagnostics deduct incrementally. |
 | **DCM (Dart Code Metrics)** | `Code-based` | Runs a curated, non-stylistic suite of [DCM](https://dcm.dev/) checks (`dcm analyze`, `dcm check-code-duplication`, `dcm check-unused-code`, `dcm check-unused-files`, `dcm check-dependencies`, `dcm check-parameters`, and `dcm analyze-assets`) to deterministically catch dead code, duplicated code, unused dependencies, likely logic bugs, and common Flutter lifecycle mistakes such as undisposed instances and listeners that are never removed. |
-| **Structural Validation** | `Code-based` | Checks expected project conventions: `pubspec.yaml` exists, any platform folders the task requires are present, top-level directories use the singular form (`test`, `integration_test`, `example`), and every test suite is named `_test.dart` so the runner picks it up. |
+| **Structural Validation** | `Code-based` | Checks expected project conventions: `pubspec.yaml` exists, any platform folders the task requires are present, top-level directories use the singular form (`test`, `integration_test`, `example`), and every test suite's file name ends in `_test.dart` so the runner picks it up. |
 | **Quality Heuristics** | `Code-based` or `LLM-based` | Checks task-specific engineering practices, such as using recommended packages, modern language features, or appropriate code abstraction. |
 | **Idiomatic Review** | `LLM-based` | An LLM judge panel answers task-specific yes/no questions about how the solution is built, such as whether it uses the relevant package's APIs correctly, manages lifecycles properly, and keeps a sensible structure. |
 
 :::note Grader weight normalization
-Not every task invokes every grader—for example,
-a pure Dart backend task doesn't run LLM-driven visual checks.
+Not every task invokes every grader.
+For example, a pure Dart backend task doesn't run LLM-driven visual checks.
 Within each dimension, active grader weights are normalized
 so Outcome and Quality each score from `0.0` to `1.0`.
 :::
 
-### Grader architecture: The panel of graders
+### Grader architecture
 
 Three complementary verification tiers assign and calibrate grades:
 
@@ -336,15 +336,16 @@ DCM checks, and structural assertions inside the sandboxed container.
 
 <DimensionCard title="Panel of LLM judges (with BINEVAL)" icon="groups" category="accent" badge="Tier 2 · Multi-model">
 
-For qualitative checks static tools cannot verify—such as visual fidelity,
-interactive UI flows, and idiomatic review for best practices—we use
-a **panel of LLM judges** spanning multiple model families
-rather than a single LLM judge.
+For qualitative checks static tools can't verify—such as visual fidelity,
+interactive UI flows, and idiomatic review for best practices—Flutter Bench
+uses a **panel of LLM judges** across multiple model families
+rather than a single judge.
 Using a panel reduces single-model bias and variance.
 Instead of asking a judge to invent an uncalibrated floating-point score,
-we use **BINEVAL** (binary evaluation):
-decomposing each rubric into concrete yes/no questions
-and aggregating the ratio of passing checks into a calibrated `0.0` to `1.0` score.
+graders use a **BINEVAL** (binary evaluation) rubric:
+decomposing each criterion into concrete yes-or-no questions
+and aggregating the ratio of passing checks
+into a calibrated `0.0` to `1.0` score.
 
 </DimensionCard>
 
@@ -361,27 +362,30 @@ when models fail.
 
 ### Diagnostic telemetry
 
-Alongside the Result Score, we collect diagnostic telemetry
-that is deliberately excluded from pass/fail scoring:
+Alongside the Result Score, Flutter Bench collects diagnostic telemetry
+that is excluded from pass-or-fail scoring:
 
-* **Token usage**: Total input and output tokens consumed per run.
-* **Tool usage**: Expected versus actual tool calls, plus failed tool invocations (such as invalid arguments or nonexistent commands).
-* **Execution trajectories**: Full agent step logs reviewed by engineers during root-cause audits.
+- **Token usage:** Total input and output tokens consumed per run.
+- **Tool usage:** Expected versus actual tool calls,
+  plus failed tool invocations
+  (such as invalid arguments or nonexistent commands).
+- **Execution trajectories:** Full agent step logs
+  reviewed by engineers during root-cause audits.
 
-Keeping telemetry separate from the Result Score ensures we don't unfairly
-penalize harder tasks that legitimately require more steps,
-while giving our team concrete signals to improve MCP tool schemas,
+Keeping telemetry separate from the Result Score avoids penalizing
+harder tasks that require more steps,
+while surfacing concrete signals to improve MCP tool schemas,
 skill instructions, and compiler error messages.
 
-### Multi-run reliability: Why 5 trials?
+### Multi-run reliability
 
 Because LLMs are non-deterministic,
 a single run only tells you what happened once.
-We run each task **5 independent times** (`K = 5`),
-each from a clean containerized workspace.
-Running five trials gives us statistical confidence and lets us separate
-**capability** (can the model solve this at all?)
-from **consistency** (can a developer trust it to solve this reliably?).
+Flutter Bench runs each task **5 independent times** (`K = 5`)
+from a clean containerized workspace.
+Running five trials provides statistical confidence
+and separates **capability** (whether a model can solve the task)
+from **consistency** (whether you can rely on it to solve the task every time).
 
 ### Leaderboard rollup metrics
 
@@ -391,7 +395,7 @@ The leaderboard aggregates task-level trials into five headline metrics:
 | :--- | :--- | :--- |
 | **Pass@K Rate (%)** | `pass@K` | Percentage of tasks where _at least one_ trial passed with a perfect Outcome score (`1.0`) across K trials. Measures capability ceiling. Default leaderboard sort, with ties broken by Pass^K. |
 | **Pass^K (%)** | `pass^K` | Percentage of tasks where _every_ trial passed with a perfect Outcome score (`1.0`). Measures strict, repeatable consistency. |
-| **Average Score (%)** | `± SD` | Mean Result Score across all tasks (`(Outcome × 0.65) + (Quality × 0.35)`), shown with standard deviation. |
+| **Average Score (%)** | `± 95% CI` | Mean Result Score across all tasks (`(Outcome × 0.65) + (Quality × 0.35)`), shown with a 95% confidence interval. |
 | **Avg Total Tokens** | `—` | Average token usage to run the full benchmark once: the sum of each task's mean tokens across its trials. |
 | **Avg Total Cost** | `USD` | Average estimated API cost to run the full benchmark once, at public token rates (shown as `—` when pricing isn't available). |
 
@@ -399,21 +403,19 @@ A trial passes only when its Outcome Score is **1.0**.
 Pass^K and Pass@K depend on trial count:
 fewer trials make Pass^K easier to hit and Pass@K harder.
 
-### Timed-out and errored trials
+### Timeouts and infrastructure errors
 
 A trial that hits an infrastructure error never counts as a pass.
-Errored trials are excluded from a task's average Outcome, Quality,
-and Result Score so averages reflect only trials that ran to completion.
+Flutter Bench excludes trials with infrastructure errors
+from a task's average Outcome, Quality, and Result Score
+so averages reflect only completed trials.
 
-### Interpreting Result Scores
+### Interpret Result Scores
 
-When reading the results of a specific task,
-we think about the score as falling into one of five conceptual buckets.
-This isn't a cleanly defined system (other than the top and bottom buckets),
-because the score is determined by so many factors.
-Rather, this is a rough set of rules that we use to take stock of the results.
-To learn what each task asks for and how agents performed on it,
-visit the [Insights](/flutterbench/insights) page.
+Task Result Scores fall into five conceptual bands
+rather than strict numeric cutoffs,
+because multiple Outcome and Quality graders combine
+to produce the final score:
 
 <ResultScale>
 
@@ -455,7 +457,7 @@ Fails to compile or produces no working solution.
 
 </StoryChapter>
 
-<StoryChapter title="Limitations and caveats" id="limitations-caveats" icon="warning" tone="lavender">
+<StoryChapter title="Limitations" id="limitations-caveats" icon="warning" tone="lavender">
 
 Flutter Bench provides a standardized, repeatable view
 of agent performance on Flutter and Dart,
@@ -474,10 +476,11 @@ but keep these caveats in mind when interpreting results:
   ambiguous product requirements, shifting priorities,
   and messy legacy technical debt.
   Flutter Bench tasks use realistic but self-contained specifications.
-- **Platform-specific runtime nuances:** Initial snapshots run in
+- **Platform-specific runtime nuances:** Snapshots run in
   Linux Docker containers with Android and Chrome tooling.
-  Hardware-specific native behavior—such as iOS Metal shaders, Xcode signing,
-  or Android NDK edge cases—isn't evaluated on physical mobile device farms.
+  Flutter Bench doesn't evaluate hardware-specific native behavior—such as
+  iOS Metal shaders, Xcode signing, or Android NDK edge cases—on
+  physical mobile device farms.
 - **Cross-benchmark comparisons:** Headline numbers like Pass^K and
   Average Score reflect Flutter Bench's specific tasks
   and strict `1.0` pass bar,

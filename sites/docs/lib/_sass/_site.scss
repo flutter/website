@@ -20,13 +20,11 @@
 @use 'components/header';
 @use 'components/icons';
 @use 'components/misc';
-@use 'components/next-prev-nav';
 @use 'components/os-selector';
 @use 'components/pagenav';
 @use 'components/platform-cards';
 @use 'components/sidebar';
 @use 'components/side-menu';
-@use 'components/trailing';
 @use 'components/tutorial_pages';
 
 // Shared styles from site_shared package, alphabetically ordered.
@@ -42,6 +40,7 @@
 @use 'package:site_shared/_sass/components/ide-explorer';
 @use 'package:site_shared/_sass/components/menu-toggle';
 @use 'package:site_shared/_sass/components/mermaid';
+@use 'package:site_shared/_sass/components/next-prev-nav';
 @use 'package:site_shared/_sass/components/progress-ring';
 @use 'package:site_shared/_sass/components/quiz';
 @use 'package:site_shared/_sass/components/site-switcher';
@@ -51,6 +50,7 @@
 @use 'package:site_shared/_sass/components/tags';
 @use 'package:site_shared/_sass/components/theming';
 @use 'package:site_shared/_sass/components/tooltip';
+@use 'package:site_shared/_sass/components/trailing';
 
 // Styles for specific pages, alphabetically ordered.
 @use 'pages/cuj-index';
