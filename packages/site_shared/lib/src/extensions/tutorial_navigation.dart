@@ -3,16 +3,22 @@
 // found in the LICENSE file.
 
 import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/components/tutorial/models/tutorial_model.dart';
+
+import '../../components/tutorial/models/tutorial_model.dart';
 
 /// A page extension for Jaspr Content that adds
-/// page navigation to the current tutorial page.
+/// prev/next chapter navigation to tutorial pages under [pathPrefix].
 final class TutorialNavigationExtension implements PageExtension {
-  const TutorialNavigationExtension();
+  const TutorialNavigationExtension({
+    this.pathPrefix = 'learn/pathway/',
+  });
+
+  /// The path prefix identifying tutorial chapter pages.
+  final String pathPrefix;
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async {
-    if (!page.path.startsWith('learn/pathway/')) {
+    if (!page.path.startsWith(pathPrefix)) {
       return nodes;
     }
 

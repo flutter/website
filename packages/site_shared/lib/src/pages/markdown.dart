@@ -2,17 +2,21 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
-
-/// The Markdown secondary output shared by routing and page layouts.
-final canonicalMarkdownOutput = CanonicalMarkdownOutput(
-  createHeader: _createHeader,
-);
 
 /// Outputs a secondary Markdown file at the canonical page URL with a `.md`
 /// suffix.
 final class CanonicalMarkdownOutput extends MarkdownOutput {
-  CanonicalMarkdownOutput({super.createHeader});
+  CanonicalMarkdownOutput({
+    super.createHeader = createMarkdownHeader,
+    this.createBody,
+  });
+
+  /// Optional override to produce custom Markdown body content for a [Page].
+  ///
+  /// When `null` or when returning `null`, falls back to `page.content`.
+  final String? Function(Page page)? createBody;
 
   /// Returns the secondary Markdown route for [page], if one is generated.
   String? routeForPage(Page page) {
@@ -29,9 +33,28 @@ final class CanonicalMarkdownOutput extends MarkdownOutput {
         : absoluteRoute;
     return normalizedRoute.isEmpty ? '/index.md' : '$normalizedRoute.md';
   }
+
+  @override
+  Component build(Page page) {
+    return Builder(
+      builder: (context) {
+        final pageContent = StringBuffer();
+        if (createHeader case final createHeader?) {
+          pageContent.writeln(createHeader(page));
+        }
+
+        pageContent.writeln(createBody?.call(page) ?? page.content);
+
+        context.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+        context.setStatusCode(200, responseBody: pageContent.toString());
+        return const Component.empty();
+      },
+    );
+  }
 }
 
-String _createHeader(Page page) {
+/// Default Markdown header generator using page `title` and `description`.
+String createMarkdownHeader(Page page) {
   final header = StringBuffer();
   if (page.data.page['title'] case final String title when title.isNotEmpty) {
     header.writeln('# $title');

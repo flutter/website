@@ -5,14 +5,33 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/components/common/client/feedback.dart';
 
-import '../../utils/page_source_info.dart';
+import '../../seo.dart';
+import '../common/client/feedback.dart';
 
-/// The trailing content of a content documentation page, such as
-/// its last updated information, report an issue links, and similar.
-class TrailingContent extends StatelessComponent {
-  const TrailingContent({super.key});
+/// The trailing content of a documentation page, such as
+/// feedback controls, last-updated information, and source links.
+final class TrailingContent extends StatelessComponent {
+  const TrailingContent({
+    super.key,
+    required this.productName,
+    required this.versionKey,
+    this.versionConfigPath = 'src/data/site.yml',
+    this.versionExample = '3.47',
+  });
+
+  /// The product name displayed in the documentation version notice,
+  /// such as `'Flutter'` or `'Dart'`.
+  final String productName;
+
+  /// The key in `page.data.site` holding the documented `major.minor` version.
+  final String versionKey;
+
+  /// Path mentioned in validation errors when [versionKey] is invalid.
+  final String versionConfigPath;
+
+  /// Example `major.minor` string shown in validation error messages.
+  final String versionExample;
 
   @override
   Component build(BuildContext context) {
@@ -21,9 +40,7 @@ class TrailingContent extends StatelessComponent {
     final siteData = page.data.site;
     final pageDate = pageData['date'] as String?;
 
-    final documentedFlutterVersion = _parseDocumentedFlutterVersion(
-      siteData['documentedFlutterVersion'],
-    );
+    final documentedVersion = _parseDocumentedVersion(siteData[versionKey]);
 
     final sourceInfo = page.sourceInfo;
     final issueUrl = sourceInfo.issueUrl;
@@ -34,12 +51,11 @@ class TrailingContent extends StatelessComponent {
       attributes: {'data-nosnippet': 'true'},
       [
         FeedbackComponent(issueUrl: issueUrl),
-
         p(id: 'page-github-links', [
           span([
             .text(
               'Unless stated otherwise, the documentation on '
-              'this site reflects Flutter $documentedFlutterVersion. ',
+              'this site reflects $productName $documentedVersion. ',
             ),
             if (pageDate != null)
               .text(
@@ -56,7 +72,7 @@ class TrailingContent extends StatelessComponent {
           ],
           a(
             href: issueUrl,
-            attributes: {
+            attributes: const {
               'title': 'Report an issue with this page',
               'target': '_blank',
               'rel': 'noopener',
@@ -69,23 +85,20 @@ class TrailingContent extends StatelessComponent {
     );
   }
 
-  /// Returns the [rawVersionValue] as a version string in `major.minor` format.
-  ///
-  /// Throws a [FormatException] if [rawVersionValue]
-  /// isn't in the expected version format.
-  static String _parseDocumentedFlutterVersion(Object? rawVersionValue) {
+  /// Returns [rawVersionValue] if it is a valid `major.minor` version string.
+  String _parseDocumentedVersion(Object? rawVersionValue) {
     if (rawVersionValue is! String ||
-        !_documentedFlutterVersionPattern.hasMatch(rawVersionValue)) {
+        !_documentedVersionPattern.hasMatch(rawVersionValue)) {
       throw FormatException(
-        'documentedFlutterVersion in sites/docs/src/data/site.yml must be a '
-        'quoted string in "major.minor" format, such as "3.47". '
+        '$versionKey in $versionConfigPath must be a '
+        'quoted string in "major.minor" format, such as "$versionExample". '
         'Received: $rawVersionValue (${rawVersionValue.runtimeType}).',
       );
     }
     return rawVersionValue;
   }
 
-  static final RegExp _documentedFlutterVersionPattern = RegExp(
+  static final RegExp _documentedVersionPattern = RegExp(
     r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$',
   );
 }

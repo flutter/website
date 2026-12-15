@@ -9,3 +9,5 @@ export 'src/markdown/header_syntax.dart';
 export 'src/markdown/icon_component.dart';
 export 'src/markdown/markdown_parser.dart';
 export 'src/markdown/mermaid_syntax.dart';
+export 'src/pages/markdown.dart'
+    show CanonicalMarkdownOutput, createMarkdownHeader;

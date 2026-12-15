@@ -4,36 +4,49 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/icon.dart';
-import 'package:site_shared/markdown.dart';
-import 'package:site_shared/material_symbols.dart';
 
-import '../../models/page_navigation_model.dart';
+import '../../markdown.dart';
+import '../../material_symbols.dart';
+import '../../src/models/page_navigation_model.dart';
+import 'icon.dart';
 
 /// Previous and next page buttons to display at the end of a page
-/// in a connected series of pages, such as the language docs.
-class PrevNext extends StatelessComponent {
-  const PrevNext({super.key, this.previousPage, this.nextPage});
+/// in a connected series of pages, such as tutorials or language docs.
+final class PrevNext extends StatelessComponent {
+  const PrevNext({
+    super.key,
+    this.previousPage,
+    this.nextPage,
+  });
 
   final PageNavigationEntry? previousPage;
   final PageNavigationEntry? nextPage;
 
   @override
   Component build(BuildContext context) {
-    if (previousPage == null && nextPage == null) {
+    final prev = switch (previousPage) {
+      final entry? when !entry.isDivider => entry,
+      _ => null,
+    };
+    final next = switch (nextPage) {
+      final entry? when !entry.isDivider => entry,
+      _ => null,
+    };
+
+    if (prev == null && next == null) {
       return const Component.empty();
     }
 
     return nav(id: 'site-prev-next', [
-      if (previousPage case final previousPage?)
+      if (prev case final previousPage?)
         _PrevNextCard(page: previousPage, isPrevious: true),
-      if (nextPage case final nextPage?)
+      if (next case final nextPage?)
         _PrevNextCard(page: nextPage, isPrevious: false),
     ]);
   }
 }
 
-class _PrevNextCard extends StatelessComponent {
+final class _PrevNextCard extends StatelessComponent {
   const _PrevNextCard({required this.page, required this.isPrevious});
 
   final PageNavigationEntry page;

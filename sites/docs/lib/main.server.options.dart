@@ -17,8 +17,6 @@ import 'package:docs_flutter_dev_site/src/components/pages/cuj/cuj_filters_sideb
     as _cuj_filters_sidebar;
 import 'package:docs_flutter_dev_site/src/components/pages/archive_table.dart'
     as _archive_table;
-import 'package:docs_flutter_dev_site/src/components/pages/glossary_search_section.dart'
-    as _glossary_search_section;
 import 'package:docs_flutter_dev_site/src/components/pages/learning_resource_filters.dart'
     as _learning_resource_filters;
 import 'package:docs_flutter_dev_site/src/components/pages/learning_resource_filters_sidebar.dart'
@@ -32,6 +30,8 @@ import 'package:site_shared/components/common/client/expandable.dart'
     as _expandable;
 import 'package:site_shared/components/common/client/feedback.dart'
     as _feedback;
+import 'package:site_shared/components/common/client/glossary_search_section.dart'
+    as _glossary_search_section;
 import 'package:site_shared/components/common/client/on_this_page_button.dart'
     as _on_this_page_button;
 import 'package:site_shared/components/common/client/page_header_options.dart'
@@ -94,10 +94,6 @@ ServerOptions get defaultServerOptions => ServerOptions(
           'cuj_filters_sidebar',
           params: __cuj_filters_sidebarCujFiltersSidebar,
         ),
-    _glossary_search_section.GlossarySearchSection:
-        ClientTarget<_glossary_search_section.GlossarySearchSection>(
-          'glossary_search_section',
-        ),
     _learning_resource_filters.LearningResourceFilters:
         ClientTarget<_learning_resource_filters.LearningResourceFilters>(
           'learning_resource_filters',
@@ -124,6 +120,10 @@ ServerOptions get defaultServerOptions => ServerOptions(
       'site_shared:feedback',
       params: __feedbackFeedbackComponent,
     ),
+    _glossary_search_section.GlossarySearchSection:
+        ClientTarget<_glossary_search_section.GlossarySearchSection>(
+          'site_shared:glossary_search_section',
+        ),
     _on_this_page_button.OnThisPageButton:
         ClientTarget<_on_this_page_button.OnThisPageButton>(
           'site_shared:on_this_page_button',

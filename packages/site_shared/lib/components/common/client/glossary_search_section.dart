@@ -4,9 +4,11 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/search.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../search.dart';
+
+/// Client-side search filter bar for `GlossaryIndex`.
 @client
 class GlossarySearchSection extends StatefulComponent {
   const GlossarySearchSection({super.key});
@@ -71,7 +73,7 @@ class _GlossarySearchSectionState extends State<GlossarySearchSection> {
         placeholder: 'Search terms...',
         label: 'Search terms by name...',
         value: searchQuery,
-        onInput: (value) {
+        onInput: (String value) {
           setState(() {
             searchQuery = value;
           });

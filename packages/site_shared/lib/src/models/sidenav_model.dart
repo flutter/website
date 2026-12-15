@@ -5,15 +5,18 @@
 /// Builds a navigation structure for the site sidenav from
 /// a loaded YAML or JSON structure.
 ///
-/// Expects data in the format used by files in `src/data/sidenav/`.
-List<NavEntry> navEntriesFromData(List<Object?> data) => [
-  for (final item in data)
-    switch (item) {
-      'divider' => const NavEntry.divider(),
-      Map<String, Object?>() => NavEntry._fromMap(item),
-      _ => throw ArgumentError('Invalid nav entry format: $item'),
-    },
-];
+/// Expects data in the format used by `sidenav` data files.
+List<NavEntry> navEntriesFromData(List<Object?>? data) {
+  if (data == null) return [];
+  return [
+    for (final item in data)
+      switch (item) {
+        'divider' => const NavEntry.divider(),
+        Map<String, Object?>() => NavEntry._fromMap(item),
+        _ => throw ArgumentError('Invalid nav entry format: $item'),
+      },
+  ];
+}
 
 /// An individual entry in the sidenav.
 sealed class NavEntry {
@@ -50,6 +53,7 @@ sealed class NavEntry {
     }
 
     final childrenData = item['children'] as List<Object?>?;
+    final icon = item['icon'] as String?;
 
     if (childrenData != null) {
       // If specified, build children recursively.
@@ -58,7 +62,6 @@ sealed class NavEntry {
         final permalink = item['permalink'] as String?;
         final expanded = item['expanded'] as bool? ?? false;
         final hiddenChildren = item['hiddenChildren'] as bool? ?? false;
-        final icon = item['icon'] as String?;
         return NavEntry.section(
           title,
           children,
@@ -70,7 +73,6 @@ sealed class NavEntry {
       }
     } else {
       final permalink = item['permalink'] as String?;
-      final icon = item['icon'] as String?;
       if (permalink != null) {
         return NavEntry.link(title, permalink, icon: icon);
       }
@@ -80,32 +82,29 @@ sealed class NavEntry {
   }
 }
 
+/// A non-interactive section heading in the sidenav.
 final class NavHeader extends NavEntry {
-  final String title;
-
   const NavHeader(this.title);
+
+  final String title;
 }
 
+/// A visual horizontal divider between sidenav groups.
 final class NavDivider extends NavEntry {
   const NavDivider();
 }
 
+/// A leaf navigation link in the sidenav.
 final class NavLink extends NavEntry {
+  const NavLink(this.title, this.permalink, {this.icon});
+
   final String title;
   final String permalink;
   final String? icon;
-
-  const NavLink(this.title, this.permalink, {this.icon});
 }
 
+/// A collapsible group of nested sidenav entries.
 final class NavSection extends NavEntry {
-  final String title;
-  final List<NavEntry> children;
-  final String? permalink;
-  final bool expanded;
-  final bool hiddenChildren;
-  final String? icon;
-
   const NavSection(
     this.title,
     this.children, {
@@ -114,4 +113,11 @@ final class NavSection extends NavEntry {
     this.hiddenChildren = false,
     this.icon,
   });
+
+  final String title;
+  final List<NavEntry> children;
+  final String? permalink;
+  final bool expanded;
+  final bool hiddenChildren;
+  final String? icon;
 }

@@ -3,9 +3,13 @@
 // found in the LICENSE file.
 
 import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/page_extensions.dart';
 
+import '../../page_extensions.dart';
+
+/// Extracts table-of-contents and collection navigation metadata for a [Page].
 extension GetPageNavigationData on Page {
+  /// Returns navigation metadata for this page, or `null` when `showToc` is
+  /// explicitly set to `false`.
   PageNavigationData? get navigationData {
     final pageData = data.page;
     final showToc = pageData['showToc'] as bool? ?? true;
@@ -92,8 +96,9 @@ extension GetPageNavigationData on Page {
   }
 }
 
+/// Table-of-contents and sibling page navigation data for a documentation page.
 final class PageNavigationData {
-  PageNavigationData(
+  const PageNavigationData(
     this.toc,
     this.pageEntries,
     this.parentTitle,
@@ -106,12 +111,14 @@ final class PageNavigationData {
   final String? parentUrl;
 }
 
+/// Top-level table-of-contents heading tree for a page.
 final class TocNavigationData {
-  TocNavigationData(this.topLevelEntries);
+  const TocNavigationData(this.topLevelEntries);
 
   final List<TocNavigationEntry> topLevelEntries;
 }
 
+/// An individual heading entry in the table of contents.
 final class TocNavigationEntry {
   const TocNavigationEntry({
     required this.id,
@@ -124,6 +131,7 @@ final class TocNavigationEntry {
   final List<TocNavigationEntry> children;
 }
 
+/// A link or divider entry in page/sequence navigation (such as prev/next).
 final class PageNavigationEntry {
   const PageNavigationEntry({
     required this.title,
@@ -135,23 +143,28 @@ final class PageNavigationEntry {
   }) : url = '',
        isDivider = true;
 
+  /// Parses a [PageNavigationEntry] from page or collection metadata.
+  ///
+  /// Resolves the target URL using [urlFromData].
   static PageNavigationEntry? fromData(Object? data) {
-    if (data case {
-      'type': 'divider',
-      'title': final String title,
-    }) {
-      return PageNavigationEntry.divider(title: title);
-    }
-
-    if (data case {
-      'title': final String title,
-      'path': final String path,
-    }) {
-      return PageNavigationEntry(title: title, url: path);
+    if (data case {'title': final String title}) {
+      if (data['type'] == 'divider') {
+        return PageNavigationEntry.divider(title: title);
+      }
+      if (urlFromData(data) case final url?) {
+        return PageNavigationEntry(title: title, url: url);
+      }
     }
 
     return null;
   }
+
+  /// Extracts the target URL, preferring `path` over `url` when both are set.
+  static String? urlFromData(Object? data) => switch (data) {
+    {'path': final String path} => path,
+    {'url': final String url} => url,
+    _ => null,
+  };
 
   final String title;
   final String url;
