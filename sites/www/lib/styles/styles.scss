@@ -1,3 +1,6 @@
+// Declare canonical CSS cascade layer order first.
+@use 'package:site_shared/_sass/base/layers';
+
 // Must be imported first to ensure that
 // the reset is applied before any other styles are applied.
 @use 'package:site_shared/_sass/base/reset';
@@ -10,6 +13,18 @@
 @use 'core/base';
 @use 'core/structure';
 
+// Shared styles from site_shared package, alphabetically ordered.
+@use 'package:site_shared/_sass/components/alert';
+@use 'package:site_shared/_sass/components/blog';
+@use 'package:site_shared/_sass/components/breadcrumbs';
+@use 'package:site_shared/_sass/components/code';
+@use 'package:site_shared/_sass/components/cookie-notice';
+@use 'package:site_shared/_sass/components/dropdown';
+@use 'package:site_shared/_sass/components/icon';
+@use 'package:site_shared/_sass/components/ide-explorer';
+@use 'package:site_shared/_sass/components/mermaid';
+@use 'package:site_shared/_sass/components/theming';
+
 @use 'components/btn';
 @use 'components/carousel';
 @use 'components/cookies';
@@ -21,8 +36,6 @@
 @use 'components/forms';
 @use 'components/header';
 @use 'components/hero';
-@use 'package:site_shared/_sass/components/icon';
-@use 'package:site_shared/_sass/components/ide-explorer';
 @use 'components/icon' as www-icon;
 @use 'components/image-zoombox';
 @use 'components/insert';
@@ -62,12 +75,3 @@
 @use 'pages/partner';
 @use 'pages/showcase';
 @use 'pages/why_flutter';
-
-@use 'package:site_shared/_sass/components/alert';
-@use 'package:site_shared/_sass/components/breadcrumbs';
-@use 'package:site_shared/_sass/components/blog';
-@use 'package:site_shared/_sass/components/code';
-@use 'package:site_shared/_sass/components/cookie-notice';
-@use 'package:site_shared/_sass/components/dropdown';
-@use 'package:site_shared/_sass/components/mermaid';
-@use 'package:site_shared/_sass/components/theming';

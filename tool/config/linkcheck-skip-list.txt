@@ -40,9 +40,10 @@ fonts.googleapis.com
 # -----------------------------------------------------------------------------
 # Temporary skip rules below this point
 
-# FIXME(Temporary): linkcheck seems to be intermittently failing when accessing main.css
+# FIXME(Temporary): linkcheck's csslib loops on @layer rules at the end of
+# main.css until the worker times out with "connection failed".
 # https://github.com/dart-lang/site-www/issues/1107
-/assets/main(-[0-9a-f]+)?.css
+(/assets/css)?/main\.css(\?.*)?$
 
 # All redirects via firebase.json, which will be picked up via Firebase emulator
 /go/.*?

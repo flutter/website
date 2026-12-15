@@ -1,169 +1,171 @@
-@use '../core/breakpoints';
+@use 'package:site_shared/_sass/base/breakpoints';
 
-.site-footer {
-  background-color: var(--site-footer-bgColor);
-  color: var(--site-base-fgColor-lighter);
-  padding: 70px var(--gutter);
+@layer components {
+  .site-footer {
+    background-color: var(--site-footer-bgColor);
+    color: var(--site-base-fgColor-lighter);
+    padding: 70px var(--gutter);
 
-  ul a:hover {
-    color: var(--site-base-fgColor);
-    text-decoration: underline;
-  }
-
-  .content {
-    display: flex;
-    justify-content: space-between;
-    flex-direction: column;
-    width: 100%;
-
-    &.footer-main {
-      padding-bottom: 65px;
+    ul a:hover {
+      color: var(--site-base-fgColor);
+      text-decoration: underline;
     }
 
-    &.footer-social {
-      border-bottom: 1px solid var(--site-outline-variant);
-      align-items: center;
-      padding-bottom: 34px;
+    .content {
+      display: flex;
+      justify-content: space-between;
+      flex-direction: column;
+      width: 100%;
 
-      >div {
-        display: flex;
+      &.footer-main {
+        padding-bottom: 65px;
+      }
+
+      &.footer-social {
+        border-bottom: 1px solid var(--site-outline-variant);
         align-items: center;
+        padding-bottom: 34px;
 
-        a {
-          margin-right: 1.25rem;
-          display: inline-flex;
+        >div {
+          display: flex;
           align-items: center;
 
-          &:hover {
-            color: var(--site-base-fgColor);
+          a {
+            margin-right: 1.25rem;
+            display: inline-flex;
+            align-items: center;
+
+            &:hover {
+              color: var(--site-base-fgColor);
+            }
+          }
+
+          .footer-social-icon {
+            width: 20px;
+            height: 20px;
+          }
+
+          span {
+            font-family: var(--site-ui-fontFamily);
+            font-size: var(--font-size-heading-5);
           }
         }
 
-        .footer-social-icon {
-          width: 20px;
-          height: 20px;
-        }
-
-        span {
-          font-family: var(--font-ui);
-          font-size: var(--font-size-heading-5);
-        }
-      }
-
-      .lang {
-        span {
-          display: inline-block;
-          margin-right: 1rem;
-        }
-      }
-    }
-
-    &.footer-tray {
-      padding-top: 34px;
-
-      div {
-        width: 100%;
-        text-align: center;
-      }
-
-      div:first-child {
-        margin-bottom: 14px;
-
-        a:hover {
-          text-decoration: underline;
-        }
-      }
-
-      div:last-child {
-        flex-shrink: 0;
-        display: flex;
-        flex-flow: column nowrap;
-        align-items: center;
-        gap: 14px;
-      }
-
-      ul {
-        li {
-          display: inline;
-          margin-left: 1rem;
-        }
-      }
-
-      .jaspr-badge-link {
-        span:last-child {
-          display: none;
-        }
-
-        &:hover {
-          span:first-child {
-            display: none;
-          }
-
-          span:last-child {
-            display: initial;
+        .lang {
+          span {
+            display: inline-block;
+            margin-right: 1rem;
           }
         }
       }
-    }
-  }
-
-  .logo {
-    position: relative;
-    top: -5px;
-    margin-bottom: var(--gutter);
-    width: var(--ui-logo-width);
-  }
-
-  .footer-links {
-    display: grid;
-    grid-template-columns: 1fr;
-    width: 100%;
-
-    ul {
-      font-family: var(--font-ui);
-      font-size: var(--font-size-heading-5);
-      display: inline-block;
-      margin-left: 1rem;
-      margin-bottom: var(--gutter);
-
-      li:first-child {
-        margin-bottom: var(--spacer-sm);
-        color: var(--site-base-fgColor);
-        font-weight: var(--font-weight-bold);
-        display: block;
-      }
-
-      li {
-        margin-bottom: var(--spacer-sm);
-      }
-    }
-  }
-
-  @include breakpoints.screen(md) {
-    .content {
-      flex-direction: row;
 
       &.footer-tray {
-        column-gap: var(--gutter);
+        padding-top: 34px;
 
         div {
-          text-align: left;
-          width: auto;
+          width: 100%;
+          text-align: center;
         }
 
         div:first-child {
-          width: 70%;
+          margin-bottom: 14px;
+
+          a:hover {
+            text-decoration: underline;
+          }
         }
 
         div:last-child {
-          align-items: end;
+          flex-shrink: 0;
+          display: flex;
+          flex-flow: column nowrap;
+          align-items: center;
+          gap: 14px;
+        }
+
+        ul {
+          li {
+            display: inline;
+            margin-left: 1rem;
+          }
+        }
+
+        .jaspr-badge-link {
+          span:last-child {
+            display: none;
+          }
+
+          &:hover {
+            span:first-child {
+              display: none;
+            }
+
+            span:last-child {
+              display: initial;
+            }
+          }
         }
       }
     }
 
+    .logo {
+      position: relative;
+      top: -5px;
+      margin-bottom: var(--gutter);
+      width: var(--ui-logo-width);
+    }
+
     .footer-links {
-      grid-template-columns: repeat(3, 1fr);
-      width: 55%;
+      display: grid;
+      grid-template-columns: 1fr;
+      width: 100%;
+
+      ul {
+        font-family: var(--site-ui-fontFamily);
+        font-size: var(--font-size-heading-5);
+        display: inline-block;
+        margin-left: 1rem;
+        margin-bottom: var(--gutter);
+
+        li:first-child {
+          margin-bottom: var(--spacer-sm);
+          color: var(--site-base-fgColor);
+          font-weight: var(--site-fontWeight-bold);
+          display: block;
+        }
+
+        li {
+          margin-bottom: var(--spacer-sm);
+        }
+      }
+    }
+
+    @include breakpoints.screen(md) {
+      .content {
+        flex-direction: row;
+
+        &.footer-tray {
+          column-gap: var(--gutter);
+
+          div {
+            text-align: left;
+            width: auto;
+          }
+
+          div:first-child {
+            width: 70%;
+          }
+
+          div:last-child {
+            align-items: end;
+          }
+        }
+      }
+
+      .footer-links {
+        grid-template-columns: repeat(3, 1fr);
+        width: 55%;
+      }
     }
   }
 }

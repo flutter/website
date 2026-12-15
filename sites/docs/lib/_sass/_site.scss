@@ -1,31 +1,17 @@
+// Declare canonical CSS cascade layer order first.
+@use 'package:site_shared/_sass/base/layers';
+
 // Must be imported first to ensure that
 // the reset is applied before any other styles are applied.
 @use 'package:site_shared/_sass/base/reset';
 
 // Must be imported second to ensure that our defined CSS variables are defined
 // before any other styles are applied and they are used.
-@use 'base/root';
+@use 'package:site_shared/_sass/base/tokens';
 
 // Base site styles.
 @use 'base/base';
 @use 'base/utils';
-
-// Styles for individual components or content types, alphabetically ordered.
-@use 'components/architecture-recommendations';
-@use 'components/content';
-@use 'components/expansion-list';
-@use 'components/filter-search';
-@use 'components/filterable-index';
-@use 'components/footer';
-@use 'components/header';
-@use 'components/icons';
-@use 'components/misc';
-@use 'components/os-selector';
-@use 'components/pagenav';
-@use 'components/platform-cards';
-@use 'components/sidebar';
-@use 'components/side-menu';
-@use 'components/tutorial_pages';
 
 // Shared styles from site_shared package, alphabetically ordered.
 @use 'package:site_shared/_sass/components/alert';
@@ -51,6 +37,23 @@
 @use 'package:site_shared/_sass/components/theming';
 @use 'package:site_shared/_sass/components/tooltip';
 @use 'package:site_shared/_sass/components/trailing';
+
+// Styles for individual components or content types, alphabetically ordered.
+@use 'components/architecture-recommendations';
+@use 'components/content';
+@use 'components/expansion-list';
+@use 'components/filter-search';
+@use 'components/filterable-index';
+@use 'components/footer';
+@use 'components/header';
+@use 'components/icons';
+@use 'components/misc';
+@use 'components/os-selector';
+@use 'components/pagenav';
+@use 'components/platform-cards';
+@use 'components/sidebar';
+@use 'components/side-menu';
+@use 'components/tutorial_pages';
 
 // Styles for specific pages, alphabetically ordered.
 @use 'pages/cuj-index';
