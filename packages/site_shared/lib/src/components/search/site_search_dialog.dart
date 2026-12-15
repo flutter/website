@@ -168,6 +168,7 @@ final class SiteSearchDialogView extends StatefulComponent {
 }
 
 final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
+  static const String _crossSiteStorageKey = 'site-search-include-cross-site';
   static int _nextInstanceId = 0;
 
   late final int _instanceId = _nextInstanceId++;
@@ -192,6 +193,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   bool _togglingCrossSite = false;
   bool _missingDevIndex = false;
   late bool _includeCrossSite = component.initialIncludeCrossSite;
+  bool _crossSiteOverriddenByQueryParam = false;
   String? _error;
 
   String _query = '';
@@ -214,10 +216,17 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   @override
   void initState() {
     super.initState();
+    if (_hasOptionalIndexes) {
+      final stored = _readStoredCrossSitePreference();
+      if (stored != null) {
+        _includeCrossSite = stored;
+      }
+    }
     if (kIsWeb && component.openFromQueryParam) {
       final allParam = Uri.base.queryParameters['all']?.toLowerCase();
       if (allParam == '1' || allParam == 'true') {
         _includeCrossSite = true;
+        _crossSiteOverriddenByQueryParam = true;
       }
     }
 
@@ -262,6 +271,12 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
           oldComponent.mergedIndexes,
           component.mergedIndexes,
         )) {
+      if (_hasOptionalIndexes && !_crossSiteOverriddenByQueryParam) {
+        final stored = _readStoredCrossSitePreference();
+        if (stored != null) {
+          _includeCrossSite = stored;
+        }
+      }
       _client = PagefindClient(
         bundlePath: component.bundlePath,
         primaryBaseUrl: component.primaryBaseUrl,
@@ -368,6 +383,13 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         ? active as web.HTMLElement
         : null;
 
+    final storedCrossSite =
+        _hasOptionalIndexes && !_crossSiteOverriddenByQueryParam
+        ? _readStoredCrossSitePreference()
+        : null;
+    final needsScopeSync =
+        storedCrossSite != null && storedCrossSite != _includeCrossSite;
+
     setState(() {
       _open = true;
       _shown = false;
@@ -377,12 +399,19 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       _query = initialQuery;
       _hits = const [];
       _totalCount = 0;
+      if (needsScopeSync) {
+        _includeCrossSite = storedCrossSite;
+        _availableFilters = const {};
+        _selectedFilters.clear();
+      }
     });
 
-    unawaited(_initFilters());
-    if (initialQuery.isNotEmpty) {
-      unawaited(_runSearch(initialQuery));
-    }
+    unawaited(
+      _initFiltersAndQuery(
+        initialQuery: initialQuery,
+        syncCrossSiteScope: needsScopeSync,
+      ),
+    );
 
     context.binding.addPostFrameCallback(() {
       if (!mounted) return;
@@ -428,8 +457,25 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   web.HTMLInputElement? get _inputNode =>
       web.document.getElementById(_inputId) as web.HTMLInputElement?;
 
-  Future<void> _initFilters() async {
-    if (_availableFilters.isNotEmpty || _loadingIndex) return;
+  Future<void> _initFiltersAndQuery({
+    String initialQuery = '',
+    bool syncCrossSiteScope = false,
+  }) async {
+    if (syncCrossSiteScope) {
+      await _initFilters(syncCrossSiteScope: true);
+    } else {
+      unawaited(_initFilters());
+    }
+    if (mounted && initialQuery.isNotEmpty) {
+      await _runSearch(initialQuery);
+    }
+  }
+
+  Future<void> _initFilters({bool syncCrossSiteScope = false}) async {
+    if (!syncCrossSiteScope &&
+        (_availableFilters.isNotEmpty || _loadingIndex)) {
+      return;
+    }
     setState(() {
       _loadingIndex = true;
       _error = null;
@@ -437,6 +483,9 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     });
 
     try {
+      if (syncCrossSiteScope) {
+        await _client.setOptionalIndexesEnabled(_includeCrossSite);
+      }
       final filters = await _client.loadFilters();
       if (!mounted) return;
       setState(() {
@@ -451,6 +500,64 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         _missingDevIndex =
             message.contains('404') || message.contains('Failed to fetch');
         _error = 'Could not load search index ($error).';
+      });
+    }
+  }
+
+  bool? _readStoredCrossSitePreference() {
+    if (!kIsWeb) return null;
+    try {
+      return switch (web.window.localStorage.getItem(_crossSiteStorageKey)) {
+        'true' => true,
+        'false' => false,
+        _ => null,
+      };
+    } catch (_) {
+      // localStorage may be unavailable or restricted.
+      return null;
+    }
+  }
+
+  void _writeStoredCrossSitePreference(bool value) {
+    if (!kIsWeb) return;
+    try {
+      web.window.localStorage.setItem(
+        _crossSiteStorageKey,
+        value ? 'true' : 'false',
+      );
+    } catch (_) {
+      // localStorage may be unavailable or restricted.
+    }
+  }
+
+  void _applyCrossSiteToggle(
+    bool next, {
+    required Map<String, Map<String, int>> filters,
+    SearchResponse? response,
+  }) {
+    _crossSiteOverriddenByQueryParam = false;
+    _writeStoredCrossSitePreference(next);
+    setState(() {
+      _togglingCrossSite = false;
+      _includeCrossSite = next;
+      _searching = false;
+      _selectedFilters.clear();
+      _error = null;
+      _availableFilters = filters;
+      if (response != null) {
+        _loadingMore = false;
+        _selected = 0;
+        _hits = response.hits;
+        _totalCount = response.totalCount;
+      }
+    });
+    if (response != null) {
+      context.binding.addPostFrameCallback(() {
+        if (!mounted) return;
+        final resultsNode = web.document.getElementById(_resultsId);
+        if (resultsNode != null && resultsNode.isA<web.HTMLElement>()) {
+          (resultsNode as web.HTMLElement).scrollTop = 0;
+        }
       });
     }
   }
@@ -475,39 +582,18 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         if (!mounted) return;
 
         if (seq == _searchSeq && response != null) {
-          setState(() {
-            _togglingCrossSite = false;
-            _includeCrossSite = next;
-            _searching = false;
-            _loadingMore = false;
-            _selectedFilters.clear();
-            _error = null;
-            _selected = 0;
-            _hits = response.hits;
-            _totalCount = response.totalCount;
-            _availableFilters = response.filters;
-          });
-          context.binding.addPostFrameCallback(() {
-            if (!mounted) return;
-            final resultsNode = web.document.getElementById(_resultsId);
-            if (resultsNode != null && resultsNode.isA<web.HTMLElement>()) {
-              (resultsNode as web.HTMLElement).scrollTop = 0;
-            }
-          });
+          _applyCrossSiteToggle(
+            next,
+            filters: response.filters,
+            response: response,
+          );
           return;
         }
       }
 
       final filters = await _client.loadFilters();
       if (!mounted) return;
-      setState(() {
-        _togglingCrossSite = false;
-        _includeCrossSite = next;
-        _searching = false;
-        _selectedFilters.clear();
-        _error = null;
-        _availableFilters = filters;
-      });
+      _applyCrossSiteToggle(next, filters: filters);
     } catch (error) {
       if (!mounted) return;
       setState(() {
