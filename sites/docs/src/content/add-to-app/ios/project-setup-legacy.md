@@ -57,7 +57,31 @@ Flutter creates module project under `/path/to/my_flutter/`.
 If you use the [CocoaPods method][], save the module
 in the same parent directory as your existing iOS app.
 
+:::version-note
+Starting in Flutter 3.53,
+`flutter create --template module` sets `iosEphemeral: false`
+in `pubspec.yaml` by default
+and generates a standard, non-ephemeral `ios/` directory
+instead of `.ios/`.
+Non-ephemeral modules aren't compatible with the legacy CocoaPods method
+and are intended for
+[Swift Package Manager integration][updated integration guide].
+
+If you must create a legacy ephemeral `.ios/` module
+with Flutter 3.53 or later:
+
+1.  In `pubspec.yaml`,
+    set `iosEphemeral: true` (or remove `iosEphemeral: false`)
+    under `flutter: module:`.
+1.  Delete the generated `ios/` directory.
+1.  Run `flutter create .` in the module directory to generate `.ios/`.
+
+To convert an existing ephemeral module to a non-ephemeral iOS project,
+consult [Convert an ephemeral Flutter module][].
+:::
+
 [CocoaPods method]: /add-to-app/ios/project-setup-legacy?tab=embed-using-cocoapods
+[Convert an ephemeral Flutter module]: /add-to-app/ios/project-setup#convert-ephemeral-module
 
 From the Flutter module directory,
 you can run the same `flutter` commands you would in any other Flutter project,
