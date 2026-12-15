@@ -13,13 +13,14 @@ import 'package:site_shared/page_extensions.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+/// Renders the single DartPad block in [markdown].
 Future<DartPadInjector> _embed(String markdown) async {
   final page = Page(
     path: 'test.md',
     url: '/test',
     content: markdown,
     config: const PageConfig(),
-    loader: FilesystemLoader('.'),
+    loader: MemoryLoader(pages: const []),
   );
   final nodes = const DashMarkdownParser().parsePage(page);
   const processor = CodeBlockProcessor(defaultTitle: 'Example');
@@ -31,12 +32,14 @@ Future<DartPadInjector> _embed(String markdown) async {
       .single;
 }
 
+/// Decodes the project files in [embed]'s development data URL.
 Map<String, String> _files(DartPadInjector embed) {
   final bytes = Uri.parse(embed.archive).data!.contentAsBytes();
   final archive = TarDecoder().decodeBytes(gzip.decode(bytes));
   return {for (final file in archive) file.name: utf8.decode(file.content)};
 }
 
+/// Tests project generation through the Markdown processor.
 void main() {
   test('builds a Flutter project from inline dependencies', () async {
     final embed = await _embed('''
@@ -49,6 +52,7 @@ void main() => runApp(const MaterialApp());
     final files = _files(embed);
     final pubspec = loadYaml(files['pubspec.yaml']!) as YamlMap;
     expect(embed.file, isNull);
+    expect(embed.title, 'Example');
     expect(embed.height, 640);
     expect(files.keys, unorderedEquals(['lib/main.dart', 'pubspec.yaml']));
     expect(pubspec['dependencies'], {
@@ -116,6 +120,8 @@ void main() {}
       '```dartpad dependencies=""',
       '```dartpad dependencies="[]"',
       '```dartpad dependencies="{collection:^1.19.0}"',
+      '```dartpad dependencies="{flutter: any}"',
+      '```dartpad dependencies="{flutter: {sdk:flutter}}"',
     ]) {
       await expectLater(
         _embed('$opening\nvoid main() {}\n```'),

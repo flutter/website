@@ -6,9 +6,13 @@ import 'package:http/http.dart' as http;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-/// Replaces a server-rendered code example with its DartPad project.
+/// A server-rendered code example that opens in DartPad after hydration.
+///
+/// Readers can still access the source with JavaScript disabled or
+/// if the browser can't prepare a locally hosted project for DartPad.
 @client
 final class DartPadInjector extends StatefulComponent {
+  /// Creates an embed for [archive] with [source] as its fallback.
   const DartPadInjector({
     required this.archive,
     required this.file,
@@ -25,9 +29,15 @@ final class DartPadInjector extends StatefulComponent {
   /// The file to open if the entrypoint isn't `lib/main.dart`.
   final String? file;
 
-  /// The code to display until DartPad can load the project.
+  /// The server-rendered `code` element shown before the iframe is ready.
   final Component source;
+
+  /// The accessible name of the example and its iframe.
   final String title;
+
+  /// The initial DartPad theme, either `light` (default), `dark`, or `auto`.
+  ///
+  /// With `auto`, DartPad chooses the theme.
   final String? theme;
 
   /// The height of the embedded DartPad in pixels.
@@ -37,51 +47,76 @@ final class DartPadInjector extends StatefulComponent {
   State<DartPadInjector> createState() => _DartPadInjectorState();
 }
 
+/// Resolves the current archive and reuses its local download across builds.
 final class _DartPadInjectorState extends State<DartPadInjector> {
-  late final Uri _archiveUri = Uri.base.resolve(component.archive);
+  /// The absolute URL of the project on the current page.
+  late Uri _archiveUri;
 
-  // DartPad can't fetch a loopback URL.
-  // Load a locally served static archive once and
-  // pass it to DartPad as a data URL.
-  late final Future<String>? _localArchive = switch (_archiveUri.host) {
-    'localhost' || '127.0.0.1' || '::1' => _loadLocalArchive(),
-    _ => null,
-  };
+  /// The pending or completed data URL for a loopback archive, if needed.
+  Future<Uri>? _localArchive;
 
-  /// Returns the local archive as a data URL that DartPad can load.
-  Future<String> _loadLocalArchive() async {
-    final bytes = await http.readBytes(_archiveUri);
-    return Uri.dataFromBytes(bytes, mimeType: 'application/gzip').toString();
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) _resolveArchive();
+  }
+
+  @override
+  void didUpdateComponent(DartPadInjector oldComponent) {
+    super.didUpdateComponent(oldComponent);
+    if (kIsWeb && oldComponent.archive != component.archive) {
+      _resolveArchive();
+    }
+  }
+
+  /// Resolves the archive against the page URL and starts any local download.
+  ///
+  /// DartPad can load a public URL or a data URL directly, but it can't
+  /// fetch an archive from a local preview of the static site.
+  void _resolveArchive() {
+    _archiveUri = Uri.base.resolve(component.archive);
+    _localArchive = switch (_archiveUri.host) {
+      'localhost' || '127.0.0.1' || '::1' => _loadLocalArchive(_archiveUri),
+      _ => null,
+    };
+  }
+
+  /// Downloads the archive at [uri] and encodes it as a data URL.
+  Future<Uri> _loadLocalArchive(Uri uri) async {
+    final bytes = await http.readBytes(uri);
+    return Uri.dataFromBytes(bytes, mimeType: 'application/gzip');
   }
 
   @override
   Component build(BuildContext context) {
     if (!kIsWeb) return _frame();
     if (_localArchive case final local?) {
-      return FutureBuilder<String>(
+      return FutureBuilder<Uri>(
         future: local,
-        builder: (context, snapshot) {
+        builder: (_, snapshot) {
+          // A pending snapshot can still contain the previous project's data.
+          if (snapshot.connectionState != .done) return _frame();
           if (snapshot.hasError) {
             return _frame(message: 'Could not load the local DartPad archive.');
           }
-          if (snapshot.data case final archive?) return _embed(archive);
-          return _frame();
+          return _embed(snapshot.requireData);
         },
       );
     }
-    return _embed(_archiveUri.toString());
+    return _embed(_archiveUri);
   }
 
-  Component _embed(String archive) {
+  /// Embeds [archive] or shows the source if the request would be too large.
+  Component _embed(Uri archive) {
     final url = Uri.https('dartpad.dev', '/', {
       'embed': 'true',
-      'url': archive,
+      'url': archive.toString(),
       'file': ?component.file,
       if (component.theme != 'auto') 'theme': component.theme ?? 'light',
     });
     // The request target includes the path, the question mark, and the query.
     const maxRequestBytes = 8 * 1024;
-    if (archive.startsWith('data:') &&
+    if (archive.isScheme('data') &&
         url.path.length + 1 + url.query.length >= maxRequestBytes) {
       return _frame(
         message:
@@ -92,25 +127,33 @@ final class _DartPadInjectorState extends State<DartPadInjector> {
     return _frame(url: url);
   }
 
+  /// Renders the iframe at [url] or the source with an optional [message].
+  ///
+  /// Both states reserve the same space for the example and the Run hint.
   Component _frame({Uri? url, String? message}) {
     const classes = 'embedded-dartpad';
     final styles = Styles(height: component.height.px);
     return Component.fragment([
-      if (message != null)
-        p([.text(message)])
-      else
-        // Reserve space for the Run hint while the source is visible.
-        p(
-          classes: 'embedded-dartpad-hint',
-          styles: url == null ? const Styles(visibility: .hidden) : null,
-          const [
-            .text('Select '),
-            strong([.text('Run')]),
-            .text(' to start the example.'),
-          ],
-        ),
+      p(
+        message != null
+            ? [.text(message)]
+            : const [
+                .text('Select '),
+                strong([.text('Run')]),
+                .text(' to start the example.'),
+              ],
+        classes: 'embedded-dartpad-hint',
+        styles: url == null && message == null
+            ? const Styles(visibility: .hidden)
+            : null,
+      ),
       if (url == null)
-        pre(classes: classes, styles: styles, [component.source])
+        pre(
+          [component.source],
+          classes: classes,
+          styles: styles,
+          attributes: {'tabindex': '0', 'aria-label': component.title},
+        )
       else
         iframe(
           const [],

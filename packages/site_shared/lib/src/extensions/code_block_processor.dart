@@ -31,10 +31,12 @@ final class CodeBlockProcessor implements PageExtension {
     return _processNodes(nodes, DartPadProjects(page));
   }
 
+  /// Processes [nodes] in document order, sharing [projects] across the page.
   List<Node> _processNodes(List<Node> nodes, DartPadProjects projects) {
     return [for (final node in nodes) _processNode(node, projects)];
   }
 
+  /// Replaces a `pre` containing `code` or visits the children of [node].
   Node _processNode(Node node, DartPadProjects projects) {
     if (node is! ElementNode) return node;
 
