@@ -6,10 +6,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:dash_site_core/dash_site_core.dart';
 import 'package:github/github.dart' as github;
 import 'package:path/path.dart' as path;
-
-import '../utils.dart';
 
 const String _defaultConfigurationPath = '.github/release.yml';
 const String _owner = 'flutter';

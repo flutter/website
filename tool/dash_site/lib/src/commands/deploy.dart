@@ -5,12 +5,11 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:dash_site_core/dash_site_core.dart';
 import 'package:path/path.dart' as path;
 
-import '../firebase.dart';
+import '../../dash_site.dart';
 import '../sites.dart';
-import '../utils.dart';
-import 'build.dart';
 
 /// Builds and deploys the selected site to Firebase Hosting.
 final class DeployCommand extends Command<int> {
@@ -47,11 +46,11 @@ final class DeployCommand extends Command<int> {
 
   @override
   Future<int> run() async {
-    final selectedSite = this.selectedSite;
+    final selectedFlutterSite = this.selectedFlutterSite;
     final argResults = this.argResults!;
     final project =
         argResults.option(_projectOption) ??
-        selectedSite.defaultFirebaseProjectId;
+        selectedFlutterSite.defaultFirebaseProjectId;
     final only = argResults.option(_onlyOption)!;
 
     final firebaseToolsVersion = await validateFirebaseCli();
@@ -59,20 +58,27 @@ final class DeployCommand extends Command<int> {
       return 1;
     }
 
-    if (await buildSite(selectedSite, productionRelease: true)
+    if (await buildSite(
+          flutterDashSiteConfig,
+          selectedFlutterSite.toSiteConfig(),
+          productionRelease: true,
+        )
         case final buildResult when buildResult != 0) {
       return buildResult;
     }
 
     print('Using firebase-tools $firebaseToolsVersion.');
     print(
-      'Deploying ${selectedSite.host} to Firebase project $project '
+      'Deploying ${selectedFlutterSite.host} to Firebase project $project '
       'with target $only...',
     );
     final deploy = await Process.start(
       firebaseCliExecutable,
       ['deploy', '--project=$project', '--only=$only'],
-      workingDirectory: path.join(repositoryRoot, selectedSite.directory),
+      workingDirectory: path.join(
+        verifiedRepositoryRoot(flutterDashSiteConfig.rootSentinelPath),
+        selectedFlutterSite.directory,
+      ),
       mode: ProcessStartMode.inheritStdio,
     );
     return await deploy.exitCode;

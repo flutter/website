@@ -5,10 +5,9 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:dash_site_core/dash_site_core.dart';
 import 'package:path/path.dart' as path;
 import 'package:xml/xml.dart';
-
-import '../utils.dart';
 
 /// A command to download Material Symbols Outlined SVG icons from
 /// `google/material-design-icons`, extract the path data, and generate the

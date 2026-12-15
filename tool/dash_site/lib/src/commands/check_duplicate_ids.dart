@@ -5,10 +5,9 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:dash_site_core/dash_site_core.dart';
 
 import '../duplicate_ids.dart';
-import '../sites.dart';
-import '../utils.dart';
 
 final class CheckDuplicateIdsCommand extends Command<int> {
   @override
@@ -20,7 +19,7 @@ final class CheckDuplicateIdsCommand extends Command<int> {
   @override
   int run() {
     final site = selectedSite;
-    final output = findBuildOutputDirectory(site);
+    final output = findBuildOutputDirectory(dashSiteConfig, site);
     if (output == null) return 1;
 
     final duplicates = findDuplicateIds(output);

@@ -6,9 +6,8 @@ import 'dart:io';
 
 import 'package:args/command_runner.dart';
 import 'package:dash_media_convert/dash_media_convert.dart';
+import 'package:dash_site_core/dash_site_core.dart';
 import 'package:path/path.dart' as path;
-
-import '../utils.dart';
 
 final class OptimizeImagesCommand extends Command<int> {
   static const String _maxWidthOption = 'max-width';

@@ -2,83 +2,98 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import 'package:args/args.dart';
-import 'package:args/command_runner.dart';
+import 'dart:io';
 
-import 'src/commands/analyze_dart.dart';
-import 'src/commands/build.dart';
-import 'src/commands/check_all.dart';
+import 'package:args/command_runner.dart';
+import 'package:dash_site_core/dash_site_core.dart';
+import 'package:path/path.dart' as path;
+
 import 'src/commands/check_duplicate_ids.dart';
-import 'src/commands/check_link_references.dart';
-import 'src/commands/check_links.dart';
-import 'src/commands/clean.dart';
 import 'src/commands/deploy.dart';
-import 'src/commands/format_dart.dart';
 import 'src/commands/generate_release_notes.dart';
 import 'src/commands/optimize_images.dart';
-import 'src/commands/refresh_excerpts.dart';
-import 'src/commands/serve.dart';
 import 'src/commands/stage_preview.dart';
-import 'src/commands/test_dart.dart';
 import 'src/commands/update_icons.dart';
-import 'src/commands/verify_firebase_json.dart';
 import 'src/sites.dart';
 
-/// The root command runner of the Flutter website tooling.
-///
-/// To learn about the command, its supported options, and its subcommands,
-/// run `dart run dash_site --help`.
-final class DashSiteCommandRunner extends CommandRunner<int> {
-  DashSiteCommandRunner()
-    : super(
-        'dart run dash_site',
-        'Infrastructure tooling for the Flutter websites.',
-      ) {
-    argParser.addOption(
-      siteOptionName,
-      defaultsTo: Site.docs.name,
-      valueHelp: Site.values.map((site) => site.name).join('|'),
-      help: 'The site to operate on.',
+List<String> _targetDirectories() => [
+  'examples',
+  'packages',
+  for (final site in Site.values) site.directory,
+  path.join('tool', 'dash_site'),
+];
+
+/// Repository configuration for Flutter website tooling.
+final DashSiteConfig flutterDashSiteConfig = DashSiteConfig(
+  description: 'Infrastructure tooling for the Flutter websites.',
+  sites: [for (final site in Site.values) site.toSiteConfig()],
+  defaultSiteName: Site.docs.name,
+  rootSentinelPath: path.join('tool', 'dash_site', 'pubspec.yaml'),
+  pubGetExecutable: 'flutter',
+  verifyFirebaseEmulatorPort: true,
+  nonProductionDartDefines: () => [
+    if (nonEmpty(Platform.environment['GDP_OAUTH_CLIENT_ID']) case final value?)
+      '--dart-define=GDP_OAUTH_CLIENT_ID=$value',
+  ],
+  formatDirectories: _targetDirectories,
+  analyzeMode: AnalyzeMode.perDirectory,
+  analyzeDirectories: _targetDirectories,
+  testTargets: () {
+    final root = verifiedRepositoryRoot(
+      path.join('tool', 'dash_site', 'pubspec.yaml'),
     );
-
-    addCommand(AnalyzeDartCommand());
-    addCommand(BuildSiteCommand());
-    addCommand(CheckAllCommand());
-    addCommand(CheckDuplicateIdsCommand());
-    addCommand(CheckLinksCommand());
-    addCommand(CheckLinkReferencesCommand());
-    addCommand(CleanSiteCommand());
-    addCommand(DeployCommand());
-    addCommand(FormatDartCommand());
-    addCommand(GenerateReleaseNotesCommand());
-    addCommand(OptimizeImagesCommand());
-    addCommand(RefreshExcerptsCommand());
-    addCommand(ServeSiteCommand());
-    addCommand(StagePreviewCommand());
-    addCommand(TestDartCommand());
-    addCommand(UpdateIconsCommand());
-    addCommand(VerifyFirebaseJsonCommand());
-  }
-
-  @override
-  ArgResults parse(Iterable<String> args) {
-    final results = super.parse(args);
-    final siteName = results.option(siteOptionName);
-
+    return [
+      (path.join('tool', 'dash_site'), 'dart'),
+      for (final directory in findRepoDirectoriesWithPubspec(
+        flutterDashSiteConfig,
+        'packages',
+      ))
+        if (Directory(path.join(root, directory, 'test')).existsSync())
+          (directory, 'dart'),
+      for (final site in Site.values)
+        if (Directory(path.join(root, site.directory, 'test')).existsSync())
+          (site.directory, 'dart'),
+      for (final directory in findRepoDirectoriesWithPubspec(
+        flutterDashSiteConfig,
+        'examples',
+      ))
+        (directory, 'flutter'),
+    ];
+  },
+  checkAllTasks: (site) => [
+    const ['format-dart', '--check'],
+    const ['analyze-dart'],
+    const ['test-dart'],
+    if (site.excerptConfig != null)
+      const ['refresh-excerpts', '--fail-on-update', '--dry-run'],
+  ],
+  invalidSiteError: (siteName) {
     if (siteName == 'blog') {
-      usageException(
-        'The Flutter blog is part of the www site. '
-        'Use --site=www instead of --site=blog.',
-      );
+      return 'The Flutter blog is part of the www site. '
+          'Use --site=www instead of --site=blog.';
     }
+    return null;
+  },
+);
 
-    if (!Site.values.any((site) => site.name == siteName)) {
-      usageException(
-        'Invalid option value "$siteName" for "--$siteOptionName". '
-        'Valid options: ${Site.values.map((site) => site.name).join(', ')}.',
-      );
-    }
+/// Flutter-specific commands registered alongside shared commands.
+List<Command<int>> get flutterExtraCommands => [
+  CheckDuplicateIdsCommand(),
+  DeployCommand(),
+  GenerateReleaseNotesCommand(),
+  OptimizeImagesCommand(),
+  StagePreviewCommand(),
+  UpdateIconsCommand(),
+];
 
-    return results;
-  }
-}
+/// Creates the root command runner of the Flutter website tooling.
+CommandRunner<int> createDashSiteRunner() => DashSiteCommandRunner(
+  flutterDashSiteConfig,
+  extraCommands: flutterExtraCommands,
+);
+
+/// Default [Transform]s used when refreshing code excerpts in `sites/docs`.
+final List<Transform> docsExcerptTransforms = [
+  SimpleReplaceTransform(RegExp(r'[\r\n]+$'), ''),
+  SimpleReplaceTransform(RegExp(r'\n{3,}'), '\n\n'),
+];

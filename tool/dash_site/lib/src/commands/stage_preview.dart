@@ -6,14 +6,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:dash_site_core/dash_site_core.dart';
 import 'package:path/path.dart' as path;
 
-import '../firebase.dart';
+import '../../dash_site.dart';
 import '../preview_changes.dart';
 import '../preview_comments.dart';
 import '../sites.dart';
-import '../utils.dart';
-import 'build.dart';
 
 /// Builds the selected or default site,
 /// deploys it to a Firebase Hosting preview channel,
@@ -89,12 +88,12 @@ final class StagePreviewCommand extends Command<int> {
 
   @override
   Future<int> run() async {
-    final selectedSite = this.selectedSite;
+    final selectedFlutterSite = this.selectedFlutterSite;
     final argResults = this.argResults!;
 
     final project =
         argResults.option(_projectOption) ??
-        selectedSite.defaultFirebaseProjectId;
+        selectedFlutterSite.defaultFirebaseProjectId;
     final channel = nonEmpty(argResults.option(_channelOption));
     final expires = argResults.option(_expiresOption)!;
     final prNumberArg = nonEmpty(argResults.option(_prNumberOption));
@@ -155,10 +154,10 @@ final class StagePreviewCommand extends Command<int> {
           repoFullName: prContext.repoFullName,
           prNumber: prContext.prNumber,
           commitSha: prContext.commitSha,
-          site: selectedSite,
+          site: selectedFlutterSite,
         )) {
       print(
-        'No changes affecting ${selectedSite.host} in '
+        'No changes affecting ${selectedFlutterSite.host} in '
         'PR #${prContext.prNumber}; skipping preview staging.',
       );
       return 0;
@@ -174,7 +173,7 @@ final class StagePreviewCommand extends Command<int> {
     }) async {
       if (prContext case final context?) {
         return await updatePreviewCommentOnGitHub(
-          site: selectedSite,
+          site: selectedFlutterSite,
           status: status,
           stagingUrl: stagingUrl,
           prNumber: context.prNumber,
@@ -194,7 +193,11 @@ final class StagePreviewCommand extends Command<int> {
       return 1;
     }
 
-    if (await buildSite(selectedSite, productionRelease: false)
+    if (await buildSite(
+          flutterDashSiteConfig,
+          selectedFlutterSite.toSiteConfig(),
+          productionRelease: false,
+        )
         case final buildResult when buildResult != 0) {
       await updatePreviewComment(PreviewStatus.failed);
       return buildResult;
@@ -203,12 +206,12 @@ final class StagePreviewCommand extends Command<int> {
     print('Using firebase-tools $firebaseToolsVersion.');
     final branchOrSha = headBranch ?? commitSha ?? 'manual';
     final stagingUrl = await _deploySiteToStaging(
-      selectedSite,
+      selectedFlutterSite,
       project: project,
       channel:
           channel ??
           _firebaseChannelForSite(
-            selectedSite,
+            selectedFlutterSite,
             prNumber: prNumberArg,
             branchOrSha: branchOrSha,
           ),
@@ -246,14 +249,21 @@ Future<String?> _deploySiteToStaging(
     'preview channel $channel...',
   );
 
-  final result = await Process.run(firebaseCliExecutable, [
-    'hosting:channel:deploy',
-    channel,
-    '--project=$project',
-    '--expires',
-    expires,
-    '--json',
-  ], workingDirectory: path.join(repositoryRoot, site.directory));
+  final result = await Process.run(
+    firebaseCliExecutable,
+    [
+      'hosting:channel:deploy',
+      channel,
+      '--project=$project',
+      '--expires',
+      expires,
+      '--json',
+    ],
+    workingDirectory: path.join(
+      verifiedRepositoryRoot(flutterDashSiteConfig.rootSentinelPath),
+      site.directory,
+    ),
+  );
 
   if (result.exitCode != 0) {
     stderr.writeln(result.stderr);

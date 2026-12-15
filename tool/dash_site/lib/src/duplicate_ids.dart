@@ -4,10 +4,9 @@
 
 import 'dart:io';
 
+import 'package:dash_site_core/dash_site_core.dart';
 import 'package:html/parser.dart' as html;
 import 'package:path/path.dart' as path;
-
-import 'utils.dart';
 
 /// Reports IDs shared by multiple elements in the same HTML file,
 /// with paths relative to [buildDirectory].
