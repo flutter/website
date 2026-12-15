@@ -132,19 +132,28 @@ class DefaultLayout extends DashLayout {
             attributes: {
               if (!noIndex && pageData['sitemap'] != false) ...{
                 'data-pagefind-body': '',
-                'data-pagefind-weight': _pagefindWeight(page.url),
+                'data-pagefind-weight': ?_pagefindWeight(page.url),
                 'data-pagefind-filter':
-                    'site:${_pagefindSiteCategory(page.url)}',
+                    'section:${_pagefindSiteCategory(page.url)}',
               } else
                 'data-pagefind-ignore': 'all',
             },
             [
-              if (!noIndex && pageData['sitemap'] != false)
+              if (!noIndex && pageData['sitemap'] != false) ...[
                 span(
                   classes: 'site-search-sr-only',
                   attributes: const {'data-pagefind-meta': 'title'},
                   [.text(title)],
                 ),
+                span(
+                  classes: 'site-search-sr-only',
+                  attributes: {
+                    'data-pagefind-filter':
+                        'site:${_pagefindCrossSiteCategory(page.url)}',
+                  },
+                  const [],
+                ),
+              ],
               child,
             ],
           ),
@@ -159,10 +168,15 @@ class DefaultLayout extends DashLayout {
 String _pagefindSiteCategory(String url) {
   if (url.startsWith('/blog')) return 'Blog';
   if (url.startsWith('/showcase')) return 'Showcase';
-  return 'flutter.dev';
+  return 'Flutter';
 }
 
-String _pagefindWeight(String url) {
+String _pagefindCrossSiteCategory(String url) {
+  if (url.startsWith('/blog')) return 'Flutter Blog';
+  return 'Flutter';
+}
+
+String? _pagefindWeight(String url) {
   if (url == '/blog' ||
       url == '/blog/' ||
       url == '/showcase' ||
@@ -170,6 +184,6 @@ String _pagefindWeight(String url) {
     return '0.25';
   }
   if (url.startsWith('/blog/')) return '0.7';
-  if (url.startsWith('/showcase/')) return '1.0';
-  return '1.5';
+  if (url.startsWith('/showcase/')) return '0.6';
+  return null;
 }

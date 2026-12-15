@@ -97,12 +97,18 @@ class DocLayout extends FlutterDocsLayout {
               },
               [
                 if (!isNoIndexFlag(pageData['noindex']) &&
-                    pageData['sitemap'] != false)
+                    pageData['sitemap'] != false) ...[
                   span(
                     classes: 'site-search-sr-only',
                     attributes: const {'data-pagefind-meta': 'title'},
                     [.text(pageTitle)],
                   ),
+                  const span(
+                    classes: 'site-search-sr-only',
+                    attributes: {'data-pagefind-filter': 'site:Flutter Docs'},
+                    [],
+                  ),
+                ],
                 PageHeader(
                   title: pageTitle,
                   description: pageDescription,
@@ -141,12 +147,16 @@ class DocLayout extends FlutterDocsLayout {
 /// lower than core documentation (e.g., breaking changes, release notes,
 /// or obsolete pages).
 String? _pagefindWeight(Page page) {
-  if (page.data.page['obsolete'] == true) return '0.2';
+  if (page.data.page['obsolete'] == true) return '0.1';
   final url = page.url;
   if (url.startsWith('/release/breaking-changes') ||
       url.startsWith('/release/release-notes') ||
       url.startsWith('/tools/devtools/release-notes')) {
     return '0.25';
   }
+  if (url == '/resources/glossary' || url == '/resources/glossary/') {
+    return '0.35';
+  }
+  if (activeNavEntry(url) == ActiveNavEntry.learn) return '0.8';
   return null;
 }

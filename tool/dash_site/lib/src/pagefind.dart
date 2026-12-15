@@ -44,13 +44,11 @@ const Map<String, _PagefindAsset> _assetsByTarget = {
     sha256: '004d40c9a644c995dadc42b8031196c6f17e7a6dacf9a6c15c63286dd6ead5f2',
   ),
   'windows_arm64': _PagefindAsset(
-    archiveName:
-        'pagefind-v$_pagefindVersion-aarch64-pc-windows-msvc.tar.gz',
+    archiveName: 'pagefind-v$_pagefindVersion-aarch64-pc-windows-msvc.tar.gz',
     sha256: '579c02beb9c98edc096b30bb226566847c5779b1c0f4b3071286603552e236a0',
   ),
   'windows_x64': _PagefindAsset(
-    archiveName:
-        'pagefind-v$_pagefindVersion-x86_64-pc-windows-msvc.tar.gz',
+    archiveName: 'pagefind-v$_pagefindVersion-x86_64-pc-windows-msvc.tar.gz',
     sha256: '11fc76e8efec23bae11b7100fbf596438b59cc6da2097cf63f3a8ced3802f270',
   ),
 };
@@ -99,9 +97,7 @@ Future<String> ensurePagefindInstalled() async {
     return binaryFile.path;
   }
 
-  stdout.writeln(
-    'Downloading Pagefind v$_pagefindVersion for $targetKey...',
-  );
+  stdout.writeln('Downloading Pagefind v$_pagefindVersion for $targetKey...');
   final response = await http.get(Uri.parse(asset.downloadUrl));
   if (response.statusCode != 200) {
     throw HttpException(
@@ -140,11 +136,10 @@ Future<String> ensurePagefindInstalled() async {
   if (!Platform.isWindows) {
     final chmod = Process.runSync('chmod', ['+x', binaryFile.path]);
     if (chmod.exitCode != 0) {
-      throw ProcessException(
-        'chmod',
-        ['+x', binaryFile.path],
-        '${chmod.stderr}',
-      );
+      throw ProcessException('chmod', [
+        '+x',
+        binaryFile.path,
+      ], '${chmod.stderr}');
     }
   }
 
@@ -159,19 +154,113 @@ Future<int> buildPagefindIndex(
 ) async {
   groupStart('Building Pagefind search index for ${site.name}');
   try {
+    _applyHeadingPagefindWeightsToDirectory(buildOutputDirectoryPath);
     final pagefindPath = await ensurePagefindInstalled();
-    final process = await Process.start(
-      pagefindPath,
-      [
-        '--site',
-        buildOutputDirectoryPath,
-        '--output-subdir',
-        'pagefind',
-      ],
-      mode: ProcessStartMode.inheritStdio,
-    );
+    final process = await Process.start(pagefindPath, [
+      '--site',
+      buildOutputDirectoryPath,
+      '--output-subdir',
+      'pagefind',
+    ], mode: ProcessStartMode.inheritStdio);
     return await process.exitCode;
   } finally {
     groupEnd();
   }
+}
+
+final RegExp _pagefindBodyTagPattern = RegExp(
+  r'<[^>]*\bdata-pagefind-body\b[^>]*>',
+  caseSensitive: false,
+);
+final RegExp _pagefindWeightAttrPattern = RegExp(
+  r'\bdata-pagefind-weight="([\d.]+)"',
+  caseSensitive: false,
+);
+final RegExp _ignoredHtmlBlockPattern = RegExp(
+  r'<(pre|script|style|textarea)\b[^>]*>[\s\S]*?</\1>',
+  caseSensitive: false,
+);
+final RegExp _headingOpenTagPattern = RegExp(
+  r'<h([1-6])(?![^>]*\bdata-pagefind-(?:weight|ignore)\b)([^>]*)>',
+  caseSensitive: false,
+);
+final RegExp _titleMetaSpanPattern = RegExp(
+  r'<span(?![^>]*\bdata-pagefind-weight\b)([^>]*\bdata-pagefind-meta="title"[^>]*)>',
+  caseSensitive: false,
+);
+
+const List<double> _headingWeightMultipliers = [
+  10.0, // h1
+  7.0, // h2
+  5.5, // h3
+  4.0, // h4
+  3.0, // h5
+  2.0, // h6
+];
+
+/// Scales heading (`<h1>`–`<h6>`) and title weights proportionally to each
+/// page's `data-pagefind-weight` so Pagefind preserves heading hierarchy on
+/// down-weighted sections and ranks title/heading matches above body text.
+void _applyHeadingPagefindWeightsToDirectory(String outputDirectoryPath) {
+  final dir = Directory(outputDirectoryPath);
+  if (!dir.existsSync()) return;
+
+  for (final entity in dir.listSync(recursive: true)) {
+    if (entity is! File || !entity.path.endsWith('.html')) continue;
+    final html = entity.readAsStringSync();
+    final updated = _applyHeadingPagefindWeights(html);
+    if (updated != null) {
+      entity.writeAsStringSync(updated);
+    }
+  }
+}
+
+String? _applyHeadingPagefindWeights(String html) {
+  final bodyTagMatch = _pagefindBodyTagPattern.firstMatch(html);
+  if (bodyTagMatch == null) return null;
+
+  final weightMatch = _pagefindWeightAttrPattern.firstMatch(
+    bodyTagMatch.group(0)!,
+  );
+  final pageWeight = weightMatch != null
+      ? (double.tryParse(weightMatch.group(1)!) ?? 1.0)
+      : 1.0;
+
+  String formatWeight(double value) {
+    final clamped = value.clamp(0.05, 10.0);
+    return clamped.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+  }
+
+  String transformSegment(String segment) {
+    var result = segment.replaceAllMapped(_headingOpenTagPattern, (match) {
+      final level = int.parse(match.group(1)!);
+      final attrs = match.group(2)!;
+      final weight = formatWeight(
+        _headingWeightMultipliers[level - 1] * pageWeight,
+      );
+      return '<h$level$attrs data-pagefind-weight="$weight">';
+    });
+    result = result.replaceAllMapped(_titleMetaSpanPattern, (match) {
+      final attrs = match.group(1)!;
+      final weight = formatWeight(10.0 * pageWeight);
+      return '<span$attrs data-pagefind-weight="$weight">';
+    });
+    return result;
+  }
+
+  final buffer = StringBuffer();
+  var cursor = 0;
+  for (final ignored in _ignoredHtmlBlockPattern.allMatches(html)) {
+    if (ignored.start > cursor) {
+      buffer.write(transformSegment(html.substring(cursor, ignored.start)));
+    }
+    buffer.write(ignored.group(0));
+    cursor = ignored.end;
+  }
+  if (cursor < html.length) {
+    buffer.write(transformSegment(html.substring(cursor)));
+  }
+
+  final updated = buffer.toString();
+  return updated == html ? null : updated;
 }

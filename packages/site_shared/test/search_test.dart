@@ -99,6 +99,30 @@ void main() {
       expect(hit.filters['section'], ['Guides']);
       expect(hit.filters['site'], ['Docs']);
     });
+
+    test('preserves page-level site filter instead of appending label', () {
+      final hit = parseSearchHit(
+        {
+          'url': 'https://flutter.dev/blog/announcing',
+          'meta': {'title': 'Announcing'},
+          'excerpt': 'Flutter news',
+          'filters': {
+            'section': ['Blog'],
+            'site': ['Flutter Blog'],
+          },
+        },
+        mergedIndexes: const [
+          SearchIndexSource(
+            bundlePath: 'https://flutter.dev/pagefind/',
+            baseUrl: 'https://flutter.dev',
+            label: 'flutter.dev',
+          ),
+        ],
+      );
+
+      expect(hit.filters['section'], ['Blog']);
+      expect(hit.filters['site'], ['Flutter Blog']);
+    });
   });
 
   group('parseFilterCounts', () {
@@ -112,5 +136,130 @@ void main() {
         'site': {'Docs': 12, 'Blog': 4},
       });
     });
+  });
+
+  group('buildPagefindFilterQuery', () {
+    test('wraps non-empty facet value lists with Pagefind any semantics', () {
+      expect(buildPagefindFilterQuery(null), isEmpty);
+      expect(buildPagefindFilterQuery({}), isEmpty);
+      expect(
+        buildPagefindFilterQuery({
+          'site': ['Flutter Docs', 'Dart Docs'],
+          'empty': [],
+        }),
+        {
+          'site': {
+            'any': ['Flutter Docs', 'Dart Docs'],
+          },
+        },
+      );
+    });
+  });
+
+  group('sortAndLimitSearchHits', () {
+    SearchHit hit(String url) =>
+        SearchHit(url: url, title: url, excerptSegments: const []);
+
+    test('produces identical tie-broken order independent of host site', () {
+      final fromDocs = sortAndLimitSearchHits(
+        [
+          (hit: hit('/guide'), score: 1.0),
+          (hit: hit('https://dart.dev/language'), score: 1.0),
+          (hit: hit('https://flutter.dev/showcase'), score: 1.5),
+        ],
+        primaryBaseUrl: 'https://docs.flutter.dev',
+        maxResults: 3,
+      );
+
+      final fromDart = sortAndLimitSearchHits(
+        [
+          (hit: hit('/language'), score: 1.0),
+          (hit: hit('https://docs.flutter.dev/guide'), score: 1.0),
+          (hit: hit('https://flutter.dev/showcase'), score: 1.5),
+        ],
+        primaryBaseUrl: 'https://dart.dev',
+        maxResults: 3,
+      );
+
+      expect(fromDocs[0].url, 'https://flutter.dev/showcase');
+      expect(fromDart[0].url, 'https://flutter.dev/showcase');
+      expect(fromDocs[1].url, 'https://dart.dev/language');
+      expect(fromDart[1].url, '/language');
+      expect(fromDocs[2].url, '/guide');
+      expect(fromDart[2].url, 'https://docs.flutter.dev/guide');
+    });
+  });
+
+  group('extractMaxLocationWeight and rescoreSearchHit', () {
+    test('extracts highest weighted_locations weight and defaults to 1.0', () {
+      expect(extractMaxLocationWeight({}), 1.0);
+      expect(
+        extractMaxLocationWeight({
+          'weighted_locations': [
+            {'weight': 1, 'location': 12},
+            {'weight': 10, 'location': 0},
+            {'weight': 5.5, 'location': 4},
+          ],
+        }),
+        10.0,
+      );
+    });
+
+    test(
+      'ranks core doc title match above lower-weighted diagnostic title',
+      () {
+        final coreTitleScore = rescoreSearchHit(
+          0.5,
+          maxWeight: 10.0,
+          title: 'Flutter widget index',
+          query: 'widget',
+        );
+        final diagnosticTitleScore = rescoreSearchHit(
+          1.5,
+          maxWeight: 2.0,
+          title: 'use_key_in_widget_constructors',
+          query: 'widget',
+        );
+
+        expect(coreTitleScore, greaterThan(diagnosticTitleScore));
+      },
+    );
+
+    test('ranks heading matches above body-only matches', () {
+      final headingScore = rescoreSearchHit(
+        1.0,
+        maxWeight: 7.0,
+        title: 'Layout overview',
+        query: 'widget',
+      );
+      final bodyOnlyScore = rescoreSearchHit(
+        2.5,
+        maxWeight: 1.0,
+        title: 'Unrelated guide',
+        query: 'widget',
+      );
+
+      expect(headingScore, greaterThan(bodyOnlyScore));
+    });
+
+    test(
+      'ranks Flutter widget index above Flutter for React Native developers',
+      () {
+        final widgetIndexScore = rescoreSearchHit(
+          0.9,
+          maxWeight: 10.0,
+          title: 'Flutter widget index',
+          query: 'widget',
+        );
+        final reactNativeScore = rescoreSearchHit(
+          1.2,
+          maxWeight: 7.0,
+          title: 'Flutter for React Native developers',
+          query: 'widget',
+        );
+
+        expect(widgetIndexScore, greaterThan(reactNativeScore));
+      },
+    );
   });
 }

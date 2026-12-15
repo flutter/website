@@ -255,11 +255,14 @@ Map<String, Object?> __site_search_dialogSiteSearchDialog(
   _site_search_dialog.SiteSearchDialog c,
 ) => {
   'bundlePath': c.bundlePath,
+  'primaryBaseUrl': c.primaryBaseUrl,
+  'primaryCrossSiteFilter': c.primaryCrossSiteFilter,
   'mergedIndexes': c.mergedIndexes,
   'triggerLabel': c.triggerLabel,
   'triggerAriaLabel': c.triggerAriaLabel,
   'placeholder': c.placeholder,
   'crossSiteToggleLabel': c.crossSiteToggleLabel,
+  'crossSiteDescription': c.crossSiteDescription,
   'initialIncludeCrossSite': c.initialIncludeCrossSite,
   'allSitesSearchUrl': c.allSitesSearchUrl,
   'allSitesSearchLabel': c.allSitesSearchLabel,
@@ -268,4 +271,5 @@ Map<String, Object?> __site_search_dialogSiteSearchDialog(
   'openFromQueryParam': c.openFromQueryParam,
   'maxResults': c.maxResults,
   'visibleFilterKeys': c.visibleFilterKeys,
+  'crossSiteVisibleFilterKeys': c.crossSiteVisibleFilterKeys,
 };

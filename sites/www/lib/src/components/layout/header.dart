@@ -21,6 +21,10 @@ const String _docsBaseUrl = String.fromEnvironment(
   'DOCS_BASE_URL',
   defaultValue: 'https://docs.flutter.dev',
 );
+const String _wwwBaseUrl = String.fromEnvironment(
+  'WWW_BASE_URL',
+  defaultValue: 'https://flutter.dev',
+);
 const String _docsPagefindUrl = String.fromEnvironment(
   'DOCS_PAGEFIND_URL',
   defaultValue: '$_docsBaseUrl/pagefind/',
@@ -275,24 +279,28 @@ class _HeaderState extends State<Header> {
             ),
             SiteSearchDialogView(
               triggerLabel: 'Search',
-              triggerAriaLabel: 'Search Flutter and Flutter docs',
-              placeholder: 'Search Flutter & Docs…',
-              crossSiteToggleLabel: 'Include Dart (dart.dev)',
-              visibleFilterKeys: const ['site'],
+              triggerAriaLabel: 'Search flutter.dev',
+              placeholder: 'Search flutter.dev…',
+              primaryBaseUrl: _wwwBaseUrl,
+              crossSiteToggleLabel: 'Search across sites',
+              crossSiteDescription:
+                  'Searches across Flutter Docs (docs.flutter.dev), '
+                  'Flutter (flutter.dev), and Dart (dart.dev).',
+              visibleFilterKeys: const ['section'],
+              crossSiteVisibleFilterKeys: const ['site'],
               mergedIndexes: [
                 SearchIndexSource(
                   bundlePath: _effectiveDocsBaseUrl == _docsBaseUrl
                       ? _docsPagefindUrl
                       : '$_effectiveDocsBaseUrl/pagefind/',
                   baseUrl: _effectiveDocsBaseUrl,
-                  label: 'Docs',
-                  mergeFilter: const {'site': 'Docs'},
+                  label: 'Flutter Docs',
+                  optional: true,
                 ),
                 const SearchIndexSource(
                   bundlePath: _dartPagefindUrl,
                   baseUrl: _dartBaseUrl,
                   label: 'Dart',
-                  mergeFilter: {'site': 'Dart'},
                   optional: true,
                 ),
               ],

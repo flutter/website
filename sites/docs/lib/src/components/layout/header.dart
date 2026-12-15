@@ -13,6 +13,18 @@ import 'package:site_shared/util.dart';
 
 import '../../utils/active_nav.dart';
 
+const String _docsBaseUrl = String.fromEnvironment(
+  'DOCS_BASE_URL',
+  defaultValue: 'https://docs.flutter.dev',
+);
+const String _wwwBaseUrl = String.fromEnvironment(
+  'WWW_BASE_URL',
+  defaultValue: 'https://flutter.dev',
+);
+const String _wwwPagefindUrl = String.fromEnvironment(
+  'WWW_PAGEFIND_URL',
+  defaultValue: '$_wwwBaseUrl/pagefind/',
+);
 const String _dartBaseUrl = String.fromEnvironment(
   'DART_BASE_URL',
   defaultValue: 'https://dart.dev',
@@ -90,14 +102,25 @@ class DashHeader extends StatelessComponent {
               triggerLabel: 'Search',
               triggerAriaLabel: 'Search Flutter docs',
               placeholder: 'Search Flutter docs…',
-              crossSiteToggleLabel: 'Include Dart (dart.dev)',
+              primaryBaseUrl: _docsBaseUrl,
+              crossSiteToggleLabel: 'Search across sites',
+              crossSiteDescription:
+                  'Searches across Flutter Docs (docs.flutter.dev), '
+                  'Flutter (flutter.dev), and Dart (dart.dev).',
+              visibleFilterKeys: const ['section'],
+              crossSiteVisibleFilterKeys: const ['site'],
               openFromQueryParam: true,
               mergedIndexes: [
+                const SearchIndexSource(
+                  bundlePath: _wwwPagefindUrl,
+                  baseUrl: _wwwBaseUrl,
+                  label: 'flutter.dev',
+                  optional: true,
+                ).toMap(),
                 const SearchIndexSource(
                   bundlePath: _dartPagefindUrl,
                   baseUrl: _dartBaseUrl,
                   label: 'Dart',
-                  mergeFilter: {'site': 'Dart'},
                   optional: true,
                 ).toMap(),
               ],

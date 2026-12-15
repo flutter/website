@@ -224,7 +224,7 @@ SearchHit parseSearchHit(
       }
     } else if (source.label case final label?) {
       final existing = filters.putIfAbsent('site', () => []);
-      if (!existing.contains(label)) {
+      if (existing.isEmpty) {
         existing.add(label);
       }
     }
@@ -237,6 +237,115 @@ SearchHit parseSearchHit(
     subResults: subResults,
     filters: filters,
   );
+}
+
+/// Sorts [entries] deterministically by descending score with a canonical URL
+/// tie-breaker so cross-site ranking is independent of which site is primary.
+List<({SearchHit hit, double score})> sortSearchHitEntries(
+  List<({SearchHit hit, double score})> entries, {
+  String? primaryBaseUrl,
+}) {
+  if (entries.isEmpty) return const [];
+
+  final normalizedBase = primaryBaseUrl?.replaceFirst(RegExp(r'/+$'), '');
+  String canonicalUrl(String url) {
+    if (normalizedBase == null ||
+        normalizedBase.isEmpty ||
+        !url.startsWith('/')) {
+      return url;
+    }
+    return '$normalizedBase$url';
+  }
+
+  return entries.toList(growable: false)..sort((a, b) {
+    final scoreDiff = b.score - a.score;
+    if (scoreDiff.abs() > 1e-9) {
+      return scoreDiff > 0 ? 1 : -1;
+    }
+    return canonicalUrl(a.hit.url).compareTo(canonicalUrl(b.hit.url));
+  });
+}
+
+final RegExp _searchTokenPattern = RegExp(r'[a-z0-9_]+');
+
+/// Extracts the highest matched term weight from a Pagefind result payload's
+/// `weighted_locations` array, defaulting to `1.0` (body text) when absent.
+double extractMaxLocationWeight(Map<Object?, Object?> data) {
+  final rawLocations = data['weighted_locations'];
+  if (rawLocations is! List) return 1.0;
+
+  var maxWeight = 0.0;
+  for (final entry in rawLocations) {
+    if (entry is! Map) continue;
+    final weight = entry['weight'];
+    if (weight is num) {
+      final value = weight.toDouble();
+      if (value > maxWeight) {
+        maxWeight = value;
+      }
+    }
+  }
+  return maxWeight > 0 ? maxWeight : 1.0;
+}
+
+/// Reweights a raw Pagefind score using the highest matched element weight and
+/// query-to-title coverage.
+///
+/// Build-time heading weighting scales `<span data-pagefind-meta="title">`
+/// and `<h1>`–`<h6>` weights proportionally to each page's base weight
+/// (`10×` for titles/`<h1>`, `7×` for `<h2>`, down to `1×` for body text),
+/// while `metaWeights.title` is set to `0.0` so low-weight pages cannot bypass
+/// page weights with an unscaled title boost.
+double rescoreSearchHit(
+  double score, {
+  required double maxWeight,
+  required String title,
+  required String query,
+}) {
+  if (score <= 0) return 0.0;
+
+  var multiplier = maxWeight <= 1.01 ? 0.45 : (1.0 + 0.35 * maxWeight);
+  final normalizedQuery = query.trim().toLowerCase();
+  final normalizedTitle = title.trim().toLowerCase();
+
+  if (normalizedQuery.isNotEmpty && normalizedTitle.isNotEmpty) {
+    final queryTokens = _searchTokenPattern
+        .allMatches(normalizedQuery)
+        .map((m) => m.group(0)!)
+        .toList(growable: false);
+    final titleTokens = _searchTokenPattern
+        .allMatches(normalizedTitle)
+        .map((m) => m.group(0)!)
+        .toList(growable: false);
+
+    if (queryTokens.isNotEmpty && titleTokens.isNotEmpty) {
+      final allTokensInTitle = queryTokens.every(
+        (qt) => titleTokens.any((tt) => tt.startsWith(qt) || qt.startsWith(tt)),
+      );
+      if (allTokensInTitle) {
+        multiplier *= 1.0 + 0.15 * maxWeight;
+      }
+    }
+
+    if (normalizedTitle == normalizedQuery) {
+      multiplier *= 1.5;
+    }
+  }
+
+  return score * multiplier;
+}
+
+/// Sorts [entries] deterministically and returns at most [maxResults] hits.
+List<SearchHit> sortAndLimitSearchHits(
+  List<({SearchHit hit, double score})> entries, {
+  String? primaryBaseUrl,
+  int maxResults = 16,
+}) {
+  if (entries.isEmpty || maxResults <= 0) return const [];
+  final sorted = sortSearchHitEntries(entries, primaryBaseUrl: primaryBaseUrl);
+  return [
+    for (final entry in sorted.take(maxResults)) entry.hit,
+  ];
 }
 
 /// Parses a raw Pagefind filter-counts map.
@@ -261,23 +370,103 @@ Map<String, Map<String, int>> parseFilterCounts(Object? raw) {
   return parsed;
 }
 
+/// Converts UI facet selections `{facet: values}` into Pagefind's filter query
+/// shape using `{any: values}` per facet so selecting multiple categories
+/// within a facet returns results matching any selected category.
+Map<String, Object?> buildPagefindFilterQuery(
+  Map<String, List<String>>? filters,
+) {
+  if (filters == null || filters.isEmpty) return const {};
+  return {
+    for (final entry in filters.entries)
+      if (entry.value.isNotEmpty) entry.key: {'any': entry.value},
+  };
+}
+
 /// Client wrapper around Pagefind's browser JS API (`/pagefind/pagefind.js`).
+///
+/// ## Indexing and ranking conventions
+///
+/// Each site opts indexable pages into Pagefind with `data-pagefind-body`,
+/// sets `data-pagefind-weight` directly in its Jaspr layouts, and excludes
+/// navigation chrome (`data-pagefind-ignore="all"`) as well as pages marked
+/// `noindex: true` or `sitemap: false`.
+///
+/// Each page carries both a single-site `section:<name>` filter and a
+/// cross-site `site:<name>` filter (`Flutter Docs`, `Flutter Blog`,
+/// `Dart Docs`, `Dart Blog`, or `Flutter`).
+///
+/// When **Search across sites** is enabled:
+///
+/// - All three indexes (`docs.flutter.dev`, `flutter.dev`, `dart.dev`) are
+///   merged with equal `indexWeight` (`1.0`).
+/// - During indexing, `dash_site` scales heading and title weights
+///   proportionally to each page's `data-pagefind-weight` (`h1`/title:
+///   `10×`, `h2`: `7×`, `h3`: `5.5×`, `h4`: `4×`, `h5`: `3×`, `h6`: `2×`,
+///   clamped at Pagefind's `10.0` maximum).
+/// - Runtime `ranking` (`termSaturation: 0.35`, `termFrequency: 0.05`,
+///   `pageLength: 0.15`, `metaWeights.title: 0.0`) is paired with client-side
+///   rescoring ([rescoreSearchHit]) over the initial candidate batch so
+///   higher-weighted title/heading matches outrank body-only and low-weight
+///   hits while counteracting per-index IDF skew.
+/// - Score ties are broken deterministically by ascending canonical URL so
+///   result ordering is independent of the current host site.
+///
+/// Page weight guidelines across sites (default is `1.0`):
+///
+/// | Site | Content category | Weight |
+/// | --- | --- | --- |
+/// | `docs.flutter.dev` | Core docs, guides, AI, `/flutter-for/...` | `1.0` |
+/// | `docs.flutter.dev` | Learn pages (`/learn/...`) | `0.8` |
+/// | `docs.flutter.dev` | Glossary (`/resources/glossary`) | `0.35` |
+/// | `docs.flutter.dev` | Breaking changes & release notes | `0.25` |
+/// | `docs.flutter.dev` | Obsolete pages (`obsolete: true`) | `0.1` |
+/// | `flutter.dev` | Core product & marketing pages | `1.0` |
+/// | `flutter.dev` | Blog posts (`/blog/...`) | `0.7` |
+/// | `flutter.dev` | Showcase case studies (`/showcase/...`) | `0.6` |
+/// | `flutter.dev` | Blog & showcase index pages | `0.25` |
+/// | `dart.dev` | Homepage, core docs, overview | `1.0` |
+/// | `dart.dev` | Learn pages (`/learn/...`) | `0.8` |
+/// | `dart.dev` | Blog posts (`/blog/...`) | `0.7` |
+/// | `dart.dev` | Glossary (`/resources/glossary`) | `0.35` |
+/// | `dart.dev` | Breaking changes, changelog, & blog index | `0.25` |
+/// | `dart.dev` | Diagnostics & individual linter rules | `0.2` |
+/// | `dart.dev` | All linter rules index (`/tools/linter-rules/all`) | `0.15` |
+/// | `dart.dev` | Obsolete pages (`obsolete: true`) | `0.1` |
 final class PagefindClient {
   PagefindClient({
     this.bundlePath = '/pagefind/',
+    this.primaryBaseUrl,
+    this.primaryCrossSiteFilter,
     this.mergedIndexes = const [],
     bool includeOptionalIndexes = false,
   }) : _optionalEnabled = includeOptionalIndexes;
 
   final String bundlePath;
+
+  /// Canonical base URL of the host index, used only for deterministic
+  /// cross-site tie-breaking while preserving relative on-site URLs.
+  final String? primaryBaseUrl;
+
+  /// Optional synthetic filter added to the host index when cross-site
+  /// search is active (e.g. `{'site': 'Flutter Docs'}`).
+  final Map<String, String>? primaryCrossSiteFilter;
+
   final List<SearchIndexSource> mergedIndexes;
 
   bool _optionalEnabled;
+  bool _primaryFilterApplied = false;
   _PagefindModule? _module;
   Future<_PagefindModule>? _loading;
   final Set<String> _mergedOptionalBundles = {};
+  int _activeSearchId = 0;
+  String _activeQuery = '';
+  List<_PagefindResultHandle> _remainingHandles = const [];
+  List<({SearchHit hit, double score})> _bufferedEntries = [];
 
   bool get includeOptionalIndexes => _optionalEnabled;
+  bool get hasMoreResults =>
+      _bufferedEntries.isNotEmpty || _remainingHandles.isNotEmpty;
 
   /// Lazily loads and initializes the Pagefind module and active indexes.
   Future<_PagefindModule> _ensureLoaded() {
@@ -297,9 +486,21 @@ final class PagefindClient {
     final jsModule = await importModule(moduleUrl.toJS).toDart;
     final module = jsModule as _PagefindModule;
 
+    final applyPrimaryFilter =
+        _optionalEnabled &&
+        primaryCrossSiteFilter != null &&
+        primaryCrossSiteFilter!.isNotEmpty;
     await module
-        .options({'basePath': normalizedBundle, 'excerptLength': 20}.jsify()!)
+        .options(
+          {
+            'basePath': normalizedBundle,
+            'excerptLength': 20,
+            'ranking': _defaultRankingOptions,
+            if (applyPrimaryFilter) 'mergeFilter': primaryCrossSiteFilter,
+          }.jsify()!,
+        )
         .toDart;
+    _primaryFilterApplied = applyPrimaryFilter;
 
     await Future.wait([
       for (final source in mergedIndexes)
@@ -307,9 +508,33 @@ final class PagefindClient {
           _tryMergeIndex(module, source),
     ]);
 
+    // Preload Pagefind filter chunks across all active indexes so subsequent
+    // `debouncedSearch()` calls always populate `filters` counts.
+    await _preloadFilterChunks(module);
+
     _module = module;
     return module;
   }
+
+  Future<void> _preloadFilterChunks(_PagefindModule module) async {
+    try {
+      await module.filters().toDart;
+    } catch (_) {
+      // Non-fatal: `loadFilters()` or subsequent searches will surface any
+      // real index error.
+    }
+  }
+
+  static const Map<String, Object?> _defaultRankingOptions = {
+    'termSaturation': 0.35,
+    'termFrequency': 0.05,
+    'pageLength': 0.15,
+    'metaWeights': {
+      'title': 0.0,
+      'image': 0.0,
+      'image_alt': 0.0,
+    },
+  };
 
   Future<void> _tryMergeIndex(
     _PagefindModule module,
@@ -321,6 +546,8 @@ final class PagefindClient {
     if (source.optional && _mergedOptionalBundles.contains(bundle)) return;
 
     final mergeOptions = <String, Object?>{
+      'excerptLength': 20,
+      'ranking': _defaultRankingOptions,
       if (source.baseUrl != null) 'baseUrl': source.baseUrl,
       if (source.weight != null) 'indexWeight': source.weight,
       if (source.mergeFilter != null) 'mergeFilter': source.mergeFilter,
@@ -353,18 +580,27 @@ final class PagefindClient {
     if (_optionalEnabled == enabled) return;
     _optionalEnabled = enabled;
 
-    final module = _module;
-    if (module == null) return;
+    if (_module == null && _loading == null) return;
+    final module = await _ensureLoaded();
 
     if (enabled) {
+      if (primaryCrossSiteFilter case final primaryFilter?
+          when primaryFilter.isNotEmpty && !_primaryFilterApplied) {
+        await module.options({'mergeFilter': primaryFilter}.jsify()!).toDart;
+        _primaryFilterApplied = true;
+      }
       await Future.wait([
         for (final source in mergedIndexes)
           if (source.optional) _tryMergeIndex(module, source),
       ]);
+      _activeSearchId++;
+      _remainingHandles = const [];
+      _bufferedEntries = [];
+      await _preloadFilterChunks(module);
       return;
     }
 
-    if (_mergedOptionalBundles.isEmpty) return;
+    if (_mergedOptionalBundles.isEmpty && !_primaryFilterApplied) return;
 
     try {
       await module.destroy().toDart;
@@ -373,7 +609,11 @@ final class PagefindClient {
     }
     _module = null;
     _loading = null;
+    _primaryFilterApplied = false;
     _mergedOptionalBundles.clear();
+    _activeSearchId++;
+    _remainingHandles = const [];
+    _bufferedEntries = [];
     await _ensureLoaded();
   }
 
@@ -395,8 +635,9 @@ final class PagefindClient {
     int maxResults = 16,
   }) async {
     final module = await _ensureLoaded();
+    final filterQuery = buildPagefindFilterQuery(filters);
     final options = <String, Object?>{
-      if (filters != null && filters.isNotEmpty) 'filters': filters,
+      if (filterQuery.isNotEmpty) 'filters': filterQuery,
     };
 
     final jsResult = await module
@@ -412,32 +653,119 @@ final class PagefindClient {
     final searchObj = jsResult as _PagefindSearchResult;
     final results = searchObj.results.toDart;
     final totalCount = results.length;
-    final slice = results.take(maxResults).toList(growable: false);
 
-    final resolved = await Future.wait(
-      slice.map((entry) async {
-        try {
-          return await entry.data().toDart;
-        } catch (_) {
-          return null;
-        }
-      }),
+    final searchId = ++_activeSearchId;
+    _activeQuery = query;
+    _remainingHandles = results;
+    _bufferedEntries = [];
+
+    final initialFetchCount = maxResults * 3;
+    final hits = await _takeNextPage(
+      maxResults,
+      searchId,
+      minFetchCount: initialFetchCount,
     );
+    if (searchId != _activeSearchId) return null;
 
-    final hits = <SearchHit>[];
-    for (final item in resolved) {
-      if (item == null) continue;
-      final data = item.dartify();
-      if (data is! Map) continue;
-      hits.add(parseSearchHit(data, mergedIndexes: mergedIndexes));
-    }
-
-    final filterCounts = parseFilterCounts(searchObj.filters.dartify());
+    final totalCounts = parseFilterCounts(searchObj.totalFilters.dartify());
+    final filterCounts = totalCounts.isNotEmpty
+        ? totalCounts
+        : parseFilterCounts(searchObj.filters.dartify());
     return SearchResponse(
       hits: hits,
       totalCount: totalCount,
       filters: filterCounts,
     );
+  }
+
+  /// Fetches the next batch of up to [count] results for the active query.
+  Future<List<SearchHit>> loadMoreHits({int count = 16}) {
+    if (!hasMoreResults || count <= 0) return Future.value(const []);
+    return _takeNextPage(count, _activeSearchId);
+  }
+
+  Future<List<SearchHit>> _takeNextPage(
+    int count,
+    int searchId, {
+    int? minFetchCount,
+  }) async {
+    if (count <= 0) return const [];
+
+    if (_bufferedEntries.length < count && _remainingHandles.isNotEmpty) {
+      final remaining = _remainingHandles;
+      final needed = count - _bufferedEntries.length;
+      final targetFetch = minFetchCount != null && minFetchCount > needed
+          ? minFetchCount
+          : needed;
+
+      // Fetch past `targetFetch` when scores tie at the batch boundary (and
+      // expand the initial candidate pool) so cross-site IDF differences and
+      // score ties produce consistent orderings after client-side rescoring.
+      var fetchCount = remaining.length < targetFetch
+          ? remaining.length
+          : targetFetch;
+      if (remaining.length > fetchCount && fetchCount > 0) {
+        final cutoffScore = remaining[fetchCount - 1].score ?? 0.0;
+        final maxFetch = remaining.length < fetchCount + 24
+            ? remaining.length
+            : fetchCount + 24;
+        while (fetchCount < maxFetch &&
+            ((remaining[fetchCount].score ?? 0.0) - cutoffScore).abs() <=
+                1e-9) {
+          fetchCount++;
+        }
+      }
+
+      final batch = remaining.take(fetchCount).toList(growable: false);
+      _remainingHandles = remaining.skip(fetchCount).toList(growable: false);
+
+      final resolved = await Future.wait(
+        batch.map((entry) async {
+          try {
+            return (
+              raw: await entry.data().toDart,
+              score: entry.score ?? 0.0,
+            );
+          } catch (_) {
+            return null;
+          }
+        }),
+      );
+
+      if (searchId != _activeSearchId) return const [];
+
+      for (final item in resolved) {
+        if (item == null || item.raw == null) continue;
+        final data = item.raw!.dartify();
+        if (data is! Map) continue;
+        final hit = parseSearchHit(data, mergedIndexes: mergedIndexes);
+        final maxWeight = extractMaxLocationWeight(data);
+        final adjustedScore = rescoreSearchHit(
+          item.score,
+          maxWeight: maxWeight,
+          title: hit.title,
+          query: _activeQuery,
+        );
+        _bufferedEntries.add((
+          hit: hit,
+          score: adjustedScore,
+        ));
+      }
+    }
+
+    if (searchId != _activeSearchId || _bufferedEntries.isEmpty) {
+      return const [];
+    }
+
+    final sorted = sortSearchHitEntries(
+      _bufferedEntries,
+      primaryBaseUrl: primaryBaseUrl,
+    );
+    final takeCount = sorted.length < count ? sorted.length : count;
+    _bufferedEntries = sorted.skip(takeCount).toList();
+    return [
+      for (var i = 0; i < takeCount; i++) sorted[i].hit,
+    ];
   }
 }
 
@@ -456,8 +784,10 @@ extension type _PagefindModule(JSObject _) implements JSObject {
 extension type _PagefindSearchResult(JSObject _) implements JSObject {
   external JSArray<_PagefindResultHandle> get results;
   external JSAny? get filters;
+  external JSAny? get totalFilters;
 }
 
 extension type _PagefindResultHandle(JSObject _) implements JSObject {
+  external double? get score;
   external JSPromise<JSAny?> data();
 }

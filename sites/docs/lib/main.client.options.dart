@@ -310,6 +310,10 @@ Map<String, ClientLoader> _$clients() => {
   'site_shared:site_search_dialog': ClientLoader(
     (p) => _site_search_dialog.SiteSearchDialog(
       bundlePath: p.get<String>('bundlePath'),
+      primaryBaseUrl: p.get<String?>('primaryBaseUrl'),
+      primaryCrossSiteFilter: p
+          .get<Map<String, Object?>?>('primaryCrossSiteFilter')
+          ?.cast<String, String>(),
       mergedIndexes: p
           .get<List<Object?>>('mergedIndexes')
           .cast<Map<String, Object?>>(),
@@ -317,6 +321,7 @@ Map<String, ClientLoader> _$clients() => {
       triggerAriaLabel: p.get<String>('triggerAriaLabel'),
       placeholder: p.get<String>('placeholder'),
       crossSiteToggleLabel: p.get<String?>('crossSiteToggleLabel'),
+      crossSiteDescription: p.get<String?>('crossSiteDescription'),
       initialIncludeCrossSite: p.get<bool>('initialIncludeCrossSite'),
       allSitesSearchUrl: p.get<String?>('allSitesSearchUrl'),
       allSitesSearchLabel: p.get<String>('allSitesSearchLabel'),
@@ -326,6 +331,9 @@ Map<String, ClientLoader> _$clients() => {
       maxResults: p.get<int>('maxResults'),
       visibleFilterKeys: p
           .get<List<Object?>?>('visibleFilterKeys')
+          ?.cast<String>(),
+      crossSiteVisibleFilterKeys: p
+          .get<List<Object?>?>('crossSiteVisibleFilterKeys')
           ?.cast<String>(),
     ),
     loader: _site_search_dialog.loadLibrary,
