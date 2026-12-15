@@ -77,7 +77,7 @@ showCupertinoSheet<void>(
 ## Interactive example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter CupertinoSheet hands-on example in DartPad"
+```dartpad title="Flutter CupertinoSheet hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, cupertino_ui: ^1.1.6}"
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 void main() => runApp(const CupertinoSheetDemo());

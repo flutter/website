@@ -246,7 +246,7 @@ FloatingActionButton(
 ## Complete example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter video player hands-on example in DartPad"
+```dartpad title="Flutter video player hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0, video_player: ^2.14.1}"
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';

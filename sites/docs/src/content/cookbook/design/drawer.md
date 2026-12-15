@@ -165,7 +165,7 @@ check out the [Navigation][] section of the cookbook.
 :::
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter drawer hands-on example in DartPad"
+```dartpad title="Flutter drawer hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());

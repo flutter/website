@@ -160,7 +160,7 @@ To learn more, watch this short Widget of the Week video on the `Theme` widget:
 ## Try an interactive example
 
 <?code-excerpt "lib/main.dart (FullApp)"?>
-```dartpad title="Flutter themes hands-on example in DartPad"
+```dartpad title="Flutter themes hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, google_fonts: ^9.0.0, material_ui: ^1.11.0}"
 // Include the Google Fonts package to provide more text format options
 // https://pub.dev/packages/google_fonts
 import 'package:google_fonts/google_fonts.dart';

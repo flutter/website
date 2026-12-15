@@ -291,7 +291,7 @@ is no longer required.
 ## Interactive example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter physics simulation hands-on example in DartPad"
+```dartpad title="Flutter physics simulation hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 

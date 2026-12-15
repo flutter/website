@@ -208,7 +208,7 @@ onPressed: () {
 <Tab name="Android">
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter navigation hands-on example in DartPad"
+```dartpad title="Flutter navigation hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -268,7 +268,7 @@ class SecondRoute extends StatelessWidget {
 <Tab name="iOS">
 
 <?code-excerpt "lib/main_cupertino.dart"?>
-```dartpad title="Flutter Cupertino theme hands-on example in DartPad"
+```dartpad title="Flutter Cupertino theme hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, cupertino_icons: ^2.0.0, cupertino_ui: ^1.1.6}"
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 void main() {

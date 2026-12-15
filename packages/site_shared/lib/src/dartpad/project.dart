@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:archive/archive.dart';
 import 'package:jaspr/server.dart' show kGenerateMode;
@@ -17,56 +16,19 @@ final class DartPadProjects {
   DartPadProjects(this._page);
 
   final Page _page;
-  String _pathBase = '';
-  String? _nextExcerpt;
   int _archiveCount = 0;
 
-  static final RegExp _pathBasePattern = RegExp(
-    r'^<!--code-excerpt\s+path-base\s*=\s*"([^"]*)"',
-  );
-  static final RegExp _excerptPattern = RegExp(
-    r'^<!--code-excerpt\s+"([^"\s]+)',
-  );
   static final RegExp _packageNamePattern = RegExp(r'^[a-z_][a-z0-9_]*$');
 
-  // Both sites share the repository's .dart_tool/package_config.json.
-  static final String _examplesDirectory = p.canonicalize(
-    p.fromUri(Isolate.packageConfigSync!.resolve('../examples')),
-  );
-
-  /// Tracks the page's excerpt directory and consumes a file directive at
-  /// the next block, even when that block is an ordinary code sample.
-  String? excerptFor(Node node) {
-    if (node case TextNode(:final text, :final raw)) {
-      if (text.trim().isEmpty) return null;
-      if (raw && text.startsWith('<!--code-excerpt')) {
-        if (_pathBasePattern.firstMatch(text) case final match?) {
-          _pathBase = match[1]!;
-        }
-        final file = _excerptPattern.firstMatch(text)?[1];
-        _nextExcerpt = file == null ? null : p.join(_pathBase, file);
-        return null;
-      }
-    }
-    final excerpt = _nextExcerpt;
-    _nextExcerpt = null;
-    return excerpt;
-  }
-
-  /// Packages [source] with the pubspec of the example at [excerpt] or,
-  /// without an excerpt, with the [dependencies] code block option.
+  /// Packages [source] with the [dependencies] declared on the code block.
   ///
   /// The [dependencies] option is a flow-style YAML map of
   /// package names to pub package descriptors.
   ({String archive, String? file}) build(
     String source, {
-    required String? excerpt,
     required String? dependencies,
   }) {
-    final pubspec = _pubspec(excerpt, dependencies);
-    final packages = Map<String, Object?>.from(
-      pubspec['dependencies'] as YamlMap? ?? const {},
-    );
+    final packages = _parseDependencies(dependencies);
     final isFlutter = packages.containsKey('flutter');
     final file = isFlutter ? 'lib/main.dart' : 'bin/main.dart';
     final files = {file: source};
@@ -78,13 +40,11 @@ final class DartPadProjects {
     }
 
     files['pubspec.yaml'] = YamlWriter(allowUnquotedStrings: true).write({
-      'name': pubspec['name'],
-      'environment': pubspec['environment'],
+      'name': 'dartpad_example',
+      // Keep the SDK constraint in sync with examples/pubspec.yaml.
+      'environment': {'sdk': '^3.14.0'},
       if (packages.isNotEmpty) 'dependencies': packages,
-      if (pubspec['flutter'] case final settings?)
-        'flutter': settings
-      else if (isFlutter)
-        'flutter': {'uses-material-design': true},
+      if (isFlutter) 'flutter': {'uses-material-design': true},
     });
 
     // DartPad opens `lib/main.dart` by default.
@@ -112,44 +72,13 @@ final class DartPadProjects {
     return '/$path';
   }
 
-  Map<Object?, Object?> _pubspec(String? excerpt, String? dependencies) =>
-      switch ((excerpt, dependencies)) {
-        (final excerpt?, null) => _examplePubspec(excerpt),
-        (null, final dependencies?) => {
-          'name': 'dartpad_example',
-          'environment': _readPubspec(_examplesDirectory)['environment'],
-          'dependencies': _parseDependencies(dependencies),
-        },
-        (null, null) => throw StateError(
-          'A dartpad code block in ${_page.path} needs a preceding '
-          'code-excerpt directive or a dependencies option.',
-        ),
-        (_?, _?) => throw StateError(
-          'A dartpad code block in ${_page.path} has both a code-excerpt '
-          'directive and a dependencies option. '
-          "Remove the option and edit the example's pubspec instead.",
-        ),
-      };
-
-  YamlMap _examplePubspec(String excerpt) {
-    final file = p.canonicalize(p.join(_examplesDirectory, excerpt));
-    var directory = p.dirname(file);
-    while (p.isWithin(_examplesDirectory, directory)) {
-      if (File(p.join(directory, 'pubspec.yaml')).existsSync()) {
-        return _readPubspec(directory);
-      }
-      directory = p.dirname(directory);
+  Map<String, Object?> _parseDependencies(String? dependencies) {
+    if (dependencies == null) {
+      throw StateError(
+        'A dartpad code block in ${_page.path} is missing the dependencies '
+        'option. Use dependencies="{}" for a Dart program without packages.',
+      );
     }
-    throw StateError('No example pubspec for "$excerpt" in ${_page.path}.');
-  }
-
-  YamlMap _readPubspec(String directory) {
-    final path = p.join(directory, 'pubspec.yaml');
-    return loadYaml(_page.readPartialSync(path), sourceUrl: p.toUri(path))
-        as YamlMap;
-  }
-
-  YamlMap _parseDependencies(String dependencies) {
     final parsed = loadYaml(dependencies, sourceUrl: p.toUri(_page.path));
     if (parsed is! YamlMap) {
       throw StateError(
@@ -167,7 +96,7 @@ final class DartPadProjects {
         );
       }
     }
-    return parsed;
+    return Map<String, Object?>.from(parsed);
   }
 }
 

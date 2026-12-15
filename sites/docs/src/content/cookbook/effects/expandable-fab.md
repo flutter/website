@@ -396,7 +396,7 @@ Run the app:
 <!-- start dartpad -->
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter expandable floating action button hands-on example in DartPad"
+```dartpad title="Flutter expandable floating action button hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';

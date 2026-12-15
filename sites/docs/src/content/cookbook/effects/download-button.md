@@ -460,7 +460,7 @@ Run the app:
 <!-- start dartpad -->
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter download button hands-on example in DartPad"
+```dartpad title="Flutter download button hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, cupertino_ui: ^1.1.6, material_ui: ^1.11.0}"
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 

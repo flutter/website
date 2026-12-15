@@ -429,7 +429,7 @@ and the button reverts back to showing “Subscribe”,
 while also displaying a Snackbar with an error message.
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter Optimistic State example in DartPad"
+```dartpad title="Flutter Optimistic State example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 // ignore_for_file: avoid_print
 
 import 'package:material_ui/material_ui.dart';

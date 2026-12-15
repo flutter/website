@@ -36,7 +36,6 @@ final class CodeBlockProcessor implements PageExtension {
   }
 
   Node _processNode(Node node, DartPadProjects projects) {
-    final excerpt = projects.excerptFor(node);
     if (node is! ElementNode) return node;
 
     if (node.tag.toLowerCase() == 'pre') {
@@ -59,7 +58,6 @@ final class CodeBlockProcessor implements PageExtension {
             final source = firstChild.innerText;
             final (:archive, :file) = projects.build(
               source,
-              excerpt: excerpt,
               dependencies: metadata['dependencies'],
             );
             return ComponentNode(

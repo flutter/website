@@ -39,12 +39,12 @@ Map<String, String> _files(DartPadInjector embed) {
 
 void main() {
   test(
-    'uses the excerpt pubspec and registers the video plugin before runApp',
+    'registers the video plugin before runApp when video_player is declared',
     () async {
       final embed = await _embed('''
 <?code-excerpt path-base="cookbook/plugins/play_video"?>
 <?code-excerpt "lib/main.dart"?>
-```dartpad height="640"
+```dartpad height="640" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0, video_player: ^2.14.1}"
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MaterialApp());
@@ -54,11 +54,13 @@ void main() => runApp(const MaterialApp());
       final pubspec = loadYaml(files['pubspec.yaml']!) as YamlMap;
       expect(embed.file, isNull);
       expect(embed.height, 640);
-      expect(pubspec['name'], 'play_video');
-      expect(pubspec, isNot(contains('resolution')));
-      expect(pubspec, isNot(contains('dev_dependencies')));
-      expect(pubspec['dependencies'], contains('flutter_web_plugins'));
-      expect(pubspec['dependencies'], contains('video_player_web'));
+      expect(pubspec['dependencies'], {
+        'flutter': {'sdk': 'flutter'},
+        'material_ui': '^1.11.0',
+        'video_player': '^2.14.1',
+        'flutter_web_plugins': {'sdk': 'flutter'},
+        'video_player_web': '^2.4.0',
+      });
       expect(files['lib/dartpad_plugins.dart'], contains('VideoPlayerPlugin'));
       expect(
         files['lib/main.dart'],
@@ -90,13 +92,8 @@ void main() => runApp(const MaterialApp());
     expect(pubspec['flutter'], {'uses-material-design': true});
   });
 
-  test('an ordinary code block consumes its own excerpt', () async {
+  test('builds a Dart project with package dependencies', () async {
     final embed = await _embed('''
-<?code-excerpt "lib/main.dart"?>
-```dart
-void main() {}
-```
-
 ```dartpad dependencies="{collection: ^1.19.0}"
 void main() => print(1 < 2);
 ```
@@ -109,10 +106,47 @@ void main() => print(1 < 2);
     expect(pubspec, isNot(contains('flutter')));
   });
 
-  test('rejects missing, conflicting, and invalid dependencies', () async {
+  test(
+    'accepts an empty map without inheriting excerpt dependencies',
+    () async {
+      final embed = await _embed('''
+<?code-excerpt "cookbook/plugins/play_video/lib/main.dart"?>
+```dartpad dependencies="{}"
+void main() {}
+```
+''');
+      final files = _files(embed);
+      expect(embed.file, 'bin/main.dart');
+      expect(files.keys, unorderedEquals(['bin/main.dart', 'pubspec.yaml']));
+      expect(loadYaml(files['pubspec.yaml']!), {
+        'name': 'dartpad_example',
+        'environment': {'sdk': '^3.14.0'},
+      });
+    },
+  );
+
+  test('requires dependencies with or without an excerpt', () async {
     for (final opening in [
       '```dartpad',
-      '<?code-excerpt "lib/main.dart"?>\n```dartpad dependencies="{}"',
+      '<?code-excerpt "cookbook/plugins/play_video/lib/main.dart"?>\n```dartpad',
+    ]) {
+      await expectLater(
+        _embed('$opening\nvoid main() {}\n```'),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('test.md is missing the dependencies option'),
+          ),
+        ),
+        reason: opening,
+      );
+    }
+  });
+
+  test('rejects invalid dependencies', () async {
+    for (final opening in [
+      '```dartpad dependencies=""',
       '```dartpad dependencies="[]"',
       '```dartpad dependencies="{collection:^1.19.0}"',
     ]) {

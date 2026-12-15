@@ -223,7 +223,7 @@ SliverList.builder(
 <Tab name="Material widgets">
 
 <?code-excerpt "lib/main_material.dart"?>
-```dartpad title="Flutter floating app bar hands-on example in DartPad"
+```dartpad title="Flutter floating app bar hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
@@ -279,7 +279,7 @@ class MyApp extends StatelessWidget {
 <Tab name="Cupertino widgets">
 
 <?code-excerpt "lib/main_cupertino.dart"?>
-```dartpad title="Flutter floating navigation bar hands-on example in DartPad"
+```dartpad title="Flutter floating navigation bar hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, cupertino_ui: ^1.1.6}"
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 void main() => runApp(const MyApp());

@@ -554,7 +554,7 @@ Run the app:
 * Scroll up and down to observe the parallax effect.
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter parallax scrolling hands-on example in DartPad"
+```dartpad title="Flutter parallax scrolling hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 

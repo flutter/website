@@ -424,7 +424,7 @@ invoke actions to accomplish their work. All the invoked actions and
 shortcuts are logged.
 
 <?code-excerpt "ui/actions_and_shortcuts/lib/copyable_text.dart"?>
-```dartpad title="Copyable text DartPad hands-on example"
+```dartpad title="Copyable text DartPad hands-on example" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 

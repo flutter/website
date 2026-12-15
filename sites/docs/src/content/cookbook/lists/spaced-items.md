@@ -164,7 +164,7 @@ The number of items is defined by the variable `items`,
 change this value to see what happens when the items won't fit the screen.
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter Spaced Items hands-on example in DartPad"
+```dartpad title="Flutter Spaced Items hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const SpacedItemsList());

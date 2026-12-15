@@ -30,14 +30,16 @@ To let readers edit and run an example in DartPad,
 use `dartpad` as the code block's language.
 Include a complete program with a `main()` function.
 
-If you sync the block with a [code excerpt][],
-the site uses the dependencies from the example's `pubspec.yaml`.
-Edit that file to change the dependencies.
+Set the `dependencies` option on every `dartpad` block,
+even if you sync the code with a [code excerpt][].
+The site uses this option to generate the DartPad project's `pubspec.yaml`.
+When you change an example's dependencies,
+update the option on each affected block.
 
-For a block without an excerpt, set the `dependencies` option instead.
-Enclose the YAML map in double quotes and
-separate each package name from its [package descriptor][] with
-a colon and a space.
+Write the dependencies as a YAML map enclosed in double quotes.
+Separate each package name from its [package descriptor][]
+with a colon and a space.
+For Flutter examples, include `flutter: {sdk: flutter}` in the map.
 This example uses Flutter and the `material_ui` package.
 
 ````markdown

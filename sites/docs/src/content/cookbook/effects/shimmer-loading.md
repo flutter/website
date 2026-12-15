@@ -549,7 +549,7 @@ on and off as the content loads.
 ## Interactive example
 
 <?code-excerpt "lib/original_example.dart" remove="code-excerpt-closing-bracket"?>
-```dartpad title="Flutter shimmer loading hands-on example in DartPad"
+```dartpad title="Flutter shimmer loading hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:material_ui/material_ui.dart';
 
 void main() {
