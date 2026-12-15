@@ -510,7 +510,7 @@ The following slightly more complex example shows how
 this works in practice:
 
 <?code-excerpt "lib/main_counterdisplay.dart"?>
-```dartpad title="Flutter Hello World hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+```dartpad title="Flutter counter display hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:material_ui/material_ui.dart';
 
 class CounterDisplay extends StatelessWidget {
