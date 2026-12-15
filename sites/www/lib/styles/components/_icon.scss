@@ -1,8 +1,10 @@
-.icon.link-arrow-icon {
-  position: relative;
-  --icon-size: 16px;
+@layer components {
+  .icon.link-arrow-icon {
+    position: relative;
+    --icon-size: 16px;
 
-  &.link-arrow-icon-large {
-    --icon-size: 20px;
+    &.link-arrow-icon-large {
+      --icon-size: 20px;
+    }
   }
 }
