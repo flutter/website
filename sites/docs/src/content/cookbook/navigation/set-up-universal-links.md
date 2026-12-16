@@ -21,8 +21,6 @@ After configuring your app and domain, verify your setup with the DevTools
 Deep Links validator.
 To learn more, check out [Validate deep links][].
 
-{% render "docs/cookbook/material-ui-dependency.md", site: site %}
-
 ## Create or modify a Flutter app
 
 Write a Flutter app that routes incoming URLs to screens.
@@ -219,7 +217,8 @@ To publish the file on your domain:
    Customize `components` to restrict routing to specific paths as needed.
 3. Host the file at
    `https://<web-domain>/.well-known/apple-app-site-association` over HTTPS
-   with no redirects.
+   with `Content-Type: application/json`, an HTTP `200` status code, and no
+   redirects.
 4. Verify that a browser can access
    `https://<web-domain>/.well-known/apple-app-site-association`.
 
@@ -244,37 +243,44 @@ To bypass Apple's CDN during development, check out Apple's [alternate mode][]
 documentation.
 :::
 
-To test a universal link on a physical iOS device or Simulator:
+To test a universal link on an iOS Simulator or physical device, first install
+the Flutter app by running `flutter run`:
 
-1. Install the Flutter app on your iOS device or Simulator by running
-   `flutter run`.
+<img
+    src="/assets/images/docs/cookbook/set-up-universal-links-simulator.png"
+    alt="Simulator screenshot showing the installed Flutter app"
+    width="50%" />
 
-   <img
-       src="/assets/images/docs/cookbook/set-up-universal-links-simulator.png"
-       alt="Simulator screenshot showing the installed Flutter app"
-       width="50%" />
+When installation finishes, the Flutter app appears on the home screen.
+Next, trigger the universal link using either the iOS Simulator or a physical
+iOS device:
 
-   When installation finishes, the Flutter app appears on the home screen.
+<Tabs key="ios-test-target">
+<Tab name="iOS Simulator">
 
-2. If you're testing on the iOS Simulator, open a URL with the Xcode CLI:
+Open a URL with the Xcode CLI:
 
-   ```console
-   $ xcrun simctl openurl booted https://<web-domain>/details
-   ```
+```console
+$ xcrun simctl openurl booted https://<web-domain>/details
+```
 
-3. If you're testing on a physical iOS device:
+</Tab>
+<Tab name="Physical iOS device">
 
-   1. Open the **Notes** app.
-   2. Type `https://<web-domain>/details` in a note.
-   3. Tap the resulting link.
+1. Open the **Notes** app.
+2. Type `https://<web-domain>/details` in a note.
+3. Tap the resulting link.
 
-   If everything is configured correctly, the Flutter app launches directly to
-   the details screen:
+</Tab>
+</Tabs>
 
-   <img
-      src="/assets/images/docs/cookbook/set-up-universal-links-simulator-deeplinked.png"
-      alt="Simulator screenshot showing the Flutter app opened to the details screen via universal link"
-      width="50%" />
+If everything is configured correctly, the Flutter app launches directly to
+the details screen:
+
+<img
+   src="/assets/images/docs/cookbook/set-up-universal-links-simulator-deeplinked.png"
+   alt="Simulator screenshot showing the Flutter app opened to the details screen via universal link"
+   width="50%" />
 
 ## Find the source code
 

@@ -90,10 +90,10 @@ scenario:
 
 | Platform / Scenario | Using `Navigator` | Using `Router` |
 |---|---|---|
-| iOS (not launched) | App receives `initialRoute` (`"/"`), followed shortly by `pushRoute`. | App receives `initialRoute` (`"/"`), then uses `RouteInformationParser` and `RouterDelegate.setNewRoutePath` to configure the `Navigator` with the matching `Page`. |
-| Android (not launched) | App receives `initialRoute` containing the route (`"/deeplink"`). | App receives `initialRoute` (`"/deeplink"`) and passes it to `RouteInformationParser` and `RouterDelegate.setNewRoutePath` to configure the `Navigator` with the matching `Page` list. |
-| iOS (launched) | `pushRoute` is called. | Path is parsed and the `Navigator` is configured with a new set of `Page` objects. |
-| Android (launched) | `pushRoute` is called. | Path is parsed and the `Navigator` is configured with a new set of `Page` objects. |
+| iOS (not launched) | App receives `initialRoute` (`"/"`), followed shortly by `pushRouteInformation` (which calls `Navigator.pushNamed`). | App receives `initialRoute` (`"/"`), then handles `pushRouteInformation` via `RouteInformationParser` and `RouterDelegate.setNewRoutePath` to configure the `Navigator` with the matching `Page` list. |
+| Android (not launched) | App receives `initialRoute` containing the full URI (for example, `"https://example.com/deeplink"`). | App receives `initialRoute` containing the full URI and passes it to `RouteInformationParser` and `RouterDelegate.setInitialRoutePath` (which calls `setNewRoutePath` by default) to configure the `Navigator` with the matching `Page` list. |
+| iOS (launched) | `pushRouteInformation` is called (triggering `Navigator.pushNamed`). | Path is parsed from `pushRouteInformation` and the `Navigator` is configured with a new set of `Page` objects. |
+| Android (launched) | `pushRouteInformation` is called (triggering `Navigator.pushNamed`). | Path is parsed from `pushRouteInformation` and the `Navigator` is configured with a new set of `Page` objects. |
 
 {:.table .table-striped}
 

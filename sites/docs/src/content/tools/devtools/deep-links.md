@@ -145,8 +145,9 @@ Android app configuration:
   `android:autoVerify="true"`, `android.intent.action.VIEW`,
   `android.intent.category.DEFAULT`, and `android.intent.category.BROWSABLE`,
   and checks for the `flutter_deeplinking_enabled` metadata tag.
-  If any tag is missing, DevTools provides an `<intent-filter>` snippet you can
-  copy into `AndroidManifest.xml`.
+  If any attribute or tag is missing, DevTools shows a sample `<intent-filter>`
+  snippet—add the missing tags to your existing `<intent-filter>` without
+  removing your `<data>` tags.
 * **URL format**: verifies that each path starts with `/` or equals `.*`.
 
 ## Validate iOS universal links
@@ -196,8 +197,8 @@ them:
 | Android | `JSON content type incorrect` | Configure your web server to return `Content-Type: application/json` for `/.well-known/assetlinks.json`. |
 | Android & iOS | `HTTPS accessibility check failed` / `Domain non-redirect check failed` | Serve the verification file over HTTPS with an HTTP `200` response and no redirects. |
 | Android | `Host attribute is not formed properly` | Remove `http://` or `https://` from `android:host` in `AndroidManifest.xml` (for example, use `example.com`). |
-| Android | `Activity is missing the deep linking enabled flag` | Add `<meta-data android:name="flutter_deeplinking_enabled" android:value="true" />` inside your `<activity>` tag in `AndroidManifest.xml`. (Required for Flutter versions earlier than 3.27, and still checked by DevTools.) |
-| Android | `Intent filter is missing autoVerify`, `action`, `default`, or `browsable tag` | Copy the complete `<intent-filter android:autoVerify="true">` snippet from **App check** into `AndroidManifest.xml`. |
+| Android | `Activity is missing the deep linking enabled flag` | Add `<meta-data android:name="flutter_deeplinking_enabled" android:value="true" />` inside your `<activity>` tag in `AndroidManifest.xml`. Required for Flutter versions earlier than 3.27; optional on 3.27+ (only clears the DevTools check). Leave it `false` and ignore this check if you opted out for a third-party plugin such as `app_links`. |
+| Android | `Intent filter is missing autoVerify` / `action` / `default` / `browsable` tag | Add the missing attributes and tags shown in **App check** to your existing `<intent-filter>` in `AndroidManifest.xml`, keeping your `<data>` tags. |
 | Android | `Path format` | Ensure each path pattern in `AndroidManifest.xml` starts with `/` or equals `.*`. |
 | iOS | `Apple-App-Site-Association file does not exist` | Publish the generated JSON file (with no `.json` file extension) at `https://<domain>/.well-known/apple-app-site-association`. |
 | iOS | `App identifier not found` | Add `<team-id>.<bundle-id>` to `applinks.details[].appIDs` in your AASA file. |

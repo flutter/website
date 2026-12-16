@@ -21,8 +21,6 @@ After configuring your app and domain, verify your setup with the DevTools
 Deep Links validator.
 To learn more, check out [Validate deep links][].
 
-{% render "docs/cookbook/material-ui-dependency.md", site: site %}
-
 ## Create or modify a Flutter app
 
 Write a Flutter app that routes incoming URLs to screens.
