@@ -144,7 +144,7 @@ The following example, from the _Multi View Playground_, encapsulates
 the above in a `MultiViewApp` widget that can be used as the root widget for
 your app. A [`WidgetBuilder` function][] runs for each `FlutterView`:
 
-```dart highlightLines=25,39,46-49,56-61,72 title="multi_view_app.dart"
+```dart highlightLines=19,33,40-43,50-55,66 title="multi_view_app.dart"
 import 'dart:ui' show FlutterView;
 import 'package:flutter/widgets.dart';
 

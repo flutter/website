@@ -9,6 +9,7 @@ import 'package:jaspr/dom.dart' as dom;
 import 'package:jaspr/jaspr.dart' as jaspr;
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:meta/meta.dart';
+import 'package:number_ranges/number_ranges.dart';
 import 'package:opal/opal.dart' as opal;
 
 import '../../components/common/wrapped_code_block.dart';
@@ -78,7 +79,6 @@ final class CodeBlockProcessor implements PageExtension {
           final lines = _extractContent(firstChild);
           final tag = metadata['tag'];
 
-          final rawHighlightLines = metadata['highlightLines'];
           final skipHighlighting = metadata.containsKey('noHighlight');
 
           var showLineNumbers = false;
@@ -111,7 +111,11 @@ final class CodeBlockProcessor implements PageExtension {
 
           final diffResult = isDiff
               ? _processDiffLines(lines)
-              : (lines: lines, addedLines: <int>{}, removedLines: <int>{});
+              : (
+                  lines: lines,
+                  addedLines: const NumberRanges.empty(),
+                  removedLines: const NumberRanges.empty(),
+                );
           final foldingResult = isFolding
               ? _processFoldingLines(diffResult.lines)
               : (lines: diffResult.lines, foldingRanges: <FoldingRange>[]);
@@ -119,6 +123,10 @@ final class CodeBlockProcessor implements PageExtension {
           final codeLines = _removeHighlights(
             foldingResult.lines,
             skipHighlighting,
+          );
+          final highlightLines = _parseHighlightLines(
+            metadata,
+            codeLines.length,
           );
           final processedContent = highlightCode(
             codeLines,
@@ -138,7 +146,7 @@ final class CodeBlockProcessor implements PageExtension {
                 'diff',
               },
               title: title,
-              highlightLines: _parseNumbersAndRanges(rawHighlightLines),
+              highlightLines: highlightLines,
               addedLines: diffResult.addedLines,
               removedLines: diffResult.removedLines,
               foldingRanges: foldingResult.foldingRanges,
@@ -477,12 +485,12 @@ final class CodeBlockProcessor implements PageExtension {
   /// The first two characters (marker and space) are removed from each line.
   ({
     List<String> lines,
-    Set<int> addedLines,
-    Set<int> removedLines,
+    NumberRanges addedLines,
+    NumberRanges removedLines,
   })
   _processDiffLines(List<String> lines) {
-    final addedLines = <int>{};
-    final removedLines = <int>{};
+    final addedLines = <int>[];
+    final removedLines = <int>[];
     final processedLines = <String>[];
 
     for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
@@ -501,8 +509,8 @@ final class CodeBlockProcessor implements PageExtension {
 
     return (
       lines: processedLines,
-      addedLines: addedLines,
-      removedLines: removedLines,
+      addedLines: .fromValues(addedLines),
+      removedLines: .fromValues(removedLines),
     );
   }
 
@@ -574,41 +582,40 @@ final class CodeLine {
   const CodeLine({required this.content, required this.highlights});
 }
 
-/// Parses a comma-separated list of numbers and ranges into a set of numbers.
+/// Returns the lines to highlight,
+/// or an empty selection if [metadata] omits `highlightLines`.
 ///
-/// Returns all unique numbers specified in the input.
-Set<int> _parseNumbersAndRanges(String? input) {
-  if (input == null) return const {};
-  final elements = input.trim().split(',');
-  if (elements.isEmpty) return const {};
+/// Throws a [FormatException] for malformed selections and
+/// an [ArgumentError] for an empty value or
+/// a line number below 1 or above [lineCount].
+NumberRanges _parseHighlightLines(
+  Map<String, String?> metadata,
+  int lineCount,
+) {
+  if (!metadata.containsKey('highlightLines')) return const .empty();
 
-  final combinedNumbers = <int>{};
-
-  for (final element in elements) {
-    final rangeParts = element.split('-');
-
-    // If it includes a dash, it is (hopefully) a range between two numbers.
-    if (rangeParts.length > 1) {
-      // Split by the dash, and turn each string into a number.
-      // Assume the user only included one dash.
-      final start = int.tryParse(rangeParts[0].trim());
-      final end = int.tryParse(rangeParts[1].trim());
-
-      if (start != null && end != null) {
-        for (var i = start; i <= end; i++) {
-          combinedNumbers.add(i);
-        }
-      }
-    } else {
-      // It's (hopefully) just a single number.
-      final number = int.tryParse(element.trim());
-      if (number != null) {
-        combinedNumbers.add(number);
-      }
-    }
+  final input = metadata['highlightLines'];
+  if (input == null || input.trim().isEmpty) {
+    throw ArgumentError.value(
+      input,
+      'highlightLines',
+      'Specify at least one line number or range.',
+    );
   }
 
-  return combinedNumbers;
+  final lines = NumberRanges.parse(input);
+  // If clipping changes the selection, at least one line is out of bounds.
+  if (lines != lines.clip(1, lineCount)) {
+    throw ArgumentError.value(
+      input,
+      'highlightLines',
+      lineCount == 0
+          ? 'Cannot highlight lines in an empty code block.'
+          : 'Highlighted lines must be between 1 and $lineCount.',
+    );
+  }
+
+  return lines;
 }
 
 final RegExp _dartPadHeightPattern = RegExp(r'^([1-9]\d*)(?:px)?$');

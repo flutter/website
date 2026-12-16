@@ -2,7 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:convert';
+
+import 'package:html/dom.dart' as html;
+import 'package:html/parser.dart' as html;
+import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
+import 'package:site_shared/markdown.dart';
 import 'package:site_shared/page_extensions.dart';
 import 'package:test/test.dart';
 
@@ -21,6 +27,104 @@ Page _createPage({
 );
 
 void main() {
+  group('CodeBlockProcessor', () {
+    setUpAll(Jaspr.initializeApp);
+
+    Future<html.DocumentFragment> renderCodeBlock(
+      String metadata, {
+      String code = 'one\ntwo\nthree\nfour\nfive',
+    }) async {
+      final page = _createPage(
+        content: '```text $metadata\n$code\n```',
+      );
+      final nodes = const DashMarkdownParser().parsePage(page);
+      final processed = await const CodeBlockProcessor(
+        defaultTitle: 'Example',
+      ).apply(page, nodes);
+      final block = processed.single as ComponentNode;
+      final rendered = await renderComponent(block.component);
+      return html.parseFragment(utf8.decode(rendered.body));
+    }
+
+    List<String> lineTexts(html.DocumentFragment block, String selector) => [
+      for (final line in block.querySelectorAll(selector)) line.text.trim(),
+    ];
+
+    test('highlights single lines and overlapping inclusive ranges', () async {
+      final block = await renderCodeBlock(
+        'highlightLines="1, 3-4, 4-5" showLineNumbers=10',
+      );
+      expect(lineTexts(block, '.highlighted-line'), [
+        'one',
+        'three',
+        'four',
+        'five',
+      ]);
+    });
+
+    test('leaves lines unhighlighted without highlightLines', () async {
+      final block = await renderCodeBlock('');
+      expect(block.querySelectorAll('.highlighted-line'), isEmpty);
+    });
+
+    test('marks consecutive and separated additions and removals', () async {
+      final block = await renderCodeBlock(
+        'diff highlightLines=3-4',
+        code: '- one\n- two\n+ three\n+ four\n  five\n- six\n+ seven',
+      );
+      expect(lineTexts(block, '.removed-line'), ['one', 'two', 'six']);
+      expect(lineTexts(block, '.added-line'), ['three', 'four', 'seven']);
+      expect(lineTexts(block, '.highlighted-line'), ['three', 'four']);
+    });
+
+    for (final selection in ['3,5-2', '7-10,']) {
+      test('rejects malformed highlightLines=$selection', () async {
+        await expectLater(
+          renderCodeBlock('highlightLines=$selection'),
+          throwsFormatException,
+        );
+      });
+    }
+
+    for (final metadata in [
+      'highlightLines',
+      'highlightLines=',
+      'highlightLines=""',
+      'highlightLines="   "',
+    ]) {
+      test('rejects an empty selection in $metadata', () async {
+        await expectLater(renderCodeBlock(metadata), throwsArgumentError);
+      });
+    }
+
+    for (final selection in ['-1', '0', '6', '2,4-6']) {
+      test('rejects highlightLines=$selection in a five-line block', () async {
+        await expectLater(
+          renderCodeBlock('highlightLines=$selection'),
+          throwsA(
+            isA<ArgumentError>()
+                .having((e) => e.name, 'name', 'highlightLines')
+                .having((e) => e.invalidValue, 'invalidValue', selection),
+          ),
+        );
+      });
+    }
+
+    test('excludes folding markers from the highlight bounds', () async {
+      await expectLater(
+        renderCodeBlock('foldable highlightLines=3', code: '[*\none\ntwo\n*]'),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects highlights in an empty code block', () async {
+      await expectLater(
+        renderCodeBlock('highlightLines=1', code: ''),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('GlossaryLinkProcessor', () {
     test('wraps matching glossary links for configured glossaryUrl', () async {
       final page = _createPage()
