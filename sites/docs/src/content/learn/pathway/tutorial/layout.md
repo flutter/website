@@ -66,8 +66,20 @@ can also be shortened using [Dart's dot shorthands][] syntax,
 which you can read more about on both the official Dart documentation
 and the [Flutter shorthands overview][].
 
+:::note
+With the addition of the `AppBar` widget, the `MaterialApp` we
+are building is no longer built entirely of `const` constructed
+widgets. Even though the `title` within `appBar` is `const`, the
+`AppBar` itself is not. This breaks `const` propagation, so we
+must remove the `const` keyword from the `return MaterialApp` line.
+
+See [Dart's Constant constructors docs][] to learn more, but for now,
+simply remove `const` from the `return const MaterialApp (` line.
+:::
+
 [Dart's dot shorthands]: https://dart.dev/language/dot-shorthands
 [Flutter shorthands overview]: /ui/dot-shorthands
+[Dart's Constant constructors docs]: https://dart.dev/language/constructors#constant-constructors
 
 ```dart
 class MainApp extends StatelessWidget {
@@ -75,8 +87,10 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Remove "const" from the returned MaterialApp's declaration 
     return MaterialApp(
       home: Scaffold(
+        // Add new "AppBar" to the Scaffold 
         appBar: AppBar(
           title: const Align(
             alignment: Alignment.centerLeft,
