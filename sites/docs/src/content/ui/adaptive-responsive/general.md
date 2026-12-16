@@ -150,7 +150,7 @@ and a nav rail for those that are 600 pixels wide or greater.
 Again, your choice shouldn't depend on the _type_ of device,
 but on the device's available window size.
 
-[Material layout]: https://m3.material.io/foundations/layout/applying-layout/window-size-classes
+[Material layout]: https://m3.material.io/foundations/layout/breakpoints/overview
 
 To work through an example that switches between a
 `NavigationRail` and a `NavigationBar`, check out
