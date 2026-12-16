@@ -77,11 +77,24 @@ void main() {
       expect(lineTexts(block, '.highlighted-line'), ['three', 'four']);
     });
 
+    test('excludes folding markers from diff line numbers', () async {
+      final block = await renderCodeBlock(
+        'diff foldable',
+        code: '  [*\n  one\n+ two\n  *]\n- three',
+      );
+      expect(lineTexts(block, '.added-line'), ['two']);
+      expect(lineTexts(block, '.removed-line'), ['three']);
+    });
+
     for (final selection in ['3,5-2', '7-10,']) {
       test('rejects malformed highlightLines=$selection', () async {
         await expectLater(
           renderCodeBlock('highlightLines=$selection'),
-          throwsFormatException,
+          throwsA(
+            isA<FormatException>()
+                .having((e) => e.message, 'message', contains('highlightLines'))
+                .having((e) => e.source, 'source', selection),
+          ),
         );
       });
     }

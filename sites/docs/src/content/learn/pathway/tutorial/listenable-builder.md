@@ -74,7 +74,7 @@ Next, initialize your `ArticleViewModel` mapping it to the state's lifecycle.
 Provide the ViewModel and execute `fetchArticle()` within `initState()`:
 
 <?code-excerpt "fwe/wikipedia_reader/lib/step4b_main.dart (view-model)"?>
-```dart highlightLines=2-8
+```dart highlightLines=9-15
 class ArticleView extends StatefulWidget {
   const ArticleView({super.key});
 

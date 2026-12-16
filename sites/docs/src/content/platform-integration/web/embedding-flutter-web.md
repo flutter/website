@@ -98,7 +98,7 @@ In this mode:
 Enable multi-view mode setting `multiViewEnabled: true` in the
 `initializeEngine` method as shown:
 
-```js highlightLines=8 title="flutter_bootstrap.js"
+```js highlightLines=7 title="flutter_bootstrap.js"
 {% raw %}{{flutter_js}}{% endraw %}
 {% raw %}{{flutter_build_config}}{% endraw %}
 

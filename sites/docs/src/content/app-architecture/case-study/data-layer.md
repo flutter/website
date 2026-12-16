@@ -169,7 +169,7 @@ The `getBooking` method is responsible for getting the raw data from
 the `ApiClient` service, and transforming it into a `Booking` object.
 It does this by combining data from multiple service endpoints.
 
-```dart title=booking_repository_remote.dart highlightLines=14-21
+```dart title=booking_repository_remote.dart highlightLines=15-22
 // This method was edited for brevity.
 Future<Result<Booking>> getBooking(int id) async {
   try {

@@ -110,7 +110,7 @@ final class CodeBlockProcessor implements PageExtension {
           final isFolding = metadata.containsKey('foldable');
 
           final diffResult = isDiff
-              ? _processDiffLines(lines)
+              ? _processDiffLines(lines, isFolding: isFolding)
               : (
                   lines: lines,
                   addedLines: const NumberRanges.empty(),
@@ -483,28 +483,36 @@ final class CodeBlockProcessor implements PageExtension {
   /// Lines starting with '+' are marked as added lines.
   /// Lines starting with '-' are marked as removed lines.
   /// The first two characters (marker and space) are removed from each line.
+  ///
+  /// If [isFolding] is true, folding markers aren't counted as lines,
+  /// since [_processFoldingLines] later removes them.
   ({
     List<String> lines,
     NumberRanges addedLines,
     NumberRanges removedLines,
   })
-  _processDiffLines(List<String> lines) {
+  _processDiffLines(List<String> lines, {required bool isFolding}) {
     final addedLines = <int>[];
     final removedLines = <int>[];
     final processedLines = <String>[];
+    var lineNumber = 0;
 
-    for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-      final line = lines[lineIndex];
+    for (final line in lines) {
+      // Remove the first 2 characters (marker and space).
+      final processedLine = line.length >= 2 ? line.substring(2) : '';
+      processedLines.add(processedLine);
 
-      switch (line.isNotEmpty ? line[0] : '') {
-        case '+':
-          addedLines.add(lineIndex + 1);
-        case '-':
-          removedLines.add(lineIndex + 1);
+      if (isFolding && _foldingMarkers.contains(processedLine.trim())) {
+        continue;
       }
 
-      // Remove the first 2 characters (marker and space).
-      processedLines.add(line.length >= 2 ? line.substring(2) : '');
+      lineNumber += 1;
+      switch (line.isNotEmpty ? line[0] : '') {
+        case '+':
+          addedLines.add(lineNumber);
+        case '-':
+          removedLines.add(lineNumber);
+      }
     }
 
     return (
@@ -513,6 +521,9 @@ final class CodeBlockProcessor implements PageExtension {
       removedLines: .fromValues(removedLines),
     );
   }
+
+  /// The lines that start or end a folding range, ignoring outer whitespace.
+  static const Set<String> _foldingMarkers = {'[*', '[* -', '*]'};
 
   /// Processes lines for folding mode, extracting folding range line markers.
   ///
@@ -531,40 +542,31 @@ final class CodeBlockProcessor implements PageExtension {
 
     for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       final line = lines[lineIndex];
+      final trimmedLine = line.trim();
+
+      if (!_foldingMarkers.contains(trimmedLine)) {
+        processedLines.add(line);
+        continue;
+      }
 
       // To account for removal of the folding marker lines.
       final lineIndexCorrection =
           (foldingRanges.length * 2) + foldingStack.length;
 
-      if (line.trim() == '[*') {
+      if (trimmedLine != '*]') {
         foldingStack.add((
           start: lineIndex + 1 - lineIndexCorrection,
-          open: true,
+          open: trimmedLine == '[*',
         ));
-        // Skip adding this line to processed lines.
-        continue;
-      } else if (line.trim() == '[* -') {
-        foldingStack.add((
-          start: lineIndex + 1 - lineIndexCorrection,
-          open: false,
+      } else if (foldingStack.isNotEmpty) {
+        final (:start, :open) = foldingStack.removeLast();
+        foldingRanges.add((
+          start: start,
+          end: lineIndex - lineIndexCorrection,
+          level: foldingStack.length,
+          open: open,
         ));
-        // Skip adding this line to processed lines.
-        continue;
-      } else if (line.trim() == '*]') {
-        if (foldingStack.isNotEmpty) {
-          final (:start, :open) = foldingStack.removeLast();
-          foldingRanges.add((
-            start: start,
-            end: lineIndex - lineIndexCorrection,
-            level: foldingStack.length,
-            open: open,
-          ));
-        }
-        // Skip adding this line to processed lines.
-        continue;
       }
-
-      processedLines.add(line);
     }
 
     return (
@@ -603,7 +605,17 @@ NumberRanges _parseHighlightLines(
     );
   }
 
-  final lines = NumberRanges.parse(input);
+  final NumberRanges lines;
+  try {
+    lines = NumberRanges.parse(input);
+  } on FormatException catch (e) {
+    throw FormatException(
+      'Invalid highlightLines value: ${e.message}',
+      e.source,
+      e.offset,
+    );
+  }
+
   // If clipping changes the selection, at least one line is out of bounds.
   if (lines != lines.clip(1, lineCount)) {
     throw ArgumentError.value(
