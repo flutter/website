@@ -71,3 +71,15 @@ Get started by installing Flutter and setting up your development environment:
 [Start with Step 1: Quick Install →](/learn/pathway/quick-install)
 
 <img src="/assets/images/docs/learn/beginner.jpg" alt="Dash with question marks around her; looking curious." class="image-wrapper learn-image-wrapper">
+
+## After the pathway
+
+The pathway focuses on Flutter UI and client-side state.
+When you're ready to store data in the cloud, sign users in,
+or sync across devices, explore the following Firebase resources:
+
+* [Firebase for Flutter](/data-and-backend/firebase):
+  connect a Flutter app to Firebase for authentication, databases,
+  storage, and serverless Dart functions.
+* [Persist data with Cloud Firestore](/cookbook/persistence/firestore):
+  walk through reading, writing, and streaming your first cloud data.
