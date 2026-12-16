@@ -13,6 +13,7 @@ import 'package:opal/opal.dart' as opal;
 
 import '../../components/common/wrapped_code_block.dart';
 import '../../components/dartpad/dartpad_injector.dart';
+import '../dartpad/project.dart';
 import '../highlight/theme/dark.dart';
 import '../highlight/theme/light.dart';
 import '../highlight/token_renderer.dart' as highlighter;
@@ -27,14 +28,16 @@ final class CodeBlockProcessor implements PageExtension {
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async {
-    return _processNodes(nodes);
+    return _processNodes(nodes, DartPadProjects(page.path));
   }
 
-  List<Node> _processNodes(List<Node> nodes) {
-    return [for (final node in nodes) _processNode(node)];
+  /// Processes [nodes] in document order.
+  List<Node> _processNodes(List<Node> nodes, DartPadProjects projects) {
+    return [for (final node in nodes) _processNode(node, projects)];
   }
 
-  Node _processNode(Node node) {
+  /// Replaces a `pre` containing `code` or visits the children of [node].
+  Node _processNode(Node node, DartPadProjects projects) {
     if (node is! ElementNode) return node;
 
     if (node.tag.toLowerCase() == 'pre') {
@@ -42,7 +45,6 @@ final class CodeBlockProcessor implements PageExtension {
       if (children != null && children.isNotEmpty) {
         final firstChild = children.first;
         if (firstChild is ElementNode && firstChild.tag == 'code') {
-          final lines = _extractContent(firstChild);
           final language = _extractLanguage(
             firstChild.attributes['class'] ?? '',
           );
@@ -54,17 +56,26 @@ final class CodeBlockProcessor implements PageExtension {
           final title = metadata['title'];
 
           if (language == 'dartpad') {
+            final height = _parseDartPadHeight(metadata);
+            final theme = _parseDartPadTheme(metadata);
+            final source = firstChild.innerText;
+            final (:archive, :file) = projects.build(
+              source,
+              dependencies: metadata['dependencies'],
+            );
             return ComponentNode(
-              DartPadWrapper(
-                content: lines.join('\n'),
+              DartPadInjector(
+                archive: archive,
+                file: file,
+                source: dom.code([.text(source)]),
                 title: title ?? defaultTitle,
-                theme: metadata['theme'],
-                height: _parseDartPadHeight(metadata),
-                runAutomatically: metadata['run'] == 'true',
+                height: height,
+                theme: theme,
               ),
             );
           }
 
+          final lines = _extractContent(firstChild);
           final tag = metadata['tag'];
 
           final rawHighlightLines = metadata['highlightLines'];
@@ -145,7 +156,7 @@ final class CodeBlockProcessor implements PageExtension {
     return ElementNode(
       node.tag,
       node.attributes,
-      nodeChildren != null ? _processNodes(nodeChildren) : null,
+      nodeChildren != null ? _processNodes(nodeChildren, projects) : null,
     );
   }
 
@@ -623,6 +634,24 @@ int _parseDartPadHeight(Map<String, String?> metadata) {
   }
 
   return pixels;
+}
+
+/// Returns the DartPad theme, or `null` if [metadata] omits `theme`.
+///
+/// Accepts `light`, `dark`, or `auto`.
+/// Throws an [ArgumentError] for any other value.
+String? _parseDartPadTheme(Map<String, String?> metadata) {
+  if (!metadata.containsKey('theme')) return null;
+
+  final rawTheme = metadata['theme'];
+  if (const {'light', 'dark', 'auto'}.contains(rawTheme)) {
+    return rawTheme;
+  }
+  throw ArgumentError.value(
+    rawTheme,
+    'theme',
+    'DartPad themes must be "light", "dark", or "auto"',
+  );
 }
 
 /// Matches a key-value attribute pair, similar to HTML elements.

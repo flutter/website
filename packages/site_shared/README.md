@@ -23,7 +23,7 @@ build documentation websites using Dart, Jaspr, and Jaspr Content:
     Structural layout elements like theme switchers,
     site switchers, banners, and menu toggles.
   - **Interactive components**:
-    Integrations such as Dartpad (`lib/components/dartpad`),
+    Integrations such as DartPad (`lib/components/dartpad`),
     tutorials, and user client-side feedback tools.
 - **Markdown extensions and processors** (`lib/extensions`):
   Custom processors that hook into the Dart Markdown parser to

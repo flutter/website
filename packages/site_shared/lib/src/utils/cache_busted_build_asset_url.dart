@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that
 // can be found in the LICENSE file.
 
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:jaspr/server.dart';
 import 'package:path/path.dart' as path;
+
+import 'asset_content_hash.dart';
 
 final Map<String, String> _cacheBustedBuildAssetUrls = {};
 
@@ -55,13 +55,11 @@ String cacheBustedBuildAssetUrl(String assetUrl) {
       throw StateError('Built asset is empty: ${assetFile.path}');
     }
 
-    final digest = sha256.convert(bytes);
-    final hash = base64Url.encode(digest.bytes).substring(0, 12);
     return assetUri
         .replace(
           queryParameters: {
             ...assetUri.queryParameters,
-            'hash': hash,
+            'hash': assetContentHash(bytes),
           },
         )
         .toString();

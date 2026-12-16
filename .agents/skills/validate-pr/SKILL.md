@@ -25,6 +25,12 @@ they follow the official Dart format:
 dart run dash_site format-dart
 ```
 
+## Check DartPad examples
+
+For each changed embedded DartPad example,
+check the declared dependencies and
+select **Run** in the site preview to verify the example works.
+
 ## Check for broken links
 
 Run the following command to check for any unlinked or broken

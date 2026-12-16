@@ -261,8 +261,10 @@ Map<String, Object?> __simple_tooltipSimpleTooltip(
 Map<String, Object?> __dartpad_injectorDartPadInjector(
   _dartpad_injector.DartPadInjector c,
 ) => {
+  'archive': c.archive,
+  'file': c.file,
+  'source': c.source,
   'title': c.title,
-  'theme': c.theme,
   'height': c.height,
-  'runAutomatically': c.runAutomatically,
+  'theme': c.theme,
 };
