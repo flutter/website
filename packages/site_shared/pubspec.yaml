@@ -21,6 +21,7 @@ dependencies:
   meta: ^1.19.0
   mime: ^2.1.0
   nanoid2: ^2.1.0
+  number_ranges: ^0.1.0
   opal: ^0.4.0
   path: ^1.9.1
   universal_web: ^1.1.1+2
