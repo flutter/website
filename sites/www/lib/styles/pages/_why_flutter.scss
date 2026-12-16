@@ -406,7 +406,7 @@
 
     .icon {
       color: var(--blue-8);
-      font-size: 55px;
+      --icon-size: 55px;
     }
   }
 }
@@ -623,10 +623,10 @@
   justify-content: center;
   position: relative;
   width: 72px;
+  --icon-size: 32px;
 
   .icon {
     color: var(--blue-9);
-    font-size: 32px;
   }
 }
 
@@ -715,7 +715,7 @@
 
   .icon {
     color: var(--green-1);
-    font-size: 16px;
+    --icon-size: 16px;
   }
 }
 
@@ -1164,7 +1164,7 @@
 
     .icon {
       color: var(--blue-9);
-      font-size: 38px;
+      --icon-size: 38px;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
   }

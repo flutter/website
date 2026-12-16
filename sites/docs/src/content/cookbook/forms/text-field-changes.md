@@ -159,12 +159,8 @@ void dispose() {
 ## Interactive example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter text field change hands-on example in DartPad" run="true"
-// DartPad doesn't support `material_ui` yet,
-// so this example imports Material from the Flutter SDK.
-// To run locally, depend on `material_ui` and use this import instead:
-// import 'package:material_ui/material_ui.dart';
-import 'package:flutter/material.dart';
+```dartpad title="Flutter text field change hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
 
@@ -238,7 +234,7 @@ class _MyCustomFormState extends State<MyCustomForm> {
 }
 ```
 
-[`addListener()`]: {{site.api}}/flutter/foundation/ChangeNotifier/addListener.html
+[`addListener()`]: {{site.api}}/flutter/package-listen_listen/ChangeNotifier/addListener.html
 [`controller`]: {{site.material_ui}}/TextField/controller.html
 [`onChanged()`]: {{site.material_ui}}/TextField/onChanged.html
 [`TextField`]: {{site.material_ui}}/TextField-class.html

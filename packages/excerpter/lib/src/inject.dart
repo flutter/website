@@ -344,9 +344,10 @@ sealed class _Instruction {
     final argumentPairs = <({String arg, String value})>[];
     var argumentOffset = 0;
     while (argumentOffset < argumentString.length) {
-      final argumentMatch =
-          _splitArgs.matchAsPrefix(argumentString, argumentOffset)
-              as RegExpMatch?;
+      final argumentMatch = _splitArgs.matchAsPrefix(
+        argumentString,
+        argumentOffset,
+      ) as RegExpMatch?;
       if (argumentMatch == null) {
         reportError(
           'Invalid argument syntax near '
@@ -389,7 +390,7 @@ sealed class _Instruction {
   }
 }
 
-sealed class _SetInstruction extends _Instruction {}
+sealed class _SetInstruction extends _Instruction;
 
 final class _SetPathBaseInstruction extends _SetInstruction {
   final String pathBase;

@@ -7,7 +7,8 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
-import '../common/material_icon.dart';
+import '../../material_symbols.dart';
+import '../common/icon.dart';
 
 @client
 final class MenuToggle extends StatefulComponent {
@@ -49,8 +50,8 @@ final class _MenuToggleState extends State<MenuToggle> {
       },
     },
     const [
-      MaterialIcon('menu'),
-      MaterialIcon('close'),
+      Icon(MaterialSymbols.menu),
+      Icon(MaterialSymbols.close),
     ],
   );
 }

@@ -6,6 +6,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../../../material_symbols.dart';
 import '../button.dart';
 
 @client
@@ -87,7 +88,7 @@ class _DownloadButtonState extends State<DownloadButton> {
       key: buttonKey,
       onClick: saveAsFile,
       style: ButtonStyle.filled,
-      icon: 'download',
+      icon: MaterialSymbols.download,
       title: 'Download file',
       content: 'Download file',
     );

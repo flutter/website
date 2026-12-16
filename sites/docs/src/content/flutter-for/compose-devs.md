@@ -284,7 +284,7 @@ with extra space. `MainAxisAlignment.center` positions children in the
 center of the main axis. For `Row`, the main axis is the horizontal
 axis, inversely for `Column`, the main axis is the vertical axis.
 
-::: note
+:::note
 Whereas Flutter's `Row` and `Column` have `MainAxisAlignment`
 and `CrossAxisAlignment` to control how items are placed, the properties that
 control placement in Jetpack Compose are one vertical and horizontal property
@@ -832,7 +832,7 @@ To review a complete example, check out the [`Image`][] docs.
 [Flutter for Android developers]: /flutter-for/android-devs
 [Add Flutter to existing app]: /add-to-app
 [Material]: {{site.material}}/develop/flutter/
-[Platform adaptations]: /platform-integration/platform-adaptations
+[Platform adaptations]: /ui/adaptive-responsive/platform-adaptations
 [widget catalog]: /ui/widgets/layout
 [Understanding constraints]: /ui/layout/constraints
 [`WidgetApp`]: {{site.api}}/flutter/widgets/WidgetsApp-class.html

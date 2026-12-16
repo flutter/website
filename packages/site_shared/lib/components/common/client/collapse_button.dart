@@ -5,6 +5,7 @@
 import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../../../material_symbols.dart';
 import '../button.dart';
 
 @client
@@ -37,7 +38,7 @@ class _CollapseButtonState extends State<CollapseButton> {
       key: buttonKey,
       classes: ['collapse-button', ...component.classes],
       title: component.title,
-      icon: 'keyboard_arrow_up',
+      icon: MaterialSymbols.keyboard_arrow_up,
       onClick: toggleCollapse,
     );
   }

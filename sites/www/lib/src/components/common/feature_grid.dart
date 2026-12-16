@@ -5,7 +5,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import 'icon.dart';
+import 'link_arrow_icon.dart';
 
 class FeatureGridItem extends StatelessComponent {
   const FeatureGridItem({
@@ -28,7 +28,7 @@ class FeatureGridItem extends StatelessComponent {
         h3([
           .text(title),
           const RawText('&nbsp;'),
-          const Icon.linkArrow(large: true),
+          const LinkArrowIcon(large: true),
         ]),
         p([.text(description)]),
       ]),

@@ -7,8 +7,9 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
+import '../../material_symbols.dart';
 import '../../util.dart';
-import 'material_icon.dart';
+import 'icon.dart';
 
 /// Breadcrumbs navigation component that follows ARIA guidelines.
 ///
@@ -150,7 +151,7 @@ final class _BreadcrumbItemComponent extends StatelessComponent {
     },
     [
       a(href: crumb.url, [.text(crumb.title)]),
-      if (!isLast) const MaterialIcon('chevron_right'),
+      if (!isLast) const Icon(MaterialSymbols.chevron_right),
     ],
   );
 }

@@ -322,6 +322,8 @@
           permalink: /cookbook/persistence/reading-writing-files
         - title: Persist data with SQLite
           permalink: /cookbook/persistence/sqlite
+        - title: Persist data with Cloud Firestore
+          permalink: /cookbook/persistence/firestore
     - title: Firebase
       permalink: /data-and-backend/firebase
       children:
@@ -676,12 +678,14 @@
 
 - title: Build AI-powered apps
   permalink: /ai/genui
-  icon: auto_awesome
+  icon: device_swoosh_star
   children:
     - title: Firebase AI Logic
       permalink: https://firebase.google.com/docs/ai-logic/get-started?platform=flutter
     - title: Genkit Dart
       permalink: https://genkit.dev/docs/dart/get-started
+    - title: MediaPipe
+      permalink: https://developers.google.com/edge/mediapipe/solutions/setup_flutter
     - title: GenUI SDK for Flutter
       permalink: /ai/genui
       children:
@@ -901,7 +905,7 @@
       permalink: /release/compatibility-policy
     - divider
     - title: Flutter blog
-      permalink: https://blog.flutter.dev
+      permalink: https://flutter.dev/blog
     - title: What's new in the docs
       permalink: /release/whats-new
 

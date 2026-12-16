@@ -33,7 +33,7 @@ wiring up your UI to respond to data changes from the ViewModel.
 provided `ChangeNotifier` calls `notifyListeners()`.
 
 [`ListenableBuilder`]: {{site.api}}/flutter/widgets/ListenableBuilder-class.html
-[`ChangeNotifier`]: {{site.api}}/flutter/foundation/ChangeNotifier-class.html
+[`ChangeNotifier`]: {{site.api}}/flutter/package-listen_listen/ChangeNotifier-class.html
 
 ### Create the article view widget
 
@@ -300,10 +300,13 @@ class ArticlePage extends StatelessWidget {
 
 ### Add article content and button
 
-Complete the layout with an article widget and navigation button:
+Complete the layout with an article widget and navigation button.
+The new widgets use `summary` and `nextArticleCallback`,
+so the layout can no longer be a constant.
+Remove `const` from `return const SingleChildScrollView(`:
 
 <?code-excerpt "fwe/wikipedia_reader/lib/step4_main.dart (page)"?>
-```dart highlightLines=16-20
+```dart highlightLines=13,16-20
 class ArticlePage extends StatelessWidget {
   const ArticlePage({
     super.key,

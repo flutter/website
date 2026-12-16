@@ -7,8 +7,9 @@ import 'package:jaspr/dom.dart' hide label;
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/components/file_icon.dart';
 
+import '../../../material_symbols.dart';
 import '../../../util.dart';
-import '../material_icon.dart';
+import '../icon.dart';
 import 'models.dart';
 
 // ---------------------------------------------------------------------------
@@ -250,7 +251,10 @@ class _IdeToggleAllButton extends StatelessComponent {
         'aria-label': 'Expand or collapse all folders',
       },
       [
-        MaterialIcon('unfold_more', label: 'Expand or collapse all folders'),
+        Icon(
+          MaterialSymbols.unfold_more,
+          label: 'Expand or collapse all folders',
+        ),
       ],
     );
   }

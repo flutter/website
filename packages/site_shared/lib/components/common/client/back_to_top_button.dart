@@ -6,7 +6,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
-import '../material_icon.dart';
+import '../../../material_symbols.dart';
+import '../icon.dart';
 
 /// A floating button that scrolls the page back to the top when clicked.
 ///
@@ -37,6 +38,6 @@ final class BackToTopButton extends StatelessComponent {
         );
       },
     },
-    const [MaterialIcon('arrow_upward')],
+    const [Icon(MaterialSymbols.arrow_upward)],
   );
 }

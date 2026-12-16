@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../utils/asset_utils.dart';
-import '../common/icon.dart';
+import '../common/link_arrow_icon.dart';
 
 class CTASection extends StatelessComponent {
   const CTASection();
@@ -25,7 +25,7 @@ class CTASection extends StatelessComponent {
             a(href: 'https://docs.flutter.dev', classes: 'btn quiet', [
               .text('Read the docs '),
               RawText('&nbsp;'),
-              Icon.linkArrow(),
+              LinkArrowIcon(),
             ]),
           ]),
         ]),

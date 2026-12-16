@@ -42,13 +42,12 @@ You can find the source code for this example in
 
 [`gen_l10n_example`]: {{site.repo.this}}/tree/main/examples/internationalization/gen_l10n_example
 
-### Set up an internationalized app with `flutter_localizations` {:#setting-up}
+### Set up an internationalized app {:#setting-up}
 
 By default, Flutter only provides US English localizations.
 To add support for other languages,
-an application must specify additional
-`MaterialApp` (or `CupertinoApp`) properties,
-and include a package called `flutter_localizations`.
+configure your `MaterialApp` (or `CupertinoApp`) with
+localization delegates and the locales your app supports.
 
 To begin, start by creating a new Flutter application
 in a directory of your choice with the `flutter create` command.
@@ -57,39 +56,39 @@ in a directory of your choice with the `flutter create` command.
 $ flutter create <name_of_flutter_app>
 ```
 
-Flutter projects will soon be encouraged to
-use the `material_ui` and `cupertino_ui` packages,
-but the `flutter create` command hasn't yet been updated to do this by default.
-You can get ahead of things and migrate now by running the following command:
+New projects created with `flutter create` depend on the
+[`material_ui`][] package, which provides the Material widgets
+and their localizations.
+If you're adding localization to an existing project that still imports
+`package:flutter/material.dart` or `package:flutter/cupertino.dart`,
+first migrate it to the standalone design packages by running:
 
 ```console
 $ dart fix --apply --code=migrate_design_widgets
 ```
 
-To use `flutter_localizations`, add it and the `intl` package as dependencies:
+To learn more about this migration, check out
+[Migrate to standalone material_ui and cupertino_ui packages][].
 
-```console
-$ flutter pub add flutter_localizations:"{sdk: flutter}" intl:any
-```
+[`material_ui`]: {{site.pub-pkg}}/material_ui
+[Migrate to standalone material_ui and cupertino_ui packages]: /release/breaking-changes/material-ui-and-cupertino-ui
 
-This updates your `pubspec.yaml` file with the following entries:
-
-<?code-excerpt "gen_l10n_example/pubspec.yaml (flutter-localizations)"?>
-```yaml title="pubspec.yaml" highlightLines=4-6
-dependencies:
-  flutter:
-    sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  intl: any
-```
-
-Import the package with the `flutter_localizations` prefix:
+Because `material_ui` already exports `GlobalMaterialLocalizations`,
+you don't need an extra import:
 
 ```dart
-import 'package:flutter_localizations/flutter_localizations.dart'
-    as flutter_localizations;
+import 'package:material_ui/material_ui.dart';
 ```
+
+:::warning
+Don't import `package:flutter_localizations/flutter_localizations.dart`
+alongside `package:material_ui/material_ui.dart` or
+`package:cupertino_ui/cupertino_ui.dart` without `show` or `hide`.
+`flutter_localizations` exports deprecated copies of
+`GlobalMaterialLocalizations` and `GlobalCupertinoLocalizations`
+(as of Flutter 3.50), which conflict with the standalone packages
+and cause an `ambiguous_import` error.
+:::
 
 Then specify `localizationsDelegates` and `supportedLocales` for
 your `MaterialApp`, `CupertinoApp`, or `WidgetsApp`:
@@ -109,13 +108,30 @@ return const MaterialApp(
 
 :::note
 If your app is based on `CupertinoApp` instead of `MaterialApp`,
-use `GlobalCupertinoLocalizations.delegates`.
+use `GlobalCupertinoLocalizations.delegates` from
+the [`cupertino_ui`][] package.
+If your `CupertinoApp` also uses Material widgets from `material_ui`,
+use `GlobalMaterialLocalizations.delegates` instead,
+which includes the Cupertino and Widgets delegates as well.
 
 If your app is based on `WidgetsApp` instead of `MaterialApp`,
-use `flutter_localizations.GlobalWidgetsLocalizations.delegate`.
+add `flutter_localizations` as a dependency and pass
+`[GlobalWidgetsLocalizations.delegate]` to `localizationsDelegates`:
+
+```dart
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+```
+
+The `show` clause isn't required in a file that doesn't import
+`material_ui` or `cupertino_ui`, but it keeps the deprecated
+`GlobalMaterialLocalizations` and `GlobalCupertinoLocalizations`
+out of scope.
 :::
 
-After depending on `flutter_localizations` and adding the previous code,
+[`cupertino_ui`]: {{site.pub-pkg}}/cupertino_ui
+
+After adding the previous code,
 Flutter localizes the Material and Cupertino libraries
 in the selected supported locale.
 Widgets should be adapted to the localized messages and use
@@ -132,9 +148,9 @@ constructor is still fully valid.
 
 The elements of the `localizationsDelegates` list are
 factories that produce collections of localized values.
-`GlobalMaterialLocalizations.delegate` provides localized
+[`GlobalMaterialLocalizations.delegate`][] provides localized
 strings and other values for the Material Components library.
-`flutter_localizations.GlobalWidgetsLocalizations.delegate`
+`GlobalWidgetsLocalizations.delegate`
 defines the default text direction,
 either left-to-right or right-to-left,
 for the `widgets.dart` library.
@@ -143,10 +159,11 @@ More information about these app properties, the types they
 depend on, and how internationalized Flutter apps are typically
 structured, is covered on this page.
 
-[language-count]: {{site.api}}/flutter/flutter_localizations/GlobalMaterialLocalizations-class.html
+[`GlobalMaterialLocalizations.delegate`]: {{site.material_ui}}/GlobalMaterialLocalizations/delegate-constant.html
 
-<a id="overriding-locale"></a>
-<a id="overriding-the-locale"></a>
+<FragmentTarget id="overriding-locale" />
+<FragmentTarget id="overriding-the-locale" />
+
 ### Override the locale
 
 `Localizations.override` is a factory constructor
@@ -196,8 +213,9 @@ Widget build(BuildContext context) {
 Hot reload the app and the `CalendarDatePicker`
 widget should re-render in Spanish.
 
-<a id="adding-localized-messages"></a>
-<a id="adding-your-own-localized-messages"></a>
+<FragmentTarget id="adding-localized-messages" />
+<FragmentTarget id="adding-your-own-localized-messages" />
+
 ### Add your own localized messages
 
 To add localized text to your application,
@@ -277,7 +295,7 @@ complete the following instructions:
 6. Now, run `flutter pub get` or `flutter run` and
    code generation takes place automatically.
    You should find generated files in the directory at the path you specified
-   with the `arb-dir` or `output-dir` options
+   with the `arb-dir` or `output-dir` options.
    Alternatively, you can also run `flutter gen-l10n` to
    generate the same files without running the app.
 
@@ -306,21 +324,25 @@ complete the following instructions:
    );
    ```
 
-   The `AppLocalizations` class also provides an
-   auto-generated `supportedLocales` list.
-   You can use it instead of providing the locales manually.
+   The `AppLocalizations` class also provides auto-generated
+   `localizationsDelegates` and `supportedLocales` lists.
+   You can use these instead of providing them manually.
 
    <?code-excerpt "gen_l10n_example/lib/examples.dart (material-app)"?>
-   ```dart highlightLines=7
+   ```dart highlightLines=3-4
    const MaterialApp(
      title: 'Localizations Sample App',
-     localizationsDelegates: [
-       AppLocalizations.delegate,
-       ...GlobalMaterialLocalizations.delegates,
-     ],
+     localizationsDelegates: AppLocalizations.localizationsDelegates,
      supportedLocales: AppLocalizations.supportedLocales,
    );
    ```
+
+   :::note
+   In apps that use `material_ui` or `cupertino_ui`,
+   `AppLocalizations.localizationsDelegates` requires Flutter 3.50.2
+   or later. If you're using Flutter 3.50.0 or 3.50.1, check out
+   [Apps that use gen-l10n][] for a workaround.
+   :::
 
 8. Once the Material app has started,
    you can use `AppLocalizations` anywhere in your app:
@@ -362,6 +384,7 @@ return MaterialApp(
 ```
 
 [App Resource Bundle]: https://github.com/google/app-resource-bundle
+[Apps that use gen-l10n]: /release/breaking-changes/material-ui-and-cupertino-ui#apps-that-use-gen-l10n
 [`gen_l10n_example`]: {{site.repo.this}}/tree/main/examples/internationalization/gen_l10n_example
 [`MaterialApp.onGenerateTitle`]: {{site.material_ui}}/MaterialApp/onGenerateTitle.html
 
@@ -573,8 +596,7 @@ The resulting string is as follows:
 
 Numbers, including those that represent currency values,
 are displayed very differently in different locales.
-The localizations generation tool in
-`flutter_localizations` uses the
+The `gen-l10n` tool uses the
 [`NumberFormat`]({{site.api}}/flutter/package-intl_intl/NumberFormat-class.html)
 class in the `intl` package to format
 numbers based on the locale and the desired format.
@@ -662,7 +684,8 @@ AppLocalizations.of(context).helloWorldOn(DateTime.utc(1959, 7, 9))
 
 [`DateFormat`]: {{site.api}}/flutter/package-intl_intl/DateFormat-class.html
 
-<a id="ios-specifics"></a>
+<FragmentTarget id="ios-specifics" />
+
 ### Localizing for iOS: Updating the iOS app bundle
 
 Although the localizations are handled by Flutter,
@@ -690,13 +713,15 @@ use the following instructions:
    These files are used by the App Store to determine which
    languages and regions your app supports.
 
-<a id="advanced-customization"></a>
+<FragmentTarget id="advanced-customization" />
+
 ## Advanced topics for further customization
 
 This section covers additional ways to customize a
 localized Flutter application.
 
-<a id="advanced-locale"></a>
+<FragmentTarget id="advanced-locale" />
+
 ### Advanced locale definition
 
 Some languages with multiple variants require more than just a
@@ -760,7 +785,8 @@ should also be fully differentiated for more nuanced localization.
 
 [`Localizations`]: {{site.api}}/flutter/widgets/WidgetsApp/supportedLocales.html
 
-<a id="tracking-locale"></a>
+<FragmentTarget id="tracking-locale" />
+
 ### Tracking the locale: The Locale class and the Localizations widget
 
 The [`Locale`][] class identifies the user's language.
@@ -786,14 +812,15 @@ Locale myLocale = Localizations.localeOf(context);
 
 [`Locale`]: {{site.api}}/flutter/dart-ui/Locale-class.html
 [`WidgetsApp`]: {{site.api}}/flutter/widgets/WidgetsApp-class.html
-[widgets-global]: {{site.api}}/flutter/flutter_localizations/GlobalWidgetsLocalizations-class.html
+[widgets-global]: {{site.api}}/flutter/widgets/Localizations-class.html
 
-<a id="specifying-supportedlocales" aria-hidden="true"></a>
+<FragmentTarget id="specifying-supportedlocales" />
 
 ### Specifying the app's supported&shy;Locales parameter
 
-Although the `flutter_localizations` library
-supports many languages and language variants,
+Although the `material_ui`, `cupertino_ui`, and
+`flutter_localizations` libraries
+support many languages and language variants,
 only English language translations are available by default.
 It's up to the developer to decide exactly which languages to support.
 
@@ -839,7 +866,7 @@ at the command line or refer to the following table:
 | Option                              | Description |
 | ------------------------------------| ------------------ |
 | `arb-dir`                           | The directory where the template and translated arb files are located. The default is `lib/l10n`. |
-| `output-dir`                        | The directory where the generated localization classes are written. This option is only relevant if you want to generate the localizations code somewhere else in the Flutter project. You also need to set the `synthetic-package` flag to false.<br /><br />The app must import the file specified in the `output-localization-file` option from this directory. If unspecified, this defaults to the same directory as the input directory specified in `arb-dir`. |
+| `output-dir`                        | The directory where the generated localization classes are written. This option is only relevant if you want to generate the localizations code somewhere else in the Flutter project.<br /><br />The app must import the file specified in the `output-localization-file` option from this directory. If unspecified, this defaults to the same directory as the input directory specified in `arb-dir`. |
 | `template-arb-file`                 | The template arb file that is used as the basis for generating the Dart localization and messages files. The default is `app_en.arb`. |
 | `output-localization-file`          | The filename for the output localization and localizations delegate classes. The default is `app_localizations.dart`. |
 | `untranslated-messages-file`        | The location of a file that describes the localization messages haven't been translated yet. Using this option creates a JSON file at the target location, in the following format: <br /> <br />`"locale": ["message_1", "message_2" ... "message_n"]`<br /><br /> If this option is not specified, a summary of the messages that haven't been translated are printed on the command line. |
@@ -849,7 +876,7 @@ at the command line or refer to the following table:
 | `header-file`                       | The header to prepend to the generated Dart localizations files. The value of this option is the name of the file that contains the header text that is inserted at the top of each generated Dart file. <br /><br /> Alternatively, check out the `header` option to pass in a string for a simpler header.<br /><br />This file should be placed in the directory specified in `arb-dir`. |
 | `[no-]use-deferred-loading`         | Specifies whether to generate the Dart localization file with locales imported as deferred, allowing for lazy loading of each locale in Flutter web.<br /><br />This can reduce a web app's initial startup time by decreasing the size of the JavaScript bundle. When this flag is set to true, the messages for a particular locale are only downloaded and loaded by the Flutter app as they are needed. For projects with a lot of different locales and many localization strings, it can improve performance to defer loading. For projects with a small number of locales, the difference is negligible, and might slow down the start up compared to bundling the localizations with the rest of the application.<br /><br />Note that this flag doesn't affect other platforms such as mobile or desktop. |
 | `gen-inputs-and-outputs-list`      | When specified, the tool generates a JSON file containing the tool's inputs and outputs, named `gen_l10n_inputs_and_outputs.json`.<br /><br />This can be useful for keeping track of which files of the Flutter project were used when generating the latest set of localizations.  For example, the Flutter tool's build system uses this file to keep track of when to call gen_l10n during hot reload.<br /><br />The value of this option is the directory where the JSON file is generated.  When null, the JSON file won't be generated. |
-| `synthetic-package`                 | Determines  whether the generated output files are generated as a synthetic package or at a specified directory in the Flutter project. This flag is `true` by default. When `synthetic-package` is set to `false`, it generates the localizations files in the directory specified by `arb-dir` by default. If `output-dir` is specified, files are generated there. |
+| `synthetic-package`                 | Deprecated. The tool no longer generates a synthetic package, so remove this option. Setting it to `true` causes an error, and setting it to `false` has no effect. The localizations files are generated in the directory specified by `output-dir`, or in the `arb-dir` directory if `output-dir` isn't specified.<br /><br />To learn more, visit [Localized messages are generated into source](/release/breaking-changes/flutter-generate-i10n-source). |
 | `project-dir`                       | When specified, the tool uses the path passed into this option as the directory of the root Flutter project.<br /><br />When null, the relative path to the present working directory is used. |
 | `[no-]required-resource-attributes` | Requires all resource ids to contain a corresponding resource attribute.<br /><br />By default, simple messages won't require metadata, but it's highly recommended as this provides context for the meaning of a message to readers.<br /><br />Resource attributes are still required for plural messages. |
 | `[no-]nullable-getter`              | Specifies whether the localizations class getter is nullable.<br /><br />By default, this value is true so that `Localizations.of(context)` returns a nullable value for backwards compatibility. If this value is false, then a null check is performed on the returned value of `Localizations.of(context)`, removing the need for null checking in user code. |
@@ -869,7 +896,8 @@ in Flutter. If you're planning on supporting your own set of localized
 messages, the following content would be helpful.
 Otherwise, you can skip this section.
 
-<a id="loading-and-retrieving"></a>
+<FragmentTarget id="loading-and-retrieving" />
+
 ### Loading and retrieving localized values
 
 The `Localizations` widget is used to load and
@@ -931,7 +959,8 @@ tooltip: MaterialLocalizations.of(context).backButtonTooltip,
 [`MaterialApp`]: {{site.material_ui}}/MaterialApp-class.html
 [`MaterialLocalizations`]: {{site.material_ui}}/MaterialLocalizations-class.html
 
-<a id="defining-class"></a>
+<FragmentTarget id="defining-class" />
+
 ### Defining a class for the app's localized resources
 
 Putting together an internationalized Flutter app usually
@@ -999,7 +1028,8 @@ In this case that would just be the `DemoLocalizations` class.
 [`intl`]: {{site.pub-pkg}}/intl
 [`Intl.message()`]: {{site.pub-api}}/intl/latest/intl/Intl/message.html
 
-<a id="adding-language"></a>
+<FragmentTarget id="adding-language" />
+
 ### Adding support for a new language
 
 An app that needs to support a language that's not included in
@@ -1151,7 +1181,7 @@ class _NnMaterialLocalizationsDelegate
 ```
 
 For more information about localization strings,
-check out the [flutter_localizations README][].
+check out the [material_ui localizations README][].
 
 Once you've implemented your language-specific subclasses of
 `GlobalMaterialLocalizations` and `LocalizationsDelegate`,
@@ -1173,18 +1203,33 @@ const MaterialApp(
 ),
 ```
 
+:::note
+`GlobalWidgetsLocalizations` is only exported by
+`package:flutter_localizations`, which also exports a deprecated
+`GlobalMaterialLocalizations`.
+To avoid an `ambiguous_import` error with `package:material_ui`,
+the example uses `show` to import only `GlobalWidgetsLocalizations`:
+
+<?code-excerpt "add_language/lib/main.dart (imports)"?>
+```dart
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
+```
+:::
+
 [`add_language`]: {{site.repo.this}}/tree/main/examples/internationalization/add_language/lib/main.dart
 
-[flutter_localizations README]: {{site.repo.flutter}}/blob/main/packages/flutter_localizations/lib/src/l10n/README.md
-[`GlobalMaterialLocalizations`]: {{site.api}}/flutter/flutter_localizations/GlobalMaterialLocalizations-class.html
+[material_ui localizations README]: {{site.repo.packages}}/blob/main/packages/material_ui/lib/src/l10n/README.md
+[`GlobalMaterialLocalizations`]: {{site.material_ui}}/GlobalMaterialLocalizations-class.html
 
-<a id="alternative-internationalization-workflows"></a>
 ## Alternative internationalization workflows
 
 This section describes different approaches to internationalize
 your Flutter application.
 
-<a id="alternative-class"></a>
+<FragmentTarget id="alternative-class" />
+
 ### An alternative class for the app's localized resources
 
 The previous example was defined in terms of the Dart `intl`
@@ -1250,7 +1295,8 @@ class DemoLocalizationsDelegate
 
 [`SynchronousFuture`]: {{site.api}}/flutter/foundation/SynchronousFuture-class.html
 
-<a id="dart-tools"></a>
+<FragmentTarget id="dart-tools" />
+
 ### Using the Dart intl tools
 
 Before building an API using the Dart [`intl`][] package,

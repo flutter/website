@@ -192,14 +192,12 @@
     align-items: center;
     overflow: hidden;
 
-    span.icon {
+    .icon {
       position: relative;
       top: 1px;
       left: 1px;
-      display: inline-flex;
       padding: 0 14px;
       height: 100%;
-      align-items: center;
       cursor: pointer;
     }
 

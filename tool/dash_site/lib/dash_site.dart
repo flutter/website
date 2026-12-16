@@ -8,6 +8,7 @@ import 'package:args/command_runner.dart';
 import 'src/commands/analyze_dart.dart';
 import 'src/commands/build.dart';
 import 'src/commands/check_all.dart';
+import 'src/commands/check_duplicate_ids.dart';
 import 'src/commands/check_link_references.dart';
 import 'src/commands/check_links.dart';
 import 'src/commands/clean.dart';
@@ -19,6 +20,7 @@ import 'src/commands/refresh_excerpts.dart';
 import 'src/commands/serve.dart';
 import 'src/commands/stage_preview.dart';
 import 'src/commands/test_dart.dart';
+import 'src/commands/update_icons.dart';
 import 'src/commands/verify_firebase_json.dart';
 import 'src/sites.dart';
 
@@ -42,6 +44,7 @@ final class DashSiteCommandRunner extends CommandRunner<int> {
     addCommand(AnalyzeDartCommand());
     addCommand(BuildSiteCommand());
     addCommand(CheckAllCommand());
+    addCommand(CheckDuplicateIdsCommand());
     addCommand(CheckLinksCommand());
     addCommand(CheckLinkReferencesCommand());
     addCommand(CleanSiteCommand());
@@ -53,6 +56,7 @@ final class DashSiteCommandRunner extends CommandRunner<int> {
     addCommand(ServeSiteCommand());
     addCommand(StagePreviewCommand());
     addCommand(TestDartCommand());
+    addCommand(UpdateIconsCommand());
     addCommand(VerifyFirebaseJsonCommand());
   }
 

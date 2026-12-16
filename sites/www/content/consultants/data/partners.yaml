@@ -637,7 +637,7 @@
     - "Enterprise"
   options_GCP_partner: false
 - title: "OakTree Apps"
-  summary: "OakTree Apps is a fully remote company that works with small and medium enterprises on greenfield projects using Flutter for mobile apps. We are a team of 23, 18 of them being engineers (11 for Flutter/mobile and 7 for backend technologies)."
+  summary: "OakTree Apps is a full service agency specializing in healthcare applications and medical grade software. They build HIPAA and CCPA compliant platforms navigating FDA pathways and clinical validations."
   card: "images/third_party/partners/Pratik_Khivesara.png"
   external_url: "https://oaktreeapps.com/services/flutter-app-development"
   options_location:
@@ -1314,13 +1314,53 @@
     - "Startup"
     - "Small-to-medium Business"
     - "Enterprise"
-  options_GCP_partner: false
+  options_GCP_partner: true
 - title: "TAGonSoft SRL"
   summary: "A Romanian AI-native studio creating mobile applications since 2013 and delivering cross-platform Flutter solutions for iOS, Android, and web since 2021. They leverage AI in their build process, while senior teams handle code reviews, testing, and end-to-end release management."
   card: "images/third_party/partners/TAGonSoftware_logo.png"
   external_url: "https://tagonsoft.com/en/flutter"
   options_location:
     - "Europe"
+  options_customer_size:
+    - "Small-to-medium Business"
+  options_GCP_partner: false
+- title: "moblers"
+  summary: "Is a software development and engineering company that designs, builds, and tests Flutter apps for iOS, Android and web from a single Dart codebase. Since 2007 they have built solutions for companies in Israel and USA, including Fortune 500 companies."
+  card: "images/third_party/partners/moblers_logo.png"
+  external_url: "https://moblers.com/services/flutter-app-development/"
+  options_location:
+    - "Asia"
+  options_customer_size:
+    - "Startup"
+    - "Small-to-medium Business"
+    - "Enterprise"
+  options_GCP_partner: false
+- title: "Meraky Development"
+  summary: "Meraky is a digital product agency specializing in mobile, web, AI, gaming, and e-commerce solutions. The company is dedicated to delivering impactful software that respects its clients' time, trust, and investment."
+  card: "images/third_party/partners/Meraky_logo.png"
+  external_url: "https://meraky.dev/flutter/"
+  options_location:
+    - "Asia"
+  options_customer_size:
+    - "Small-to-medium Business"
+  options_GCP_partner: false
+- title: "Rlogical Techsoft Pvt Ltd"
+  summary: "An AI, Data, and Digital Innovation company and global technology partner, helping enterprises elevate strategies through advanced solutions that drive exceptional experiences and measurable outcomes."
+  card: "images/third_party/partners/Rlogical_logo.png"
+  external_url: "https://www.rlogical.com/flutter-app-development/"
+  options_location:
+    - "Asia"
+  options_customer_size:
+    - "Startup"
+    - "Small-to-medium Business"
+    - "Enterprise"
+  options_GCP_partner: false
+- title: "New Wave Devs"
+  summary: "They are a US staff augmentation company, founded in 2019, that places vetted senior Flutter engineers inside product teams. Their engineers have built apps for on-demand delivery, worker safety and consumer products."
+  card: "images/third_party/partners/New-Wave-Devs_logo.png"
+  external_url: "https://newwavedevs.com/hire-flutter-developers/"
+  options_location:
+    - "North America"
   options_customer_size:
     - "Small-to-medium Business"
   options_GCP_partner: false

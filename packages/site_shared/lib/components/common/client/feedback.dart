@@ -6,6 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../../analytics.dart';
+import '../../../material_symbols.dart';
 import '../button.dart';
 
 /// Provides the user options to provide feedback on the specified page.
@@ -42,12 +43,12 @@ final class _FeedbackComponentState extends State<FeedbackComponent> {
           _FeedbackState.none => [
             div(classes: 'feedback-buttons', [
               Button(
-                icon: 'thumb_up',
+                icon: MaterialSymbols.thumb_up,
                 title: 'Yes, this page was helpful.',
                 onClick: () => _provideFeedback(helpful: true),
               ),
               Button(
-                icon: 'thumb_down',
+                icon: MaterialSymbols.thumb_down,
                 title: 'No, this page was not helpful or had an issue',
                 onClick: () => _provideFeedback(helpful: false),
               ),
@@ -56,7 +57,7 @@ final class _FeedbackComponentState extends State<FeedbackComponent> {
           _FeedbackState.helpful => [
             Button(
               content: 'Provide details',
-              icon: 'feedback',
+              icon: MaterialSymbols.feedback,
               title: 'Provide detailed feedback.',
               href: component.issueUrl,
               attributes: const {'target': '_blank', 'rel': 'noopener'},
@@ -65,7 +66,7 @@ final class _FeedbackComponentState extends State<FeedbackComponent> {
           _FeedbackState.unhelpful => [
             Button(
               content: 'Provide details',
-              icon: 'bug_report',
+              icon: MaterialSymbols.bug_report,
               title: 'Provide feedback or report an issue.',
               href: component.issueUrl,
               attributes: const {'target': '_blank', 'rel': 'noopener'},

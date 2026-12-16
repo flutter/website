@@ -85,9 +85,8 @@
       align-items: center;
       gap: 0.25rem;
 
-      span.material-symbols {
+      .icon {
         color: var(--site-primary-color);
-        user-select: none;
       }
     }
   }

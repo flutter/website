@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "installations": {
+    "generic": {
+      "package:site_skills": {
+        "skills": [
+          {
+            "name": "site-skills-write-dart",
+            "installedAt": "2026-12-04T21:01:44.425147Z",
+            "contentHash": "OWD/e67ofO2p+FTKLW+5qQ==",
+            "path": "skills/site-skills-write-dart"
+          },
+          {
+            "name": "site-skills-format-markdown",
+            "installedAt": "2026-12-04T21:01:44.429057Z",
+            "contentHash": "YJZVBD6BP6M9LMblYlaQag==",
+            "path": "skills/site-skills-format-markdown"
+          },
+          {
+            "name": "site-skills-write-technical-docs",
+            "installedAt": "2026-12-04T21:01:44.436440Z",
+            "contentHash": "8KI2gz60zscyHMmc7wRl+w==",
+            "path": "skills/site-skills-write-technical-docs"
+          },
+          {
+            "name": "site-skills-write-flutter",
+            "installedAt": "2026-12-04T21:01:44.442577Z",
+            "contentHash": "CXBjJhCn7PR7ivJCVUuGzA==",
+            "path": "skills/site-skills-write-flutter"
+          }
+        ]
+      }
+    }
+  }
+}

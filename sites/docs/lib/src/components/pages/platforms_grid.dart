@@ -6,9 +6,10 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/common/button.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/common/tags.dart';
 import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
 
 class PlatformsGrid extends CustomComponentBase {
   const PlatformsGrid();
@@ -81,9 +82,7 @@ class PlatformCard extends CustomComponentBase {
 
     return div(classes: 'platform-card', [
       div(classes: 'platform-card-header', [
-        span([
-          MaterialIcon(icon),
-        ]),
+        Icon(MaterialSymbols.byName(icon)),
         h3([.text(name)]),
         Button(
           content: 'Deploy to $deployTo',

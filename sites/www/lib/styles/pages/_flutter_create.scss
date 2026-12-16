@@ -598,7 +598,7 @@ body.flutter-create .fc-hero {
 
       .icon {
         color: var(--fc-blue-deep);
-        font-size: 15px;
+        --icon-size: 15px;
       }
 
       &:hover,

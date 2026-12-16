@@ -1,3 +1,5 @@
+@use 'package:site_shared/_sass/base/mixins';
+
 #site-header {
   background-color: var(--site-header-bgColor);
   font-family: var(--site-ui-fontFamily);
@@ -84,16 +86,15 @@
       display: flex;
     }
 
-    &::before {
-      content: 'search';
-      color: var(--site-base-fgColor-alt);
-      font: 28px/1 var(--site-icon-fontFamily);
-      pointer-events: none;
+    .icon {
       position: absolute;
       left: 1rem;
+      --icon-size: 28px;
+      color: var(--site-base-fgColor-alt);
+      pointer-events: none;
     }
 
-    &:hover::before {
+    &:hover .icon {
       color: var(--site-base-fgColor);
     }
 

@@ -51,8 +51,6 @@
   height: auto;
   overflow: hidden;
 
-  scroll-margin: 5rem;
-
   &.hidden {
     display: none;
   }
@@ -147,10 +145,6 @@
     align-items: start;
   }
 
-  .material-symbols {
-    user-select: none;
-  }
-
   .card-image-holder {
     position: relative;
     display: flex;
@@ -183,8 +177,9 @@
         max-height: 54px;
       }
 
-      span.material-symbols {
-        font-size: 3rem;
+      --icon-size: 3rem;
+
+      .icon {
         color: var(--site-primary-color);
       }
     }

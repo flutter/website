@@ -8,6 +8,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/analytics.dart';
 import 'package:site_shared/components/common/button.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -155,7 +156,7 @@ class _LearningResourceFiltersState extends State<LearningResourceFilters> {
             ],
           ),
           Button(
-            icon: 'close_small',
+            icon: MaterialSymbols.close_small,
             content: 'Clear filters',
             size: ButtonSize.compact,
             disabled:

@@ -3,17 +3,18 @@
 $base_primary_color: #0468D7;
 
 // Root variables shared by both light and dark mode.
+:root {
+  // Site layout sizes.
+  --site-header-height: 4rem;
+  --site-subheader-height: 2.5rem;
+}
+
 body {
   // Site typography.
   --site-ui-fontFamily: 'Google Sans Flex', 'Roboto', ui-sans, sans-serif;
   --site-body-fontFamily: 'Google Sans Flex', 'Roboto', ui-sans, sans-serif;
   --site-code-fontFamily: 'Google Sans Code', 'Roboto Mono', ui-monospace, monospace;
-  --site-icon-fontFamily: 'Material Symbols Outlined', 'Material Symbols', 'Material Icons';
   font-optical-sizing: auto;
-
-  // Site layout sizes.
-  --site-header-height: 4rem;
-  --site-subheader-height: 2.5rem;
 
   // Site visual hierarchy levels.
   --site-z-base: 1;
@@ -91,7 +92,7 @@ body {
   --site-alert-info-color: #2058b7;
   --site-alert-tip-color: #0c7927;
   --site-alert-important-color: #7e5ac2;
-  --site-alert-warning-color: #9e6300;
+  --site-alert-warning-color: #995f00;
   --site-alert-error-color: #cd3434;
 
   --site-tag-blue-bgColor: #0468D7;

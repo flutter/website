@@ -5,7 +5,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import 'icon.dart';
+import 'link_arrow_icon.dart';
 
 class FeatureInfo extends StatelessComponent {
   const FeatureInfo({
@@ -168,7 +168,7 @@ class FeatureAction extends StatelessComponent {
         .text(label),
         if (link) ...[
           const RawText('&nbsp;'),
-          const Icon.linkArrow(),
+          const LinkArrowIcon(),
         ],
       ],
     );

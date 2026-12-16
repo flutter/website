@@ -152,7 +152,7 @@ Other:
 [Material Design spec]: {{site.material}}/styles/color
 [Material Theme System Updates]: /go/material-theme-system-updates
 [Remove FAB Accent Theme Dependency]: /go/remove-fab-accent-theme-dependency
-[secondary color]: {{site.material}}/styles/color/the-color-system/color-roles#904230ec-ae73-4f0f-8bff-4024a036ca66
+[secondary color]: {{site.material}}/styles/color/roles
 [Step 1 of 2]: {{site.repo.flutter}}/pull/48435
 [Step 2 of 2]: {{site.repo.flutter}}/pull/46923
 [`ThemeData`]: {{site.material_ui}}/ThemeData/floatingActionButtonTheme.html

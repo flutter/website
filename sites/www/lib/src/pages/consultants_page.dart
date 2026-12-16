@@ -4,10 +4,9 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/utils/component_ref.dart';
 
 import '../components/common/carousel.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/pages/consultants_grid.dart';
 import '../components/sections/cta_section.dart';
 import '../components/sections/newsletter_section.dart';
@@ -65,7 +64,7 @@ class ConsultantsPage extends StatelessComponent {
             data: _extractFilterData(partners),
             items: [
               for (final (index, partner) in partners.indexed)
-                ref(_buildPartnerItem(context, index, partner)),
+                _buildPartnerItem(context, index, partner),
             ],
           ),
         ]),
@@ -84,14 +83,10 @@ class ConsultantsPage extends StatelessComponent {
 
     return section(id: 'featured-events', classes: 'module carousel-section', [
       const h1([.text('Resources for Flutter '), br(), .text(' Consultants')]),
-      Carousel(
-        ref(
-          .fragment([
-            for (final resource in featuredResources)
-              _buildFeaturedCard(context, resource),
-          ]),
-        ),
-      ),
+      Carousel([
+        for (final resource in featuredResources)
+          _buildFeaturedCard(context, resource),
+      ]),
     ]);
   }
 
@@ -121,7 +116,7 @@ class ConsultantsPage extends StatelessComponent {
             [
               .text('${resource.buttonText} '),
               const RawText('&nbsp;'),
-              const Icon.linkArrow(),
+              const LinkArrowIcon(),
             ],
           ),
         ],

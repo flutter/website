@@ -56,11 +56,7 @@ button {
     color: var(--site-filledButton-fgColor);
     outline-offset: 2px;
     user-select: none;
-
-    span.material-symbols {
-      font-variation-settings: 'FILL' 1;
-      font-size: 20px;
-    }
+    --icon-size: 20px;
 
     &:not(:disabled):hover {
       @include mixins.interaction-style(8%);
@@ -108,10 +104,7 @@ button {
     user-select: none;
     -webkit-user-select: none;
     background: none;
-
-    >span {
-      font-size: 1.75rem;
-    }
+    --icon-size: 1.75rem;
 
     &:not(:disabled):hover {
       color: var(--site-base-fgColor);

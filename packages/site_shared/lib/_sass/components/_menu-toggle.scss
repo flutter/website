@@ -7,22 +7,18 @@ body:not(.sidenav-closed) #menu-toggle {
   }
 }
 
-#menu-toggle span.material-symbols {
-  &:first-child {
-    display: inline;
-  }
-
+#menu-toggle .icon {
   &:last-child {
     display: none;
   }
 }
 
-body.open_menu #menu-toggle span.material-symbols {
+body.open_menu #menu-toggle .icon {
   &:first-child {
     display: none;
   }
 
   &:last-child {
-    display: inline;
+    display: inline-flex;
   }
 }

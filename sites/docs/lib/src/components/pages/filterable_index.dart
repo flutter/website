@@ -12,9 +12,10 @@ library;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/components/common/button.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/common/search.dart';
 import 'package:site_shared/components/utils/global_event_listener.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -60,7 +61,7 @@ class FiltersSidebar extends StatelessComponent {
                   'aria-hidden': 'true',
                 },
                 classes: 'close-icon',
-                const [MaterialIcon('close')],
+                const [Icon(MaterialSymbols.close)],
               ),
             ]),
             ...children,
@@ -158,7 +159,7 @@ class _DrawerToggleButton extends StatelessComponent {
         }
       },
       Button(
-        icon: 'filter_list',
+        icon: MaterialSymbols.filter_list,
         classes: const ['show-filters-button'],
         attributes: const {'aria-label': 'Show filters'},
         onClick: () {

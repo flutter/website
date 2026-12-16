@@ -8,10 +8,7 @@ void examples(BuildContext context) {
   // #docregion material-app
   const MaterialApp(
     title: 'Localizations Sample App',
-    localizationsDelegates: [
-      AppLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
   );
   // #enddocregion material-app

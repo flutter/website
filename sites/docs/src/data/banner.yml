@@ -1,12 +1,6 @@
-# The following entries are rendered in order as part of the site banner.
-# Three types of entries are supported:
-# - `text` for plain text.
-# - `link` with `text`, `url`, and optional `newTab: true`.
-# - `newLine: true` for inserting a line break.
+# The site-wide announcement banner rendered on documentation pages.
+# Supports inline Markdown links and attributes such as `{:target="_blank"}`.
 
-- text: "Flutter 3.50 is live! Read the "
-- link:
-    text: "blog post"
-    url: https://flutter.dev/blog/whats-new-in-flutter-3-50
-    newTab: true
-- text: "."
+text: >-
+  Help improve Flutter! Take the
+  [Flutter Q4 Developer survey](https://g.dev/flutter/survey-26q4-c91){:target="_blank"}.
