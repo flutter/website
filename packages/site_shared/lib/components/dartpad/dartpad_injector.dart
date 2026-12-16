@@ -21,7 +21,14 @@ final class DartPadInjector extends StatefulComponent {
     required this.height,
     this.theme,
     super.key,
-  }) : assert(height > 0);
+  }) : assert(height > 0),
+       assert(
+         theme == null ||
+             theme == 'light' ||
+             theme == 'dark' ||
+             theme == 'auto',
+         'DartPad themes must be "light", "dark", or "auto".',
+       );
 
   /// The project archive's path in a static build or data URL in development.
   final String archive;

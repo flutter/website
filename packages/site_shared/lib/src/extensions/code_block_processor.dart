@@ -57,6 +57,7 @@ final class CodeBlockProcessor implements PageExtension {
 
           if (language == 'dartpad') {
             final height = _parseDartPadHeight(metadata);
+            final theme = _parseDartPadTheme(metadata);
             final source = firstChild.innerText;
             final (:archive, :file) = projects.build(
               source,
@@ -69,7 +70,7 @@ final class CodeBlockProcessor implements PageExtension {
                 source: dom.code([.text(source)]),
                 title: title ?? defaultTitle,
                 height: height,
-                theme: metadata['theme'],
+                theme: theme,
               ),
             );
           }
@@ -633,6 +634,24 @@ int _parseDartPadHeight(Map<String, String?> metadata) {
   }
 
   return pixels;
+}
+
+/// Returns the DartPad theme, or `null` if [metadata] omits `theme`.
+///
+/// Accepts `light`, `dark`, or `auto`.
+/// Throws an [ArgumentError] for any other value.
+String? _parseDartPadTheme(Map<String, String?> metadata) {
+  if (!metadata.containsKey('theme')) return null;
+
+  final rawTheme = metadata['theme'];
+  if (const {'light', 'dark', 'auto'}.contains(rawTheme)) {
+    return rawTheme;
+  }
+  throw ArgumentError.value(
+    rawTheme,
+    'theme',
+    'DartPad themes must be "light", "dark", or "auto"',
+  );
 }
 
 /// Matches a key-value attribute pair, similar to HTML elements.
