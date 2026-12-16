@@ -192,28 +192,7 @@ The review workflow established in
 [RFC 000.0002](https://github.com/flutter/rfc/blob/main/rfc/000.0002-flutter-rfc-review-process.md)
 balances transparency with decisive forward momentum:
 
-```mermaid
-sequenceDiagram
-    actor Author as RFC author
-    participant Repo as flutter/rfc repo
-    participant Shepherd as Subsystem TL (shepherd)
-    actor Reviewers as Subsystem reviewers
-
-    Author->>Repo: 1. Open draft PR (rfc/AAA.0000-title.md)
-    Author->>Repo: 2. Link or file tracking issue in flutter/flutter (label: design doc)
-    Shepherd->>Repo: 3. Triage, validate category AAA, and tag stakeholders
-    Reviewers->>Repo: 4. Asynchronous review and line comments
-    opt High-impact or contentious proposal
-        Shepherd->>Reviewers: 5. Schedule 45-minute consultative design review meeting
-        Reviewers->>Author: 6. Surface blind spots and edge-case feedback
-    end
-    opt Final comment period (FCP)
-        Shepherd->>Repo: 7. (Optional) Declare 7-day FCP (label: fcp-merge)
-    end
-    Reviewers->>Repo: 8. Formal GitHub approvals (no pocket vetoes)
-    Author->>Repo: 9. Allocate sequential AAA.NNNN (label: assign-rfc-number) and set status: stable
-    Shepherd->>Repo: 10. Merge PR to main
-```
+<DashImage figure src="images/rfc-review-workflow.webp" alt="Sequence diagram of the Flutter RFC review and decision workflow between the RFC author, the flutter/rfc repository, the subsystem TL acting as shepherd, and reviewers. The author opens a draft PR and links a tracking issue, the shepherd triages and tags stakeholders, reviewers comment asynchronously, an optional design review meeting and an optional final comment period follow, reviewers formally approve, the author allocates the sequential RFC number, and the shepherd merges the PR to main." caption="The RFC review and decision workflow, from draft PR to merge." />
 
 ### Key highlights of the review process
 
