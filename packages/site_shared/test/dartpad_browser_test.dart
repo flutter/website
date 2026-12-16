@@ -54,8 +54,8 @@ void main() {
       Uri.parse(root.querySelector('iframe')!.getAttribute('src')!);
 
   test('updates the iframe and falls back to source for a long URL', () async {
-    const first = 'https://example.org/sample.tar.gz?hash=first';
-    const second = 'https://example.org/sample.tar.gz?hash=second';
+    const first = 'https://example.org/assets/dartpad/PlH--KST5hg5.tar.gz';
+    const second = 'https://example.org/assets/dartpad/xhK4jU_-wxyP.tar.gz';
     final archive = mount(first);
     await pumpEventQueue();
 

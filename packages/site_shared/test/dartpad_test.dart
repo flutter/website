@@ -6,10 +6,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/dartpad/dartpad_injector.dart';
 import 'package:site_shared/markdown.dart';
 import 'package:site_shared/page_extensions.dart';
+import 'package:site_shared/src/dartpad/project.dart';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
@@ -39,8 +41,35 @@ Map<String, String> _files(DartPadInjector embed) {
   return {for (final file in archive) file.name: utf8.decode(file.content)};
 }
 
-/// Tests project generation through the Markdown processor.
+/// Tests DartPad project generation and Markdown integration.
 void main() {
+  test('static archive URLs depend only on the project contents', () {
+    final output = Directory.systemTemp.createTempSync('dartpad-');
+    addTearDown(() => output.deleteSync(recursive: true));
+    final page = DartPadProjects('one.md', outputDirectory: output.path);
+    final other = DartPadProjects('two.md', outputDirectory: output.path);
+    const source = 'void main() {}';
+    const changed = 'void main() => print(1);';
+
+    final first = page.build(source, dependencies: '{}').archive;
+    final second = page.build(changed, dependencies: '{}').archive;
+    expect(second, isNot(first));
+    expect(other.build(changed, dependencies: '{}').archive, second);
+    expect(other.build(source, dependencies: '{}').archive, first);
+
+    final withPackage = page.build(source, dependencies: '{collection: any}');
+    expect(withPackage.archive, isNot(first));
+
+    final archives = Directory.fromUri(output.uri.resolve('assets/dartpad/'));
+    expect(archives.listSync(), hasLength(3));
+    for (final url in [first, second, withPackage.archive]) {
+      final file = File.fromUri(output.uri.resolve('.$url'));
+      final digest = sha256.convert(file.readAsBytesSync());
+      final hash = base64Url.encode(digest.bytes).substring(0, 12);
+      expect(url, '/assets/dartpad/$hash.tar.gz');
+    }
+  });
+
   test('builds a Flutter project from inline dependencies', () async {
     final embed = await _embed('''
 ```dartpad height="640" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"

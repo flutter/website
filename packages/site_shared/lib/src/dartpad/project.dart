@@ -6,25 +6,24 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:jaspr/server.dart' show kGenerateMode;
-import 'package:jaspr_content/jaspr_content.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 import 'package:yaml_writer/yaml_writer.dart';
 
-import '../utils/cache_busted_build_asset_url.dart';
+import '../utils/asset_content_hash.dart';
 
 /// Builds standalone projects for the DartPad code blocks on one page.
-///
-/// Share one instance across the page so nested blocks get distinct URLs.
 final class DartPadProjects {
-  /// Creates a builder for a single page, starting its archive index at zero.
-  DartPadProjects(this._page);
+  const DartPadProjects(
+    this._pagePath, {
+    this.outputDirectory = kGenerateMode ? 'build/jaspr' : null,
+  });
 
-  /// The page whose URL determines the archive directory.
-  final Page _page;
+  /// The source path used in dependency errors.
+  final String _pagePath;
 
-  /// The index of the next archive written during static generation.
-  int _archiveCount = 0;
+  /// The root of the static site, or `null` to embed archives as data URLs.
+  final String? outputDirectory;
 
   /// Matches a package name without its version or other descriptor.
   static final RegExp _packageNamePattern = RegExp(r'^[a-z_][a-z0-9_]*$');
@@ -67,38 +66,42 @@ final class DartPadProjects {
       tar.add(ArchiveFile.string(key, value)..lastModTime = 0);
     }
     final bytes = GZipCodec(level: 9).encode(TarEncoder().encodeBytes(tar));
-    if (!kGenerateMode) {
+    final directory = outputDirectory;
+    if (directory == null) {
       return Uri.dataFromBytes(bytes, mimeType: 'application/gzip').toString();
     }
 
-    // Keep the path stable for cached pages. The hash lets a newly deployed
-    // page request the latest archive even when the old one is cached.
-    final route = _page.url.replaceAll(RegExp(r'^/+|/+$'), '');
-    final index = _archiveCount++;
-    final path =
-        'assets/dartpad/${route.isEmpty ? 'index' : route}/$index.tar.gz';
-    final output = File(p.join('build', 'jaspr', path));
-    output.parent.createSync(recursive: true);
-    output.writeAsBytesSync(bytes);
-    return cacheBustedBuildAssetUrl('/$path');
+    // Derive the path only from the archive's contents.
+    // Each site's `firebase.json` serves these files as immutable,
+    // and a lazy embed on an older page must
+    // never load a different example after a new build.
+    final path = 'assets/dartpad/${assetContentHash(bytes)}.tar.gz';
+    final output = File(p.join(directory, path));
+    if (!output.existsSync()) {
+      output.parent.createSync(recursive: true);
+      output.writeAsBytesSync(bytes);
+    }
+    return '/$path';
   }
 
-  /// Parses the fence's YAML dependency map and reports errors on [_page].
+  /// Parses the fence's YAML dependency map and reports errors at [_pagePath].
   YamlMap _parseDependencies(String? dependencies) {
-    final block = 'A DartPad code block in ${_page.path}';
+    final block = 'A DartPad code block in $_pagePath';
     if (dependencies == null) {
       throw StateError(
         '$block is missing the dependencies option. '
         'Use dependencies="{}" for a Dart program without packages.',
       );
     }
-    final parsed = loadYaml(dependencies, sourceUrl: p.toUri(_page.path));
+
+    final parsed = loadYaml(dependencies, sourceUrl: p.toUri(_pagePath));
     if (parsed is! YamlMap) {
       throw StateError(
         '$block needs a YAML map for its dependencies, '
         'such as dependencies="{flutter: {sdk: flutter}}".',
       );
     }
+
     // YAML reads a descriptor written as `name:^1.2.3` as part of the name.
     for (final name in parsed.keys) {
       if (name is! String || !_packageNamePattern.hasMatch(name)) {
@@ -108,6 +111,7 @@ final class DartPadProjects {
         );
       }
     }
+
     if (parsed case {'flutter': final flutter}) {
       if (flutter is! YamlMap || flutter['sdk'] != 'flutter') {
         throw StateError(
@@ -115,6 +119,7 @@ final class DartPadProjects {
         );
       }
     }
+
     return parsed;
   }
 }

@@ -28,10 +28,10 @@ final class CodeBlockProcessor implements PageExtension {
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async {
-    return _processNodes(nodes, DartPadProjects(page));
+    return _processNodes(nodes, DartPadProjects(page.path));
   }
 
-  /// Processes [nodes] in document order, sharing [projects] across the page.
+  /// Processes [nodes] in document order.
   List<Node> _processNodes(List<Node> nodes, DartPadProjects projects) {
     return [for (final node in nodes) _processNode(node, projects)];
   }
