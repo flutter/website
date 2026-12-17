@@ -25,9 +25,9 @@ to import for your app or package.
 
 ## The `widgets` package
 
-The `widgets`library (`package:flutter/widgets.dart`)
+The `widgets` library (`package:flutter/widgets.dart`)
 provides the foundational, style-neutral building blocks
-of the Flutter framework. It includes layout primitives (`Row,` `Column,` `Stack)`,
+of the Flutter framework. It includes layout primitives (`Row`, `Column`, `Stack`),
 interaction models (`GestureDetector`), animation controllers,
 and base presentation widgets (`CustomPaint`, `Image`, `RichText`).
 
@@ -61,7 +61,7 @@ dynamic color, elevation, typography, and interaction feedback
 * **Rapid prototyping and feature development:**
   Material 3 supplies pre-composed screen scaffolding
   (`Scaffold`, `AppBar`, `NavigationBar`) and interactive controls
-  (`ElevatedButton,` `FloatingActionButton,` `TextField,` `Dialog)`
+  (`ElevatedButton`, `FloatingActionButton`, `TextField`, `Dialog`)
   so you don't need to assemble them from scratch.
 * **Leveraging Material theming:**
   When you want to take advantage of `ColorScheme.fromSeed`,

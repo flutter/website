@@ -65,6 +65,7 @@
       { "source": "/ai/best-practices/developer-experience", "destination": "/ai/get-started", "type": 301 },
       { "source": "/ai/evals", "destination": "/ai/tools", "type": 301 },
       { "source": "/ai/evals/:rest*", "destination": "/ai/tools", "type": 301 },
+      { "source": "/ai/flutter-bench", "destination": "https://flutter.dev/flutterbench", "type": 301 },
       { "source": "/android-release", "destination": "/deployment/android", "type": 301 },
       { "source": "/animations", "destination": "/ui/animations", "type": 301 },
       { "source": "/animations/:rest*", "destination": "/ui/animations/:rest*", "type": 301 },

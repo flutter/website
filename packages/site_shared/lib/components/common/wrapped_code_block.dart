@@ -4,6 +4,7 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:number_ranges/number_ranges.dart';
 
 import '../../material_symbols.dart';
 import '../../util.dart';
@@ -20,9 +21,9 @@ final class WrappedCodeBlock extends StatelessComponent {
     required this.content,
     required this.language,
     this.title,
-    this.highlightLines = const {},
-    this.addedLines = const {},
-    this.removedLines = const {},
+    this.highlightLines = const .empty(),
+    this.addedLines = const .empty(),
+    this.removedLines = const .empty(),
     this.foldingRanges = const [],
     this.languagesToHide = const {'plaintext', 'console'},
     this.tag,
@@ -38,9 +39,9 @@ final class WrappedCodeBlock extends StatelessComponent {
   final String language;
   final String? title;
 
-  final Set<int> highlightLines;
-  final Set<int> addedLines;
-  final Set<int> removedLines;
+  final NumberRanges highlightLines;
+  final NumberRanges addedLines;
+  final NumberRanges removedLines;
   final List<FoldingRange> foldingRanges;
   final Set<String> languagesToHide;
   final CodeBlockTag? tag;

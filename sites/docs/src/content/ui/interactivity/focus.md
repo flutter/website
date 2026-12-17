@@ -300,10 +300,10 @@ they become text input, for instance.
 ### Controlling what gets focus
 
 One of the main aspects of focus is controlling what can receive focus and how.
-The attributes `canRequestFocus`, `skipTraversal,` and `descendantsAreFocusable`
+The attributes `canRequestFocus`, `skipTraversal`, and `descendantsAreFocusable`
 control how this node and its descendants participate in the focus process.
 
-If the `skipTraversal` attribute true, then this focus node doesn't participate
+If the `skipTraversal` attribute is true, then this focus node doesn't participate
 in focus traversal. It is still focusable if `requestFocus` is called on its
 focus node, but is otherwise skipped when the focus traversal system is looking
 for the next thing to focus on.
