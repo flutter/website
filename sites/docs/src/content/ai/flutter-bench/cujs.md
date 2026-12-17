@@ -21,7 +21,7 @@ Product teams at Google treat CUJs as a source of truth:
 they're how teams align on priorities, shape roadmaps, 
 measure product health, and more. 
 The Flutter team uses CUJs to derive evaluation tasks and 
-prompts for Flutter Bench.
+prompts for [Flutter Bench][].
 
 The following catalogue lists the Flutter team's CUJs. It's a claim about
 what matters in Flutter development. If the way you build Flutter apps
@@ -30,4 +30,5 @@ encourage [you to open an issue with your feedback][].
 
 <CujIndex />
 
+[Flutter Bench]: https://flutter.dev/flutterbench
 [you to open an issue with your feedback]: https://github.com/flutter/evals/issues
