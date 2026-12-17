@@ -41,10 +41,10 @@
       }
     }
 
-    // Rendered SVG styling
-    // You must use !important to override styles for specific elements within 
-    // the rendered SVG. For styling individual graphs, use Mermaid's built-in
-    // classRef system 
+    // Rendered SVG styling.
+    // You must use `!important` to override styles for
+    // specific elements within the rendered SVG.
+    // For styling individual graphs, use Mermaid's built-in `classRef` system.
     svg {
       max-width: 100%;
       height: auto;
