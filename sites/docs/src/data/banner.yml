@@ -2,5 +2,5 @@
 # Supports inline Markdown links and attributes such as `{:target="_blank"}`.
 
 text: >-
-  Help improve Flutter! Take the
-  [Flutter Q4 Developer survey](https://g.dev/flutter/survey-26q4-c91){:target="_blank"}.
+  Flutter 3.50 is live! Read the
+  [blog post](https://flutter.dev/blog/whats-new-in-flutter-3-50){:target="_blank"}.
