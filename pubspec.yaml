@@ -16,9 +16,6 @@ workspace:
   - tool/dash_site
 
 dev_dependencies:
-  # Pin until build_runner implements the `Folder.provider` getter that
-  # analyzer 14.8.0 uses during site builds.
-  analyzer: 14.7.0
   # Provides the shared agent skills installed to `.agents/skills/`.
   site_skills:
     path: packages/site_skills
