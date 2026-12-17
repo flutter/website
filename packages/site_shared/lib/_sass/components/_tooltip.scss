@@ -21,6 +21,7 @@
       width: 16rem;
 
       background: var(--site-raised-bgColor);
+      color: var(--site-base-fgColor);
       border: 0.05rem solid rgba(0, 0, 0, .125);
       border-radius: 0.75rem;
       box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, .15);
@@ -33,7 +34,6 @@
       .tooltip-content {
         display: flex;
         flex-flow: column nowrap;
-        color: var(--site-base-fgColor-alt);
       }
 
       .tooltip-header {
@@ -41,7 +41,6 @@
         font-weight: 500;
         margin-bottom: 0.25rem;
       }
-
     }
 
     // On non-touch devices, show tooltip on hover or focus.
