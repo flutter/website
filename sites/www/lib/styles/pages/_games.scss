@@ -986,8 +986,8 @@
       .container {
         background-image: linear-gradient(
           244.25deg,
-          rgba(231, 248, 255, 0.5) 50.88%,
-          rgba(248, 187, 208, 0.5) 100%
+          rgba(231, 248, 255, 0.4) 50.88%,
+          rgba(248, 187, 208, 0.4) 100%
         );
 
         .text {
@@ -1009,10 +1009,19 @@
             color: var(--grey-1);
           }
 
-          a {
+          .btn.quiet {
             color: #ffffff;
             font-size: 14px;
+            gap: var(--spacer-sm);
             padding: 0;
+
+            &:hover {
+              color: var(--blue-4);
+            }
+
+            &:focus-visible {
+              text-decoration: underline;
+            }
 
             @include breakpoints.screen(lg) {
               font-size: 16px;
@@ -1038,6 +1047,13 @@
     #level-up {
       @include breakpoints.screen(lg) {
         padding: var(--gutter-lg) 0;
+      }
+
+      .btn.white {
+        &:hover,
+        &:focus-visible {
+          background-color: var(--blue-1);
+        }
       }
 
       .stacked-header {

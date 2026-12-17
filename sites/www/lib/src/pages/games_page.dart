@@ -323,11 +323,7 @@ class GamesPage extends StatelessComponent {
               a(
                 classes: 'btn quiet',
                 href: 'https://flutter.dev/showcase/pubg-mobile',
-                [
-                  .text('Read story '),
-                  RawText('&nbsp;'),
-                  LinkArrowIcon(),
-                ],
+                [.text('Read story'), LinkArrowIcon()],
               ),
             ]),
             div(classes: 'media', [
