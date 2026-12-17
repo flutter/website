@@ -140,6 +140,9 @@ $diagram-wrap-bg-color-dark: #e1e6ea !default;
     &.dark-mode,
     .always-dark-mode {
       color-scheme: dark;
+      // Resolve the text color here so nested dark sections use their own tokens.
+      color: var(--site-base-fgColor);
+
       --site-outline: rgba(95, 100, 119, 0.75);
       --site-outline-variant: #252834;
 

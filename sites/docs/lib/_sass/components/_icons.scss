@@ -1,7 +1,5 @@
 @layer components {
-  .theme-icon {
-    @at-root body.dark-mode & {
-      filter: invert(1) brightness(0.8);
-    }
+  :is(body.dark-mode, .always-dark-mode) .theme-icon {
+    filter: invert(1) brightness(0.8);
   }
 }

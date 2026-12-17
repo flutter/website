@@ -29,7 +29,7 @@
         .monochrome-icon {
           color: black;
 
-          @at-root body.dark-mode & {
+          &:is(body.dark-mode *, .always-dark-mode *) {
             color: white;
           }
         }
