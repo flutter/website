@@ -9,9 +9,9 @@
 
 $prose-max-width: 760px;
 
-// On narrow screens, the rollup metrics table (a plain Markdown table)
-// becomes a stack of cards: the metric and its notation, then its definition.
 @layer pages {
+  // On narrow screens, the rollup metrics table (a plain Markdown table)
+  // becomes a stack of cards: the metric and its notation, then its definition.
   @media (max-width: 767.98px) {
     body.flutterbench-methodology section.content
       .chapter-content

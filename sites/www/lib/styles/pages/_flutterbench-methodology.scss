@@ -32,8 +32,8 @@ $poor-color: #c2410c;
 $poor-bg: #ffedd5;
 $failure-bg: #fee2e2;
 
-// Body text inside cards, matching the leaderboard's card copy.
 @layer pages {
+  // Body text inside cards, matching the leaderboard's card copy.
   @mixin _card-body-text {
     font-size: 14px;
     line-height: 1.6;

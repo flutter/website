@@ -18,8 +18,8 @@
 // -----------------------------------------------------------------------------
 $prose-max-width: 760px;
 
-// Chapter icon tile colors. Cream has no site token.
 @layer pages {
+  // Chapter icon tile colors. Cream has no site token.
   $tile-tones: (
     'teal': var(--blue-1),
     'lavender': bench.$lavender-tint,

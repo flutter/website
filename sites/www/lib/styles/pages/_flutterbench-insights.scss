@@ -8,8 +8,8 @@
 @use 'sass:map';
 @use 'flutterbench-shared' as bench;
 
-// Status pill colors. Amber and red have no site tokens.
 @layer pages {
+  // Status pill colors. Amber and red have no site tokens.
   $status-colors: (
     'reliable': (
       bg: var(--green-2),

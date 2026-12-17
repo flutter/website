@@ -1,7 +1,7 @@
 @use '../base/breakpoints';
 
-// Toggle between menu and close buttons if sidenav is open or not.
 @layer components {
+  // Toggle between menu and close buttons if sidenav is open or not.
   body:not(.sidenav-closed) #menu-toggle {
     @include breakpoints.screen(lg) {
       display: none;

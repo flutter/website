@@ -16,9 +16,10 @@ $transition-normal: 0.2s ease;
 // the glossary in `_glossary.scss`. Expanding and collapsing is wired up
 // by the `_setUpExpandableCards` global script.
 
-// The feedback button is the sidebar footer, so it sits below the filter card
-// and slides in with it when the sidebar becomes a drawer.
 @layer pages {
+  // The feedback button is the sidebar footer,
+  // so it sits below the filter card and
+  // slides in with it when the sidebar becomes a drawer.
   .cuj-feedback {
     margin-block-start: $spacing-md;
 
