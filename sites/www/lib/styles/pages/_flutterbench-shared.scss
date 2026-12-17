@@ -64,7 +64,7 @@ $category-colors: (
 @mixin card-surface($shadow: false) {
   background: var(--site-base-bgColor);
   border: 1px solid var(--ui-border-color);
-  border-radius: var(--ui-border-radius-sm);
+  border-radius: var(--site-radius-sm);
 
   @if $shadow {
     box-shadow: var(--ui-drop-shadow-sm);
@@ -73,16 +73,16 @@ $category-colors: (
 
 /// Card title, as on the metric legend card.
 @mixin card-title {
-  font-family: var(--font-ui);
+  font-family: var(--site-ui-fontFamily);
   font-size: 15px;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--site-fontWeight-bold);
   color: $heading-color;
 }
 
 /// Small uppercase label, as on the summary metric cards.
 @mixin label {
   font-size: 12px;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--site-fontWeight-bold);
   color: $muted-color;
   text-transform: uppercase;
   letter-spacing: $label-letter-spacing;
@@ -91,7 +91,7 @@ $category-colors: (
 /// Rounded pill, as on the breakdown cards.
 @mixin pill {
   font-size: 11px;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--site-fontWeight-bold);
   padding: 3px 10px;
   border-radius: $pill-radius;
   text-transform: uppercase;
@@ -111,7 +111,7 @@ $category-colors: (
   justify-content: center;
   width: $size;
   height: $size;
-  border-radius: var(--ui-border-radius-sm);
+  border-radius: var(--site-radius-sm);
   background: $background;
   color: var(--site-base-fgColor);
 
@@ -125,7 +125,7 @@ $category-colors: (
   background: var(--grey-2);
   padding: 2px 6px;
   border-radius: $code-radius;
-  font-family: var(--font-code);
+  font-family: var(--site-code-fontFamily);
   font-size: 12px;
   color: var(--blue-8);
 }
@@ -133,9 +133,9 @@ $category-colors: (
 /// Table header cell, as on the leaderboard table.
 @mixin table-head-cell {
   padding: 16px 20px;
-  font-family: var(--font-ui);
+  font-family: var(--site-ui-fontFamily);
   font-size: 13px;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--site-fontWeight-bold);
   color: $heading-color;
 }
 

@@ -1,33 +1,35 @@
-body {
+@layer components {
+  body {
 
-  .windows-only,
-  .macos-only,
-  .linux-only,
-  .chromeos-only {
-    display: none;
-  }
-
-  &.show-windows {
-    .windows-only {
-      display: revert;
-    }
-  }
-
-  &.show-macos {
-    .macos-only {
-      display: revert;
-    }
-  }
-
-  &.show-linux {
-    .linux-only {
-      display: revert;
-    }
-  }
-
-  &.show-chromeos {
+    .windows-only,
+    .macos-only,
+    .linux-only,
     .chromeos-only {
-      display: revert;
+      display: none;
+    }
+
+    &.show-windows {
+      .windows-only {
+        display: revert;
+      }
+    }
+
+    &.show-macos {
+      .macos-only {
+        display: revert;
+      }
+    }
+
+    &.show-linux {
+      .linux-only {
+        display: revert;
+      }
+    }
+
+    &.show-chromeos {
+      .chromeos-only {
+        display: revert;
+      }
     }
   }
 }
