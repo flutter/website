@@ -251,14 +251,6 @@
     }
   }
 
-  // Reserve the same space before and after DartPad hydration.
-  .embedded-dartpad {
-    display: block;
-    border: 2px solid var(--site-outline-variant, var(--site-inset-borderColor));
-    background-color: var(--site-inset-bgColor);
-    margin: 0 0 1rem;
-  }
-
   .code-block-language {
     font-family: var(--site-code-fontFamily);
     user-select: none;
@@ -399,7 +391,12 @@
     border: 2px solid var(--site-outline-variant, var(--site-inset-borderColor));
     background-color: var(--site-inset-bgColor);
     margin: 0 0 1rem;
-    min-height: 400px;
+
+    // Keep the editor usable when resized and
+    // let printed source fit its content.
+    @media screen {
+      min-height: 400px;
+    }
   }
 
   iframe.embedded-dartpad {
