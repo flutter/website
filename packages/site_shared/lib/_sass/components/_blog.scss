@@ -472,8 +472,9 @@
         a,
         button {
           color: var(--site-base-fgColor);
+          cursor: pointer;
 
-          &:hover {
+          &:hover, &:focus-visible {
             color: var(--site-link-fgColor);
           }
         }

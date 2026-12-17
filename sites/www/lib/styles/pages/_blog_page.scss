@@ -62,20 +62,17 @@
         border-radius: 1rem;
       }
 
-      .post-info .post-info-actions {
-        a,
-        button {
-          color: var(--site-base-fgColor-lighter);
-          display: flex;
-          align-items: center;
-          padding: 0.25rem;
-          border-radius: 2rem;
-          cursor: pointer;
+      .post-info-actions .icon-button {
+        color: var(--site-base-fgColor-lighter);
+        display: flex;
+        align-items: center;
+        padding: 0.25rem;
+        border-radius: 2rem;
+        cursor: pointer;
 
-          &:hover {
-            text-decoration: none;
-            @include mixins.interaction-style(6%);
-          }
+        &:hover {
+          text-decoration: none;
+          @include mixins.interaction-style(6%);
         }
       }
 
