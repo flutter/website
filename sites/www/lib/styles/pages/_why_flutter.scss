@@ -5,8 +5,9 @@
 // Written mobile-first to match the rest of the site, so the small-viewport
 // layout is the base and each `breakpoints.screen()` block layers the wider
 // treatments on top. Colour, type, radius and spacing all resolve to the
-// tokens in `core/_vars.scss`; only values with no token equivalent — the
-// stat numerals and the hero stage geometry — are literals.
+// tokens in `package:site_shared/_sass/base/tokens` and `core/_vars.scss`;
+// only values with no token equivalent — the stat numerals and
+// the hero stage geometry — are literals.
 
 @layer pages {
   .why-flutter {
