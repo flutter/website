@@ -685,14 +685,14 @@
         }
 
         .feature-grid-features {
-          gap: 56px !important;
+          gap: 56px;
 
           @include breakpoints.screen(lg) {
             grid-template-columns: minmax(0, 430px) minmax(0, 430px) minmax(
                 0,
                 430px
               );
-            gap: unset !important;
+            gap: 0;
           }
 
           > div {

@@ -286,7 +286,7 @@
 
     .feature-grid-features {
       display: grid;
-      row-gap: var(--gutter-sm) !important;
+      row-gap: var(--gutter-sm);
 
       &.col-2 {
         grid-template-columns: 1fr;
@@ -362,8 +362,6 @@
       }
 
       @include breakpoints.screen(lg) {
-        row-gap: var(--gutter);
-
         &.col-2 {
           grid-template-columns: minmax(0, 500px) minmax(0, 500px);
           column-gap: 90px;
