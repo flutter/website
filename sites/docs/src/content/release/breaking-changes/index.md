@@ -37,8 +37,10 @@ They're sorted by release and listed in alphabetical order:
 ### Not yet released to stable
 
 * [Android deferred components require Play Feature Delivery][]
+* [Bundle Dart VM service artifacts for custom embedders and platforms][]
 
 [Android deferred components require Play Feature Delivery]: /release/breaking-changes/deferred-components-play-feature-delivery
+[Bundle Dart VM service artifacts for custom embedders and platforms]: /release/breaking-changes/vm-service-artifacts
 
 <FragmentTarget id="released-in-flutter-350" />
 
