@@ -1,7 +1,18 @@
-// Overrides for printing so only page content is printed
-@layer overrides {
-  @media print {
+@media print {
+  // Keep print defaults in the same layer as the components so
+  // more specific rules can preserve button styles and alert accents.
+  @layer components {
+    a {
+      text-decoration: underline;
+    }
 
+    .alert,
+    pre {
+      border: 1px solid black;
+    }
+  }
+
+  @layer overrides {
     // Ignore navigation elements and other non-necessary interactive ones.
     #site-header,
     .site-footer,
@@ -40,17 +51,6 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
-    }
-
-    // Display underlines under links.
-    a {
-      text-decoration: underline;
-    }
-
-    // Show borders around notes and code blocks.
-    .alert,
-    pre {
-      border: 1px solid black;
     }
   }
 }
