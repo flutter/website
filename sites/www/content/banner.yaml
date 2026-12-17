@@ -7,7 +7,7 @@
 # - link: Required, absolute https URL that the whole banner links to.
 
 text: >-
-  Help us improve Flutter! Take the Flutter Q4 Developer survey.
+  Flutter Wrapped 2026 is here! Look back at a year of community contributions
 mobileText: >-
-  Please take the Flutter Q4 Developer survey.
-link: https://g.dev/flutter/survey-q4-55a
+  Flutter Wrapped 2026 is here!
+link: https://flutter.dev/blog/flutter-wrapped-2026
