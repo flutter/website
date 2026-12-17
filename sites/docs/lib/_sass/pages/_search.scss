@@ -2,160 +2,164 @@
 
 @layer pages {
   #search-body {
-    margin-block-start: 1.5rem;
-    margin-block-end: 1.5rem;
+    margin-block: 1.5rem;
+  }
+}
 
-    .gsc-control-cse {
-      border-radius: var(--site-radius);
-      background-color: var(--site-inset-bgColor);
-      border: none;
+// Google Programmable Search injects unlayered styles at runtime.
+// Keep the widget overrides unlayered so their specificity takes effect.
+#search-body {
+  .gsc-control-cse {
+    border-radius: var(--site-radius);
+    background-color: var(--site-inset-bgColor);
+    border: none;
+    color: var(--site-base-fgColor);
+  }
+
+  .gsc-above-wrapper-area {
+    border-color: var(--site-outline);
+  }
+
+  .gsc-orderby-container {
+    display: none;
+  }
+
+  .gsc-input-box {
+    border: none;
+    border-radius: var(--site-radius);
+    background-color: var(--site-raised-bgColor);
+
+    input.gsc-input {
+      background-color: transparent !important;
+      height: 2rem !important;
       color: var(--site-base-fgColor);
     }
+  }
 
-    .gsc-above-wrapper-area {
-      border-color: var(--site-outline);
+  .gsc-search-button-v2 {
+    background-color: var(--site-filledButton-bgColor);
+    color: var(--site-filledButton-fgColor);
+    border: none;
+    border-radius: var(--site-radius);
+    font-weight: 500;
+    gap: 0.3rem;
+    padding: 0.6rem 1.4rem;
+
+    &:hover {
+      @include mixins.interaction-style(8%);
     }
 
-    .gsc-orderby-container {
+    &:active {
+      @include mixins.interaction-style(16%);
+    }
+  }
+
+  .gsc-result-info,
+  .gs-spelling {
+    color: var(--site-base-fgColor-lighter);
+  }
+
+  .gs-no-results-result .gs-snippet {
+    border: none;
+    background-color: var(--site-raised-bgColor);
+    border-radius: var(--site-radius);
+  }
+
+  .gsc-webResult {
+
+    .gs-title,
+    .gs-title * {
+      color: var(--site-link-fgColor);
+    }
+
+    .gs-visibleUrl {
+      color: var(--site-accent-color);
+    }
+
+    .gs-image-box {
       display: none;
     }
 
-    .gsc-input-box {
-      border: none;
-      border-radius: var(--site-radius);
-      background-color: var(--site-raised-bgColor);
-
-      input.gsc-input {
-        background-color: transparent !important;
-        height: 2rem !important;
-        color: var(--site-base-fgColor);
-      }
-    }
-
-    @at-root body .gsc-completion-container {
-      background-color: var(--site-raised-bgColor);
+    .gs-snippet {
       color: var(--site-base-fgColor);
-      border: none;
-      border-radius: var(--site-radius);
-      padding-top: 0.5rem;
-      margin-top: 0.5rem;
-
-      .gsc-completion-selected {
-        background-color: var(--site-primary-color-highlight);
-      }
     }
 
-    .gsc-search-button-v2 {
-      background-color: var(--site-filledButton-bgColor);
-      color: var(--site-filledButton-fgColor);
+    .gsc-result {
       border: none;
-      border-radius: var(--site-radius);
-      font-weight: 500;
-      gap: 0.3rem;
-      padding: 0.6rem 1.4rem;
-
-      &:hover {
-        @include mixins.interaction-style(8%);
-      }
-
-      &:active {
-        @include mixins.interaction-style(16%);
-      }
+      background: none;
     }
+  }
 
-    .gsc-result-info,
-    .gs-spelling {
+  .gsc-cursor-box {
+    .gsc-cursor-page {
+      background: none;
       color: var(--site-base-fgColor-lighter);
     }
 
-    .gs-no-results-result .gs-snippet {
-      border: none;
+    .gsc-cursor-current-page {
+      color: var(--site-link-fgColor);
+    }
+  }
+
+  .gcsc-find-more-on-google,
+  .gcsc-find-more-on-google * {
+    color: var(--site-link-fgColor);
+    fill: var(--site-link-fgColor);
+  }
+
+  // Google Programmable Search AI Preview (SGE) styles.
+  .gsc-sge-container-header {
+    color: var(--site-link-fgColor);
+  }
+
+  .gsc-sge-icon,
+  .gsc-sge-paragraph-citation-link {
+    fill: var(--site-link-fgColor);
+  }
+
+  .gsc-sge-citation-card {
+    background-color: var(--site-base-bgColor);
+
+    &.gsc-sge-citation-pulse {
+      animation-name: search-citation-pulse;
+    }
+  }
+
+  @keyframes search-citation-pulse {
+    from {
       background-color: var(--site-raised-bgColor);
-      border-radius: var(--site-radius);
     }
 
-    .gsc-webResult {
-
-      .gs-title,
-      .gs-title * {
-        color: var(--site-link-fgColor);
-      }
-
-      .gs-visibleUrl {
-        color: var(--site-accent-color);
-      }
-
-      .gs-image-box {
-        display: none;
-      }
-
-      .gs-snippet {
-        color: var(--site-base-fgColor);
-      }
-
-      .gsc-result {
-        border: none;
-        background: none;
-      }
-    }
-
-    .gsc-cursor-box {
-      .gsc-cursor-page {
-        background: none;
-        color: var(--site-base-fgColor-lighter);
-      }
-
-      .gsc-cursor-current-page {
-        color: var(--site-link-fgColor);
-      }
-    }
-
-    .gcsc-find-more-on-google,
-    .gcsc-find-more-on-google * {
-      color: var(--site-link-fgColor);
-      fill: var(--site-link-fgColor);
-    }
-
-    // Google Programmable Search AI Preview (SGE) styles.
-    .gsc-sge-container-header {
-      color: var(--site-link-fgColor);
-    }
-
-    .gsc-sge-icon,
-    .gsc-sge-paragraph-citation-link {
-      fill: var(--site-link-fgColor);
-    }
-
-    .gsc-sge-citation-card {
+    to {
       background-color: var(--site-base-bgColor);
-
-      &.gsc-sge-citation-pulse {
-        animation-name: search-citation-pulse;
-      }
     }
+  }
 
-    @keyframes search-citation-pulse {
-      from {
-        background-color: var(--site-raised-bgColor);
-      }
+  .gsc-sge-response,
+  .gsc-sge-citation-title {
+    color: var(--site-base-fgColor);
+  }
 
-      to {
-        background-color: var(--site-base-bgColor);
-      }
-    }
+  .gsc-sge-citation-snippet,
+  .gsc-sge-footer {
+    color: var(--site-base-fgColor-lighter);
+  }
 
-    .gsc-sge-response,
-    .gsc-sge-citation-title {
-      color: var(--site-base-fgColor);
-    }
+  .gsc-sge-feedback-icon {
+    fill: var(--site-base-fgColor-lighter);
+  }
+}
 
-    .gsc-sge-citation-snippet,
-    .gsc-sge-footer {
-      color: var(--site-base-fgColor-lighter);
-    }
+// The widget appends its autocomplete menu outside #search-body.
+body .gsc-completion-container {
+  background-color: var(--site-raised-bgColor);
+  color: var(--site-base-fgColor);
+  border: none;
+  border-radius: var(--site-radius);
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
 
-    .gsc-sge-feedback-icon {
-      fill: var(--site-base-fgColor-lighter);
-    }
+  .gsc-completion-selected {
+    background-color: var(--site-primary-color-highlight);
   }
 }
