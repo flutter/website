@@ -178,18 +178,6 @@
       font-size: var(--font-size-heading-4);
     }
 
-    .btn {
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.25);
-      }
-    }
-
-    a.quiet {
-      &:hover {
-        color: var(--blue-4) !important;
-      }
-    }
-
     #feature-columns {
       &.module {
         @include breakpoints.screen(lg) {
@@ -373,15 +361,6 @@
                   line-height: 38px;
                 }
               }
-
-              .quiet {
-                color: #ffffff;
-              }
-
-              .white-btn {
-                border: 1px solid white;
-                color: #ffffff;
-              }
             }
 
             img {
@@ -445,10 +424,16 @@
       }
 
       .btn {
-        border: 1px solid #ffffff;
-        color: #ffffff;
         height: 44px;
         font-size: 14px;
+
+        &.quiet {
+          color: white;
+
+          &:hover {
+            color: var(--blue-4);
+          }
+        }
 
         @include breakpoints.screen(lg) {
           font-size: 16px !important;
@@ -534,8 +519,6 @@
       }
 
       .btn {
-        border: 1px solid #ffffff;
-        color: #ffffff;
         height: 44px;
         font-size: 16px !important;
       }
@@ -885,11 +868,6 @@
 
         > div {
           position: relative;
-        }
-
-        .btn {
-          border: 1px solid #ffffff;
-          color: #ffffff;
         }
       }
 

@@ -122,7 +122,7 @@ class GamesPage extends StatelessComponent {
                     ]),
                     div(classes: 'a-wrapper', [
                       a(
-                        classes: 'btn white-btn',
+                        classes: 'btn white-outline',
                         href: 'https://github.com/flutter/games/tree/main/templates/endless_runner',
                         [.text('Get started')],
                       ),
@@ -150,7 +150,7 @@ class GamesPage extends StatelessComponent {
                     ]),
                     div(classes: 'a-wrapper', [
                       a(
-                        classes: 'btn white-btn',
+                        classes: 'btn white-outline',
                         href: 'https://github.com/flutter/games/tree/main/templates/basic',
                         [.text('Get started')],
                       ),
@@ -176,7 +176,7 @@ class GamesPage extends StatelessComponent {
                     ]),
                     div(classes: 'a-wrapper', [
                       a(
-                        classes: 'btn white-btn',
+                        classes: 'btn white-outline',
                         href: 'https://github.com/flutter/games/tree/main/templates/card',
                         [.text('Get started')],
                       ),
@@ -207,9 +207,11 @@ class GamesPage extends StatelessComponent {
                   ),
                 ]),
                 div(classes: 'btn-wrapper', [
-                  a(classes: 'btn', href: 'https://superdash.flutter.dev/', [
-                    .text('Play now'),
-                  ]),
+                  a(
+                    classes: 'btn white-outline',
+                    href: 'https://superdash.flutter.dev/',
+                    [.text('Play now')],
+                  ),
                   a(
                     classes: 'btn quiet',
                     href: 'https://github.com/flutter/super_dash',
@@ -247,9 +249,11 @@ class GamesPage extends StatelessComponent {
                     'It takes advantage of the powerful infrastructure provided by Flutter, but simplifies the code you need to build your game.',
                   ),
                 ]),
-                a(classes: 'btn', href: 'https://flame-engine.org/', [
-                  .text('Learn more'),
-                ]),
+                a(
+                  classes: 'btn white-outline',
+                  href: 'https://flame-engine.org/',
+                  [.text('Learn more')],
+                ),
               ]),
               div(classes: 'media', [
                 img(
@@ -299,7 +303,7 @@ class GamesPage extends StatelessComponent {
               h2([.text('Flutter games resources')]),
             ]),
             a(
-              classes: 'btn white-btn',
+              classes: 'btn white-outline',
               href: 'https://www.youtube.com/playlist?list=PLjxrf2q8roU20X0-JrLJ_zODME0sjnelZ',
               [.text('View all')],
             ),

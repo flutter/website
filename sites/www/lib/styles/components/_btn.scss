@@ -29,23 +29,23 @@
     &.white {
       border: 1px solid transparent;
       background-color: white;
+      color: var(--blue-6);
+    }
+
+    &.white-outline {
+      border: 1px solid currentColor;
+      color: white;
 
       &:hover {
-        background-color: white;
-        color: var(--blue-6);
+        background-color: rgb(255 255 255 / 25%);
       }
     }
 
     &.quiet {
-      background-color: transparent !important;
-      border: none !important;
+      background-color: transparent;
+      border: none;
       color: black;
       padding: 0 var(--gutter-sm);
-
-      &:hover {
-        background-color: transparent !important;
-        color: black !important;
-      }
     }
 
     &.collapsed {
@@ -83,7 +83,8 @@
   main .btn {
     border: 1px solid var(--blue-6);
 
-    &:hover {
+    // Keep the default hover less specific than variants like .btn.quiet.
+    &:where(:hover) {
       background-color: var(--blue-6);
       color: white;
     }

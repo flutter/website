@@ -89,13 +89,8 @@
         padding-left: var(--gutter);
 
         .carousel-featured-card .text {
-
           h3, p, .btn.quiet {
             color: white;
-
-            &:hover {
-              color: white !important;
-            }
           }
         }
       }
