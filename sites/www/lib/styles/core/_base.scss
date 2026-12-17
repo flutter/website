@@ -21,6 +21,12 @@
     &.interior {
       padding-top: var(--ui-header-height);
     }
+
+    // Resolve the default text color here so
+    // nested dark sections use their own tokens.
+    &:not(.blog) .always-dark-mode {
+      color: var(--site-base-fgColor-lighter);
+    }
   }
 
   @keyframes marketing-slide-up {
