@@ -17,7 +17,7 @@ How can you determine how often your users experiences bugs?
 Whenever an error occurs, create a report containing the
 error that occurred and the associated stacktrace.
 You can then send the report to an error tracking
-service, such as [Bugsnag][], [Datadog][],
+service, such as [Appelium][], [Bugsnag][], [Datadog][],
 [Firebase Crashlytics][], [Rollbar][], or Sentry.
 
 The error tracking service aggregates all of the crashes your users
@@ -126,6 +126,7 @@ see the [Sentry flutter example][] app.
 
 [Sentry flutter example]: https://github.com/getsentry/sentry-dart/tree/main/packages/flutter/example
 [Create an account with Sentry]: https://sentry.io/signup/
+[Appelium]: https://developer.appelium.com/documentation/feedback/flutter/integration/
 [Bugsnag]: https://www.bugsnag.com/platforms/flutter
 [Datadog]: https://docs.datadoghq.com/real_user_monitoring/flutter/
 [Rollbar]: https://rollbar.com/
