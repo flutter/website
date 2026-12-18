@@ -47,8 +47,7 @@ class FlutterBenchPage extends StatelessComponent {
       return json;
     });
 
-    // The hero's "Check the leaderboard" link targets this ID.
-    return main_(id: 'leaderboard', classes: 'flutterbench-page', [
+    return main_(classes: 'flutterbench-page', [
       FlutterBenchInteractive(
         rawResultsJson: rawJson,
         rawDatasetJson: context.decodeJsonObject(
