@@ -5,25 +5,21 @@ description: How to detect changes to a text field.
 
 <?code-excerpt path-base="cookbook/forms/text_field_changes/"?>
 
-In some cases, it's useful to run a callback function every time the text
-in a text field changes. For example, you might want to build a search
-screen with autocomplete functionality where you want to update the
-results as the user types.
+You can respond to changes in a [`TextField`][] or a [`TextFormField`][]
+in two ways.
 
-How do you run a callback function every time the text changes?
-With Flutter, you have two options:
-
-1.  Supply an `onChanged()` callback to a `TextField` or a `TextFormField`.
-1.  Use a `TextEditingController`.
+1.  Supply an `onChanged()` callback to respond to user edits.
+    For example, update search results as the user types.
+1.  Listen to a `TextEditingController` to track both user edits
+    and changes your app makes.
 
 ## 1. Supply an `onChanged()` callback to a `TextField` or a `TextFormField`
 
-The simplest approach is to supply an [`onChanged()`][] callback to a
-[`TextField`][] or a [`TextFormField`][].
-Whenever the text changes, the callback is invoked.
+If you only need the new text when the user edits the field,
+supply an [`onChanged()`][] callback.
+Setting `controller.text` in your code doesn't trigger this callback.
 
-In this example, print the current value and length of the text field
-to the console every time the text changes.
+This example prints the text and its length each time the user edits the field.
 
 It's important to use [`characters`][characters] when dealing with user input,
 as text might contain complex characters.
@@ -45,12 +41,16 @@ TextField(
 
 ## 2. Use a `TextEditingController`
 
-A more powerful, but more elaborate approach, is to supply a
-[`TextEditingController`][] as the [`controller`][]
-property of the `TextField` or a `TextFormField`.
+Use a [`TextEditingController`][] to read or change the text or selection
+in a `TextField` or `TextFormField`.
+For example, when the user picks a search suggestion,
+you can set `controller.text` to fill in the search field.
 
-To be notified when the text changes, listen to the controller
-using the [`addListener()`][] method using the following steps:
+The controller notifies its listeners when the text or selection changes.
+For example, moving the cursor can trigger a listener
+even when the text stays the same.
+
+Follow these steps to listen for changes.
 
 1.  Create a `TextEditingController`.
 1.  Connect the `TextEditingController` to a text field.
@@ -101,9 +101,8 @@ by the object.
 
 ### Connect the `TextEditingController` to a text field
 
-Supply the `TextEditingController` to either a `TextField`
-or a `TextFormField`. Once you wire these two classes together,
-you can begin listening for changes to the text field.
+Pass the `TextEditingController` to the [`controller`][] property
+of a `TextField` or `TextFormField`.
 
 <?code-excerpt "lib/main.dart (TextField2)"?>
 ```dart
@@ -112,7 +111,6 @@ TextField(controller: myController),
 
 ### Create a function to print the latest value
 
-You need a function to run every time the text changes.
 Create a method in the `_MyCustomFormState` class that prints
 out the current value of the text field.
 
@@ -126,9 +124,8 @@ void _printLatestValue() {
 
 ### Listen to the controller for changes
 
-Finally, listen to the `TextEditingController` and call the
-`_printLatestValue()` method when the text changes. Use the
-[`addListener()`][] method for this purpose.
+Use [`addListener()`][] to call `_printLatestValue()`
+whenever the controller's value changes.
 
 Begin listening for changes when the
 `_MyCustomFormState` class is initialized,
