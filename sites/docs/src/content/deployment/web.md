@@ -256,6 +256,9 @@ compression settings:
   `require-corp` (all browsers, including Safari) on the document response to
   enable `SharedArrayBuffer` and multi-threaded WebAssembly rendering.
   Safari doesn't support `credentialless`, so use `require-corp` instead.
+  Without cross-origin isolation, Skwasm falls back to single-threaded rendering
+  on supported browsers. If your host can't set these headers, refer to
+  [the Flutter embedding guide][skwasm-without-isolation].
   For details, refer to the [COOP and COEP guide on web.dev][coep].
 * **Wasm MIME type and static pre-compression**:
   Serve all `.wasm` files (both `main.dart.wasm` and self-hosted engine
@@ -451,6 +454,7 @@ refer to [Add Flutter to any web application][Embedding Flutter web].
 [Embedding Flutter web]: /platform-integration/web/embedding-flutter-web
 
 [coep]: https://web.dev/articles/coop-coep
+[skwasm-without-isolation]: /platform-integration/web/embedding-flutter-web#coexist-with-third-party-scripts
 [dart-wasm]: {{site.dart-site}}/web/wasm
 [dart-wasm-serving]: {{site.dart-site}}/web/deployment#serving-wasm-in-production
 [dhttpd]: {{site.pub}}/packages/dhttpd

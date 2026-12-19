@@ -132,8 +132,8 @@ faster, with less jank. To do this, Flutter uses advanced browser features that
 require specific HTTP response headers.
 
 :::important
-Flutter web applications compiled with WebAssembly won't run with multiple-threads
-unless the server is configured to send specific HTTP headers.
+On supported browsers, Skwasm renders on a single thread when cross-origin
+isolation is unavailable. The headers below enable multithreaded rendering.
 :::
 
 | Name | Value |
