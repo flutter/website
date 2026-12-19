@@ -182,3 +182,32 @@ body.blog.in-content .back-to-top {
   pointer-events: auto;
   visibility: visible;
 }
+
+// Keep the article at its usual width when there is room for a sidebar.
+@media (min-width: 75rem) {
+  .blog main:has(.blog-toc) {
+    // Unlike hidden, clip doesn't make main the sticky scroll container.
+    overflow: clip;
+
+    > article {
+      margin-right: 19rem;
+    }
+
+    .blog-toc {
+      // Float into the reserved space without changing the post markup.
+      float: right;
+      box-sizing: border-box;
+      width: 18rem;
+      margin: 0 -20rem 0 0;
+      position: sticky;
+      top: calc(var(--ui-header-height) + 1.25rem);
+      max-height: calc(100dvh - var(--ui-header-height) - 6rem);
+      overflow: auto;
+    }
+  }
+}
+
+.blog-toc a[aria-current='location'] {
+  font-weight: var(--site-fontWeight-bold);
+  text-decoration: underline;
+}
