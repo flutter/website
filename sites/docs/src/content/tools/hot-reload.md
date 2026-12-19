@@ -29,9 +29,8 @@ To hot reload a Flutter app manually:
     Either a physical or virtual device can be the target.
     **Only Flutter apps in debug mode can be hot reloaded or hot restarted.**
  1. Modify one of the Dart files in your project.
-    Most types of code changes can be hot reloaded;
-    for a list of changes that require a hot restart,
-    see [Special cases](#special-cases).
+    If hot reload doesn't apply your changes,
+    refer to [Special cases](#special-cases).
  1. If you're working in an IDE/editor that supports Flutter's IDE tools
     and hot reload on save is enabled,
     select **Save All** (`cmd-s`/`ctrl-s`),
@@ -125,8 +124,23 @@ In other cases, a hot restart, or a full restart is needed.
 
 ### An app is killed
 
-Hot reload can break when the app is killed.
-For example, if the app was in the background for too long.
+If the operating system stops your app while it's in the background,
+start the app again before you try to hot reload.
+
+### You move or rename the entrypoint file
+
+If you move or rename the file that contains `main()` while the app is running,
+`flutter run` can report that it can't find the entrypoint file.
+When this happens, neither hot reload nor hot restart picks up
+changes to the file at its new path.
+
+To keep the new path, stop the app and run it again with the new target.
+For example, if you renamed `lib/main.dart` to `lib/app.dart`,
+run `flutter run -t lib/app.dart`.
+
+To keep the current session, restore the file to its original path,
+save your changes there, and hot reload.
+If you changed `main()` itself, perform a hot restart instead.
 
 ### Compilation errors
 
@@ -154,9 +168,8 @@ For more information, see [Issue 43574][].
 
 ### Enumerated types
 
-Hot reload doesn't work when enumerated types are
-changed to regular classes or regular classes are
-changed to enumerated types.
+If you change an enum to a regular class or a regular class to an enum,
+perform a hot restart.
 
 For example:
 
@@ -178,8 +191,9 @@ class Color {
 
 ### Generic types
 
-Hot reload won't work when generic type declarations
-are modified. For example, the following won't work:
+If you change the number of type parameters in a class declaration,
+perform a hot restart.
+For example, the following change adds a second type parameter to `A`.
 
 Before the change:
 <?code-excerpt "lib/hot-reload/before.dart (class)"?>
@@ -197,6 +211,13 @@ class A<T, V> {
   V? v;
 }
 ```
+
+### Constant constructors
+
+If you remove `const` from a class's only constant constructor,
+the Dart VM rejects the hot reload.
+After you update any calls that require a constant constructor,
+perform a hot restart.
 
 ### Native code
 
@@ -220,19 +241,17 @@ with the data it would have if it executed from scratch.
 The result might be different behavior after a hot reload
 versus a hot restart.
 
-### Recent code change is included but app state is excluded
+<FragmentTarget id="recent-code-change-is-included-but-app-state-is-excluded" />
 
-In Dart, [static fields are lazily initialized][static-variables].
-This means that the first time you run a Flutter app and a
-static field is read, it's set to whatever value its
-initializer was evaluated to.
-Global variables and static fields are treated as state,
-and are therefore not reinitialized during hot reload.
+### Changes to global variables and static fields
 
-If you change initializers of global variables and static fields,
-a hot restart or restart the state where the initializers are hold
-is necessary to see the changes.
-For example, consider the following code:
+Dart initializes non-constant global variables and
+[static fields][static-variables] the first time you read them.
+Hot reload preserves these values.
+If you change an initializer after that first read,
+perform a hot restart so the next read uses the new initializer.
+
+For example, suppose your app displays the tables in `sampleTable`.
 
 <?code-excerpt "lib/hot-reload/before.dart (sample-table)"?>
 ```dart
@@ -290,9 +309,12 @@ final sampleTable = [
 ];
 ```
 
-You hot reload, but the change is not reflected.
+After a hot reload, the last table still displays `T4`
+because the app reuses the existing list.
+After a hot restart, the app creates a new list and displays `T10`.
 
-Conversely, in the following example:
+A constant and a variable initialized from that constant
+can also have different values after a hot reload.
 
 <?code-excerpt "lib/hot-reload/before.dart (const)"?>
 ```dart
@@ -304,8 +326,8 @@ void onClick() {
 }
 ```
 
-Running the app for the first time prints `1` and `1`.
-Then, you make the following change:
+The first call to `onClick()` prints `1` and `1`.
+Now change `foo` to `2`.
 
 <?code-excerpt "lib/hot-reload/after.dart (const)"?>
 ```dart
@@ -317,25 +339,14 @@ void onClick() {
 }
 ```
 
-While changes to `const` field values are always hot reloaded,
-the static field initializer is not rerun. Conceptually,
-`const` fields are treated like aliases instead of state.
+After a hot reload, call `onClick()` again.
+It prints `2` and `1`.
+The code uses the new value of `foo`,
+but `bar` keeps the value it got on the first call.
+After a hot restart, calling `onClick()` prints `2` and `2`.
 
-The Dart VM detects initializer changes and flags when a set
-of changes needs a hot restart to take effect.
-The flagging mechanism is triggered for
-most of the initialization work in the above example,
-but not for cases like the following:
-
-<?code-excerpt "lib/hot-reload/after.dart (final-foo)"?>
-```dart
-final bar = foo;
-```
-
-To update `foo` and view the change after hot reload,
-consider redefining the field as `const` or using a getter to
-return the value, rather than using `final`.
-For example, either of the following solutions work:
+To have `bar` reflect changes to `foo` after a hot reload,
+declare `bar` as a constant or use a getter.
 
 <?code-excerpt "lib/hot-reload/foo_const.dart (const)"?>
 ```dart
