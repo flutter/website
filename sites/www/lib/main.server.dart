@@ -111,6 +111,7 @@ void main() {
         extensions: [
           ShowcaseStoryExtension(),
           const HeaderIdDeduplicationExtension(),
+          const HeaderWrapperExtension(),
           const TableOfContentsExtension(),
           const TableWrapperExtension(),
           const MermaidProcessor(),
