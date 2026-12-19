@@ -112,6 +112,7 @@ void main() {
           ShowcaseStoryExtension(),
           const HeaderIdDeduplicationExtension(),
           const TableOfContentsExtension(),
+          const HeaderWrapperExtension(),
           const TableWrapperExtension(),
           const MermaidProcessor(),
           const CodeBlockProcessor(defaultTitle: 'Runnable Flutter example'),
