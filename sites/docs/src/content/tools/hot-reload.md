@@ -73,11 +73,9 @@ Performing hot reload...
 Reloaded 1 of 448 libraries in 978ms.
 ```
 
-The app updates to reflect your change,
-and the current state of the app is preserved.
-Your app continues to execute from where it was prior
-to run the hot reload command.
-The code updates and execution continues.
+Hot reload preserves the current state of your app.
+If the UI doesn't reflect your changes,
+check whether the app runs the updated code after the reload.
 
 <FragmentTarget id="hot-restart" />
 
@@ -100,7 +98,7 @@ and full restart?**
   There is no specific keyboard shortcut for this;
   you need to stop and start the run configuration.
 
-Flutter web now supports hot restart and [hot reload][].
+Flutter web supports hot restart and [hot reload][] by default.
 :::
 
 [hot reload]: /platform-integration/web/building#hot-reload-web
@@ -117,10 +115,34 @@ functions, for example, are not run again.
 
 ## Special cases
 
-The next sections describe specific scenarios that involve
-hot reload. In some cases, small changes to the Dart code
-enable you to continue using hot reload for your app.
-In other cases, a hot restart, or a full restart is needed.
+### Hot reload is unavailable
+
+If `flutter run` doesn't list `r` as a hot reload command,
+check that your target supports hot reload.
+Run the app in debug mode without `--no-hot` or `--trace-startup`.
+If Flutter reports that the app can't reload yet,
+wait for startup or the previous reload to finish and try again.
+
+### Web apps
+
+When you run a web app with `--wasm`,
+Flutter rebuilds the app instead of performing a stateful hot reload.
+To use hot reload during development, run `flutter run -d chrome`
+without `--wasm`.
+
+If Flutter reports `No client connected`, reopen the app in the browser.
+If it reports `Page requires refresh`, refresh the page to load the changes.
+
+If the web compiler reports that a package doesn't support hot reload,
+perform a hot restart to load changes to that package.
+If you edit a shader, stop and start the app again.
+The web engine can't reload shaders while the app runs.
+
+### The debugger pauses the app
+
+If the debugger pauses the app at a breakpoint or after an exception,
+Flutter can load your changes without rebuilding the UI.
+Resume the app in the debugger and hot reload again.
 
 ### An app is killed
 
@@ -157,14 +179,19 @@ Hot reload was rejected:
     ^
 ```
 
-In this situation, simply correct the errors on the
-specified lines of Dart code to keep using hot reload.
+Fix the compilation errors and hot reload again.
+If an unhandled exception prevents further reloads,
+Flutter can report an unrecoverable source code error.
+Fix the error and perform a hot restart (`R` in the terminal).
 
 ### CupertinoTabView's builder
 
-Hot reload won't apply changes made to
-a `builder` of a `CupertinoTabView`.
-For more information, see [Issue 43574][].
+When you rebuild a `CupertinoTabView` with a different `builder`,
+the existing tab keeps its navigation stack.
+To apply the new builder, perform a hot restart.
+To keep the tab's state while you edit its contents,
+make your changes in the `build()` method of a widget inside the tab.
+For details, refer to [Issue 43574][].
 
 ### Enumerated types
 
@@ -212,12 +239,27 @@ class A<T, V> {
 }
 ```
 
-### Constant constructors
+The Dart VM can also reject a change to a class's superclass
+if it changes the number of type arguments stored in each instance.
+For example, changing `class C {}` to `class C extends Base<int> {}`
+can require a hot restart even though `C` declares no type parameters.
 
-If you remove `const` from a class's only constant constructor,
-the Dart VM rejects the hot reload.
-After you update any calls that require a constant constructor,
-perform a hot restart.
+### Constant constructors and fields
+
+If your app has created constant instances of a class,
+the Dart VM can reject changes that invalidate those instances.
+For example, removing `const` from the class's only constant constructor
+or removing, renaming, or reordering instance fields can cause a rejection.
+On the web, the compiler can reject removing a field or the last
+constant constructor even if you haven't created a constant instance.
+Fix any compilation errors and perform a hot restart.
+
+### Other class changes
+
+If the Dart VM rejects a class change, check the reason in the console.
+If the code compiles, perform a hot restart.
+For example, the VM rejects changes to the number of native fields
+or to the `@pragma('vm:deeply-immutable')` annotation on a class.
 
 ### Native code
 
