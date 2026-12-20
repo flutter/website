@@ -119,11 +119,6 @@ In the **Deployment** section of the **Build Settings** tab:
   If your app or its plugins require a newer version of iOS,
   set the deployment target to the highest version they require.
 
-The **General** tab of your project settings should resemble
-the following:
-
-![Xcode Project Settings](/assets/images/docs/releaseguide/xcode_settings.png){:width="100%"}
-
 For a detailed overview of app signing, see
 [Create, export, and delete signing certificates][appsigning].
 
