@@ -43,8 +43,8 @@ TextField(
 
 Use a [`TextEditingController`][] to read or change the text or selection
 in a `TextField` or `TextFormField`.
-For example, when the user picks a search suggestion,
-you can set `controller.text` to fill in the search field.
+When the user picks a search suggestion,
+use `controller.value` to set the text and place the cursor at the end.
 
 The controller notifies its listeners when the text or selection changes.
 For example, moving the cursor can trigger a listener
