@@ -115,9 +115,9 @@ In the **Deployment** section of the **Build Settings** tab:
 
 `iOS Deployment Target`
 : The minimum iOS version that your app supports.
-  Flutter supports iOS 13 and later. If your app or plugins
-  include Objective-C or Swift code that makes use of APIs newer
-  than iOS 13, update this setting to the highest required version.
+  Flutter's [minimum supported version][supported-platforms] is iOS 15.
+  If your app or its plugins require a newer version of iOS,
+  set the deployment target to the highest version they require.
 
 The **General** tab of your project settings should resemble
 the following:
@@ -127,6 +127,7 @@ the following:
 For a detailed overview of app signing, see
 [Create, export, and delete signing certificates][appsigning].
 
+[supported-platforms]: /reference/supported-platforms#mobile-platforms
 
 ## Add an app icon
 
