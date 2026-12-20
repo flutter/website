@@ -266,6 +266,11 @@ If you've changed native code (such as Kotlin, Java, Swift,
 or Objective-C), you must perform a full restart (stop and
 restart the app) to see the changes take effect.
 
+If you [add a plugin][add-plugin] that includes native code,
+you might need a full restart to avoid a `MissingPluginException`.
+
+[add-plugin]: /packages-and-plugins/using-packages#adding-a-package-dependency-to-an-app
+
 ### Previous state is combined with new code
 
 Flutter's stateful hot reload preserves the state of your app.
@@ -392,7 +397,7 @@ declare `bar` as a constant or use a getter.
 <?code-excerpt "lib/hot-reload/foo_const.dart (const)"?>
 ```dart
 const foo = 1;
-const bar = foo; // Convert foo to a const...
+const bar = foo; // Convert bar to a const...
 void onClick() {
   print(foo);
   print(bar);
