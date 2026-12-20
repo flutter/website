@@ -131,7 +131,6 @@ To use hot reload during development, run `flutter run -d chrome`
 without `--wasm`.
 
 If Flutter reports `No client connected`, reopen the app in the browser.
-If it reports `Page requires refresh`, refresh the page to load the changes.
 
 If the web compiler reports that a package doesn't support hot reload,
 perform a hot restart to load changes to that package.
