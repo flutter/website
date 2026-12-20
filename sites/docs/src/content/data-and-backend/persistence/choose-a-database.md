@@ -2,8 +2,8 @@
 title: Choose a database for your Flutter app
 shortTitle: Choose a database
 description: >-
-  Compare Cloud Firestore, Firebase SQL Connect, SQLite, and key-value
-  storage to pick the right database for your Flutter app.
+  Compare Cloud Firestore, Firebase SQL Connect, SQLite, object databases,
+  and key-value storage to pick the right database for your Flutter app.
 ---
 
 Flutter doesn't include a built-in database, so you can choose one
@@ -14,8 +14,8 @@ For most Flutter apps, start with one of these options:
   syncs across devices in realtime.
 * **Firebase SQL Connect** for relational data that
   needs a structured SQL schema.
-* **On-device SQLite** or **key-value storage** for local data
-  that doesn't need a cloud backend by default.
+* **SQLite**, **object databases**, or **key-value storage** for data
+  you want to keep on the device.
 
 ## Compare database options
 
@@ -26,7 +26,8 @@ Here's a quick look at how each option stores and syncs data:
 | [Cloud Firestore][] | NoSQL documents and collections | Cloud, with a local cache | Yes | Built in (reads and writes) |
 | [Firebase SQL Connect][] | Relational (PostgreSQL) | Cloud | Yes | Optional query cache |
 | [On-device SQLite][sqlite-recipe] | Relational | Device by default | Local streams (with `drift`) | Always local |
-| [Key-value storage][key-value-recipe] | Key-value pairs | Device only | No | Always local |
+| Object databases | Dart objects | Device by default | Local query streams | Always local |
+| [Key-value storage][key-value-recipe] | Key-value pairs | Device only | Local streams (with `hive_ce`) | Always local |
 
 {:.table .table-striped}
 
@@ -112,7 +113,7 @@ $ flutter pub add firebase_data_connect
 Next, follow the guide to
 [use generated Flutter SDKs][sql-connect-flutter] with SQL Connect.
 
-## Use SQLite or key-value storage locally
+## Choose local storage {:#use-sqlite-or-key-value-storage-locally}
 
 If your data doesn't need to leave the device,
 you can store it locally without a cloud backend:
@@ -125,15 +126,22 @@ you can store it locally without a cloud backend:
   [Persist data with SQLite][sqlite-recipe], or read
   [Persistent storage architecture: SQL][sql-architecture] to learn
   how to structure a local database layer in a larger app.
-* **Key-value storage:** save small amounts of simple data,
-  such as user preferences and settings, with the
-  [`shared_preferences`][] package. Get started with the
+* **Object databases:** use [`isar_community`][] or [`objectbox`][] to
+  store Dart objects and query them by their fields.
+  For example, you can watch a query for incomplete tasks and
+  update the list on screen when a user completes a task.
+* **Key-value storage:** use [`hive_ce`][] to look up objects by key
+  and watch for changes to individual values.
+  For example, a chat app can save a draft message for each
+  conversation and retrieve it by conversation ID.
+  For simple settings like a theme preference, use
+  [`shared_preferences`][]. Get started with the
   [Store key-value data on disk][key-value-recipe] recipe, or check out
   [Persistent storage architecture: Key-value data][key-value-architecture].
   To store sensitive data like authentication tokens or encrypted
   records, use [`flutter_secure_storage`][] instead.
 
-By default, on-device SQLite and key-value packages store data only
+By default, these local storage options store data only
 on the local device, so data isn't synced across devices or preserved
 if a user uninstalls your app without a backup or sync service.
 If users expect automatic access to their data across devices or
@@ -194,8 +202,11 @@ To start building with a cloud database, check out the following resources:
 [firestore-recipe]: /cookbook/persistence/firestore
 [firestore-rules]: {{site.firebase}}/docs/firestore/security/get-started
 [`flutter_secure_storage`]: {{site.pub-pkg}}/flutter_secure_storage
+[`hive_ce`]: {{site.pub-pkg}}/hive_ce
+[`isar_community`]: {{site.pub-pkg}}/isar_community
 [key-value-architecture]: /app-architecture/design-patterns/key-value-data
 [key-value-recipe]: /cookbook/persistence/key-value
+[`objectbox`]: {{site.pub-pkg}}/objectbox
 [offline-first]: /app-architecture/design-patterns/offline-first
 [realtime-db]: {{site.firebase}}/docs/database/flutter/start
 [`shared_preferences`]: {{site.pub-pkg}}/shared_preferences
