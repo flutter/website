@@ -134,8 +134,9 @@ If Flutter reports `No client connected`, reopen the app in the browser.
 
 If the web compiler reports that a package doesn't support hot reload,
 perform a hot restart to load changes to that package.
-If you edit a shader, stop and start the app again.
-The web engine can't reload shaders while the app runs.
+
+Hot reload doesn't update shaders on the web.
+If you edit a shader, perform a hot restart.
 
 ### The debugger pauses the app
 
@@ -151,9 +152,8 @@ start the app again before you try to hot reload.
 ### You move or rename the entrypoint file
 
 If you move or rename the file that contains `main()` while the app is running,
-`flutter run` can report that it can't find the entrypoint file.
-When this happens, neither hot reload nor hot restart picks up
-changes to the file at its new path.
+hot reload and hot restart can report success but keep running the old code.
+`flutter run` might warn that it can't find the entrypoint file.
 
 To keep the new path, stop the app and run it again with the new target.
 For example, if you renamed `lib/main.dart` to `lib/app.dart`,
