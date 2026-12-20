@@ -51,38 +51,42 @@ Visit the [fastlane docs][fastlane] for more info.
 1. Create an environment variable named `FLUTTER_ROOT`,
     and set it to the root directory of your Flutter SDK.
     (This is required for the scripts that deploy for iOS.)
-1. Create your Flutter project, and when ready, make sure that your project builds via
-    * ![Android](/assets/images/docs/cd/android.png) `flutter build appbundle`; and
-    * ![iOS](/assets/images/docs/cd/ios.png) `flutter build ipa`.
+1. Create your Flutter project and set up code signing.
+    * ![Android](/assets/images/docs/cd/android.png) Follow the
+      [Android app signing steps][].
+    * ![iOS](/assets/images/docs/cd/ios.png)
+      [Register your app on App Store Connect][register iOS app]
+      and [configure signing in Xcode][iOS signing].
+1. Check that your project builds.
+    * ![Android](/assets/images/docs/cd/android.png)
+      Run `flutter build appbundle`.
+    * ![iOS](/assets/images/docs/cd/ios.png) Run `flutter build ipa`.
 1. Initialize the fastlane projects for each platform.
     * ![Android](/assets/images/docs/cd/android.png) In your `[project]/android`
     directory, run `fastlane init`.
     * ![iOS](/assets/images/docs/cd/ios.png) In your `[project]/ios` directory,
-    run `fastlane init`.
+      run `fastlane init` and choose **Manual setup**.
 1. Edit the `Appfile`s to ensure they have adequate metadata for your app.
     * ![Android](/assets/images/docs/cd/android.png) Check that `package_name` in
     `[project]/android/fastlane/Appfile` matches your package name in AndroidManifest.xml.
-    * ![iOS](/assets/images/docs/cd/ios.png) Check that `app_identifier` in
-    `[project]/ios/fastlane/Appfile` also matches Info.plist's bundle identifier. Fill in
-    `apple_id`, `itc_team_id`, `team_id` with your respective account info.
+    * ![iOS](/assets/images/docs/cd/ios.png)
+      In `[project]/ios/fastlane/Appfile`,
+      uncomment `app_identifier` and set it to your app's bundle identifier.
 1. Set up your local login credentials for the stores.
     * ![Android](/assets/images/docs/cd/android.png) Follow the [Supply setup steps][]
     and ensure that `fastlane supply init` successfully syncs data from your
     Play Store console. _Treat the .json file like your password and do not check
     it into any public source control repositories._
-    * ![iOS](/assets/images/docs/cd/ios.png) Your iTunes Connect username is already
-    in your `Appfile`'s `apple_id` field. Set the `FASTLANE_PASSWORD` shell
-    environment variable with your iTunes Connect password. Otherwise, you'll be
-    prompted when uploading to iTunes/TestFlight.
-1. Set up code signing.
-    * ![Android](/assets/images/docs/cd/android.png) Follow the [Android app signing steps][].
-    * ![iOS](/assets/images/docs/cd/ios.png) On iOS, create and sign using a
-      distribution certificate instead of a development certificate when you're
-      ready to test and deploy using TestFlight or App Store.
-        * Create and download a distribution certificate in your
-          [Apple Developer Account console][].
-        * `open [project]/ios/Runner.xcworkspace/` and select the distribution
-          certificate in your target's settings pane.
+    * ![iOS](/assets/images/docs/cd/ios.png)
+      [Create an App Store Connect API key][App Store Connect API keys]
+      with permission to upload builds to TestFlight.
+      An individual key inherits its owner's access to apps.
+      A team key can access all apps on the team.
+      Save the private `.p8` file outside your repository.
+      Set the `ASC_KEY_ID` environment variable to the key ID.
+      Set `ASC_KEY_PATH` to the file's absolute path.
+      For a team key, also set `ASC_ISSUER_ID` to the issuer ID
+      shown in App Store Connect.
 1. Create a `Fastfile` script for each platform.
     * ![Android](/assets/images/docs/cd/android.png) On Android, follow the
       [fastlane Android beta deployment guide][].
@@ -90,16 +94,28 @@ Visit the [fastlane docs][fastlane] for more info.
       `upload_to_play_store`.
       Set the `aab` argument to `../build/app/outputs/bundle/release/app-release.aab`
       to use the app bundle `flutter build` already built.
-    * ![iOS](/assets/images/docs/cd/ios.png) On iOS, follow the
-      [fastlane iOS beta deployment guide][].
-      You can specify the archive path to avoid rebuilding the project. For example:
+    * ![iOS](/assets/images/docs/cd/ios.png)
+      Add this [TestFlight lane][fastlane iOS beta deployment guide]
+      inside the `platform :ios do` block in
+      `[project]/ios/fastlane/Fastfile`.
+      If the block already defines `beta`, update that lane.
+      The lane reuses the archive from `flutter build ipa`.
+      It [authenticates with a team key][key action].
+      For an individual key, omit the `issuer_id` line.
 
       ```ruby
-      build_app(
-        skip_build_archive: true,
-        archive_path: "../build/ios/archive/Runner.xcarchive",
-      )
-      upload_to_testflight
+      lane :beta do
+        build_app(
+          skip_build_archive: true,
+          archive_path: "../build/ios/archive/Runner.xcarchive",
+        )
+        api_key = app_store_connect_api_key(
+          key_id: ENV.fetch("ASC_KEY_ID"),
+          issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+          key_filepath: ENV.fetch("ASC_KEY_PATH"),
+        )
+        upload_to_testflight(api_key: api_key)
+      end
       ```
 
 You're now ready to perform deployments locally or migrate the deployment
@@ -121,19 +137,9 @@ process to a continuous integration (CI) system.
 First, follow the local setup section described in 'Local setup' to make sure
 the process works before migrating onto a cloud system like Travis.
 
-The main thing to consider is that since cloud instances are ephemeral and
-untrusted, you won't be leaving your credentials like your Play Store service
-account JSON or your iTunes distribution certificate on the server.
-
-Continuous Integration (CI) systems generally support encrypted environment
-variables to store private data. You can pass these environment variables
-using `--dart-define MY_VAR=MY_VALUE` while building the app.
-
-**Take precaution not to re-echo those variable values back onto the console in
-your test scripts**. Those variables are also not available in pull requests
-until they're merged to ensure that malicious actors cannot create a pull
-request that prints these secrets out. Be careful with interactions with these
-secrets in pull requests that you accept and merge.
+Store deployment credentials in your CI system's secret store.
+Make them available only to trusted deployment jobs.
+Don't print credentials in logs or pass them to your app with `--dart-define`.
 
 1. Make login credentials ephemeral.
     * ![Android](/assets/images/docs/cd/android.png) On Android:
@@ -153,11 +159,14 @@ secrets in pull requests that you accept and merge.
           echo "$PLAY_STORE_UPLOAD_KEY" | base64 --decode > [path to your upload keystore]
           ```
     * ![iOS](/assets/images/docs/cd/ios.png) On iOS:
-        * Move the local environment variable `FASTLANE_PASSWORD` to use
-          encrypted environment variables on the CI system.
-        * The CI system needs access to your distribution certificate.
-          fastlane's [Match][] system is
-          recommended to synchronize your certificates across machines.
+        * Provide the private `.p8` file as a temporary file
+          accessible only to the deployment job.
+          Set `ASC_KEY_PATH` to its absolute path.
+          Set `ASC_KEY_ID` and, for a team key, `ASC_ISSUER_ID`.
+          Remove the file when the job ends, even if it fails.
+        * Set up signing on the CI runner before running `flutter build ipa`.
+          You can use fastlane's [match][Match] to install the distribution
+          certificate, its private key, and the provisioning profile.
 
 2. It's recommended to use a Gemfile instead of using an indeterministic
    `gem install fastlane` on the CI system each time to ensure the fastlane
@@ -184,12 +193,11 @@ secrets in pull requests that you accept and merge.
          * Make sure the Flutter SDK is available and set in `PATH`.
          * For Android, ensure the Android SDK is available and the `ANDROID_SDK_ROOT`
            path is set.
-         * For iOS, you might have to specify a dependency on Xcode
-           (for example, `osx_image: xcode9.2`).
+         * For iOS, use a macOS runner with a version of Xcode
+           [supported by App Store Connect][upload builds].
     * In the script phase of the CI task:
-         * Run `flutter build appbundle` or
-           `flutter build ios --release --no-codesign --config-only`,
-           depending on the platform.
+         * Run `flutter build appbundle` for Android or
+           `flutter build ipa` for the iOS lane above.
          * `cd android` or `cd ios`
          * `bundle exec fastlane [name of the lane]`
 
@@ -306,12 +314,18 @@ information.
 
 [Android app signing steps]: /deployment/android#signing-the-app
 [Appcircle]: https://appcircle.io/blog/guide-to-automated-mobile-ci-cd-for-flutter-projects-with-appcircle/
-[Apple Developer Account console]: {{site.apple-dev}}/account/ios/certificate/
+[App Store Connect API keys]:
+  {{site.apple-dev}}/help/app-store-connect/get-started/app-store-connect-api/
+[register iOS app]: /deployment/ios#register-your-app-on-app-store-connect
+[iOS signing]: /deployment/ios#review-xcode-project-settings
+[upload builds]:
+  {{site.apple-dev}}/help/app-store-connect/manage-builds/upload-builds/
 [Bitrise]: https://devcenter.bitrise.io/en/getting-started/quick-start-guides/getting-started-with-flutter-apps
 [Cirrus]: https://cirrus-ci.org
 [Codemagic]: https://blog.codemagic.io/getting-started-with-codemagic/
 [fastlane]: https://docs.fastlane.tools
 [fastlane Android beta deployment guide]: https://docs.fastlane.tools/getting-started/android/beta-deployment/
+[key action]: https://docs.fastlane.tools/actions/app_store_connect_api_key/
 [fastlane CI documentation]: https://docs.fastlane.tools/best-practices/continuous-integration
 [fastlane iOS beta deployment guide]: https://docs.fastlane.tools/getting-started/ios/beta-deployment/
 [GitHub Action in Flutter Project]: https://github.com/nabilnalakath/flutter-githubaction
