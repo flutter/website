@@ -53,9 +53,7 @@ final sampleTable = [
 
 // #docregion const
 const foo = 2; // modified
-// #docregion final-foo
 final bar = foo;
-// #enddocregion final-foo
 void onClick() {
   print(foo);
   print(bar);
