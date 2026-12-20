@@ -132,6 +132,12 @@ For details, check out the
     $ sudo apt-get install -y curl git unzip xz-utils zip libglu1-mesa
     ```
 
+    On Fedora, install the prerequisites with `dnf`.
+
+    ```console
+    $ sudo dnf install curl git unzip zip xz mesa-libGLU which
+    ```
+
  1. <h3>Download and install Visual Studio Code</h3>
 
     To quickly install Flutter, then edit and debug your apps,
