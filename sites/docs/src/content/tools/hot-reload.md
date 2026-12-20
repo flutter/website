@@ -269,7 +269,8 @@ restart the app) to see the changes take effect.
 If you [add a plugin][add-plugin] that includes native code,
 you might need a full restart to avoid a `MissingPluginException`.
 
-[add-plugin]: /packages-and-plugins/using-packages#adding-a-package-dependency-to-an-app
+[add-plugin]:
+  /packages-and-plugins/using-packages#adding-a-package-dependency-to-an-app
 
 ### Previous state is combined with new code
 
