@@ -198,7 +198,9 @@ Don't print credentials in logs or pass them to your app with `--dart-define`.
            [supported by App Store Connect][upload builds].
     * In the script phase of the CI task:
          * Run `flutter build appbundle` for Android or
-           `flutter build ipa` for the iOS lane above.
+           `flutter build ipa --build-number=<number>` for iOS.
+           For each TestFlight upload,
+           replace `<number>` with a [unique build number][iOS build number].
          * `cd android` or `cd ios`
          * `bundle exec fastlane [name of the lane]`
 
@@ -319,6 +321,7 @@ information.
   {{site.apple-dev}}/help/app-store-connect/get-started/app-store-connect-api/
 [register iOS app]: /deployment/ios#register-your-app-on-app-store-connect
 [iOS signing]: /deployment/ios#review-xcode-project-settings
+[iOS build number]: /deployment/ios#update-the-apps-build-and-version-numbers
 [upload builds]:
   {{site.apple-dev}}/help/app-store-connect/manage-builds/upload-builds/
 [Bitrise]: https://devcenter.bitrise.io/en/getting-started/quick-start-guides/getting-started-with-flutter-apps
