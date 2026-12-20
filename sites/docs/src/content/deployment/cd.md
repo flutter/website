@@ -100,7 +100,8 @@ Visit the [fastlane docs][fastlane] for more info.
       `[project]/ios/fastlane/Fastfile`.
       If the block already defines `beta`, update that lane.
       The lane reuses the archive from `flutter build ipa`.
-      It [authenticates with a team key][key action].
+      Set `skip_submission` to `true` to skip fastlane's distribution step.
+      This example [authenticates with a team key][key action].
       For an individual key, omit the `issuer_id` line.
 
       ```ruby
@@ -114,7 +115,7 @@ Visit the [fastlane docs][fastlane] for more info.
           issuer_id: ENV.fetch("ASC_ISSUER_ID"),
           key_filepath: ENV.fetch("ASC_KEY_PATH"),
         )
-        upload_to_testflight(api_key: api_key)
+        upload_to_testflight(api_key: api_key, skip_submission: true)
       end
       ```
 
