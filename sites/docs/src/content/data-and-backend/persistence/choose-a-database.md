@@ -26,7 +26,7 @@ Here's a quick look at how each option stores and syncs data:
 | [Cloud Firestore][] | NoSQL documents and collections | Cloud, with a local cache | Yes | Built in (reads and writes) |
 | [Firebase SQL Connect][] | Relational (PostgreSQL) | Cloud | Yes | Optional query cache |
 | [On-device SQLite][sqlite-recipe] | Relational | Device by default | Local streams (with `drift`) | Always local |
-| Object databases | Dart objects | Device by default | Local query streams | Always local |
+| [Object databases](#use-sqlite-or-key-value-storage-locally) | Dart objects | Device by default | Local query streams | Always local |
 | [Key-value storage][key-value-recipe] | Key-value pairs | Device only | Local streams (with `hive_ce`) | Always local |
 
 {:.table .table-striped}
