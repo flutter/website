@@ -58,6 +58,23 @@ install and set up the latest stable version of [Android Studio][].
     If you already have Android Studio installed,
     ensure that it's [up to date][as-update].
 
+    <div class="linux-only">
+
+    :::note
+    On Linux, `flutter doctor` only auto-detects Android Studio in
+    `/opt/android-studio` or `$HOME/android-studio`
+    without an extra versioned subdirectory
+    (such as `/opt/android-studio/2025.1.1`).
+    If you install Android Studio in another directory,
+    run `flutter config --android-studio-dir=<path>`.
+
+    Launch Android Studio at least once after installation
+    so it writes its `.home` file under `~/.cache/Google/`
+    and `flutter doctor` can identify its version.
+    :::
+
+    </div>
+
  1. <h3>Install Android SDK and tools</h3>
 
     1. Launch **Android Studio**.
