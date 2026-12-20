@@ -35,6 +35,63 @@ void _defaultBehavior() {
     validTargetExtensions: {'.md'},
   );
 
+  test('skips hidden entries but allows a hidden ancestor', () async {
+    final temp = Directory.systemTemp.createTempSync('excerpter-');
+    addTearDown(() => temp.deleteSync(recursive: true));
+
+    final docs = path.join(temp.path, '.worktrees', 'website', 'docs');
+    Directory(path.join(docs, '.cache')).createSync(recursive: true);
+    File(path.join(srcPath, 'simple.md')).copySync(path.join(docs, 'page.md'));
+    final current = File(path.join(expectedPath, 'simple.md'));
+    current.copySync(path.join(docs, '.draft.md'));
+    current.copySync(path.join(docs, '.cache', 'page.md'));
+
+    final results = await updater.update(docs, makeUpdates: false);
+    expect(results.errors, isEmpty);
+    expect(results.filesVisited, 1);
+    expect(results.excerptsNeedingUpdates, greaterThan(0));
+
+    final hidden = await updater.update(
+      path.join(docs, '.cache', '.'),
+      makeUpdates: false,
+    );
+    expect(hidden.filesVisited, 0);
+  });
+
+  test('treats backslashes as filename characters on POSIX', () async {
+    final temp = Directory.systemTemp.createTempSync('excerpter-');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    final source = File(path.join(srcPath, 'simple.md'));
+    final hidden = source.copySync(path.join(temp.path, r'.draft\notes.md'));
+    final visible = source.copySync(path.join(temp.path, r'report\.draft.md'));
+
+    final result = await updater.update(temp.path);
+    expect(result.errors, isEmpty);
+    expect(result.filesVisited, 1);
+    expect(hidden.readAsStringSync(), source.readAsStringSync());
+    expect(visible.readAsStringSync(), isNot(source.readAsStringSync()));
+  }, skip: Platform.isWindows);
+
+  test('custom exclusions still match the full path', () async {
+    final temp = Directory.systemTemp.createTempSync('excerpter-');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    final skipped = path.join(temp.path, 'skip.md');
+    File(path.join(expectedPath, 'simple.md')).copySync(skipped);
+    File(path.join(srcPath, 'simple.md'))
+        .copySync(path.join(temp.path, '.draft.md'));
+
+    final custom = Updater(
+      baseSourcePath: examplePath,
+      validTargetExtensions: {'.md'},
+      withDefaultExclusions: false,
+      excludePaths: [RegExp(RegExp.escape(skipped))],
+    );
+    final results = await custom.update(temp.path, makeUpdates: false);
+    expect(results.errors, isEmpty);
+    expect(results.filesVisited, 1);
+    expect(results.excerptsNeedingUpdates, greaterThan(0));
+  });
+
   test('no updates - no errors - no update', () async {
     final results = await updater.update(expectedPath, makeUpdates: false);
     expect(results.warnings, hasLength(0));

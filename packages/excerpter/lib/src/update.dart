@@ -13,14 +13,17 @@ import 'transform.dart';
 /// in the specified paths with [update], and updates their code excerpts
 /// according to their injection instructions.
 final class Updater {
-  /// A pattern to check for paths to ignore or not descend in to.
-  static final RegExp _ignoreHiddenPathsPattern = RegExp(r'(^|/)\..*($|/)');
+  final RegExp? _hiddenNamePattern;
+  final List<RegExp> _customExclusions;
 
   /// The transforms to run on each retrieved region.
   final Iterable<Transform> defaultTransforms;
 
-  /// Patterns of paths to avoid updating.
-  final Iterable<RegExp> excludePaths;
+  /// The default entry name filter, if enabled, and custom path filters.
+  late final Iterable<RegExp> excludePaths = [
+    ?_hiddenNamePattern,
+    ..._customExclusions,
+  ];
 
   /// Extensions of files to consider for injection updating.
   final Set<String> validTargetExtensions;
@@ -55,10 +58,8 @@ final class Updater {
     this.defaultTransforms = const [],
     Iterable<RegExp> excludePaths = const [],
     bool withDefaultExclusions = true,
-  }) : excludePaths = [
-         if (withDefaultExclusions) _ignoreHiddenPathsPattern,
-         ...excludePaths,
-       ];
+  }) : _hiddenNamePattern = withDefaultExclusions ? RegExp(r'^\.') : null,
+       _customExclusions = excludePaths.toList();
 
   /// Use the configuration of this [Updater] to process the
   /// file at the [pathToUpdate], optionally making updates
@@ -135,8 +136,13 @@ final class Updater {
     return const [];
   }
 
-  bool _shouldExclude(String path) =>
-      excludePaths.any((excludePattern) => path.contains(excludePattern));
+  bool _shouldExclude(String entryPath) {
+    // Check each entry as we reach it. The checkout itself can have a
+    // hidden parent, and custom patterns still need the full path.
+    final name = path.basename(path.canonicalize(entryPath));
+    return (_hiddenNamePattern?.hasMatch(name) ?? false) ||
+        _customExclusions.any((pattern) => pattern.hasMatch(entryPath));
+  }
 }
 
 /// The result of running a [Updater] on a collection of files.
