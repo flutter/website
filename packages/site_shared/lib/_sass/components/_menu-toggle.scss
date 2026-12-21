@@ -1,24 +1,26 @@
 @use '../base/breakpoints';
 
-// Toggle between menu and close buttons if sidenav is open or not.
-body:not(.sidenav-closed) #menu-toggle {
-  @include breakpoints.screen(lg) {
-    display: none;
-  }
-}
-
-#menu-toggle .icon {
-  &:last-child {
-    display: none;
-  }
-}
-
-body.open_menu #menu-toggle .icon {
-  &:first-child {
-    display: none;
+@layer components {
+  // Toggle between menu and close buttons if sidenav is open or not.
+  body:not(.sidenav-closed) #menu-toggle {
+    @include breakpoints.screen(lg) {
+      display: none;
+    }
   }
 
-  &:last-child {
-    display: inline-flex;
+  #menu-toggle .icon {
+    &:last-child {
+      display: none;
+    }
+  }
+
+  body.open_menu #menu-toggle .icon {
+    &:first-child {
+      display: none;
+    }
+
+    &:last-child {
+      display: inline-flex;
+    }
   }
 }

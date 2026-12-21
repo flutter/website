@@ -41,7 +41,7 @@ class FlutterBenchHeader extends StatelessComponent {
               p(classes: 'bench-subtitle', [.text(subtitle)]),
             a(
               // An absolute path, so it also works from the other pages.
-              href: '${BenchPage.leaderboard.href}#leaderboard',
+              href: BenchPage.leaderboard.pastHeroHref,
               classes: 'btn bench-hero-cta',
               const [.text('Check the leaderboard')],
             ),
