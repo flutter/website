@@ -38,48 +38,12 @@ $off-scale-offset: 32px;
       }
     }
 
-    // Matches the leaderboard filters.
-    .chart-axis-pickers {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 12px;
+    .chart-axis-vs {
+      font-family: var(--site-ui-fontFamily);
+      color: var(--site-base-fgColor-alt);
 
-      .chart-axis-vs {
-        font-family: var(--site-ui-fontFamily);
-        color: bench.$muted-color;
-      }
-
-      .bench-filter-group {
-        display: flex;
-        align-items: center;
-        padding: 4px 10px;
-        border: 1px solid var(--ui-border-color);
-        border-radius: var(--site-radius-sm);
-        background: var(--site-base-bgColor);
-
-        &:focus-within {
-          border-color: var(--blue-5);
-          box-shadow: 0 0 0 2px var(--blue-2);
-        }
-
-        .filter-label {
-          @include bench.label;
-          margin-right: 8px;
-          font-size: 13px;
-        }
-
-        select {
-          padding-block: 4px;
-          border: none;
-          background: transparent;
-          font-family: var(--site-ui-fontFamily);
-          font-size: var(--font-size-default);
-          color: bench.$heading-color;
-          cursor: pointer;
-          // The group's `:focus-within` ring shows focus instead.
-          outline: none;
-        }
+      @include breakpoints.screen-below(sm) {
+        display: none;
       }
     }
 
