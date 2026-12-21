@@ -93,12 +93,7 @@ first complete the following setup.
     $ sudo apt-get install -y curl git unzip xz-utils zip libglu1-mesa
     ```
 
-    On Fedora-based distros with `dnf`,
-    install the equivalent packages using the following command:
-
-    ```console
-    $ sudo dnf install -y curl git unzip xz zip mesa-libGLU
-    ```
+    On other distros, the names of these packages might differ.
 
 1. <h3>Set up an editor or IDE</h3>
 
