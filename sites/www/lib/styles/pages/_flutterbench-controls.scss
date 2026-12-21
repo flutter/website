@@ -40,6 +40,7 @@
         @include bench.label;
         color: var(--site-base-fgColor-alt);
         font-size: 13px;
+        user-select: none;
       }
 
       select {
