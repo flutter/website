@@ -35,6 +35,10 @@ $prose-max-width: 760px;
     margin-bottom: 48px;
     padding-bottom: 0;
     border-bottom: 2px solid var(--ui-border-color);
+    // The page scrolls to this element when a tab is followed.
+    // Offset the 1.25rem of `scroll-padding-top` on `html` so it lands
+    // a hero margin below the site header, with the hero fully out of view.
+    scroll-margin-top: calc(var(--spacer-sm) - 1.25rem);
 
     .bench-subnav-tab {
       display: inline-block;
