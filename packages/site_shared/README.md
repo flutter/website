@@ -31,6 +31,11 @@ build documentation websites using Dart, Jaspr, and Jaspr Content:
 - **Core styles** (`lib/_sass`):
   The shared base styles and component-specific SCSS styling.
   These resources define the unified visual identity used by both websites.
+  The styles are organized into CSS cascade layers,
+  so each website must load `package:site_shared/_sass/base/layers` before
+  any other styles and assign its own styles to those layers.
+  Unlayered styles, such as a site's own reset,
+  override the shared component styles regardless of specificity.
 - **Utilities and builders** (`lib/src`):
   Reusable logic for code syntax highlighting (`lib/src/highlight`),
   analytics integrations (`lib/src/analytics`),

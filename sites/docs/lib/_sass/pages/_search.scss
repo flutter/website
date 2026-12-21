@@ -1,9 +1,14 @@
 @use 'package:site_shared/_sass/base/mixins';
 
-#search-body {
-  margin-block-start: 1.5rem;
-  margin-block-end: 1.5rem;
+@layer pages {
+  #search-body {
+    margin-block: 1.5rem;
+  }
+}
 
+// Google Programmable Search injects unlayered styles at runtime.
+// Keep the widget overrides unlayered so their specificity takes effect.
+#search-body {
   .gsc-control-cse {
     border-radius: var(--site-radius);
     background-color: var(--site-inset-bgColor);
@@ -28,19 +33,6 @@
       background-color: transparent !important;
       height: 2rem !important;
       color: var(--site-base-fgColor);
-    }
-  }
-
-  @at-root body .gsc-completion-container {
-    background-color: var(--site-raised-bgColor);
-    color: var(--site-base-fgColor);
-    border: none;
-    border-radius: var(--site-radius);
-    padding-top: 0.5rem;
-    margin-top: 0.5rem;
-
-    .gsc-completion-selected {
-      background-color: var(--site-primary-color-highlight);
     }
   }
 
@@ -155,5 +147,19 @@
 
   .gsc-sge-feedback-icon {
     fill: var(--site-base-fgColor-lighter);
+  }
+}
+
+// The widget appends its autocomplete menu outside #search-body.
+body .gsc-completion-container {
+  background-color: var(--site-raised-bgColor);
+  color: var(--site-base-fgColor);
+  border: none;
+  border-radius: var(--site-radius);
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+
+  .gsc-completion-selected {
+    background-color: var(--site-primary-color-highlight);
   }
 }

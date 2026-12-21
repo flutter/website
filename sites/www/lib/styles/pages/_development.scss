@@ -1,123 +1,52 @@
-@use '../core/breakpoints';
+@use 'package:site_shared/_sass/base/breakpoints';
 
-body.development {
-  /* Mobile */
-  &.mobile section.hero {
-    background-image: linear-gradient(35deg, #fcfce2 30%, #dcf5fe 60%);
-  }
-
-  &.mobile #feature-grid {
-    background-image: linear-gradient(145deg, #0569d8 30%, #833ff3 90%);
-  }
-
-  /* Embedded */
-  &.embedded section.hero {
-    background-image: linear-gradient(35deg, #dcf5ff 10%, #f3fcff 60%);
-  }
-
-  &.embedded #feature-grid {
-    background-image: linear-gradient(35deg, #0a71c8 30%, #14bafe 90%);
-  }
-
-  /* Desktop */
-  &.desktop section.hero {
-    background-image: linear-gradient(35deg, #d9fef7 10%, #f3fcff 60%);
-
-    .container > h2 {
-      max-width: 800px;
-    }
-  }
-
-  &.desktop #feature-grid {
-    background-image: linear-gradient(145deg, #0654b2 30%, #14b8fd 90%);
-  }
-
-  /* Web */
-  &.web {
-    section.hero {
-      background-image: linear-gradient(35deg, #e6e4fd 10%, #f3fcff 60%);
+@layer pages {
+  body.development {
+    /* Mobile */
+    &.mobile section.hero {
+      background-image: linear-gradient(35deg, #fcfce2 30%, #dcf5fe 60%);
     }
 
-    #feature-grid {
-      background-image: linear-gradient(145deg, #037efe 30%, #1cdac6 90%);
+    &.mobile #feature-grid {
+      background-image: linear-gradient(145deg, #0569d8 30%, #833ff3 90%);
     }
 
-    .use-cases-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-      margin-top: 2rem;
+    /* Embedded */
+    &.embedded section.hero {
+      background-image: linear-gradient(35deg, #dcf5ff 10%, #f3fcff 60%);
+    }
 
-      @include breakpoints.screen('md') {
-        flex-direction: row;
-        gap: 4rem;
+    &.embedded #feature-grid {
+      background-image: linear-gradient(35deg, #0a71c8 30%, #14bafe 90%);
+    }
+
+    /* Desktop */
+    &.desktop section.hero {
+      background-image: linear-gradient(35deg, #d9fef7 10%, #f3fcff 60%);
+
+      .container > h2 {
+        max-width: 800px;
       }
     }
 
-    .use-cases-header {
-      h2 {
-        font-size: var(--font-size-heading-2);
-      }
+    &.desktop #feature-grid {
+      background-image: linear-gradient(145deg, #0654b2 30%, #14b8fd 90%);
     }
 
-    .use-case-col {
-      flex: 1;
-
-      a {
-        color: var(--blue-6);
-        text-decoration: underline;
-
-        &:hover {
-          color: var(--blue-7);
-        }
+    /* Web */
+    &.web {
+      section.hero {
+        background-image: linear-gradient(35deg, #e6e4fd 10%, #f3fcff 60%);
       }
 
-      h4 {
-        margin-bottom: 1rem;
-        font-weight: 600;
-        font-size: var(--font-size-heading-3);
+      #feature-grid {
+        background-image: linear-gradient(145deg, #037efe 30%, #1cdac6 90%);
       }
 
-      ul {
-        list-style-type: disc;
-        padding-left: 1.5rem;
-
-        li {
-          margin-bottom: 0.5rem;
-          line-height: 1.6;
-          font-size: var(--font-size-heading-4);
-        }
-      }
-    }
-
-    .use-cases-note {
-      margin-top: 2.5rem;
-      font-size: var(--font-size-heading-4);
-      line-height: 1.6;
-
-      a {
-        color: var(--blue-6);
-        text-decoration: underline;
-
-        &:hover {
-          color: var(--blue-7);
-        }
-      }
-    }
-
-    .cta-insert {
-      h4 {
-        color: white;
-        margin-bottom: 0.5rem;
-      }
-      p {
-        margin-bottom: 1rem;
-      }
-      .cta-buttons {
+      .use-cases-grid {
         display: flex;
         flex-direction: column;
         gap: 2rem;
-        width: 100%;
         margin-top: 2rem;
 
         @include breakpoints.screen('md') {
@@ -125,255 +54,238 @@ body.development {
           gap: 4rem;
         }
       }
-      .cta-pathway {
+
+      .use-cases-header {
+        h2 {
+          font-size: var(--font-size-heading-2);
+        }
+      }
+
+      .use-case-col {
         flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-  }
 
-  /* iOS */
-  &.ios {
-    .partial-border {
-      position: relative;
-    }
+        a {
+          color: var(--blue-6);
+          text-decoration: underline;
 
-    .partial-border:after {
-      content: "";
-      width: 80%;
-      height: 2px;
-      background: #36aef0;
-      position: absolute;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      bottom: 0;
+          &:hover {
+            color: var(--blue-7);
+          }
+        }
 
-      @include breakpoints.screen(lg) {
-        width: 60%;
-      }
-    }
+        h4 {
+          margin-bottom: 1rem;
+          font-weight: 600;
+          font-size: var(--font-size-heading-3);
+        }
 
-    .flutter-stat-cta {
-      width: 100%;
-      max-width: 502px;
-      border-radius: 48px;
-      padding: 24px;
-      background: linear-gradient(135deg, #d1e7d7 0%, #00f0e0 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-        0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    }
+        ul {
+          list-style-type: disc;
+          padding-left: 1.5rem;
 
-    .flutter-stat-cta__number {
-      font-size: 3rem; /* 48px */
-      font-weight: var(--font-weight-bold);
-      color: #fff;
-    }
-
-    .flutter-stat-cta__description {
-      margin-top: 0.5rem;
-      font-size: 1.125rem; /* 18px */
-      color: #3a3a7c;
-    }
-
-    .flutter-stat-cta__source {
-      margin-top: 1rem;
-      font-size: 0.875rem; /* 14px */
-      color: #3a3a7c;
-    }
-
-    .features .feature:last-child {
-      padding-bottom: 0;
-    }
-  }
-
-  &.ios section {
-    font-family: var(--font-ui);
-
-    .title {
-      font-size: 48px;
-      text-align: center;
-      margin: 48px 0;
-    }
-
-    .divider {
-      height: 1px;
-      width: 100%;
-      background: var(--grey-3);
-      margin-top: 56px;
-    }
-
-    .body {
-      font-size: 20px;
-      font-family: var(--font-body);
-      color: var(--grey-6);
-      line-height: 30px;
-      font-weight: var(--font-weight-normal);
-      margin-bottom: 40px;
-    }
-
-    .feature {
-      .text {
-        font-size: 32px;
-        line-height: 45px;
-        padding: 0;
-
-        p {
-          font-size: 32px;
-          line-height: 45px;
+          li {
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+            font-size: var(--font-size-heading-4);
+          }
         }
       }
 
-      &.reverse {
-        text-align: right;
+      .use-cases-note {
+        margin-top: 2.5rem;
+        font-size: var(--font-size-heading-4);
+        line-height: 1.6;
 
+        a {
+          color: var(--blue-6);
+          text-decoration: underline;
+
+          &:hover {
+            color: var(--blue-7);
+          }
+        }
+      }
+
+      .cta-insert {
+        h4 {
+          color: white;
+          margin-bottom: 0.5rem;
+        }
         p {
-          margin-left: auto;
+          margin-bottom: 1rem;
+        }
+        .cta-buttons {
+          display: flex;
+          flex-direction: column;
+          gap: 2rem;
+          width: 100%;
+          margin-top: 2rem;
+
+          @include breakpoints.screen('md') {
+            flex-direction: row;
+            gap: 4rem;
+          }
+        }
+        .cta-pathway {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
         }
       }
     }
-  }
 
-  &.ios section.hero {
-    background: linear-gradient(243.17deg, #e7f8ff 57.24%, #b8eafe 100%);
+    /* iOS */
+    &.ios {
+      .partial-border {
+        position: relative;
+      }
 
-    .container {
-      .mantle {
-        gap: 0;
+      .partial-border:after {
+        content: "";
+        width: 80%;
+        height: 2px;
+        background: #36aef0;
+        position: absolute;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        bottom: 0;
 
         @include breakpoints.screen(lg) {
-          grid-template-columns: 40% 1fr;
+          width: 60%;
         }
+      }
 
+      .flutter-stat-cta {
+        width: 100%;
+        max-width: 502px;
+        border-radius: 48px;
+        padding: 24px;
+        background: linear-gradient(135deg, #d1e7d7 0%, #00f0e0 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      .flutter-stat-cta__number {
+        font-size: 3rem; /* 48px */
+        font-weight: var(--site-fontWeight-bold);
+        color: #fff;
+      }
+
+      .flutter-stat-cta__description {
+        margin-top: 0.5rem;
+        font-size: 1.125rem; /* 18px */
+        color: #3a3a7c;
+      }
+
+      .flutter-stat-cta__source {
+        margin-top: 1rem;
+        font-size: 0.875rem; /* 14px */
+        color: #3a3a7c;
+      }
+
+      .features .feature:last-child {
+        padding-bottom: 0;
+      }
+    }
+
+    &.ios section {
+      font-family: var(--site-ui-fontFamily);
+
+      .title {
+        font-size: 48px;
+        text-align: center;
+        margin: 48px 0;
+      }
+
+      .divider {
+        height: 1px;
+        width: 100%;
+        background: var(--grey-3);
+        margin-top: 56px;
+      }
+
+      .body {
+        font-size: 20px;
+        font-family: var(--site-body-fontFamily);
+        color: var(--grey-6);
+        line-height: 30px;
+        font-weight: var(--site-fontWeight-normal);
+        margin-bottom: 40px;
+      }
+
+      .feature {
         .text {
-          h1 {
-            font-size: 48px;
-            margin-top: var(--gutter-sm);
-          }
+          font-size: 32px;
+          line-height: 45px;
+          padding: 0;
 
-          h3 {
-            white-space: pre-line;
-            margin-top: 8px;
-            margin-bottom: 32px;
-          }
-
-          .btn.primary {
-            background-color: #ffffff;
-            border-color: #ffffff;
-            color: var(--blue-5);
-          }
-
-          @include breakpoints.screen(lg) {
-            width: 450px;
-            margin-top: 0;
+          p {
+            font-size: 32px;
+            line-height: 45px;
           }
         }
 
-        .media {
-          display: flex;
-          align-items: center;
-          justify-content: center;
+        &.reverse {
+          text-align: right;
 
-          &.gif-container {
-            overflow: hidden;
-            height: 100%;
-            max-height: 580px;
-
-            img {
-              width: 100%;
-              min-width: calc(100% + 400px);
-              height: 100%;
-              object-fit: cover;
-              object-position: center;
-
-              @include breakpoints.screen(lg) {
-                min-width: 1250px;
-              }
-            }
+          p {
+            margin-left: auto;
           }
+        }
+      }
+    }
 
-          &.img-container {
-            --mobile-header-max-height: 360px;
+    &.ios section.hero {
+      background: linear-gradient(243.17deg, #e7f8ff 57.24%, #b8eafe 100%);
 
-            height: var(--mobile-header-max-height);
-            position: relative;
-            overflow: hidden; /* Clip content that might go too far out */
-            perspective: 800px; /* Enable 3D space for children */
-            transform-style: preserve-3d; /* Children exist in the same 3D space */
-
-            img {
-              /* This applies to the static background and items if not overridden */
-              height: 100%;
-              max-width: 100%;
-              width: fit-content;
-              object-fit: contain;
-            }
-
-            img.item {
-              position: absolute;
-              top: 50%; /* Center transform origin vertically */
-              left: 50%; /* Center transform origin horizontally */
-              max-width: 40%; /* Max width when at scale(1) in center */
-              max-height: 80%; /* Max height for items */
-              object-fit: contain; /* Ensure items are contained within their bounds */
-
-              /* How far the side cards travel from the center. */
-              --carousel-shift: 93%;
-
-              @include breakpoints.screen(sm) {
-                --carousel-shift: 100%;
-              }
-
-              animation-name: carouselRotate3D;
-              animation-duration: 10s;
-              animation-iteration-count: infinite;
-              animation-timing-function: ease-in-out;
-            }
-
-            /* Stagger animations for the 4 items */
-            img.item:nth-child(2) {
-              /* header-image-1.png - Starts at Left */
-              animation-delay: -7.5s;
-            }
-
-            img.item:nth-child(3) {
-              /* header-image-2.png - Starts at Center */
-              animation-delay: 0s;
-            }
-
-            img.item:nth-child(4) {
-              /* header-image-3.png - Starts at Right */
-              animation-delay: -2.5s;
-            }
-
-            img.item:nth-child(5) {
-              /* header-image-4.png - Starts at Back */
-              animation-delay: -5s;
-            }
-          }
+      .container {
+        .mantle {
+          gap: 0;
 
           @include breakpoints.screen(lg) {
-            &.img-container {
+            grid-template-columns: 40% 1fr;
+          }
+
+          .text {
+            h1 {
+              font-size: 48px;
+              margin-top: var(--gutter-sm);
+            }
+
+            h3 {
+              white-space: pre-line;
+              margin-top: 8px;
+              margin-bottom: 32px;
+            }
+
+            .btn.primary {
+              background-color: #ffffff;
+              border-color: #ffffff;
+              color: var(--blue-5);
+            }
+
+            @include breakpoints.screen(lg) {
+              width: 450px;
+              margin-top: 0;
+            }
+          }
+
+          .media {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            &.gif-container {
               overflow: hidden;
               height: 100%;
               max-height: 580px;
 
-              img.background {
-                height: 100%;
-                object-fit: contain;
-                object-position: center;
-
-                @include breakpoints.screen(md) {
-                  width: 100%;
-                }
-              }
-
-              /* img {
+              img {
                 width: 100%;
                 min-width: calc(100% + 400px);
                 height: 100%;
@@ -383,83 +295,123 @@ body.development {
                 @include breakpoints.screen(lg) {
                   min-width: 1250px;
                 }
-              } */
+              }
+            }
+
+            &.img-container {
+              --mobile-header-max-height: 360px;
+
+              height: var(--mobile-header-max-height);
+              position: relative;
+              overflow: hidden; /* Clip content that might go too far out */
+              perspective: 800px; /* Enable 3D space for children */
+              transform-style: preserve-3d; /* Children exist in the same 3D space */
+
+              img {
+                /* This applies to the static background and items if not overridden */
+                height: 100%;
+                max-width: 100%;
+                width: fit-content;
+                object-fit: contain;
+              }
+
+              img.item {
+                position: absolute;
+                top: 50%; /* Center transform origin vertically */
+                left: 50%; /* Center transform origin horizontally */
+                max-width: 40%; /* Max width when at scale(1) in center */
+                max-height: 80%; /* Max height for items */
+                object-fit: contain; /* Ensure items are contained within their bounds */
+
+                /* How far the side cards travel from the center. */
+                --carousel-shift: 93%;
+
+                @include breakpoints.screen(sm) {
+                  --carousel-shift: 100%;
+                }
+
+                animation-name: carouselRotate3D;
+                animation-duration: 10s;
+                animation-iteration-count: infinite;
+                animation-timing-function: ease-in-out;
+              }
+
+              /* Stagger animations for the 4 items */
+              img.item:nth-child(2) {
+                /* header-image-1.png - Starts at Left */
+                animation-delay: -7.5s;
+              }
+
+              img.item:nth-child(3) {
+                /* header-image-2.png - Starts at Center */
+                animation-delay: 0s;
+              }
+
+              img.item:nth-child(4) {
+                /* header-image-3.png - Starts at Right */
+                animation-delay: -2.5s;
+              }
+
+              img.item:nth-child(5) {
+                /* header-image-4.png - Starts at Back */
+                animation-delay: -5s;
+              }
+            }
+
+            @include breakpoints.screen(lg) {
+              &.img-container {
+                overflow: hidden;
+                height: 100%;
+                max-height: 580px;
+
+                img.background {
+                  height: 100%;
+                  object-fit: contain;
+                  object-position: center;
+
+                  @include breakpoints.screen(md) {
+                    width: 100%;
+                  }
+                }
+
+                /* img {
+                  width: 100%;
+                  min-width: calc(100% + 400px);
+                  height: 100%;
+                  object-fit: cover;
+                  object-position: center;
+
+                  @include breakpoints.screen(lg) {
+                    min-width: 1250px;
+                  }
+                } */
+              }
             }
           }
         }
       }
     }
-  }
 
-  &.ios section#developer-metrics {
-    .media-container {
-      margin: var(--gutter) auto var(--gutter);
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      flex-direction: column-reverse;
-      align-items: center;
-      gap: 32px;
-    }
-
-    .ios-developer-metrics-svg {
-      display: none;
-      max-width: 931px;
-      max-height: 418px;
-      width: 100%;
-      height: 100%;
-    }
-
-    .flutter-stat-cta {
-      .flutter-stat-cta__number {
-        font-size: 70px;
-        line-height: 100%;
-        color: #ffffff;
-      }
-
-      .flutter-stat-cta__description {
-        font-size: 20px;
-        line-height: 100%;
-        color: #ffffff;
-        white-space: pre-line;
-      }
-
-      .flutter-stat-cta__source {
-        font-size: 14px;
-        line-height: 100%;
-        color: #ffffff;
-      }
-
-      &:nth-child(2) {
-        background: linear-gradient(291.55deg, #0082f8 -1.99%, #00f6db 105.85%);
-      }
-
-      &:nth-child(3) {
-        background: linear-gradient(291.55deg, #3e28da -4.75%, #ffb5ce 110%);
-      }
-
-      &:nth-child(4) {
-        background: linear-gradient(291.55deg, #00ebd1 -3.37%, #ede9b1 103.09%);
-      }
-    }
-
-    @media screen and (min-width: 1280px) {
+    &.ios section#developer-metrics {
       .media-container {
-        margin: 150px auto 200px;
-        display: block;
-        position: relative;
-        max-width: 931px;
-        max-height: 418px;
+        margin: var(--gutter) auto var(--gutter);
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 32px;
       }
 
       .ios-developer-metrics-svg {
-        display: block;
+        display: none;
+        max-width: 931px;
+        max-height: 418px;
+        width: 100%;
+        height: 100%;
       }
 
       .flutter-stat-cta {
-        position: absolute;
-        transform: translate(-50%, -50%);
-
         .flutter-stat-cta__number {
           font-size: 70px;
           line-height: 100%;
@@ -470,6 +422,7 @@ body.development {
           font-size: 20px;
           line-height: 100%;
           color: #ffffff;
+          white-space: pre-line;
         }
 
         .flutter-stat-cta__source {
@@ -477,440 +430,489 @@ body.development {
           line-height: 100%;
           color: #ffffff;
         }
-      }
 
-      .flutter-stat-cta:nth-child(2) {
-        top: 90%;
-        left: 5%;
-      }
-
-      .flutter-stat-cta:nth-child(3) {
-        top: 50%;
-        left: 50%;
-      }
-
-      .flutter-stat-cta:nth-child(4) {
-        top: 10%;
-        left: 95%;
-
-        .flutter-stat-cta__description {
-          color: #6a20f4;
+        &:nth-child(2) {
+          background: linear-gradient(291.55deg, #0082f8 -1.99%, #00f6db 105.85%);
         }
 
-        .flutter-stat-cta__source {
-          color: #6a20f4;
+        &:nth-child(3) {
+          background: linear-gradient(291.55deg, #3e28da -4.75%, #ffb5ce 110%);
+        }
+
+        &:nth-child(4) {
+          background: linear-gradient(291.55deg, #00ebd1 -3.37%, #ede9b1 103.09%);
+        }
+      }
+
+      @media screen and (min-width: 1280px) {
+        .media-container {
+          margin: 150px auto 200px;
+          display: block;
+          position: relative;
+          max-width: 931px;
+          max-height: 418px;
+        }
+
+        .ios-developer-metrics-svg {
+          display: block;
+        }
+
+        .flutter-stat-cta {
+          position: absolute;
+          transform: translate(-50%, -50%);
+
+          .flutter-stat-cta__number {
+            font-size: 70px;
+            line-height: 100%;
+            color: #ffffff;
+          }
+
+          .flutter-stat-cta__description {
+            font-size: 20px;
+            line-height: 100%;
+            color: #ffffff;
+          }
+
+          .flutter-stat-cta__source {
+            font-size: 14px;
+            line-height: 100%;
+            color: #ffffff;
+          }
+        }
+
+        .flutter-stat-cta:nth-child(2) {
+          top: 90%;
+          left: 5%;
+        }
+
+        .flutter-stat-cta:nth-child(3) {
+          top: 50%;
+          left: 50%;
+        }
+
+        .flutter-stat-cta:nth-child(4) {
+          top: 10%;
+          left: 95%;
+
+          .flutter-stat-cta__description {
+            color: #6a20f4;
+          }
+
+          .flutter-stat-cta__source {
+            color: #6a20f4;
+          }
         }
       }
     }
-  }
 
-  &.ios section#customers {
-    .title {
-      margin: 48px auto;
-      width: calc(100% - (var(--gutter-sm) * 2));
-    }
-
-    .feature {
-      grid-template-columns: 1fr;
-
-      &.nospy {
-        justify-items: center;
-
-        .text p {
-          margin: 0 auto var(--gutter-sm);
-        }
+    &.ios section#customers {
+      .title {
+        margin: 48px auto;
+        width: calc(100% - (var(--gutter-sm) * 2));
       }
-    }
 
-    @include breakpoints.screen(lg) {
       .feature {
-        grid-template-columns: 1fr 50%;
-      }
-    }
-  }
+        grid-template-columns: 1fr;
 
-  &.ios section#top-brands {
-    background: linear-gradient(0deg, #e7f8ff, #e7f8ff);
+        &.nospy {
+          justify-items: center;
 
-    .title {
-      font-size: 32px;
-      text-align: center;
-      margin: 100px 0 48px;
-    }
-
-    .top-brands-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 42px;
-
-      a {
-        display: block;
-        width: 100%;
-        max-width: 360px;
-        margin: 0 auto;
-        transition: transform 0.2s ease-in-out;
-
-        &:hover {
-          transform: scale(1.05);
-
-          .brand-wrapper {
-            opacity: 0.9;
+          .text p {
+            margin: 0 auto var(--gutter-sm);
           }
         }
       }
 
-      .brand-wrapper {
-        position: relative;
-        width: 100%;
-        padding-bottom: 43.61%; /* (157/360 = 0.4361) */
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: 100% 100%;
-        transition: opacity 0.2s ease-in-out;
-      }
-
-      .brand-wrapper::before {
-        content: '';
-        display: block;
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        top: 0;
-        left: 0;
-      }
-
-      img {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        display: block;
-        max-height: 80%;
-        width: auto;
-        height: auto;
-        object-fit: contain;
-        padding: 24px;
+      @include breakpoints.screen(lg) {
+        .feature {
+          grid-template-columns: 1fr 50%;
+        }
       }
     }
 
-    .carousel {
-      .carousel-slider {
-        padding: 20px 0;
+    &.ios section#top-brands {
+      background: linear-gradient(0deg, #e7f8ff, #e7f8ff);
 
-        .story-item {
-          min-width: 222px;
+      .title {
+        font-size: 32px;
+        text-align: center;
+        margin: 100px 0 48px;
+      }
 
-          &:first-child {
-            margin-left: var(--gutter);
+      .top-brands-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 42px;
 
-            @include breakpoints.screen(xl) {
-              margin-left: var(--gutter-auto);
-            }
-          }
-
-          img {
-            min-width: 222px;
-            max-width: 222px;
-            border-radius: 37px;
-          }
-
-          .text {
-            padding-right: 0;
-
-            h3 {
-              font-size: 24px;
-            }
-          }
-
-          .learn-more-button {
-            width: 100%;
-          }
-
-          a {
-            position: absolute;
-            cursor: pointer;
-
-            &:hover {
-              img {
-                color: var(--blue-6);
-              }
-            }
-          }
+        a {
+          display: block;
+          width: 100%;
+          max-width: 360px;
+          margin: 0 auto;
+          transition: transform 0.2s ease-in-out;
 
           &:hover {
-            color: var(--blue-6);
-          }
+            transform: scale(1.05);
 
-          &:hover .learn-more-button {
-            width: 100%;
-            background-color: var(--blue-6);
-            color: white;
+            .brand-wrapper {
+              opacity: 0.9;
+            }
           }
         }
-      }
 
-      .carousel-progress {
-        .carousel-completed {
-          background-color: #00bafd;
-          height: 4px;
-          border-radius: 4px;
-          margin-bottom: 32px;
-        }
-      }
-
-      .carousel-nav {
-        gap: 32px;
-
-        a {
-          margin-left: 0;
-          &.disabled {
-            opacity: 0.5;
-          }
-        }
-      }
-    }
-
-    @include breakpoints.screen(sm) {
-      .top-brands-grid {
-        grid-template-columns: repeat(4, 1fr);
-        grid-template-areas:
-          "img1 img1 img2 img2"
-          "img3 img3 img4 img4"
-          "img5 img5 img6 img6"
-          "img7 img7 img8 img8";
-
-        a {
+        .brand-wrapper {
+          position: relative;
           width: 100%;
-          max-width: none;
+          padding-bottom: 43.61%; /* (157/360 = 0.4361) */
+          background-repeat: no-repeat;
+          background-position: center;
+          background-size: 100% 100%;
+          transition: opacity 0.2s ease-in-out;
         }
 
-        & > a:nth-child(1) {
-          grid-area: img1;
+        .brand-wrapper::before {
+          content: '';
+          display: block;
+          width: 100%;
+          height: 100%;
+          position: absolute;
+          top: 0;
+          left: 0;
         }
-        & > a:nth-child(2) {
-          grid-area: img2;
+
+        img {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          display: block;
+          max-height: 80%;
+          width: auto;
+          height: auto;
+          object-fit: contain;
+          padding: 24px;
         }
-        & > a:nth-child(3) {
-          grid-area: img3;
+      }
+
+      .carousel {
+        .carousel-slider {
+          padding: 20px 0;
+
+          .story-item {
+            min-width: 222px;
+
+            &:first-child {
+              margin-left: var(--gutter);
+
+              @include breakpoints.screen(xl) {
+                margin-left: var(--gutter-auto);
+              }
+            }
+
+            img {
+              min-width: 222px;
+              max-width: 222px;
+              border-radius: 37px;
+            }
+
+            .text {
+              padding-right: 0;
+
+              h3 {
+                font-size: 24px;
+              }
+            }
+
+            .learn-more-button {
+              width: 100%;
+            }
+
+            a {
+              position: absolute;
+              cursor: pointer;
+
+              &:hover {
+                img {
+                  color: var(--blue-6);
+                }
+              }
+            }
+
+            &:hover {
+              color: var(--blue-6);
+            }
+
+            &:hover .learn-more-button {
+              width: 100%;
+              background-color: var(--blue-6);
+              color: white;
+            }
+          }
         }
-        & > a:nth-child(4) {
-          grid-area: img4;
+
+        .carousel-progress {
+          .carousel-completed {
+            background-color: #00bafd;
+            height: 4px;
+            border-radius: 4px;
+            margin-bottom: 32px;
+          }
         }
-        & > a:nth-child(5) {
-          grid-area: img5;
+
+        .carousel-nav {
+          gap: 32px;
+
+          a {
+            margin-left: 0;
+            &.disabled {
+              opacity: 0.5;
+            }
+          }
         }
-        & > a:nth-child(6) {
-          grid-area: img6;
+      }
+
+      @include breakpoints.screen(sm) {
+        .top-brands-grid {
+          grid-template-columns: repeat(4, 1fr);
+          grid-template-areas:
+            "img1 img1 img2 img2"
+            "img3 img3 img4 img4"
+            "img5 img5 img6 img6"
+            "img7 img7 img8 img8";
+
+          a {
+            width: 100%;
+            max-width: none;
+          }
+
+          & > a:nth-child(1) {
+            grid-area: img1;
+          }
+          & > a:nth-child(2) {
+            grid-area: img2;
+          }
+          & > a:nth-child(3) {
+            grid-area: img3;
+          }
+          & > a:nth-child(4) {
+            grid-area: img4;
+          }
+          & > a:nth-child(5) {
+            grid-area: img5;
+          }
+          & > a:nth-child(6) {
+            grid-area: img6;
+          }
+          & > a:nth-child(7) {
+            grid-area: img7;
+          }
+          & > a:nth-child(8) {
+            grid-area: img8;
+          }
         }
-        & > a:nth-child(7) {
-          grid-area: img7;
-        }
-        & > a:nth-child(8) {
-          grid-area: img8;
+      }
+
+      @include breakpoints.screen(md) {
+        .top-brands-grid {
+          grid-template-areas:
+            ". img1 img1 img2 img2 ."
+            "img3 img3 img4 img4 img5 img5"
+            "img6 img6 img7 img7 img8 img8";
+          grid-template-columns: repeat(6, 1fr);
         }
       }
     }
 
-    @include breakpoints.screen(md) {
-      .top-brands-grid {
-        grid-template-areas:
-          ". img1 img1 img2 img2 ."
-          "img3 img3 img4 img4 img5 img5"
-          "img6 img6 img7 img7 img8 img8";
-        grid-template-columns: repeat(6, 1fr);
+    &.ios section#rich-ecosystem {
+      .title {
+        margin: 48px auto;
+        width: calc(100% - (var(--gutter-sm) * 2));
       }
-    }
-  }
 
-  &.ios section#rich-ecosystem {
-    .title {
-      margin: 48px auto;
-      width: calc(100% - (var(--gutter-sm) * 2));
-    }
-
-    .features .feature.nospy {
-      justify-items: center;
-
-      .text p {
-        margin: 0 auto var(--gutter-sm);
-      }
-    }
-
-    @include breakpoints.screen(lg) {
       .features .feature.nospy {
-        justify-items: normal;
-      }
-    }
-  }
-
-  &.ios section#flutter-opensource {
-    .title {
-      margin: 48px auto;
-      width: calc(100% - (var(--gutter-sm) * 2));
-    }
-
-    .feature {
-      grid-template-columns: 1fr;
-
-      &.nospy {
         justify-items: center;
 
         .text p {
           margin: 0 auto var(--gutter-sm);
         }
       }
-    }
 
-    .github-stats {
-      margin: 48px auto 0;
-      width: fit-content;
-
-      .stat {
-        margin-top: var(--gutter-sm);
-        display: flex;
-        align-items: center;
-        gap: 20px;
+      @include breakpoints.screen(lg) {
+        .features .feature.nospy {
+          justify-items: normal;
+        }
       }
     }
 
-    @include breakpoints.screen(lg) {
-      .feature {
-        grid-template-columns: 1fr 50%;
+    &.ios section#flutter-opensource {
+      .title {
+        margin: 48px auto;
+        width: calc(100% - (var(--gutter-sm) * 2));
+      }
 
-        .text p {
-          display: inline-block;
+      .feature {
+        grid-template-columns: 1fr;
+
+        &.nospy {
+          justify-items: center;
+
+          .text p {
+            margin: 0 auto var(--gutter-sm);
+          }
         }
       }
 
       .github-stats {
-        margin: 48px 0 0;
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
+        margin: 48px auto 0;
+        width: fit-content;
 
         .stat {
+          margin-top: var(--gutter-sm);
           display: flex;
           align-items: center;
           gap: 20px;
         }
       }
+
+      @include breakpoints.screen(lg) {
+        .feature {
+          grid-template-columns: 1fr 50%;
+
+          .text p {
+            display: inline-block;
+          }
+        }
+
+        .github-stats {
+          margin: 48px 0 0;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+
+          .stat {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+          }
+        }
+      }
     }
-  }
 
-  &.ios section#productive-team {
-    padding: var(--gutter-md) 0 96px;
-    background: linear-gradient(243.17deg, #e7f8ff 57.24%, #b8eafe 100%);
+    &.ios section#productive-team {
+      padding: var(--gutter-md) 0 96px;
+      background: linear-gradient(243.17deg, #e7f8ff 57.24%, #b8eafe 100%);
 
-    .title {
-      margin: 48px auto;
-      width: calc(100% - (var(--gutter-sm) * 2));
+      .title {
+        margin: 48px auto;
+        width: calc(100% - (var(--gutter-sm) * 2));
+      }
+
+      .container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 48px;
+
+        .subtitle {
+          font-size: 32px;
+          line-height: 45px;
+          text-align: center;
+        }
+      }
     }
 
-    .container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 48px;
+    &.ios section#flutter-ios {
+      min-height: 100vh;
+      position: relative;
+      z-index: 0;
+
+      .title {
+        margin: 0 auto;
+        width: calc(100% - (var(--gutter-sm) * 2));
+      }
 
       .subtitle {
         font-size: 32px;
         line-height: 45px;
         text-align: center;
-      }
-    }
-  }
-
-  &.ios section#flutter-ios {
-    min-height: 100vh;
-    position: relative;
-    z-index: 0;
-
-    .title {
-      margin: 0 auto;
-      width: calc(100% - (var(--gutter-sm) * 2));
-    }
-
-    .subtitle {
-      font-size: 32px;
-      line-height: 45px;
-      text-align: center;
-      margin-top: var(--gutter);
-    }
-
-    .container {
-      min-height: 75vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: var(--gutter);
-
-      &.has-subtitle {
-        justify-content: flex-start;
-        margin-bottom: 100px;
+        margin-top: var(--gutter);
       }
 
-      @include breakpoints.screen(sm) {
-        gap: var(--gutter-lg);
+      .container {
+        min-height: 75vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--gutter);
 
         &.has-subtitle {
-          margin-bottom: 200px;
+          justify-content: flex-start;
+          margin-bottom: 100px;
+        }
+
+        @include breakpoints.screen(sm) {
+          gap: var(--gutter-lg);
+
+          &.has-subtitle {
+            margin-bottom: 200px;
+          }
         }
       }
+
+      .background-shape {
+        position: absolute;
+        top: var(--gutter-md);
+        width: 100%;
+        height: calc(100% - (var(--gutter-md) * 2));
+        background: linear-gradient(56.47deg, #a081f5 17.25%, #00f6db 82.66%);
+        clip-path: polygon(100% 65.7%, 0% 100%, 0% 32.5%, 100% 0%);
+        z-index: -1;
+      }
+
+      .embed-container {
+        border-radius: 30px;
+      }
+    }
+  }
+
+  @keyframes carouselRotate3D {
+    0% {
+      /* Center State */
+      transform: translate(-50%, -50%) translateX(0%) translateZ(0) scale(1);
+      opacity: 1;
+      z-index: 3;
     }
 
-    .background-shape {
-      position: absolute;
-      top: var(--gutter-md);
-      width: 100%;
-      height: calc(100% - (var(--gutter-md) * 2));
-      background: linear-gradient(56.47deg, #a081f5 17.25%, #00f6db 82.66%);
-      clip-path: polygon(100% 65.7%, 0% 100%, 0% 32.5%, 100% 0%);
-      z-index: -1;
+    25% {
+      /* Right State */
+      transform: translate(-50%, -50%) translateX(var(--carousel-shift))
+        translateZ(-100px) scale(0.95);
+      opacity: 1;
+      z-index: 2;
     }
 
-    .embed-container {
-      border-radius: 30px;
+    50% {
+      /* Back State */
+      transform: translate(-50%, -50%) translateX(0%) translateZ(-200px)
+        scale(0.85);
+      opacity: 1;
+      z-index: 1;
     }
-  }
-}
 
-@keyframes carouselRotate3D {
-  0% {
-    /* Center State */
-    transform: translate(-50%, -50%) translateX(0%) translateZ(0) scale(1);
-    opacity: 1;
-    z-index: 3;
-  }
+    75% {
+      /* Left State */
+      transform: translate(-50%, -50%)
+        translateX(calc(var(--carousel-shift) * -1)) translateZ(-100px)
+        scale(0.95);
+      opacity: 1;
+      z-index: 2;
+    }
 
-  25% {
-    /* Right State */
-    transform: translate(-50%, -50%) translateX(var(--carousel-shift))
-      translateZ(-100px) scale(0.95);
-    opacity: 1;
-    z-index: 2;
-  }
-
-  50% {
-    /* Back State */
-    transform: translate(-50%, -50%) translateX(0%) translateZ(-200px)
-      scale(0.85);
-    opacity: 1;
-    z-index: 1;
-  }
-
-  75% {
-    /* Left State */
-    transform: translate(-50%, -50%)
-      translateX(calc(var(--carousel-shift) * -1)) translateZ(-100px)
-      scale(0.95);
-    opacity: 1;
-    z-index: 2;
-  }
-
-  100% {
-    /* Loop back to Center State */
-    transform: translate(-50%, -50%) translateX(0%) translateZ(0) scale(1);
-    opacity: 1;
-    z-index: 3;
+    100% {
+      /* Loop back to Center State */
+      transform: translate(-50%, -50%) translateX(0%) translateZ(0) scale(1);
+      opacity: 1;
+      z-index: 3;
+    }
   }
 }

@@ -1,160 +1,157 @@
-@use '../core/breakpoints';
+@use 'package:site_shared/_sass/base/breakpoints';
 
-body.partner {
-  font-family: var(--font-body);
+@layer pages {
+  body.partner {
+    font-family: var(--site-body-fontFamily);
 
-  section.hero {
-    background: linear-gradient(224deg, var(--blue-1) 0%, var(--blue-2) 100%);
-  }
-
-  .hero-content {
-    margin: 0 auto;
-    width: 90%;
-
-    h2 {
-      font-family: var(--font-ui);
-      margin: 0 !important;
-      font-size: 2.625rem !important;
-      font-weight: var(--font-weight-bolder) !important;
-      font-style: normal;
+    section.hero {
+      background: linear-gradient(224deg, var(--blue-1) 0%, var(--blue-2) 100%);
     }
 
-    p {
-      margin: 1.5rem 0 0;
-      font-size: 1.5rem;
-      font-weight: var(--font-weight-normal);
-      font-style: normal;
-    }
-  }
+    .hero-content {
+      margin: 0 auto;
+      width: 90%;
 
-  section.content-container {
-    .story-grid {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: var(--gutter);
-    }
-  }
+      h2 {
+        font-family: var(--site-ui-fontFamily);
+        margin: 0 !important;
+        font-size: 2.625rem !important;
+        font-weight: var(--site-fontWeight-bolder) !important;
+        font-style: normal;
+      }
 
-  .terms-of-service-text-container {
-    padding: 7rem 0;
-
-
-    // Bold everything after the "PILOT AND AMENDMENTS" paragraph.
-    section.content p:nth-child(n+4) {
-      font-weight: var(--font-weight-bold);
-    }
-  }
-
-  .text-container {
-    width: 85%;
-    margin: 0 auto;
-
-    h3 {
-      font-family: var(--font-ui);
-      font-size: 1.5rem;
-      font-style: normal;
-      font-weight: var(--font-weight-bold);
-      margin-bottom: 1.5rem;
+      p {
+        margin: 1.5rem 0 0;
+        font-size: 1.5rem;
+        font-weight: var(--site-fontWeight-normal);
+        font-style: normal;
+      }
     }
 
-    p {
-      font-family: var(--font-body);
-      line-height: 1.5rem;
-      font-size: 1rem;
-      margin-bottom: 1.75rem;
+    section.content-container {
+      .story-grid {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: var(--gutter);
+      }
     }
 
-    p:first-of-type {
-      margin-top: 1.75rem;
+    .terms-of-service-text-container {
+      padding: 7rem 0;
+
+
+      // Bold everything after the "PILOT AND AMENDMENTS" paragraph.
+      section.content p:nth-child(n+4) {
+        font-weight: var(--site-fontWeight-bold);
+      }
     }
 
-    p:last-of-type {
-      margin-bottom: 0;
+    .text-container {
+      width: 85%;
+      margin: 0 auto;
+
+      h3 {
+        font-family: var(--site-ui-fontFamily);
+        font-size: 1.5rem;
+        font-style: normal;
+        font-weight: var(--site-fontWeight-bold);
+        margin-bottom: 1.5rem;
+      }
+
+      p {
+        font-family: var(--site-body-fontFamily);
+        line-height: 1.5rem;
+        font-size: 1rem;
+        margin-bottom: 1.75rem;
+      }
+
+      p:first-of-type {
+        margin-top: 1.75rem;
+      }
+
+      p:last-of-type {
+        margin-bottom: 0;
+      }
+
+      p > a {
+        text-decoration-line: underline;
+      }
     }
 
-    p > a {
-      text-decoration-line: underline;
-    }
-  }
+    .carousel-section {
+      h1 {
+        margin: auto 24px;
+      }
 
-  .carousel-section {
-    h1 {
-      margin: auto 24px;
-    }
+      .carousel .carousel-slider {
+        padding-left: var(--gutter);
 
-    .carousel .carousel-slider {
-      padding-left: var(--gutter);
-
-      .carousel-featured-card .text {
-
-        h3, p, .btn.quiet {
-          color: white;
-
-          &:hover {
-            color: white !important;
+        .carousel-featured-card .text {
+          h3, p, .btn.quiet {
+            color: white;
           }
         }
       }
     }
-  }
 
-  #stories {
-    .story-grid-header {
-      width: 100%;
-      display: flex;
-      justify-content: flex-end;
-    }
-  }
-
-  #newsletter {
-    background-color: white;
-    padding-top: var(--gutter-lg);
-  }
-
-  #cta {
-    background-color: white;
-  }
-
-  @include breakpoints.screen(md) {
-    .hero-content {
-      width: 80%;
-    }
-
-    .text-container {
-      width: 70%;
-    }
-
-    .carousel-section {
-      padding: 0 80px 70px 80px;
-
-      h1 {
-        margin-left: 50px;
-        margin-bottom: 44px;
-      }
-    }
-  }
-
-  @include breakpoints.screen(lg) {
-    .hero-content {
-      width: 70%;
-
-      h2 {
-        font-size: 3.625rem !important;
+    #stories {
+      .story-grid-header {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
       }
     }
 
-    .text-container {
-      width: 50%;
+    #newsletter {
+      background-color: white;
+      padding-top: var(--gutter-lg);
     }
 
-    .carousel-section {
-      padding: 0 80px 70px 80px;
+    #cta {
+      background-color: white;
+    }
 
-      h1 {
-        margin-left: 50px;
-        margin-bottom: 44px;
+    @include breakpoints.screen(md) {
+      .hero-content {
+        width: 80%;
+      }
+
+      .text-container {
+        width: 70%;
+      }
+
+      .carousel-section {
+        padding: 0 80px 70px 80px;
+
+        h1 {
+          margin-left: 50px;
+          margin-bottom: 44px;
+        }
+      }
+    }
+
+    @include breakpoints.screen(lg) {
+      .hero-content {
+        width: 70%;
+
+        h2 {
+          font-size: 3.625rem !important;
+        }
+      }
+
+      .text-container {
+        width: 50%;
+      }
+
+      .carousel-section {
+        padding: 0 80px 70px 80px;
+
+        h1 {
+          margin-left: 50px;
+          margin-bottom: 44px;
+        }
       }
     }
   }

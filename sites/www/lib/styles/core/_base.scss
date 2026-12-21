@@ -1,94 +1,100 @@
-@use 'package:site_shared/_sass/base/mixins';
-
-html {
-  // Keep fragment targets below the fixed navigation and event banner.
-  scroll-padding-top: calc(var(--ui-header-height) + 1.25rem);
-}
-
-body {
-  background-color: var(--site-base-bgColor);
-  color: var(--site-base-fgColor-lighter);
-  display: flex;
-  flex-direction: column;
-  line-height: inherit;
-  font-family: var(--font-body);
-  font-size: var(--font-size-default);
-  font-weight: var(--font-weight-normal);
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  &.interior {
-    padding-top: var(--ui-header-height);
-  }
-}
-
-@keyframes marketing-slide-up {
-  from {
-    opacity: 0;
+@layer base {
+  html {
+    // Keep fragment targets below the fixed navigation and event banner.
+    scroll-padding-top: calc(var(--ui-header-height) + 1.25rem);
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  body {
+    background-color: var(--site-base-bgColor);
+    color: var(--site-base-fgColor-lighter);
+    display: flex;
+    flex-direction: column;
+    line-height: inherit;
+    font-family: var(--site-body-fontFamily);
+    font-size: var(--font-size-default);
+    font-weight: var(--site-fontWeight-normal);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    &.interior {
+      padding-top: var(--ui-header-height);
+    }
+
+    // Resolve the default text color here so
+    // nested dark sections use their own tokens.
+    &:not(.blog) .always-dark-mode {
+      color: var(--site-base-fgColor-lighter);
+    }
   }
-}
 
-code,
-kbd,
-pre {
-  font-family: var(--font-code);
-  font-size: 1em;
-}
+  @keyframes marketing-slide-up {
+    from {
+      opacity: 0;
+    }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-ui);
-  line-height: 1.2;
-  letter-spacing: -0.005em;
-  font-weight: var(--font-weight-bold);
-  color: var(--site-heading-fgColor);
-}
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
-:is(h1, h2, h3, h4, h5, h6):not(:where(.post-content *)) {
-  margin: 0;
-}
+  code,
+  kbd,
+  pre {
+    font-family: var(--site-code-fontFamily);
+    font-size: 1em;
+  }
 
-h1 {
-  font-size: var(--font-size-heading-1);
-}
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--site-ui-fontFamily);
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    font-weight: var(--site-fontWeight-bold);
+    color: var(--site-heading-fgColor);
+  }
 
-h2 {
-  &.subheader {
+  :is(h1, h2, h3, h4, h5, h6):not(:where(.post-content *)) {
+    margin: 0;
+  }
+
+  h1 {
     font-size: var(--font-size-heading-1);
-    margin-bottom: var(--gutter-md);
-    line-height: 1;
   }
 
-  &.centered {
-    text-align: center;
-    max-width: 885px;
-    line-height: 1;
-    margin: 0 auto;
+  h2 {
+    &.subheader {
+      font-size: var(--font-size-heading-1);
+      margin-bottom: var(--gutter-md);
+      line-height: 1;
+    }
+
+    &.centered {
+      text-align: center;
+      max-width: 885px;
+      line-height: 1;
+      margin: 0 auto;
+    }
   }
-}
 
-h4.eyebrow {
-  color: var(--grey-6);
-  margin-bottom: 20px;
-  font-size: var(--font-size-heading-4);
-}
+  h4.eyebrow {
+    color: var(--grey-6);
+    margin-bottom: 20px;
+    font-size: var(--font-size-heading-4);
+  }
 
-p:not(:where(.post-content *)) {
-  line-height: 1.4;
-  color: var(--site-paragraph-fgColor);
+  p:not(:where(.post-content *)) {
+    line-height: 1.4;
+    color: var(--site-paragraph-fgColor);
 
-  a {
-    color: var(--site-paragraph-link-fgColor);
+    a {
+      color: var(--site-paragraph-link-fgColor);
+    }
   }
 }
