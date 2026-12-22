@@ -592,44 +592,50 @@ final class PagefindClient {
 
   Future<void> _setOptionalIndexesEnabledImpl(bool enabled) async {
     if (_optionalEnabled == enabled) return;
+    final previous = _optionalEnabled;
     _optionalEnabled = enabled;
 
     if (_module == null && _loading == null) return;
-    final module = await _ensureModuleReady();
-
-    if (enabled) {
-      if (primaryCrossSiteFilter case final primaryFilter?
-          when primaryFilter.isNotEmpty && !_primaryFilterApplied) {
-        await module.options({'mergeFilter': primaryFilter}.jsify()!).toDart;
-        _primaryFilterApplied = true;
-      }
-      await Future.wait([
-        for (final source in mergedIndexes)
-          if (source.optional) _tryMergeIndex(module, source),
-      ]);
-      _activeSearchId++;
-      _remainingHandles = const [];
-      _bufferedEntries = [];
-      await _preloadFilterChunks(module);
-      return;
-    }
-
-    if (_mergedOptionalBundles.isEmpty && !_primaryFilterApplied) return;
-
     try {
-      await module.destroy().toDart;
+      final module = await _ensureModuleReady();
+
+      if (enabled) {
+        if (primaryCrossSiteFilter case final primaryFilter?
+            when primaryFilter.isNotEmpty && !_primaryFilterApplied) {
+          await module.options({'mergeFilter': primaryFilter}.jsify()!).toDart;
+          _primaryFilterApplied = true;
+        }
+        await Future.wait([
+          for (final source in mergedIndexes)
+            if (source.optional) _tryMergeIndex(module, source),
+        ]);
+        _activeSearchId++;
+        _remainingHandles = const [];
+        _bufferedEntries = [];
+        await _preloadFilterChunks(module);
+        return;
+      }
+
+      if (_mergedOptionalBundles.isEmpty && !_primaryFilterApplied) return;
+
+      try {
+        await module.destroy().toDart;
+      } catch (_) {
+        // Ignore teardown errors and re-initialize cleanly.
+      } finally {
+        _module = null;
+        _loading = null;
+        _primaryFilterApplied = false;
+        _mergedOptionalBundles.clear();
+        _activeSearchId++;
+        _remainingHandles = const [];
+        _bufferedEntries = [];
+      }
+      await _ensureModuleReady();
     } catch (_) {
-      // Ignore teardown errors and re-initialize cleanly.
-    } finally {
-      _module = null;
-      _loading = null;
-      _primaryFilterApplied = false;
-      _mergedOptionalBundles.clear();
-      _activeSearchId++;
-      _remainingHandles = const [];
-      _bufferedEntries = [];
+      _optionalEnabled = previous;
+      rethrow;
     }
-    await _ensureModuleReady();
   }
 
   /// Ensures Pagefind is loaded and returns available filter facets.
@@ -663,7 +669,7 @@ final class PagefindClient {
         )
         .toDart;
 
-    if (jsResult == null) return null;
+    if (jsResult == null || !identical(module, _module)) return null;
 
     final searchObj = jsResult as _PagefindSearchResult;
     final results = searchObj.results.toDart;

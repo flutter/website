@@ -93,7 +93,8 @@ class DocLayout extends FlutterDocsLayout {
                         ActiveNavEntry.learn => 'Learn',
                         ActiveNavEntry.ai => 'AI',
                       }}',
-                },
+                } else
+                  'data-pagefind-ignore': 'all',
               },
               [
                 if (!isNoIndexFlag(pageData['noindex']) &&

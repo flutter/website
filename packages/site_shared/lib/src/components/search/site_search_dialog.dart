@@ -199,6 +199,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   String _query = '';
   int _selected = 0;
   String _selectionAnnouncement = '';
+  int _initSeq = 0;
   int _searchSeq = 0;
   bool _isApple = true;
 
@@ -285,6 +286,8 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         mergedIndexes: _resolvedMergedIndexes(),
         includeOptionalIndexes: _includeCrossSite,
       );
+      _initSeq++;
+      _loadingIndex = false;
       _availableFilters = const {};
       _selectedFilters.clear();
       if (_open) {
@@ -479,6 +482,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         (_availableFilters.isNotEmpty || _loadingIndex)) {
       return;
     }
+    final initSeq = ++_initSeq;
     setState(() {
       _loadingIndex = true;
       _error = null;
@@ -490,13 +494,13 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         await _client.setOptionalIndexesEnabled(_includeCrossSite);
       }
       final filters = await _client.loadFilters();
-      if (!mounted) return;
+      if (!mounted || initSeq != _initSeq) return;
       setState(() {
         _availableFilters = filters;
         _loadingIndex = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || initSeq != _initSeq) return;
       final message = '$error';
       setState(() {
         _loadingIndex = false;
@@ -577,17 +581,18 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     bool next, {
     required Map<String, Map<String, int>> filters,
     SearchResponse? response,
+    bool keepSearching = false,
   }) {
     _crossSiteOverriddenByQueryParam = false;
     _writeStoredCrossSitePreference(next);
     setState(() {
       _togglingCrossSite = false;
       _includeCrossSite = next;
-      _searching = false;
+      if (!keepSearching) _searching = false;
       _selectedFilters.clear();
       _error = null;
       _availableFilters = filters;
-      _selectionAnnouncement = '';
+      if (!keepSearching) _selectionAnnouncement = '';
       if (response != null) {
         _loadingMore = false;
         _selected = 0;
@@ -620,17 +625,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       if (!mounted) return;
 
       final currentQuery = _query.trim();
-      if (seq != _searchSeq) {
-        final filters = await _client.loadFilters();
-        if (!mounted) return;
-        _applyCrossSiteToggle(next, filters: filters);
-        if (currentQuery.isNotEmpty) {
-          unawaited(_runSearch(_query));
-        }
-        return;
-      }
-
-      if (currentQuery.isNotEmpty) {
+      if (seq == _searchSeq && currentQuery.isNotEmpty) {
         final response = await _client.debouncedSearch(
           currentQuery,
           debounceMs: 0,
@@ -650,7 +645,11 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
 
       final filters = await _client.loadFilters();
       if (!mounted) return;
-      _applyCrossSiteToggle(next, filters: filters);
+      _applyCrossSiteToggle(
+        next,
+        filters: filters,
+        keepSearching: seq != _searchSeq,
+      );
     } catch (error) {
       if (!mounted) return;
       setState(() {

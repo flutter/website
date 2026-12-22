@@ -122,7 +122,11 @@ class BlogPostLayout extends _BlogLayout {
                   figureClass: 'blog-cover-image',
                   isHighPriority: true,
                 ),
-              const BlogTableOfContents(),
+              const div(
+                styles: Styles(display: Display.contents),
+                attributes: {'data-pagefind-ignore': 'all'},
+                [BlogTableOfContents()],
+              ),
               child,
               div(
                 styles: const Styles(display: Display.contents),
