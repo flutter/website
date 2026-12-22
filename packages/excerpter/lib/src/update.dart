@@ -23,6 +23,7 @@ final class Updater {
   ///
   /// Matched against paths relative to the one passed to [update],
   /// so the location of that path itself never causes an exclusion.
+  /// The relative paths always use `/` as a separator, even on Windows.
   final Iterable<RegExp> excludePaths;
 
   /// Extensions of files to consider for injection updating.
@@ -146,9 +147,10 @@ final class Updater {
   }
 
   /// Whether the [relativePath] matches any of the [excludePaths] patterns.
-  bool _shouldExclude(String relativePath) => excludePaths.any(
-    (excludePattern) => relativePath.contains(excludePattern),
-  );
+  bool _shouldExclude(String relativePath) {
+    final posixPath = path.posix.joinAll(path.split(relativePath));
+    return excludePaths.any(posixPath.contains);
+  }
 }
 
 /// The result of running a [Updater] on a collection of files.
