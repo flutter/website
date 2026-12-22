@@ -173,6 +173,43 @@ void main() {
     });
   });
 
+  group('HeaderWrapperExtension', () {
+    const nodes = <Node>[
+      ElementNode('h2', {'id': 'setup'}, [TextNode('Setup')]),
+    ];
+
+    test('wraps headings on every page by default', () async {
+      final result = await const HeaderWrapperExtension().apply(
+        _createPage(),
+        nodes,
+      );
+
+      final wrapper = result.single as ElementNode;
+      expect(wrapper.attributes['class'], 'header-wrapper');
+      expect(wrapper.children?.first, same(nodes.single));
+      expect(
+        (wrapper.children?.last as ElementNode).attributes['href'],
+        '#setup',
+      );
+    });
+
+    test('only wraps headings under configured pathPrefix', () async {
+      const extension = HeaderWrapperExtension(pathPrefix: 'blog/');
+
+      final blogResult = await extension.apply(
+        _createPage(path: 'blog/post/index.md', url: '/blog/post'),
+        nodes,
+      );
+      expect(
+        (blogResult.single as ElementNode).attributes['class'],
+        'header-wrapper',
+      );
+
+      final otherResult = await extension.apply(_createPage(), nodes);
+      expect(otherResult, same(nodes));
+    });
+  });
+
   group('TutorialNavigationExtension', () {
     test('attaches navigation metadata under configured pathPrefix', () async {
       final tutorialPage =
