@@ -20,6 +20,9 @@ final class Updater {
   final Iterable<Transform> defaultTransforms;
 
   /// Patterns of paths to avoid updating.
+  ///
+  /// Matched against paths relative to the one passed to [update],
+  /// so the location of that path itself never causes an exclusion.
   final Iterable<RegExp> excludePaths;
 
   /// Extensions of files to consider for injection updating.
@@ -68,7 +71,10 @@ final class Updater {
     String pathToUpdate, {
     bool makeUpdates = true,
   }) async {
-    final pathsToUpdate = await _findTargetFiles(pathToUpdate);
+    final pathsToUpdate = await _findTargetFiles(
+      pathToUpdate,
+      rootPath: pathToUpdate,
+    );
     final warnings = <String>[];
     var excerptsVisited = 0;
     var excerptsNeedingUpdates = 0;
@@ -115,17 +121,21 @@ final class Updater {
     );
   }
 
+  /// Finds the files to update at or nested within [pathToEntity],
+  /// skipping nested paths that match [excludePaths] relative to [rootPath].
   @useResult
-  Future<Iterable<String>> _findTargetFiles(String pathToEntity) async {
-    if (_shouldExclude(pathToEntity)) return const [];
-
+  Future<Iterable<String>> _findTargetFiles(
+    String pathToEntity, {
+    required String rootPath,
+  }) async {
     final entityType = await FileSystemEntity.type(pathToEntity);
     if (entityType == FileSystemEntityType.directory) {
       return [
         await for (final entity in Directory(
           pathToEntity,
         ).list(followLinks: false))
-          ...await _findTargetFiles(entity.path),
+          if (!_shouldExclude(path.relative(entity.path, from: rootPath)))
+            ...await _findTargetFiles(entity.path, rootPath: rootPath),
       ];
     } else if (entityType == FileSystemEntityType.file &&
         validTargetExtensions.contains(path.extension(pathToEntity))) {
@@ -135,8 +145,10 @@ final class Updater {
     return const [];
   }
 
-  bool _shouldExclude(String path) =>
-      excludePaths.any((excludePattern) => path.contains(excludePattern));
+  /// Whether the [relativePath] matches any of the [excludePaths] patterns.
+  bool _shouldExclude(String relativePath) => excludePaths.any(
+    (excludePattern) => relativePath.contains(excludePattern),
+  );
 }
 
 /// The result of running a [Updater] on a collection of files.

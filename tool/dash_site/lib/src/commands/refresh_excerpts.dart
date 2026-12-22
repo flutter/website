@@ -82,6 +82,14 @@ Future<int> _refreshExcerpts({
     makeUpdates: !dryRun,
   );
 
+  if (updateResult.totalFilesToVisit == 0) {
+    stderr.writeln(
+      'Error: No files to check for excerpts were found in '
+      '${site.contentDirectory}.',
+    );
+    return 1;
+  }
+
   print(
     '\nProcessed ${updateResult.filesVisited} out of '
     '${updateResult.totalFilesToVisit} files: '
