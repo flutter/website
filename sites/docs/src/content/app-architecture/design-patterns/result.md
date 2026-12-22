@@ -325,8 +325,9 @@ obtain the error object using the `error` property.
 
 Returning `Result.error` doesn't rethrow the exception. This example stores
 only the exception, not its stack trace. If you need the original stack trace
-for diagnostics, capture it with `catch (exception, stackTrace)` and carry it
-alongside the exception.
+for diagnostics, capture it with `catch (exception, stackTrace)` and store it
+alongside the exception. For example, add a `StackTrace` field to your
+`Error` class and pass the captured trace when creating the error result.
 
 Handle expected failures in the calling code. To send an unexpected exception
 you've caught to `FlutterError.onError`, report it explicitly. For example,
