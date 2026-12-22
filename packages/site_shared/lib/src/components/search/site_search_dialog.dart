@@ -844,7 +844,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
 
   @override
   Component build(BuildContext context) {
-    return Component.fragment([
+    return .fragment([
       component.trigger?.call(_openDialog, _shortcutLabel) ?? _defaultTrigger(),
       if (_open) _dialog(),
     ]);
@@ -864,12 +864,12 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       [
         const Icon(MaterialSymbols.search),
         span(classes: 'site-search-trigger-label', [
-          Component.text(component.triggerLabel),
+          .text(component.triggerLabel),
         ]),
-        Component.element(
+        .element(
           tag: 'kbd',
           classes: 'site-search-trigger-keys',
-          children: [Component.text(_shortcutLabel)],
+          children: [.text(_shortcutLabel)],
         ),
       ],
     );
@@ -931,7 +931,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
                   'mousedown': (event) => event.preventDefault(),
                 },
                 onClick: _clearQuery,
-                const [Component.text('Clear')],
+                const [.text('Clear')],
               ),
               const span(
                 classes: 'site-search-field-divider',
@@ -954,12 +954,12 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
           div(
             classes: 'site-search-sr-only',
             attributes: const {'aria-live': 'polite', 'role': 'status'},
-            [Component.text(_statusAnnouncement)],
+            [.text(_statusAnnouncement)],
           ),
           div(
             classes: 'site-search-sr-only',
             attributes: const {'aria-live': 'polite', 'aria-atomic': 'true'},
-            [Component.text(_selectionAnnouncement)],
+            [.text(_selectionAnnouncement)],
           ),
           // Keep footer controls before results in DOM order so keyboard users
           // reach the cross-site switch and info button before the results
@@ -1009,7 +1009,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       }
     }
 
-    if (entries.isEmpty) return const Component.empty();
+    if (entries.isEmpty) return const .empty();
     entries.sort((first, second) {
       final countDiff = second.count.compareTo(first.count);
       if (countDiff != 0) return countDiff;
@@ -1035,7 +1035,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
           [
             ..._filterChipLabel(item.facet, item.value),
             span(classes: 'site-search-filter-count', [
-              Component.text('${item.count}'),
+              .text('${item.count}'),
             ]),
           ],
         ),
@@ -1082,7 +1082,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
 
   List<Component> _filterChipLabel(String facet, String value) {
     final spec = facet == 'site' ? _brandCategoryChipSpecs[value] : null;
-    if (spec == null) return [Component.text(value)];
+    if (spec == null) return [.text(value)];
     return [
       img(
         src: spec.logoPath,
@@ -1092,9 +1092,9 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       ),
       if (spec.brand.isNotEmpty)
         span(classes: 'site-search-sr-only', [
-          Component.text('${spec.brand} '),
+          .text('${spec.brand} '),
         ]),
-      Component.text(spec.suffix),
+      .text(spec.suffix),
     ];
   }
 
@@ -1102,31 +1102,31 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     if (_missingDevIndex) {
       return _statePanel('dev-missing', [
         p([
-          const Component.text('Search index not built locally yet. Run '),
-          code([Component.text(component.devBuildCommand)]),
-          const Component.text(' to generate it.'),
+          const .text('Search index not built locally yet. Run '),
+          code([.text(component.devBuildCommand)]),
+          const .text(' to generate it.'),
         ]),
       ]);
     }
     if (_error case final error?) {
-      return _statePanel('error', [Component.text(error)]);
+      return _statePanel('error', [.text(error)]);
     }
     if (_loadingIndex && _query.trim().isEmpty) {
       return _statePanel('loading', const [
-        Component.text('Loading search index…'),
+        .text('Loading search index…'),
       ]);
     }
     if (_query.trim().isEmpty) {
       return _statePanel('idle', [
-        const Component.text('Type to search documentation and guides.'),
+        const .text('Type to search documentation and guides.'),
       ]);
     }
     if (_searching && _hits.isEmpty) {
-      return _statePanel('loading', const [Component.text('Searching…')]);
+      return _statePanel('loading', const [.text('Searching…')]);
     }
     if (_hits.isEmpty) {
       return _statePanel('no-results', [
-        Component.text('No matches for “$_query”.'),
+        .text('No matches for “$_query”.'),
         if (_hasOptionalIndexes &&
             !_includeCrossSite &&
             component.crossSiteToggleLabel != null)
@@ -1135,17 +1135,17 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
               classes: 'site-search-cross-site-cta',
               attributes: const {'type': 'button'},
               onClick: () => unawaited(_toggleCrossSite()),
-              [Component.text(component.crossSiteToggleLabel!)],
+              [.text(component.crossSiteToggleLabel!)],
             ),
           ])
         else if (_allSitesSearchHref case final url?)
           p(classes: 'site-search-fallback', [
-            a(href: url, [Component.text(component.allSitesSearchLabel)]),
+            a(href: url, [.text(component.allSitesSearchLabel)]),
           ]),
       ]);
     }
 
-    return Component.fragment([
+    return .fragment([
       ul(
         classes: 'site-search-hit-list',
         attributes: const {'aria-label': 'Search results'},
@@ -1172,11 +1172,11 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
                   [
                     div(classes: 'site-search-hit-header', [
                       span(classes: 'site-search-hit-title', [
-                        Component.text(hit.title),
+                        .text(hit.title),
                       ]),
                       for (final badge in _badgesFor(hit))
                         span(classes: 'site-search-hit-badge', [
-                          Component.text(badge),
+                          .text(badge),
                         ]),
                     ]),
                     if (hit.excerptSegments.isNotEmpty)
@@ -1195,7 +1195,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
                             _close(restoreFocus: !sub.url.startsWith('#')),
                         [
                           span(classes: 'site-search-subresult-title', [
-                            Component.text('# ${sub.title}'),
+                            .text('# ${sub.title}'),
                           ]),
                         ],
                       ),
@@ -1212,7 +1212,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
             attributes: const {'type': 'button'},
             onClick: () => unawaited(_loadMore()),
             [
-              Component.text(
+              .text(
                 _loadingMore
                     ? 'Loading more results…'
                     : 'Showing ${_hits.length} of $_totalCount · Load more',
@@ -1250,9 +1250,9 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
   List<Component> _renderExcerpt(List<SearchExcerptSegment> segments) => [
     for (final segment in segments)
       if (segment.isHighlight)
-        Component.element(tag: 'mark', children: [Component.text(segment.text)])
+        .element(tag: 'mark', children: [.text(segment.text)])
       else
-        Component.text(segment.text),
+        .text(segment.text),
   ];
 
   Component _statePanel(String state, List<Component> children) => div(
@@ -1265,17 +1265,17 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     return const [
       div(classes: 'site-search-shortcuts', [
         span([
-          Component.element(tag: 'kbd', children: [Component.text('↑')]),
-          Component.element(tag: 'kbd', children: [Component.text('↓')]),
-          Component.text(' navigate'),
+          .element(tag: 'kbd', children: [.text('↑')]),
+          .element(tag: 'kbd', children: [.text('↓')]),
+          .text(' navigate'),
         ]),
         span([
-          Component.element(tag: 'kbd', children: [Component.text('↵')]),
-          Component.text(' open'),
+          .element(tag: 'kbd', children: [.text('↵')]),
+          .text(' open'),
         ]),
         span([
-          Component.element(tag: 'kbd', children: [Component.text('esc')]),
-          Component.text(' close'),
+          .element(tag: 'kbd', children: [.text('esc')]),
+          .text(' close'),
         ]),
       ]),
     ];
@@ -1330,7 +1330,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
                 const span(classes: 'site-search-toggle-track', [
                   span(classes: 'site-search-toggle-thumb', []),
                 ]),
-                Component.text(component.crossSiteToggleLabel!),
+                .text(component.crossSiteToggleLabel!),
               ],
             ),
             span(
@@ -1383,7 +1383,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
                   id: _crossSitePopoverId,
                   classes: 'site-search-cross-site-popover',
                   attributes: const {'role': 'tooltip'},
-                  [Component.text(_effectiveCrossSiteDescription)],
+                  [.text(_effectiveCrossSiteDescription)],
                 ),
               ],
             ),
@@ -1391,7 +1391,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         ),
       if (_allSitesSearchHref case final url?)
         a(href: url, classes: 'site-search-all-link', [
-          Component.text(component.allSitesSearchLabel),
+          .text(component.allSitesSearchLabel),
         ]),
     ]),
   ]);
