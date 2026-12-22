@@ -13,29 +13,34 @@ class CTASection extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
-    return section(id: 'cta', classes: 'module', [
-      div(classes: 'insert cta-insert container', [
-        const div(classes: 'text', [
-          h3([.text('Get started')]),
-          p([.text('Instant access to the power of the Flutter framework')]),
-          div([
-            a(href: 'https://docs.flutter.dev/get-started', classes: 'btn', [
-              .text('Install'),
-            ]),
-            a(href: 'https://docs.flutter.dev', classes: 'btn quiet', [
-              .text('Read the docs '),
-              RawText('&nbsp;'),
-              LinkArrowIcon(),
+    return section(
+      id: 'cta',
+      classes: 'module',
+      attributes: const {'data-pagefind-ignore': 'all'},
+      [
+        div(classes: 'insert cta-insert container', [
+          const div(classes: 'text', [
+            h3([.text('Get started')]),
+            p([.text('Instant access to the power of the Flutter framework')]),
+            div([
+              a(href: 'https://docs.flutter.dev/get-started', classes: 'btn', [
+                .text('Install'),
+              ]),
+              a(href: 'https://docs.flutter.dev', classes: 'btn quiet', [
+                .text('Read the docs '),
+                RawText('&nbsp;'),
+                LinkArrowIcon(),
+              ]),
             ]),
           ]),
+          div(classes: 'media', [
+            img(
+              src: context.asset('/images/common/get-started-background.png'),
+              alt: 'Powered by Dart',
+            ),
+          ]),
         ]),
-        div(classes: 'media', [
-          img(
-            src: context.asset('/images/common/get-started-background.png'),
-            alt: 'Powered by Dart',
-          ),
-        ]),
-      ]),
-    ]);
+      ],
+    );
   }
 }

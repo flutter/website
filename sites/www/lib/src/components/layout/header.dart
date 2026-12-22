@@ -236,6 +236,8 @@ class _HeaderState extends State<Header> {
                   'Flutter (flutter.dev), and Dart (dart.dev).',
               visibleFilterKeys: ['section'],
               crossSiteVisibleFilterKeys: ['site'],
+              devBuildCommand: 'dart run dash_site --site=www build',
+              openFromQueryParam: true,
               mergedIndexes: [
                 SearchIndexSource(
                   bundlePath: _docsPagefindUrl,

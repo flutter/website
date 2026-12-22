@@ -458,6 +458,7 @@ final class PagefindClient {
   bool _primaryFilterApplied = false;
   _PagefindModule? _module;
   Future<_PagefindModule>? _loading;
+  Future<void> _optionalLock = Future<void>.value();
   final Set<String> _mergedOptionalBundles = {};
   int _activeSearchId = 0;
   String _activeQuery = '';
@@ -469,7 +470,10 @@ final class PagefindClient {
       _bufferedEntries.isNotEmpty || _remainingHandles.isNotEmpty;
 
   /// Lazily loads and initializes the Pagefind module and active indexes.
-  Future<_PagefindModule> _ensureLoaded() {
+  Future<_PagefindModule> _ensureLoaded() =>
+      _optionalLock.then((_) => _ensureModuleReady());
+
+  Future<_PagefindModule> _ensureModuleReady() {
     if (_module case final loaded?) return Future.value(loaded);
     return _loading ??= _loadModule().catchError((Object error, StackTrace st) {
       _loading = null;
@@ -576,12 +580,22 @@ final class PagefindClient {
   /// Turning optional indexes on lazily merges them without reloading the
   /// primary index; turning them off destroys and re-initializes the module
   /// (served from browser HTTP cache) so merged results and facets are removed.
-  Future<void> setOptionalIndexesEnabled(bool enabled) async {
+  /// Concurrent toggles are serialized so index teardown and loading never
+  /// interleave.
+  Future<void> setOptionalIndexesEnabled(bool enabled) {
+    final next = _optionalLock.then(
+      (_) => _setOptionalIndexesEnabledImpl(enabled),
+    );
+    _optionalLock = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> _setOptionalIndexesEnabledImpl(bool enabled) async {
     if (_optionalEnabled == enabled) return;
     _optionalEnabled = enabled;
 
     if (_module == null && _loading == null) return;
-    final module = await _ensureLoaded();
+    final module = await _ensureModuleReady();
 
     if (enabled) {
       if (primaryCrossSiteFilter case final primaryFilter?
@@ -606,15 +620,16 @@ final class PagefindClient {
       await module.destroy().toDart;
     } catch (_) {
       // Ignore teardown errors and re-initialize cleanly.
+    } finally {
+      _module = null;
+      _loading = null;
+      _primaryFilterApplied = false;
+      _mergedOptionalBundles.clear();
+      _activeSearchId++;
+      _remainingHandles = const [];
+      _bufferedEntries = [];
     }
-    _module = null;
-    _loading = null;
-    _primaryFilterApplied = false;
-    _mergedOptionalBundles.clear();
-    _activeSearchId++;
-    _remainingHandles = const [];
-    _bufferedEntries = [];
-    await _ensureLoaded();
+    await _ensureModuleReady();
   }
 
   /// Ensures Pagefind is loaded and returns available filter facets.
@@ -802,10 +817,34 @@ bool isPreviewOverrideAllowedHost(
       host == '127.0.0.1';
 }
 
+const List<String> _allowedPreviewProjectIds = [
+  'flutter-docs-prod',
+  'flutter-dev-230821',
+  'flutter-website-dt-staging',
+  'dart-dev',
+  'dart-dev-staging-0',
+  'dart-dev-staging-1',
+  'dartlang-org-dev',
+];
+
+bool _matchesAllowedPreviewProjectHost(String host) {
+  final String prefix;
+  if (host.endsWith('.web.app')) {
+    prefix = host.substring(0, host.length - '.web.app'.length);
+  } else if (host.endsWith('.firebaseapp.com')) {
+    prefix = host.substring(0, host.length - '.firebaseapp.com'.length);
+  } else {
+    return false;
+  }
+  return _allowedPreviewProjectIds.any(
+    (project) => prefix == project || prefix.startsWith('$project--'),
+  );
+}
+
 /// Validates and normalizes [raw] as a safe staging preview origin.
 ///
-/// Accepts HTTPS Firebase Hosting preview origins for Flutter/Dart (`flutter-*`,
-/// `dart-dev*`, `dartlang-*`) and HTTP(S) `localhost` / `127.0.0.1` origins.
+/// Accepts HTTPS Firebase Hosting preview origins for known Flutter/Dart
+/// hosting projects and HTTP(S) `localhost` / `127.0.0.1` origins.
 String? parseAllowedPreviewOrigin(String raw) {
   final uri = Uri.tryParse(raw.trim());
   if (uri == null || !uri.hasAuthority || uri.userInfo.isNotEmpty) {
@@ -815,11 +854,7 @@ String? parseAllowedPreviewOrigin(String raw) {
   final isLocal = host == 'localhost' || host == '127.0.0.1';
   final validScheme =
       uri.scheme == 'https' || (uri.scheme == 'http' && isLocal);
-  final validFirebaseHost =
-      (host.endsWith('.web.app') || host.endsWith('.firebaseapp.com')) &&
-      (host.startsWith('flutter-') ||
-          host.startsWith('dart-dev') ||
-          host.startsWith('dartlang-'));
+  final validFirebaseHost = _matchesAllowedPreviewProjectHost(host);
   if (!validScheme || (!validFirebaseHost && !isLocal)) return null;
   return uri.origin;
 }

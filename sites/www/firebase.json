@@ -160,6 +160,28 @@
         ]
       },
       {
+        "source": "/assets/**/*.@(jpg|jpeg|png|webp|avif|svg|mp4|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=604800"
+          },
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(md|txt|xml)",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "/pagefind/**",
         "headers": [
           {
@@ -182,28 +204,6 @@
           {
             "key": "Cache-Control",
             "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/assets/**/*.@(jpg|jpeg|png|webp|avif|svg|mp4|css)",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "max-age=604800"
-          },
-          {
-            "key": "Access-Control-Allow-Origin",
-            "value": "*"
-          }
-        ]
-      },
-      {
-        "source": "**/*.@(md|txt|xml)",
-        "headers": [
-          {
-            "key": "X-Robots-Tag",
-            "value": "noindex"
           }
         ]
       },

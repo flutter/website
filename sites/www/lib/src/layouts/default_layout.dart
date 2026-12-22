@@ -7,6 +7,7 @@ import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/layout/banner.dart' show BannerContent;
 import 'package:site_shared/layouts.dart';
+import 'package:site_shared/seo.dart';
 
 import '../components/layout/banner.dart';
 import '../components/layout/footer.dart';
@@ -115,8 +116,7 @@ class DefaultLayout extends DashLayout {
 
         final pageData = page.data.page;
         final title = (pageData['title'] as String?)?.trim() ?? '';
-        final noIndex =
-            pageData['noindex'] == true || pageData['noindex'] == 'true';
+        final noIndex = isNoIndexFlag(pageData['noindex']);
 
         return .fragment([
           Header(

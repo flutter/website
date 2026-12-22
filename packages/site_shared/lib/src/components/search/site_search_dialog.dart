@@ -198,6 +198,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
 
   String _query = '';
   int _selected = 0;
+  String _selectionAnnouncement = '';
   int _searchSeq = 0;
   bool _isApple = true;
 
@@ -394,6 +395,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       _open = true;
       _shown = false;
       _selected = 0;
+      _selectionAnnouncement = '';
       _error = null;
       _missingDevIndex = false;
       _query = initialQuery;
@@ -438,6 +440,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     setState(() {
       _open = false;
       _shown = false;
+      _selectionAnnouncement = '';
       _infoOpen = false;
       _suppressHoverInfo = false;
     });
@@ -497,12 +500,16 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       final message = '$error';
       setState(() {
         _loadingIndex = false;
-        _missingDevIndex =
-            message.contains('404') || message.contains('Failed to fetch');
+        _missingDevIndex = _isMissingIndexError(message);
         _error = 'Could not load search index ($error).';
       });
     }
   }
+
+  static bool _isMissingIndexError(String message) =>
+      message.contains('404') ||
+      message.contains('Failed to fetch') ||
+      message.contains('dynamically imported module');
 
   List<SearchIndexSource> _resolvedMergedIndexes() {
     if (!kIsWeb) return component.mergedIndexes;
@@ -580,6 +587,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       _selectedFilters.clear();
       _error = null;
       _availableFilters = filters;
+      _selectionAnnouncement = '';
       if (response != null) {
         _loadingMore = false;
         _selected = 0;
@@ -600,18 +608,31 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
 
   Future<void> _toggleCrossSite() async {
     if (_togglingCrossSite) return;
-    _togglingCrossSite = true;
     final next = !_includeCrossSite;
-    final trimmed = _query.trim();
     final seq = ++_searchSeq;
+    setState(() {
+      _togglingCrossSite = true;
+      if (_query.trim().isNotEmpty) _searching = true;
+    });
 
     try {
       await _client.setOptionalIndexesEnabled(next);
       if (!mounted) return;
 
-      if (trimmed.isNotEmpty && seq == _searchSeq) {
+      final currentQuery = _query.trim();
+      if (seq != _searchSeq) {
+        final filters = await _client.loadFilters();
+        if (!mounted) return;
+        _applyCrossSiteToggle(next, filters: filters);
+        if (currentQuery.isNotEmpty) {
+          unawaited(_runSearch(_query));
+        }
+        return;
+      }
+
+      if (currentQuery.isNotEmpty) {
         final response = await _client.debouncedSearch(
-          trimmed,
+          currentQuery,
           debounceMs: 0,
           maxResults: component.maxResults,
         );
@@ -649,6 +670,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         _searching = false;
         _loadingMore = false;
         _selected = 0;
+        _selectionAnnouncement = '';
         _hits = const [];
         _totalCount = 0;
       });
@@ -676,6 +698,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       setState(() {
         _searching = false;
         _selected = 0;
+        _selectionAnnouncement = '';
         _hits = response.hits;
         _totalCount = response.totalCount;
         _availableFilters = response.filters;
@@ -692,8 +715,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       final message = '$error';
       setState(() {
         _searching = false;
-        _missingDevIndex =
-            message.contains('404') || message.contains('Failed to fetch');
+        _missingDevIndex = _isMissingIndexError(message);
         _error = 'Search failed ($error).';
       });
     }
@@ -756,6 +778,12 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     setState(() {
       _selected = (_selected + delta) % _hits.length;
       if (_selected < 0) _selected += _hits.length;
+      final hit = _hits[_selected];
+      final badges = _badgesFor(hit);
+      final label = badges.isEmpty
+          ? hit.title
+          : '${hit.title}, ${badges.join(', ')}';
+      _selectionAnnouncement = '$label, ${_selected + 1} of ${_hits.length}';
     });
     _scrollSelectedIntoView();
   }
@@ -852,6 +880,9 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
           event.preventDefault();
           _close();
         },
+        'close': (_) {
+          if (_open) _close();
+        },
       },
       [
         div(classes: 'site-search-panel', [
@@ -906,6 +937,11 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
             classes: 'site-search-sr-only',
             attributes: const {'aria-live': 'polite', 'role': 'status'},
             [Component.text(_statusAnnouncement)],
+          ),
+          div(
+            classes: 'site-search-sr-only',
+            attributes: const {'aria-live': 'polite', 'aria-atomic': 'true'},
+            [Component.text(_selectionAnnouncement)],
           ),
           // Keep footer controls before results in DOM order so keyboard users
           // reach the cross-site switch and info button before the results
@@ -1300,7 +1336,6 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
                   attributes: {
                     'type': 'button',
                     'aria-label': 'Sites included in cross-site search',
-                    'aria-pressed': _infoOpen ? 'true' : 'false',
                     'aria-expanded': _infoOpen ? 'true' : 'false',
                     'aria-controls': _crossSitePopoverId,
                   },

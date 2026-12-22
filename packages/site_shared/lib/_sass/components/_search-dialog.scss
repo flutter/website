@@ -214,11 +214,12 @@ body:has(.site-search-dialog[open]) {
   background-color: var(--site-inset-bgColor);
 
   &.has-selection .site-search-filter-chip:not(.selected) {
-    opacity: 0.5;
+    border-color: var(--site-outline-variant, var(--site-inset-borderColor));
 
     &:hover,
     &:focus-visible {
-      opacity: 0.85;
+      border-color: var(--site-inset-borderColor);
+      color: var(--site-base-fgColor);
     }
   }
 }
@@ -543,8 +544,8 @@ body:has(.site-search-dialog[open]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.5rem;
+  height: 1.5rem;
   padding: 0;
   border: none;
   border-radius: 50%;

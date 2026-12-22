@@ -981,20 +981,6 @@
     ],
     "headers": [
       {
-        "source": "/pagefind/**",
-        "headers": [
-          { "key": "Access-Control-Allow-Origin", "value": "*" },
-          { "key": "Cache-Control", "value": "max-age=86400" }
-        ]
-      },
-      {
-        "source": "/pagefind/@(pagefind-entry.json|pagefind.js|pagefind-worker.js)",
-        "headers": [
-          { "key": "Access-Control-Allow-Origin", "value": "*" },
-          { "key": "Cache-Control", "value": "no-cache" }
-        ]
-      },
-      {
         "source": "/f/*.json",
         "headers": [
           {"key": "Access-Control-Allow-Origin", "value": "*"}
@@ -1025,6 +1011,20 @@
         "headers": [
           { "key": "Cache-Control", "value": "max-age=604800" },
           { "key": "Access-Control-Allow-Origin", "value": "*" }
+        ]
+      },
+      {
+        "source": "/pagefind/**",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "max-age=86400" }
+        ]
+      },
+      {
+        "source": "/pagefind/@(pagefind-entry.json|pagefind.js|pagefind-worker.js)",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "no-cache" }
         ]
       },
       {

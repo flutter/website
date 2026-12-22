@@ -285,6 +285,12 @@ void main() {
         parseAllowedPreviewOrigin('http://localhost:8081/pagefind/'),
         'http://localhost:8081',
       );
+      expect(
+        parseAllowedPreviewOrigin(
+          'https://flutter-arbitrary.web.app',
+        ),
+        isNull,
+      );
       expect(parseAllowedPreviewOrigin('https://evil.example.com'), isNull);
       expect(
         parseAllowedPreviewOrigin('http://flutter-docs-prod--pr1.web.app'),
