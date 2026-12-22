@@ -112,7 +112,8 @@ void main() {
           ShowcaseStoryExtension(),
           const HeaderIdDeduplicationExtension(),
           const TableOfContentsExtension(),
-          const HeaderWrapperExtension(),
+          // Only the blog has styles for heading links in Markdown content.
+          const HeaderWrapperExtension(pathPrefix: 'blog/'),
           const TableWrapperExtension(),
           const MermaidProcessor(),
           const CodeBlockProcessor(defaultTitle: 'Runnable Flutter example'),
