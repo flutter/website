@@ -331,7 +331,7 @@ class ScaleBand extends StatelessComponent {
         if (score case final score? when score.isNotEmpty)
           span(classes: 'scale-score-pill', [.text(score)])
         else
-          span(
+          const span(
             classes: 'scale-score-dot',
             attributes: {'aria-hidden': 'true'},
             [],
