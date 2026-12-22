@@ -577,22 +577,25 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     }
   }
 
+  void _commitCrossSiteScope(bool next) {
+    _crossSiteOverriddenByQueryParam = false;
+    _writeStoredCrossSitePreference(next);
+  }
+
   void _applyCrossSiteToggle(
     bool next, {
     required Map<String, Map<String, int>> filters,
     SearchResponse? response,
-    bool keepSearching = false,
   }) {
-    _crossSiteOverriddenByQueryParam = false;
-    _writeStoredCrossSitePreference(next);
+    _commitCrossSiteScope(next);
     setState(() {
       _togglingCrossSite = false;
       _includeCrossSite = next;
-      if (!keepSearching) _searching = false;
+      _searching = false;
       _selectedFilters.clear();
       _error = null;
       _availableFilters = filters;
-      if (!keepSearching) _selectionAnnouncement = '';
+      _selectionAnnouncement = '';
       if (response != null) {
         _loadingMore = false;
         _selected = 0;
@@ -611,29 +614,45 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
     }
   }
 
+  void _finishSupersededCrossSiteToggle(bool next) {
+    _commitCrossSiteScope(next);
+    setState(() {
+      _togglingCrossSite = false;
+      _includeCrossSite = next;
+    });
+  }
+
   Future<void> _toggleCrossSite() async {
     if (_togglingCrossSite) return;
     final next = !_includeCrossSite;
     final seq = ++_searchSeq;
     setState(() {
       _togglingCrossSite = true;
+      _selectedFilters.clear();
       if (_query.trim().isNotEmpty) _searching = true;
     });
 
     try {
       await _client.setOptionalIndexesEnabled(next);
       if (!mounted) return;
+      if (seq != _searchSeq) {
+        _finishSupersededCrossSiteToggle(next);
+        return;
+      }
 
       final currentQuery = _query.trim();
-      if (seq == _searchSeq && currentQuery.isNotEmpty) {
+      if (currentQuery.isNotEmpty) {
         final response = await _client.debouncedSearch(
           currentQuery,
           debounceMs: 0,
           maxResults: component.maxResults,
         );
         if (!mounted) return;
-
-        if (seq == _searchSeq && response != null) {
+        if (seq != _searchSeq) {
+          _finishSupersededCrossSiteToggle(next);
+          return;
+        }
+        if (response != null) {
           _applyCrossSiteToggle(
             next,
             filters: response.filters,
@@ -645,11 +664,11 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
 
       final filters = await _client.loadFilters();
       if (!mounted) return;
-      _applyCrossSiteToggle(
-        next,
-        filters: filters,
-        keepSearching: seq != _searchSeq,
-      );
+      if (seq != _searchSeq) {
+        _finishSupersededCrossSiteToggle(next);
+        return;
+      }
+      _applyCrossSiteToggle(next, filters: filters);
     } catch (error) {
       if (!mounted) return;
       setState(() {
