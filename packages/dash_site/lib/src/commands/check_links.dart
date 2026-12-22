@@ -126,8 +126,13 @@ Future<int> _checkLinks({
   } finally {
     print('Shutting down Firebase hosting emulator...');
     emulatorProcess.kill(ProcessSignal.sigterm);
-    await Future<void>.delayed(const Duration(seconds: 1));
-    emulatorProcess.kill(ProcessSignal.sigkill);
+    await emulatorProcess.exitCode.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () {
+        emulatorProcess.kill(ProcessSignal.sigkill);
+        return -1;
+      },
+    );
   }
 }
 

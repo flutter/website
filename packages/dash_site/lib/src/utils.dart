@@ -10,10 +10,14 @@ import 'package:path/path.dart' as path;
 
 import 'config.dart';
 
-/// The root path of the repository containing the active package config.
+/// The root path of the repository containing the active package config,
+/// falling back to the current working directory when unavailable.
 final String repositoryRoot = () {
-  final packageConfigPath = path.fromUri(Isolate.packageConfigSync);
-  return path.dirname(path.dirname(packageConfigPath));
+  final packageConfig = Isolate.packageConfigSync;
+  if (packageConfig != null) {
+    return path.dirname(path.dirname(path.fromUri(packageConfig)));
+  }
+  return Directory.current.path;
 }();
 
 /// Verifies that [repositoryRoot] contains [sentinelPath] and returns it.

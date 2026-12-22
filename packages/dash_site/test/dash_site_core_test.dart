@@ -373,6 +373,26 @@ void main() {
       );
       expect(dartFile.readAsStringSync(), 'void main() {\n  print(1);\n}\n');
     });
+
+    test('fails check when multiple files ending in 0 need formatting', () {
+      final tempDir = Directory.systemTemp.createTempSync('format_dart_10_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      for (var i = 0; i < 10; i++) {
+        File(path.join(tempDir.path, 'file_$i.dart'))
+            .writeAsStringSync('void   main( ){print($i);}');
+      }
+
+      expect(
+        formatDart(
+          makeConfig(),
+          justCheck: true,
+          workingDirectory: tempDir.path,
+          directories: const ['.'],
+        ),
+        1,
+      );
+    });
   });
 }
 
