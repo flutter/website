@@ -229,9 +229,8 @@ initializer was evaluated to.
 Global variables and static fields are treated as state,
 and are therefore not reinitialized during hot reload.
 
-If you change initializers of global variables and static fields,
-a hot restart or restart the state where the initializers are hold
-is necessary to see the changes.
+If you change the initializer of a global variable or static field,
+perform a hot restart to rerun the initializer and apply the change.
 For example, consider the following code:
 
 <?code-excerpt "lib/hot-reload/before.dart (sample-table)"?>
@@ -320,27 +319,26 @@ void onClick() {
 While changes to `const` field values are always hot reloaded,
 the static field initializer is not rerun. Conceptually,
 `const` fields are treated like aliases instead of state.
+After hot reload, calling `onClick()` prints `2` and `1`:
+`foo` has the updated constant value,
+but `bar` retains its previously initialized value.
 
-The Dart VM detects initializer changes and flags when a set
-of changes needs a hot restart to take effect.
-The flagging mechanism is triggered for
-most of the initialization work in the above example,
-but not for cases like the following:
+Changing a constant doesn't rerun initializers that depend on it.
+For example, this initializer isn't rerun during hot reload:
 
 <?code-excerpt "lib/hot-reload/after.dart (final-foo)"?>
 ```dart
 final bar = foo;
 ```
 
-To update `foo` and view the change after hot reload,
-consider redefining the field as `const` or using a getter to
-return the value, rather than using `final`.
+To have `bar` reflect changes to `foo` after hot reload,
+declare `bar` as `const` or replace it with a getter.
 For example, either of the following solutions work:
 
 <?code-excerpt "lib/hot-reload/foo_const.dart (const)"?>
 ```dart
 const foo = 1;
-const bar = foo; // Convert foo to a const...
+const bar = foo; // Convert bar to a const...
 void onClick() {
   print(foo);
   print(bar);
