@@ -242,7 +242,7 @@ void main() {
       expect(html, contains('This is a note'));
     });
 
-    test('hides the icon when the title already names the type', () {
+    test('hides the icon when the title defaults to the type', () {
       final html = parseMarkdownToHtml(':::warning\nBe careful.\n:::\n');
 
       expect(html, contains('<span class="icon" aria-hidden="true">'));
@@ -258,6 +258,26 @@ void main() {
         contains('<span class="icon" role="img" aria-label="Warning">'),
       );
       expect(html, contains('<span>Back up first</span>'));
+    });
+
+    test('hides the icon when a custom title starts with the type', () {
+      for (final title in ['Note to package owners', 'note: Read this first']) {
+        final html = parseMarkdownToHtml(':::note $title\nBe kind.\n:::\n');
+
+        expect(html, contains('<span class="icon" aria-hidden="true">'));
+        expect(html, contains('<span>$title</span>'));
+      }
+    });
+
+    test('labels the icon when the type is only part of a word', () {
+      final html = parseMarkdownToHtml(
+        ':::note Notebook support\nUse a notebook.\n:::\n',
+      );
+
+      expect(
+        html,
+        contains('<span class="icon" role="img" aria-label="Note">'),
+      );
     });
 
     test('omits the icon for types without one', () {

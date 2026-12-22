@@ -30,8 +30,9 @@ import '../../material_symbols.dart';
 /// </aside>
 /// ```
 ///
-/// If no title is provided, the title defaults to the name of the alert type,
-/// and the icon is hidden from assistive technologies as it's redundant.
+/// If no title is provided, the title defaults to the name of the alert type.
+/// If the title starts with the name of the alert type,
+/// the icon is hidden from assistive technologies as it's redundant.
 final class AlertBlockSyntax extends md.BlockSyntax {
   @override
   RegExp get pattern => RegExp(r'^:::([a-zA-Z-]+)(?:\s+(.*))?$');
@@ -95,10 +96,10 @@ final class AlertBlockSyntax extends md.BlockSyntax {
         final iconElement = md.Element('span', [svgElement])
           ..attributes['class'] = 'icon';
 
-        // A custom title replaces the name of the alert type,
-        // leaving the icon as the only non-color indication of the type.
+        // Unless the title starts with the name of the alert type,
+        // the icon is the only non-color indication of the type.
         if (alertType.defaultTitle case final typeName?
-            when customTitle.isNotEmpty) {
+            when !_startsWithPhrase(title, typeName)) {
           iconElement.attributes['role'] = 'img';
           iconElement.attributes['aria-label'] = typeName;
         } else {
@@ -125,6 +126,12 @@ final class AlertBlockSyntax extends md.BlockSyntax {
 
     return alertElement;
   }
+
+  /// Whether [text] starts with [phrase] as whole words, ignoring case.
+  static bool _startsWithPhrase(String text, String phrase) => RegExp(
+    '^${RegExp.escape(phrase)}\\b',
+    caseSensitive: false,
+  ).hasMatch(text);
 }
 
 /// The supported types of alerts, otherwise known as asides or callouts.
@@ -191,7 +198,8 @@ enum _AlertType {
   ///
   /// If `null`, no title will be displayed if one wasn't explicitly provided.
   ///
-  /// Also used as the icon's accessible name if a custom title is provided.
+  /// Also used as the icon's accessible name if
+  /// a custom title doesn't already start with it.
   final String? defaultTitle;
 
   const _AlertType({
