@@ -256,7 +256,8 @@ compression settings:
   `require-corp` (all browsers, including Safari) on the document response to
   enable `SharedArrayBuffer` and multi-threaded WebAssembly rendering.
   Safari doesn't support `credentialless`, so use `require-corp` instead.
-  Without cross-origin isolation, Skwasm falls back to single-threaded rendering
+  Without cross-origin isolation,
+  Flutter's WebAssembly build falls back to single-threaded rendering
   on supported browsers. If your host can't set these headers, refer to
   [the Flutter embedding guide][skwasm-without-isolation].
   For details, refer to the [COOP and COEP guide on web.dev][coep].
