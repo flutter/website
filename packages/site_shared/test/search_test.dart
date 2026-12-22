@@ -262,4 +262,152 @@ void main() {
       },
     );
   });
+
+  group('preview origin overrides', () {
+    test('parseAllowedPreviewOrigin validates schemes and Firebase hosts', () {
+      expect(
+        parseAllowedPreviewOrigin(
+          'https://flutter-docs-prod--docs-pr1-abc.web.app/some/path',
+        ),
+        'https://flutter-docs-prod--docs-pr1-abc.web.app',
+      );
+      expect(
+        parseAllowedPreviewOrigin('https://dart-dev--pr42-xyz.web.app/'),
+        'https://dart-dev--pr42-xyz.web.app',
+      );
+      expect(
+        parseAllowedPreviewOrigin(
+          'https://dartlang-org-dev--pr42.firebaseapp.com',
+        ),
+        'https://dartlang-org-dev--pr42.firebaseapp.com',
+      );
+      expect(
+        parseAllowedPreviewOrigin('http://localhost:8081/pagefind/'),
+        'http://localhost:8081',
+      );
+      expect(parseAllowedPreviewOrigin('https://evil.example.com'), isNull);
+      expect(
+        parseAllowedPreviewOrigin('http://flutter-docs-prod--pr1.web.app'),
+        isNull,
+      );
+      expect(
+        parseAllowedPreviewOrigin('https://user@flutter-docs-prod.web.app'),
+        isNull,
+      );
+    });
+
+    test('resolvePreviewOverrides is disabled on production hosts', () {
+      final session = <String, String>{};
+      final overrides = resolvePreviewOverrides(
+        currentUri: Uri.parse(
+          'https://docs.flutter.dev/?www_preview=https://flutter-dev-230821--pr1.web.app&dart_preview=https://dart-dev--pr2.web.app',
+        ),
+        isProductionBuild: true,
+        readSession: session.remove,
+        writeSession: (k, v) => session[k] = v,
+        removeSession: session.remove,
+      );
+
+      expect(overrides, isEmpty);
+      expect(session, isEmpty);
+    });
+
+    test('resolvePreviewOverrides parses, stores, recalls, and clears', () {
+      final session = <String, String>{};
+
+      final initial = resolvePreviewOverrides(
+        currentUri: Uri.parse(
+          'https://flutter-docs-prod--pr9.web.app/'
+          '?www_preview=https://flutter-dev-230821--pr9.web.app/'
+          '&dart_preview=https://dart-dev--pr10.web.app/',
+        ),
+        isProductionBuild: false,
+        readSession: (k) => session[k],
+        writeSession: (k, v) => session[k] = v,
+        removeSession: session.remove,
+      );
+      expect(initial, {
+        'https://flutter.dev': 'https://flutter-dev-230821--pr9.web.app',
+        'https://dart.dev': 'https://dart-dev--pr10.web.app',
+      });
+
+      final recalled = resolvePreviewOverrides(
+        currentUri: Uri.parse('https://flutter-docs-prod--pr9.web.app/ui'),
+        isProductionBuild: true,
+        readSession: (k) => session[k],
+        writeSession: (k, v) => session[k] = v,
+        removeSession: session.remove,
+      );
+      expect(recalled, initial);
+
+      final cleared = resolvePreviewOverrides(
+        currentUri: Uri.parse(
+          'https://flutter-docs-prod--pr9.web.app/?dart_preview=',
+        ),
+        isProductionBuild: true,
+        readSession: (k) => session[k],
+        writeSession: (k, v) => session[k] = v,
+        removeSession: session.remove,
+      );
+      expect(cleared, {
+        'https://flutter.dev': 'https://flutter-dev-230821--pr9.web.app',
+      });
+      expect(session.containsKey('dart_preview_url'), isFalse);
+    });
+
+    test('applyPreviewOverridesToSources rewrites bundles and '
+        'preserves API baseUrl', () {
+      const sources = [
+        SearchIndexSource(
+          bundlePath: 'https://docs.flutter.dev/pagefind/',
+          baseUrl: 'https://docs.flutter.dev',
+          label: 'Flutter Docs',
+          optional: true,
+        ),
+        SearchIndexSource(
+          bundlePath: 'https://docs.flutter.dev/pagefind-api/',
+          baseUrl: 'https://api.flutter.dev/flutter',
+          label: 'Flutter API',
+          weight: 0.35,
+          optional: true,
+        ),
+        SearchIndexSource(
+          bundlePath: 'https://dart.dev/pagefind/',
+          baseUrl: 'https://dart.dev',
+          label: 'Dart',
+          optional: true,
+        ),
+        SearchIndexSource(
+          bundlePath: 'https://dart.dev/pagefind-api/',
+          baseUrl: 'https://api.dart.dev/stable/latest',
+          label: 'Dart API',
+          weight: 0.35,
+          optional: true,
+        ),
+      ];
+
+      final updated = applyPreviewOverridesToSources(sources, const {
+        'https://docs.flutter.dev': 'https://flutter-docs-prod--pr1.web.app',
+        'https://dart.dev': 'https://dart-dev--pr2.web.app',
+      });
+
+      expect(
+        updated[0].bundlePath,
+        'https://flutter-docs-prod--pr1.web.app/pagefind/',
+      );
+      expect(updated[0].baseUrl, 'https://flutter-docs-prod--pr1.web.app');
+      expect(
+        updated[1].bundlePath,
+        'https://flutter-docs-prod--pr1.web.app/pagefind-api/',
+      );
+      expect(updated[1].baseUrl, 'https://api.flutter.dev/flutter');
+      expect(updated[2].bundlePath, 'https://dart-dev--pr2.web.app/pagefind/');
+      expect(updated[2].baseUrl, 'https://dart-dev--pr2.web.app');
+      expect(
+        updated[3].bundlePath,
+        'https://dart-dev--pr2.web.app/pagefind-api/',
+      );
+      expect(updated[3].baseUrl, 'https://api.dart.dev/stable/latest');
+    });
+  });
 }

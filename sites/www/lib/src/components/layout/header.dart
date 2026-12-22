@@ -72,58 +72,6 @@ class _HeaderState extends State<Header> {
   bool _isMobile = false;
   String? _expandedMenuKey;
   StreamSubscription<void>? _resizeSubscription;
-  late final String _effectiveDocsBaseUrl = _resolveDocsPreviewUrl();
-
-  static const String _previewStorageKey = 'docs_preview_url';
-
-  static String _resolveDocsPreviewUrl() {
-    if (!kIsWeb) return _docsBaseUrl;
-
-    final host = Uri.base.host;
-    final isPreviewHost =
-        !productionBuild ||
-        host.endsWith('.web.app') ||
-        host.endsWith('.firebaseapp.com');
-    if (!isPreviewHost) return _docsBaseUrl;
-
-    final queryValue = Uri.base.queryParameters['docs_preview'];
-    if (queryValue != null) {
-      final trimmed = queryValue.trim();
-      if (trimmed.isEmpty) {
-        web.window.sessionStorage.removeItem(_previewStorageKey);
-        return _docsBaseUrl;
-      }
-      if (_isAllowedPreviewOrigin(trimmed) case final normalized?) {
-        web.window.sessionStorage.setItem(_previewStorageKey, normalized);
-        return normalized;
-      }
-    }
-
-    final stored = web.window.sessionStorage.getItem(_previewStorageKey);
-    if (stored != null) {
-      if (_isAllowedPreviewOrigin(stored) case final normalized?) {
-        return normalized;
-      }
-    }
-    return _docsBaseUrl;
-  }
-
-  static String? _isAllowedPreviewOrigin(String raw) {
-    final uri = Uri.tryParse(raw);
-    if (uri == null || !uri.hasAuthority) return null;
-    final validScheme =
-        uri.scheme == 'https' ||
-        (uri.scheme == 'http' &&
-            (uri.host == 'localhost' || uri.host == '127.0.0.1'));
-    final validHost =
-        ((uri.host.endsWith('.web.app') ||
-                uri.host.endsWith('.firebaseapp.com')) &&
-            uri.host.startsWith('flutter-')) ||
-        uri.host == 'localhost' ||
-        uri.host == '127.0.0.1';
-    if (!validScheme || !validHost) return null;
-    return uri.origin;
-  }
 
   void _toggleMobileNav() {
     setState(() {
@@ -277,7 +225,7 @@ class _HeaderState extends State<Header> {
                 ]),
               ],
             ),
-            SiteSearchDialogView(
+            const SiteSearchDialogView(
               triggerLabel: 'Search',
               triggerAriaLabel: 'Search flutter.dev',
               placeholder: 'Search flutter.dev…',
@@ -286,18 +234,16 @@ class _HeaderState extends State<Header> {
               crossSiteDescription:
                   'Searches across Flutter Docs (docs.flutter.dev), '
                   'Flutter (flutter.dev), and Dart (dart.dev).',
-              visibleFilterKeys: const ['section'],
-              crossSiteVisibleFilterKeys: const ['site'],
+              visibleFilterKeys: ['section'],
+              crossSiteVisibleFilterKeys: ['site'],
               mergedIndexes: [
                 SearchIndexSource(
-                  bundlePath: _effectiveDocsBaseUrl == _docsBaseUrl
-                      ? _docsPagefindUrl
-                      : '$_effectiveDocsBaseUrl/pagefind/',
-                  baseUrl: _effectiveDocsBaseUrl,
+                  bundlePath: _docsPagefindUrl,
+                  baseUrl: _docsBaseUrl,
                   label: 'Flutter Docs',
                   optional: true,
                 ),
-                const SearchIndexSource(
+                SearchIndexSource(
                   bundlePath: _dartPagefindUrl,
                   baseUrl: _dartBaseUrl,
                   label: 'Dart',

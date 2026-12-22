@@ -234,7 +234,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
       bundlePath: component.bundlePath,
       primaryBaseUrl: component.primaryBaseUrl,
       primaryCrossSiteFilter: component.primaryCrossSiteFilter,
-      mergedIndexes: component.mergedIndexes,
+      mergedIndexes: _resolvedMergedIndexes(),
       includeOptionalIndexes: _includeCrossSite,
     );
     if (!kIsWeb) return;
@@ -281,7 +281,7 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
         bundlePath: component.bundlePath,
         primaryBaseUrl: component.primaryBaseUrl,
         primaryCrossSiteFilter: component.primaryCrossSiteFilter,
-        mergedIndexes: component.mergedIndexes,
+        mergedIndexes: _resolvedMergedIndexes(),
         includeOptionalIndexes: _includeCrossSite,
       );
       _availableFilters = const {};
@@ -501,6 +501,42 @@ final class _SiteSearchDialogViewState extends State<SiteSearchDialogView> {
             message.contains('404') || message.contains('Failed to fetch');
         _error = 'Could not load search index ($error).';
       });
+    }
+  }
+
+  List<SearchIndexSource> _resolvedMergedIndexes() {
+    if (!kIsWeb) return component.mergedIndexes;
+    final overrides = resolvePreviewOverrides(
+      currentUri: Uri.base,
+      isProductionBuild: productionBuild,
+      readSession: _readSessionStorage,
+      writeSession: _writeSessionStorage,
+      removeSession: _removeSessionStorage,
+    );
+    return applyPreviewOverridesToSources(component.mergedIndexes, overrides);
+  }
+
+  String? _readSessionStorage(String key) {
+    try {
+      return web.window.sessionStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _writeSessionStorage(String key, String value) {
+    try {
+      web.window.sessionStorage.setItem(key, value);
+    } catch (_) {
+      // sessionStorage may be unavailable or restricted.
+    }
+  }
+
+  void _removeSessionStorage(String key) {
+    try {
+      web.window.sessionStorage.removeItem(key);
+    } catch (_) {
+      // sessionStorage may be unavailable or restricted.
     }
   }
 

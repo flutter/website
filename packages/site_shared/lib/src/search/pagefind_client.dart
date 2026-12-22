@@ -769,6 +769,153 @@ final class PagefindClient {
   }
 }
 
+/// Canonical site origins mapped to their runtime preview query parameter
+/// and `sessionStorage` key for cross-site staging links.
+const Map<String, ({String queryParam, String storageKey})> _previewTargets = {
+  'https://docs.flutter.dev': (
+    queryParam: 'docs_preview',
+    storageKey: 'docs_preview_url',
+  ),
+  'https://flutter.dev': (
+    queryParam: 'www_preview',
+    storageKey: 'www_preview_url',
+  ),
+  'https://dart.dev': (
+    queryParam: 'dart_preview',
+    storageKey: 'dart_preview_url',
+  ),
+};
+
+/// Whether [currentUri] is allowed to honor staging query-parameter overrides.
+///
+/// Only active on non-production builds, Firebase preview channels, or local
+/// loopback hosts so production sites never accept arbitrary override URLs.
+bool isPreviewOverrideAllowedHost(
+  Uri currentUri, {
+  required bool isProductionBuild,
+}) {
+  final host = currentUri.host.toLowerCase();
+  return !isProductionBuild ||
+      host.endsWith('.web.app') ||
+      host.endsWith('.firebaseapp.com') ||
+      host == 'localhost' ||
+      host == '127.0.0.1';
+}
+
+/// Validates and normalizes [raw] as a safe staging preview origin.
+///
+/// Accepts HTTPS Firebase Hosting preview origins for Flutter/Dart (`flutter-*`,
+/// `dart-dev*`, `dartlang-*`) and HTTP(S) `localhost` / `127.0.0.1` origins.
+String? parseAllowedPreviewOrigin(String raw) {
+  final uri = Uri.tryParse(raw.trim());
+  if (uri == null || !uri.hasAuthority || uri.userInfo.isNotEmpty) {
+    return null;
+  }
+  final host = uri.host.toLowerCase();
+  final isLocal = host == 'localhost' || host == '127.0.0.1';
+  final validScheme =
+      uri.scheme == 'https' || (uri.scheme == 'http' && isLocal);
+  final validFirebaseHost =
+      (host.endsWith('.web.app') || host.endsWith('.firebaseapp.com')) &&
+      (host.startsWith('flutter-') ||
+          host.startsWith('dart-dev') ||
+          host.startsWith('dartlang-'));
+  if (!validScheme || (!validFirebaseHost && !isLocal)) return null;
+  return uri.origin;
+}
+
+/// Resolves active runtime preview origin overrides keyed by canonical origin
+/// (`https://docs.flutter.dev`, `https://flutter.dev`, `https://dart.dev`).
+///
+/// Reads `?docs_preview=`, `?www_preview=`, and `?dart_preview=` from
+/// [currentUri], persisting valid values (or clearing empty ones) via
+/// `sessionStorage` callbacks when [isPreviewOverrideAllowedHost] permits it.
+Map<String, String> resolvePreviewOverrides({
+  required Uri currentUri,
+  required bool isProductionBuild,
+  String? Function(String key)? readSession,
+  void Function(String key, String value)? writeSession,
+  void Function(String key)? removeSession,
+}) {
+  if (!isPreviewOverrideAllowedHost(
+    currentUri,
+    isProductionBuild: isProductionBuild,
+  )) {
+    return const {};
+  }
+
+  final overrides = <String, String>{};
+  for (final MapEntry(key: canonicalOrigin, value: target)
+      in _previewTargets.entries) {
+    final queryValue = currentUri.queryParameters[target.queryParam];
+    if (queryValue != null) {
+      final trimmed = queryValue.trim();
+      if (trimmed.isEmpty) {
+        removeSession?.call(target.storageKey);
+        continue;
+      }
+      if (parseAllowedPreviewOrigin(trimmed) case final normalized?) {
+        writeSession?.call(target.storageKey, normalized);
+        overrides[canonicalOrigin] = normalized;
+        continue;
+      }
+    }
+
+    final stored = readSession?.call(target.storageKey);
+    if (stored != null) {
+      if (parseAllowedPreviewOrigin(stored) case final normalized?) {
+        overrides[canonicalOrigin] = normalized;
+      }
+    }
+  }
+  return overrides;
+}
+
+/// Rewrites [sources] to point at any overridden staging origins in
+/// [previewOverrides], preserving non-target `baseUrl`s (such as API docs).
+List<SearchIndexSource> applyPreviewOverridesToSources(
+  List<SearchIndexSource> sources,
+  Map<String, String> previewOverrides,
+) {
+  if (previewOverrides.isEmpty) return sources;
+  return [
+    for (final source in sources)
+      _applyPreviewOverrideToSource(source, previewOverrides),
+  ];
+}
+
+SearchIndexSource _applyPreviewOverrideToSource(
+  SearchIndexSource source,
+  Map<String, String> previewOverrides,
+) {
+  var updatedBundlePath = source.bundlePath;
+  var updatedBaseUrl = source.baseUrl;
+
+  for (final MapEntry(:key, :value) in previewOverrides.entries) {
+    if (source.bundlePath.startsWith('$key/')) {
+      updatedBundlePath = '$value${source.bundlePath.substring(key.length)}';
+    }
+    if (source.baseUrl == key) {
+      updatedBaseUrl = value;
+    } else if (source.baseUrl != null && source.baseUrl!.startsWith('$key/')) {
+      updatedBaseUrl = '$value${source.baseUrl!.substring(key.length)}';
+    }
+  }
+
+  if (updatedBundlePath == source.bundlePath &&
+      updatedBaseUrl == source.baseUrl) {
+    return source;
+  }
+  return SearchIndexSource(
+    bundlePath: updatedBundlePath,
+    baseUrl: updatedBaseUrl,
+    label: source.label,
+    weight: source.weight,
+    mergeFilter: source.mergeFilter,
+    optional: source.optional,
+  );
+}
+
 extension type _PagefindModule(JSObject _) implements JSObject {
   external JSPromise<JSAny?> options(JSAny options);
   external JSPromise<JSAny?> mergeIndex(JSString bundlePath, JSAny options);
