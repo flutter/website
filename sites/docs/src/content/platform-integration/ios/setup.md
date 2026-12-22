@@ -79,6 +79,10 @@ an iOS physical device or on the iOS Simulator.
     To support [Flutter plugins][] that use native iOS or macOS code,
     install the latest version of [CocoaPods][].
 
+    CocoaPods recommends installing a newer version of Ruby separately
+    from the Ruby that comes with macOS.
+    Older Ruby versions can cause dependency installation errors.
+
     Install CocoaPods by following the
     [CocoaPods installation guide][].
 
