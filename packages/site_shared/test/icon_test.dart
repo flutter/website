@@ -241,5 +241,32 @@ void main() {
       expect(html, contains('<span>Note</span>'));
       expect(html, contains('This is a note'));
     });
+
+    test('hides the icon when the title already names the type', () {
+      final html = parseMarkdownToHtml(':::warning\nBe careful.\n:::\n');
+
+      expect(html, contains('<span class="icon" aria-hidden="true">'));
+    });
+
+    test('labels the icon with the type when the title is custom', () {
+      final html = parseMarkdownToHtml(
+        ':::warning Back up first\nBe careful.\n:::\n',
+      );
+
+      expect(
+        html,
+        contains('<span class="icon" role="img" aria-label="Warning">'),
+      );
+      expect(html, contains('<span>Back up first</span>'));
+    });
+
+    test('omits the icon for types without one', () {
+      final html = parseMarkdownToHtml(
+        ':::secondary Key points\nA summary.\n:::\n',
+      );
+
+      expect(html, isNot(contains('class="icon"')));
+      expect(html, contains('<span>Key points</span>'));
+    });
   });
 }

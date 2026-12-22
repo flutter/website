@@ -21,7 +21,7 @@ import '../../material_symbols.dart';
 /// ```html
 /// <aside class="alert alert-important">
 ///   <div class="alert-header">
-///     <span class="icon" aria-hidden="true">important_icon</span>
+///     <span class="icon" role="img" aria-label="Important">important_icon</span>
 ///     <span>The title of my alert</span>
 ///   </div>
 ///   <div class="alert-content">
@@ -29,6 +29,9 @@ import '../../material_symbols.dart';
 ///   </div>
 /// </aside>
 /// ```
+///
+/// If no title is provided, the title defaults to the name of the alert type,
+/// and the icon is hidden from assistive technologies as it's redundant.
 final class AlertBlockSyntax extends md.BlockSyntax {
   @override
   RegExp get pattern => RegExp(r'^:::([a-zA-Z-]+)(?:\s+(.*))?$');
@@ -46,11 +49,8 @@ final class AlertBlockSyntax extends md.BlockSyntax {
     if (match == null) return null;
 
     final alertType = _AlertType.fromTypeId(match.group(1)!.toLowerCase());
-    var title = match.group(2)?.trim();
-
-    if (title == null || title.isEmpty) {
-      title = alertType.defaultTitle;
-    }
+    final customTitle = match.group(2)?.trim() ?? '';
+    final title = customTitle.isEmpty ? alertType.defaultTitle : customTitle;
 
     // Advance past the opening line.
     parser.advance();
@@ -78,7 +78,7 @@ final class AlertBlockSyntax extends md.BlockSyntax {
     final alertChildren = <md.Node>[];
 
     // If title is provided, create and add a header.
-    if (title != null && title.isNotEmpty) {
+    if (title != null) {
       final headerChildren = <md.Node>[];
 
       // If the type has a corresponding icon, add it to the header.
@@ -93,8 +93,17 @@ final class AlertBlockSyntax extends md.BlockSyntax {
               ..attributes['fill'] = 'currentColor'
               ..attributes['aria-hidden'] = 'true';
         final iconElement = md.Element('span', [svgElement])
-          ..attributes['class'] = 'icon'
-          ..attributes['aria-hidden'] = 'true';
+          ..attributes['class'] = 'icon';
+
+        // A custom title replaces the name of the alert type,
+        // leaving the icon as the only non-color indication of the type.
+        if (alertType.defaultTitle case final typeName?
+            when customTitle.isNotEmpty) {
+          iconElement.attributes['role'] = 'img';
+          iconElement.attributes['aria-label'] = typeName;
+        } else {
+          iconElement.attributes['aria-hidden'] = 'true';
+        }
         headerChildren.add(iconElement);
       }
 
@@ -181,6 +190,8 @@ enum _AlertType {
   /// no title is explicitly provided in the Markdown.
   ///
   /// If `null`, no title will be displayed if one wasn't explicitly provided.
+  ///
+  /// Also used as the icon's accessible name if a custom title is provided.
   final String? defaultTitle;
 
   const _AlertType({

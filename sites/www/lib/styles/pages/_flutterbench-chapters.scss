@@ -122,6 +122,11 @@ $prose-max-width: 760px;
         color: bench.$text-color;
       }
 
+      // Alert titles aren't paragraphs, so set the prose size on the alert.
+      aside.alert {
+        font-size: var(--font-size-heading-5);
+      }
+
       a {
         color: bench.$link-color;
         text-decoration: none;
