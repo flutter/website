@@ -64,4 +64,48 @@ void main() {
     expect(html, isNot(contains('class="icon"')));
     expect(html, contains('<span>Key points</span>'));
   });
+
+  test('supports each type by its ID', () {
+    const defaultTitles = {
+      'experimental': 'Experimental',
+      'note': 'Note',
+      'flutter-note': 'Flutter note',
+      'version-note': 'Version note',
+      'tip': 'Tip',
+      'recommend': 'Recommended',
+      'important': 'Important',
+      'warning': 'Warning',
+      'caution': 'Caution',
+    };
+
+    for (final MapEntry(key: id, value: title) in defaultTitles.entries) {
+      final html = parseMarkdownToHtml(':::$id\nSome content.\n:::\n');
+
+      expect(html, contains('<span>$title</span>'), reason: id);
+    }
+  });
+
+  test('omits the header for types without a default title', () {
+    final html = parseMarkdownToHtml(':::secondary\nA summary.\n:::\n');
+
+    expect(html, contains('<aside class="alert alert-secondary">'));
+    expect(html, isNot(contains('alert-header')));
+  });
+
+  test('throws for unknown types', () {
+    expect(
+      () => parseMarkdownToHtml(':::unknown\nSome content.\n:::\n'),
+      throwsArgumentError,
+    );
+  });
+
+  test('parses Markdown and document link references in the title', () {
+    final html = parseMarkdownToHtml(
+      ':::tip Use `dart` from [Dart][]\nSome content.\n:::\n\n'
+      '[Dart]: https://dart.dev\n',
+    );
+
+    expect(html, contains('<code>dart</code>'));
+    expect(html, contains('<a href="https://dart.dev">Dart</a>'));
+  });
 }
