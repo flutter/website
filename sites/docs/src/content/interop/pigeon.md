@@ -23,7 +23,7 @@ native interop (direct FFI and JNI, in preview) or platform channels.
 
 ### Pigeon with native interop (preview) {:#pigeon-with-native-interop}
 
-:::note
+:::experimental
 Pigeon with native interop is in preview and isn't
 stable for production use.
 :::

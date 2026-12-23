@@ -232,7 +232,7 @@ administrative access to Firebase services, you can write
 [Cloud Functions for Firebase in Dart][firebase-functions-dart] using
 the [`firebase_functions`][] and [`firebase_admin_sdk`][] packages.
 
-:::note
+:::experimental
 Dart support for Cloud Functions for Firebase is experimental.
 You must enable the `dartfunctions` experiment in the Firebase CLI
 before running `firebase init functions`, and the APIs might change

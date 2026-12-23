@@ -320,7 +320,7 @@ Set up a new temporary keychain to be used for code signing:
 keychain initialize
 ```
 
-:::note Restore Login Keychain!
+:::important Restore the login keychain
 After running `keychain initialize` you **must** run the following:<br>
 
 `keychain use-login`

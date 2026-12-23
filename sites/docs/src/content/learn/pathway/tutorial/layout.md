@@ -150,7 +150,7 @@ class MainApp extends StatelessWidget {
 }
 ```
 
-:::note Resolving `const` constructor errors
+:::note Resolve `const` constructor errors
 
 Because `GamePage` initializes a non-constant field
 (`final Game _game = Game();`),

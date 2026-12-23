@@ -14,7 +14,7 @@ To support Android 14's Predictive Back feature,
 a set of ahead-of-time APIs have replaced just-in-time navigation APIs,
 like `WillPopScope` and `Navigator.willPop`.
 
-:::note
+:::version-note
 The Flutter 3.22 release includes some updates
 to predictive back behavior. For more info, check out
 [Issue #132504][].

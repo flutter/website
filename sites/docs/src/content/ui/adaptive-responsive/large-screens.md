@@ -106,7 +106,7 @@ that you can use, namely:
 [`SliverGridDelegateWithFixedCrossAxisCount`]: {{site.api}}/flutter/rendering/SliverGridDelegateWithFixedCrossAxisCount-class.html
 [`SliverGridDelegateWithMaxCrossAxisExtent`]:  {{site.api}}/flutter/rendering/SliverGridDelegateWithMaxCrossAxisExtent-class.html
 
-:::secondary
+:::important
 Don't use the grid delegate for these classes that lets
 you set the column count directly and then hardcode
 the number of columns based on whether the device

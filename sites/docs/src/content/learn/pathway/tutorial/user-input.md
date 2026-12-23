@@ -627,7 +627,7 @@ This method does the same as the `onSubmitted` callback on the `TextField`.
 [`ElevatedButton`]: {{site.material_ui}}/ElevatedButton-class.html
 [`IconButton`]: {{site.material_ui}}/IconButton-class.html
 
-:::note Challenge - Share "on submitted" logic.
+:::note Challenge: Share the "on submitted" logic
 
 You might be thinking, "Shouldn't we abstract these methods into one
 function and pass it to both inputs?"

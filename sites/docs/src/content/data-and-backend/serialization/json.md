@@ -235,7 +235,7 @@ Although there are other libraries available, this guide uses
 [`json_serializable`][], an automated source code generator that
 generates the JSON serialization boilerplate for you.
 
-:::note Choosing a library
+:::note Choose a library
 You might have noticed two [Flutter Favorite][] packages
 on pub.dev that generate JSON serialization code,
 [`json_serializable`][] and [`built_value`][].

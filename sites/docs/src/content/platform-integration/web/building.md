@@ -61,7 +61,7 @@ navigate to a local URL in the browser of your choice.
 
 <FragmentTarget id="hot-reload-web" />
 
-:::note Hot reload on the web
+:::version-note Hot reload on the web
 As of the Flutter 3.35 release,
 hot reload is enabled by default on the web.
 [Hot restart][] is still available as well.
