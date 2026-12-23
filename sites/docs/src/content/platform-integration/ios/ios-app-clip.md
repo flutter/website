@@ -15,7 +15,7 @@ existing Flutter project or [add-to-app][] project.
 [#71098]: {{site.repo.flutter}}/issues/71098
 [add-to-app]: /add-to-app
 
-:::warning
+:::note
 This is an advanced guide and is best intended
 for audience with a working knowledge of iOS development.
 :::

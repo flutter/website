@@ -151,7 +151,7 @@ class TakePictureScreenState extends State<TakePictureScreen> {
 }
 ```
 
-:::warning
+:::important
 If you don't initialize the `CameraController`,
 you *cannot* use the camera to display a preview and take pictures.
 :::

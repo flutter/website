@@ -11,7 +11,7 @@ the Flutter team provides the [`video_player`][] plugin.
 You can use the `video_player` plugin to play videos
 stored on the file system, as an asset, or from the internet.
 
-:::warning
+:::note
 At this time,
 the `video_player` plugin doesn't work on Linux and Windows.
 To learn more, check out the [`video_player`][] package.
@@ -77,7 +77,7 @@ For iOS, add the following to the `Info.plist` file found at
 </dict>
 ```
 
-:::warning
+:::note
 The `video_player` plugin can only play asset videos in iOS simulators.
 You must test network-hosted videos on physical iOS devices.
 :::

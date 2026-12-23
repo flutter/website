@@ -5,7 +5,7 @@ description: >-
   native C code in your Flutter plugin or app.
 ---
 
-:::warning
+:::important
 This page documents the legacy `plugin_ffi` approach to C interop.
 
 Since Flutter 3.38, we recommend using the `package_ffi` template with

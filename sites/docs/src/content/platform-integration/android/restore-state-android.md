@@ -117,7 +117,7 @@ To learn how to do this for both iOS and Android,
 check out [Testing state restoration][] on the
 [`RestorationManager`][] page.
 
-:::warning
+:::important
 Don't forget to reenable
 storing state on your device once you are
 finished with testing!

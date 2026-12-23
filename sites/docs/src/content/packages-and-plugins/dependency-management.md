@@ -210,7 +210,7 @@ dependency_overrides:
 This overrides all constraints for `foo` and
 forces the version solver to use `^2.0.0`.
 
-:::warning
+:::caution
 Use dependency overrides only as a temporary fix.
 If the packages aren't actually compatible,
 bypassing the version solver can cause

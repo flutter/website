@@ -9,6 +9,6 @@ noindex: true
 showBreadcrumbs: true
 ---
 
-:::warning
+:::note
 This document is a work in progress.
 :::

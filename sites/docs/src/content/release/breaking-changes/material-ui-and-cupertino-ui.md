@@ -254,7 +254,7 @@ legacy `Scaffold` widgets, not on your app's `material_ui` `Scaffold`.
 Instead, upgrade to a version of the dependency that
 uses `package:material_ui`.
 
-:::warning
+:::caution
 Test your migrated screens in debug mode.
 Most missing-ancestor checks, such as "No Material widget found" and
 "No ScaffoldMessenger widget found", are debug assertions that release builds

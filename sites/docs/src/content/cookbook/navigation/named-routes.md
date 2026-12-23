@@ -113,7 +113,7 @@ MaterialApp(
 )
 ```
 
-:::warning
+:::caution
 When using `initialRoute`, **don't** define a `home` property.
 :::
 
