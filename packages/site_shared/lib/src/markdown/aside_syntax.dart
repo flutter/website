@@ -45,6 +45,11 @@ import '../../material_symbols.dart';
 ///
 /// Parsing throws an [ArgumentError] if the type isn't supported or
 /// a [FormatException] if the aside isn't closed or contains another aside.
+///
+/// To learn how to use asides in Markdown and which types are available,
+/// check out the [aside contributor docs][].
+///
+/// [aside contributor docs]: https://docs.flutter.dev/contribute/docs/asides
 final class AsideBlockSyntax extends md.BlockSyntax {
   /// Creates a block syntax that parses asides.
   const AsideBlockSyntax();
