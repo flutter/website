@@ -18,6 +18,7 @@ This document is a work in progress.
 - [Markdown](/contribute/docs/markdown)
 - [Frontmatter](/contribute/docs/frontmatter)
 - [Code blocks](/contribute/docs/code-blocks)
+- [Asides](/contribute/docs/asides)
 - [Code excerpts](/contribute/docs/excerpts)
 - [Components](/contribute/docs/components)
 - [Sidenav](/contribute/docs/sidenav)
