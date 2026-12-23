@@ -15,7 +15,7 @@ file exists in your project.
 
 ## Migration steps
 
-:::note
+:::caution
 As part of this migration, you must recreate your Windows project,
 which clobbers any custom changes to the
 files in the `windows/runner` folder.  The following steps

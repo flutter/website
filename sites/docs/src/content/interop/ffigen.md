@@ -13,7 +13,7 @@ that creates type-safe Dart bindings for C libraries and Apple frameworks
 This allows calling Apple platform APIs (iOS and macOS) directly
 and synchronously from your Dart code.
 
-:::note
+:::experimental
 Direct Swift interop is in experimental support.
 :::
 

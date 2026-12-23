@@ -3,7 +3,7 @@ title: Swift Package Manager for app developers
 description: How to use Swift Package Manager for native iOS or macOS dependencies
 ---
 
-:::note
+:::version-note
 As of the 3.44 release, Flutter uses [Swift Package Manager][]
 to manage iOS and macOS native dependencies.
 Flutter continues to support CocoaPods in maintenance mode,

@@ -137,7 +137,7 @@ The `previouslyFocusedChild` disposition will search the scope to find the
 previously focused child and request focus on it. If there is no previously
 focused child, it is equivalent to `scope`.
 
-:::secondary Beware
+:::caution
 If there is no other scope, then focus moves to the root scope node of
 the focus system, `FocusManager.rootScope`. This is generally not desirable, as
 the root scope doesn't have a `context` for the framework to determine which

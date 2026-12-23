@@ -225,7 +225,7 @@ You can do this with the `flutterfire CLI` tool as described in the
 [Add Firebase to your Flutter app][add-fb] docs
 **from within the `example` directory**.
 
-:::note Security considerations for `firebase_options.dart`
+:::warning Security considerations for `firebase_options.dart`
 
 If your Flutter app calls Gemini APIs directly from the client,
 do not commit `firebase_options.dart` to a public repository.

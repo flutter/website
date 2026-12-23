@@ -4,7 +4,7 @@ shortTitle: Integrate Flutter
 description: Learn how to integrate a Flutter app into your existing macOS project.
 ---
 
-:::note
+:::version-note
 As of the 3.44 release, Flutter uses [Swift Package Manager][]
 to manage iOS and macOS native dependencies.
 Flutter continues to support CocoaPods in maintenance mode,
@@ -167,7 +167,7 @@ The example directory structure resembles the following:
        ENABLE_USER_SCRIPT_SANDBOXING=NO
        ```
 
-       :::tip
+       :::important
        This only re-builds the Flutter app's code.
        If you add new dependencies,
        you’ll need to re-run `flutter build swift-package`.

@@ -45,7 +45,7 @@ using Flutter's widgets. To learn more, visit
 [Building Layouts in Flutter][].
 :::
 
-:::tip Terminology
+:::note Terminology
 A [_Route_][] describes a page or screen in a Flutter app.
 :::
 
@@ -113,7 +113,7 @@ how Flutter performs a hero animation.
   an application overlay, so that it appears on top of both routes.
 :::
 
-:::tip Terminology
+:::note Terminology
 If the concept of tweens or tweening is new to you,
 visit the [Animations in Flutter tutorial][].
 :::

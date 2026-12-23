@@ -62,7 +62,7 @@ allocated from a pool and recycled between frames.
 
 ## Hybrid composition++ (HCPP) {: #hcpp }
 
-:::version-note
+:::experimental
 This feature is experimental and is available starting from Flutter 3.44.
 :::
 
