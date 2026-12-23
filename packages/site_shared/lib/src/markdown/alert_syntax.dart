@@ -139,7 +139,7 @@ enum _AlertType {
   /// An alert for a feature that's still in development and might change.
   experimental(
     cssClass: 'alert-warning',
-    icon: MaterialSymbols.construction,
+    icon: MaterialSymbols.science,
     defaultTitle: 'Experimental',
   ),
 
@@ -160,7 +160,7 @@ enum _AlertType {
   /// An alert for information about when a feature was added or changed.
   versionNote(
     cssClass: 'alert-info',
-    icon: MaterialSymbols.merge_type,
+    icon: MaterialSymbols.history,
     defaultTitle: 'Version note',
   ),
 
@@ -174,7 +174,7 @@ enum _AlertType {
   /// An alert for the preferred choice between valid approaches.
   recommend(
     cssClass: 'alert-success',
-    icon: MaterialSymbols.bolt,
+    icon: MaterialSymbols.thumb_up,
     defaultTitle: 'Recommended',
   ),
 
@@ -195,7 +195,7 @@ enum _AlertType {
   /// An alert for the risk of a minor or recoverable problem.
   caution(
     cssClass: 'alert-error',
-    icon: MaterialSymbols.error,
+    icon: MaterialSymbols.report,
     defaultTitle: 'Caution',
   ),
 
