@@ -429,7 +429,7 @@ in the Material motion spec.
 
 <FragmentTarget id="radial-hero-animation-code" />
 
-:::tip Pro tip
+:::tip Make the shapes easier to see
 The radial hero animation involves intersecting a round shape with
 a square shape. This can be hard to see, even when slowing
 the animation with `timeDilation`, so you might consider enabling

@@ -361,7 +361,7 @@ at the beginning or the end. This creates a "breathing" effect:
 
 **App source:** [animate3][]
 
-:::tip Repeating an animation
+:::tip Repeat an animation
 While `addStatusListener()` is useful for reacting to status changes,
 if your only goal is to loop an animation continuously in one or both
 directions, you can call [`controller.repeat(reverse: true)`][repeat]
