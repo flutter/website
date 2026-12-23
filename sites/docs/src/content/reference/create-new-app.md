@@ -389,12 +389,6 @@ Then follow these steps:
     $ flutter create my_app
     ```
 
-    You can also create an app in the current working directory:
-    
-    ```console
-    $ flutter create .
-    ```
-
  1. <h3>Configure project creation</h3>
 
     In your terminal, type out the `flutter create <project-name>` command and
