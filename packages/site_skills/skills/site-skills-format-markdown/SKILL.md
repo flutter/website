@@ -121,9 +121,9 @@ Profile mode
 - Indent continuation lines and nested blocks by two spaces.
 - Separate term-and-description pairs with a blank line.
 
-### Alerts
+### Asides
 
-Open an alert or aside with `:::type` and close it with `:::` on its own line:
+Open an aside with `:::type` and close it with `:::` on its own line:
 
 ```markdown
 :::warning Back up the signing key

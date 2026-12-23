@@ -13,7 +13,7 @@
   // Asides are included separately as some layouts don't have a <main>.
   main code,
   main kbd,
-  :where(aside.alert) :is(code, kbd) {
+  :where(aside.aside) :is(code, kbd) {
     font-size: 0.9em;
     line-height: 1.25em;
     padding: 0.05rem 0.2rem;
@@ -27,7 +27,7 @@
   }
 
   main kbd,
-  :where(aside.alert) kbd {
+  :where(aside.aside) kbd {
     font-weight: 500;
     padding: 0.05rem 0.35rem;
 
