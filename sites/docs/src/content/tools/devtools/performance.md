@@ -284,6 +284,7 @@ To turn off these layers from code instead, set
 [`debugDisableClipLayers`][], [`debugDisableOpacityLayers`][], or
 [`debugDisablePhysicalShapeLayers`][] to `true`
 in your app's `main()` function.
+These flags only take effect in debug mode.
 
 [`debugDisableClipLayers`]: {{site.api}}/flutter/rendering/debugDisableClipLayers.html
 [`debugDisableOpacityLayers`]: {{site.api}}/flutter/rendering/debugDisableOpacityLayers.html
