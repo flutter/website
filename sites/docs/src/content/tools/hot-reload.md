@@ -39,7 +39,7 @@ To hot reload a Flutter app manually:
 
     <FragmentTarget id="hot-reload-on-save" />
 
-    :::tip To enable hot reload on save
+    :::tip Enable hot reload on save
     From your preferred IDE,
     enable autosave and hot reloads on save.
 
@@ -82,10 +82,7 @@ The code updates and execution continues.
 
 <FragmentTarget id="hot-restart" />
 
-:::secondary
-**What is the difference between hot reload, hot restart,
-and full restart?**
-
+:::secondary Compare hot reload, hot restart, and full restart
 * **Hot reload** loads code changes into the VM or the browser,
   and re-builds the widget tree, preserving the app state;
   it doesn't rerun `main()` or `initState()`.

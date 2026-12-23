@@ -178,7 +178,7 @@ TBD: It would be nice if we could link to an example.
   eliminated? If not, you might need to find another
   package, or write your own.
 
-:::note Note to package owners
+:::note For package owners
 As a best practice, consider providing documentation
 for when `saveLayer` might be necessary for your package,
 how it might be avoided, and when it can't be avoided.

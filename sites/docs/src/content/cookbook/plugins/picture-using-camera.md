@@ -161,7 +161,7 @@ you *cannot* use the camera to display a preview and take pictures.
 Next, use the `CameraPreview` widget from the `camera` package to
 display a preview of the camera's feed.
 
-:::important Remember
+:::important Wait for the controller to initialize
 You must wait until the controller has finished
 initializing before working with the camera. Therefore,
 you must wait for the `_initializeControllerFuture()`, created
