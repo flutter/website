@@ -4,6 +4,7 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../utils/global_event_listener.dart';
@@ -40,7 +41,7 @@ final class DropdownState extends State<Dropdown> {
     return GlobalEventListener(
       onClick: (event) {
         if (!_expanded) return;
-        final target = event.target as web.HTMLElement?;
+        final target = event.target as web.Element?;
         if (target == null || target.closest('#${component.id}') == null) {
           toggle(to: false);
         }
@@ -53,12 +54,22 @@ final class DropdownState extends State<Dropdown> {
           'keydown': (e) {
             final keydownEvent = e as web.KeyboardEvent;
             if (_expanded && keydownEvent.key == 'Escape') {
+              keydownEvent.stopPropagation();
               toggle(to: false);
+              final dropdown = keydownEvent.currentTarget;
+              if (dropdown != null && dropdown.isA<web.Element>()) {
+                final button = (dropdown as web.Element).querySelector(
+                  ':scope > .dropdown-button',
+                );
+                if (button != null && button.isA<web.HTMLElement>()) {
+                  (button as web.HTMLElement).focus();
+                }
+              }
             }
           },
           'focusout': (e) {
             final relatedTarget =
-                (e as web.FocusEvent).relatedTarget as web.HTMLElement?;
+                (e as web.FocusEvent).relatedTarget as web.Element?;
             if (relatedTarget == null ||
                 relatedTarget.closest('#${component.id}') == null) {
               toggle(to: false);
@@ -66,7 +77,7 @@ final class DropdownState extends State<Dropdown> {
           },
         },
         [
-          Component.wrapElement(
+          .apply(
             classes: 'dropdown-button',
             events: {
               'click': (e) {
@@ -79,9 +90,16 @@ final class DropdownState extends State<Dropdown> {
             },
             child: component.toggle,
           ),
-          div(id: '${component.id}-content', classes: 'dropdown-content', [
-            component.content,
-          ]),
+          div(
+            id: '${component.id}-content',
+            classes: 'dropdown-content',
+            // Make the content focusable, but not tabbable,
+            // so clicking an area of it that isn't otherwise focusable keeps
+            // focus within the dropdown rather than triggering the `focusout`
+            // handler above with a null `relatedTarget` and closing it.
+            attributes: const {'tabindex': '-1'},
+            [component.content],
+          ),
         ],
       ),
     );

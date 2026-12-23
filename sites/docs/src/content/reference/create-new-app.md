@@ -295,10 +295,11 @@ If you need more help with developing Flutter in IntelliJ,
 check out the [IntelliJ for Flutter reference][ij-more].
 
 [ij-setup]: /tools/android-studio#installation-and-setup
+[ij-set-org]: /tools/android-studio#set-the-company-domain
 [ij-more]: /tools/android-studio
 [ij-run]: /tools/android-studio#running-and-debugging
 
-<a id="project-idx" aria-hidden="true"></a>
+<FragmentTarget id="project-idx" />
 
 ## Antigravity
 
@@ -375,20 +376,6 @@ Then follow these steps:
     is the desired parent directory for your new app.
     Don't create the project folder, the `flutter` tool will do so.
 
- 1. <h3>Configure project creation</h3>
-
-    In your terminal, type out the `flutter create` command and
-    pass in any desired flags and options to configure your project.
-    For example, to create an app with a minimal `main.dart` file,
-    you can add the `--empty` option:
-
-    ```console
-    $ flutter create --empty
-    ```
-
-    To learn about the available creation options,
-    run `flutter create --help` in another terminal window.
-
  1. <h3>Enter a project name</h3>
 
     As the only non-option argument to `flutter create`,
@@ -401,6 +388,20 @@ Then follow these steps:
     ```console
     $ flutter create my_app
     ```
+
+ 1. <h3>Configure project creation</h3>
+
+    In your terminal, type out the `flutter create <project-name>` command and
+    pass in any desired flags and options to configure your project.
+    For example, to create an app with a minimal `main.dart` file,
+    you can add the `--empty` option:
+
+    ```console
+    $ flutter create my_app --empty
+    ```
+
+    To learn about the available creation options,
+    run `flutter create --help` in another terminal window.
 
  1. <h3>Execute the configured command</h3>
 
@@ -436,6 +437,17 @@ If you need help configuring your project or with the `flutter` CLI tool,
 check out the [Flutter CLI reference][cli-reference].
 
 [cli-reference]: /reference/flutter-cli
+
+## Next steps
+
+Ready to add data?
+Follow the [Persist data with Cloud Firestore][firestore-recipe] recipe
+for cloud storage with realtime sync,
+or browse the [persistence cookbook][] for other options,
+including on-device storage.
+
+[firestore-recipe]: /cookbook/persistence/firestore
+[persistence cookbook]: /cookbook/persistence
 
 [flutter-setup]: /install
 [package-name]: {{site.dart-site}}/effective-dart/style#do-name-packages-and-file-system-entities-using-lowercase-with-underscores

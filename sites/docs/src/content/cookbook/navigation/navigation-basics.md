@@ -136,11 +136,11 @@ class SecondRoute extends StatelessWidget {
 
 To switch to a new route, use the [`Navigator.push()`][]
 method. The `push()` method adds a `Route` to the stack of routes managed by
-the `Navigator`. Where does the `Route` come from?
-You can create your own, or use  a platform-specific route
-such as [`MaterialPageRoute`][] or [`CupertinoPageRoute`][].
-A platform-specific route is useful because it transitions
-to the new route using a platform-specific animation.
+the `Navigator`. You can create your own route or use a built-in route.
+For a Material app, use [`MaterialPageRoute`][] on both Android and iOS.
+The app's [`PageTransitionsTheme`][] picks an animation for the current
+platform. The iOS tab below shows a Cupertino app, which uses
+[`CupertinoPageRoute`][].
 
 In the `build()` method of the `FirstRoute` widget,
 update the `onPressed()` callback:
@@ -208,8 +208,8 @@ onPressed: () {
 <Tab name="Android">
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter navigation hands-on example in DartPad" run="true"
-import 'package:flutter/material.dart';
+```dartpad title="Flutter navigation hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MaterialApp(title: 'Navigation Basics', home: FirstRoute()));
@@ -268,8 +268,8 @@ class SecondRoute extends StatelessWidget {
 <Tab name="iOS">
 
 <?code-excerpt "lib/main_cupertino.dart"?>
-```dartpad title="Flutter Cupertino theme hands-on example in DartPad" run="true"
-import 'package:flutter/cupertino.dart';
+```dartpad title="Flutter Cupertino theme hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, cupertino_icons: ^2.0.0, cupertino_ui: ^1.1.6}"
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 void main() {
   runApp(const CupertinoApp(title: 'Navigation Basics', home: FirstRoute()));
@@ -349,16 +349,17 @@ you can use. Here are a few of them:
 
 [Cupertino]: /ui/widgets/cupertino
 [Material Components]: /ui/widgets/material
-[`CupertinoApp`]: {{site.api}}/flutter/cupertino/CupertinoApp-class.html
-[`CupertinoButton`]: {{site.api}}/flutter/cupertino/CupertinoButton-class.html
-[`CupertinoPageRoute`]: {{site.api}}/flutter/cupertino/CupertinoPageRoute-class.html
-[`CupertinoPageScaffold`]: {{site.api}}/flutter/cupertino/CupertinoPageScaffold-class.html
-[`ElevatedButton`]: {{site.api}}/flutter/material/ElevatedButton-class.html
-[`MaterialApp`]: {{site.api}}/flutter/material/MaterialApp-class.html
-[`MaterialPageRoute`]: {{site.api}}/flutter/material/MaterialPageRoute-class.html
+[`CupertinoApp`]: {{site.cupertino_ui}}/CupertinoApp-class.html
+[`CupertinoButton`]: {{site.cupertino_ui}}/CupertinoButton-class.html
+[`CupertinoPageRoute`]: {{site.cupertino_ui}}/CupertinoPageRoute-class.html
+[`CupertinoPageScaffold`]: {{site.cupertino_ui}}/CupertinoPageScaffold-class.html
+[`ElevatedButton`]: {{site.material_ui}}/ElevatedButton-class.html
+[`MaterialApp`]: {{site.material_ui}}/MaterialApp-class.html
+[`MaterialPageRoute`]: {{site.material_ui}}/MaterialPageRoute-class.html
 [`Navigator.pop()`]: {{site.api}}/flutter/widgets/Navigator/pop.html
 [`Navigator.push()`]: {{site.api}}/flutter/widgets/Navigator/push.html
 [`Navigator`]: {{site.api}}/flutter/widgets/Navigator-class.html
+[`PageTransitionsTheme`]: {{site.material_ui}}/PageTransitionsTheme-class.html
 [`pop`]: {{site.api}}/flutter/widgets/Navigator/pop.html
 [`popUntil`]: {{site.api}}/flutter/widgets/Navigator/popUntil.html
 [`push`]: {{site.api}}/flutter/widgets/Navigator/push.html
@@ -369,4 +370,4 @@ you can use. Here are a few of them:
 [`replace`]: {{site.api}}/flutter/widgets/Navigator/replace.html
 [`replaceRouteBelow`]: {{site.api}}/flutter/widgets/Navigator/replaceRouteBelow.html
 [`restorablePush`]: {{site.api}}/flutter/widgets/Navigator/restorablePush.html
-[`Scaffold`]: {{site.api}}/flutter/material/Scaffold-class.html
+[`Scaffold`]: {{site.material_ui}}/Scaffold-class.html

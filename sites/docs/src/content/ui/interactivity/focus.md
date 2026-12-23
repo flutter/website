@@ -179,7 +179,7 @@ focus.
 
 <?code-excerpt "ui/focus/lib/custom_control_example.dart"?>
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
 
@@ -300,10 +300,10 @@ they become text input, for instance.
 ### Controlling what gets focus
 
 One of the main aspects of focus is controlling what can receive focus and how.
-The attributes `canRequestFocus`, `skipTraversal,` and `descendantsAreFocusable`
+The attributes `canRequestFocus`, `skipTraversal`, and `descendantsAreFocusable`
 control how this node and its descendants participate in the focus process.
 
-If the `skipTraversal` attribute true, then this focus node doesn't participate
+If the `skipTraversal` attribute is true, then this focus node doesn't participate
 in focus traversal. It is still focusable if `requestFocus` is called on its
 focus node, but is otherwise skipped when the focus traversal system is looking
 for the next thing to focus on.
@@ -353,10 +353,12 @@ to be disposed of, the focus node you pass needs to be owned by a stateful
 widget, so don't just create one each time it is built.
 
 If you need access to the focus node from the descendant of a `Focus` widget,
-you can call `Focus.of(context)` to obtain the focus node of the nearest `Focus
-`widget to the given context. If you need to obtain the `FocusNode` of a `Focus`
-widget within the same build function, use a [`Builder`][] to make sure you have
-the correct context. This is shown in the following example:
+you can call `Focus.of(context)` to obtain the
+focus node of the nearest `Focus` widget to the given context.
+If you need to obtain the `FocusNode` of a
+`Focus` widget within the same build function,
+use a [`Builder`][] to make sure you have the correct context.
+This is shown in the following example:
 
 <?code-excerpt "ui/focus/lib/samples.dart (builder)"?>
 ```dart

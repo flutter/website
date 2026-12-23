@@ -3,15 +3,26 @@ title: Navigation and routing
 description: Overview of Flutter's navigation and routing features
 ---
 
-Flutter provides a complete system for navigating between screens and handling
-deep links. Small applications without complex deep linking can use
-[`Navigator`][], while apps with specific deep linking and navigation
-requirements should also use the [`Router`][] to correctly handle deep links on
-Android and iOS, and to stay in sync with the address bar when the app is
-running on the web.
+Flutter lets users move between screens and open an app to a particular
+screen from a link.
 
-To configure your Android or iOS application to handle deep links, see
-[Deep linking][].
+Navigation in Flutter uses the following terms:
+
+* A [`Route`][] is an entry in the navigation stack. It can represent a
+  screen or a dialog.
+* A [`Page`][] describes the configuration of a route. The [`Navigator`][]
+  creates a route from each page in its list of pages.
+* A _deep link_ is a URL that takes the user to a specific screen or piece
+  of content, such as an item in a shopping app.
+  Refer to [Deep linking][] for setup instructions.
+
+For a complete example of opening a screen and going back, start with
+[Navigate to a new screen and back][].
+
+Small apps without complex deep linking can use the [`Navigator`][] directly.
+Apps with more complex navigation or deep linking needs should use the
+[`Router`][] to handle links on Android and iOS and keep the app in sync with
+the browser address bar on the web.
 
 ## Using the Navigator
 
@@ -170,9 +181,11 @@ resources:
 
 [`Navigator`]: {{site.api}}/flutter/widgets/Navigator-class.html
 [`Router`]: {{site.api}}/flutter/widgets/Router-class.html
+[`Route`]: {{site.api}}/flutter/widgets/Route-class.html
+[Navigate to a new screen and back]: /cookbook/navigation/navigation-basics
 [Deep linking]: /ui/navigation/deep-linking
 [navigation recipes]: /cookbook/navigation
-[`MaterialApp.routes`]: {{site.api}}/flutter/material/MaterialApp/routes.html
+[`MaterialApp.routes`]: {{site.material_ui}}/MaterialApp/routes.html
 [Navigate with named routes]: /cookbook/navigation/named-routes
 [go_router]: {{site.pub}}/packages/go_router
 [`Page`]: {{site.api}}/flutter/widgets/Page-class.html
@@ -181,4 +194,4 @@ resources:
 [Understanding navigation]: https://material.io/design/navigation/understanding-navigation.html
 [Learning Flutter's new navigation and routing system]: https://flutter.dev/blog/learning-flutters-new-navigation-and-routing-system
 [Router design document]: {{site.main-url}}/go/navigator-with-router
-[`MaterialPageRoute`]: {{site.api}}/flutter/material/MaterialPageRoute-class.html
+[`MaterialPageRoute`]: {{site.material_ui}}/MaterialPageRoute-class.html

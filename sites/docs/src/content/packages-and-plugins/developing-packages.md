@@ -477,9 +477,14 @@ Then use the following steps:
    `hello/example/ios/Runner.xcworkspace` file.
 
 The iOS platform code for your plugin is located in
+`hello/ios/hello/Sources/hello`
+(or `hello/darwin/hello/Sources/hello` if using `sharedDarwinSource`).
+In the Project Navigator, it's under **Runner** > **Flutter** > **hello**.
+
+If your plugin uses the legacy CocoaPods structure,
+its platform code is located under
 `Pods/Development Pods/hello/../../example/ios/.symlinks/plugins/hello/ios/Classes`
-in the Project Navigator. (If you are using `sharedDarwinSource`,
-the path will end with `Flutter/hello/Sources/hello` instead.)
+in the Project Navigator.
 
 You can run the example app by pressing the run (&#9654;) button.
 
@@ -542,16 +547,34 @@ pod files during the native app build step.
 
 If your plugin requires a privacy manifest, for example,
 if it uses any **required reason APIs**,
-update the `PrivacyInfo.xcprivacy` file to
-describe your plugin's privacy impact,
-and add the following to the bottom of your podspec file:
+update the `hello/ios/hello/Sources/hello/PrivacyInfo.xcprivacy` file to
+describe your plugin's privacy impact.
+Then uncomment the `PrivacyInfo.xcprivacy` resource
+in your plugin's `Package.swift` file:
 
-```ruby
-s.resource_bundles = {'your_plugin_privacy' => ['your_plugin/Sources/your_plugin/Resources/PrivacyInfo.xcprivacy']}
+```swift title="Package.swift" highlightLines=8
+targets: [
+  .target(
+    name: "hello",
+    dependencies: [
+      .product(name: "FlutterFramework", package: "FlutterFramework")
+    ],
+    resources: [
+      .process("PrivacyInfo.xcprivacy"),
+    ]
+  )
+]
+```
+
+To also include the privacy manifest when your plugin is used with CocoaPods,
+uncomment the following line in your `hello.podspec` file:
+
+```ruby title="hello.podspec"
+s.resource_bundles = {'hello_privacy' => ['hello/Sources/hello/PrivacyInfo.xcprivacy']}
 ```
 
 For more information,
-check out [Privacy manifest files][] on the Apple developer site.
+consult [Privacy manifest files][] on the Apple developer site.
 
 [Privacy manifest files]: {{site.apple-dev}}/documentation/bundleresources/privacy_manifest_files
 
@@ -1065,7 +1088,7 @@ All web dependencies are handled by the `pubspec.yaml`
 file, like any other Dart package.
 
 [Apple's PackageDescription documentation]: {{site.apple-dev}}/documentation/packagedescription
-[bind-native]: /platform-integration/bind-native-code
+[bind-native]: /interop/bind-native-code
 [CocoaPods Documentation]: https://guides.cocoapods.org/syntax/podspec.html
 [Dart library package]: {{site.dart-site}}/guides/libraries/create-library-packages
 [`device_info_plus`]: {{site.pub-api}}/device_info_plus
@@ -1078,8 +1101,8 @@ file, like any other Dart package.
 [Flutter Favorites program]: /packages-and-plugins/favorites
 [Gradle Documentation]: https://docs.gradle.org/current/userguide/tutorial_using_tasks.html
 [helper isolate]: {{site.dart-site}}/guides/language/concurrency#background-workers
-[How to Write a Flutter Web Plugin, Part 1]: {{site.flutter-blog}}/how-to-write-a-flutter-web-plugin-5e26c689ea1
-[How To Write a Flutter Web Plugin, Part 2]: {{site.flutter-blog}}/how-to-write-a-flutter-web-plugin-part-2-afdddb69ece6
+[How to Write a Flutter Web Plugin, Part 1]: {{site.flutter-blog}}/how-to-write-a-flutter-web-plugin
+[How To Write a Flutter Web Plugin, Part 2]: {{site.flutter-blog}}/how-to-write-a-flutter-web-plugin-part-2
 [issue #33302]: {{site.repo.flutter}}/issues/33302
 [multiple Flutter engines]: /add-to-app/multiple-flutters
 [`LICENSE`]: #adding-licenses-to-the-license-file
@@ -1111,4 +1134,4 @@ automatically discover your instructions. To learn more about authoring
 guidelines and best practices, check out
 [Ship skills with packages](https://dart.dev/tools/pub/package-skills).
 
-[Writing a good plugin]: {{site.flutter-blog}}/writing-a-good-flutter-plugin-1a561b986c9c
+[Writing a good plugin]: {{site.flutter-blog}}/writing-a-good-flutter-plugin

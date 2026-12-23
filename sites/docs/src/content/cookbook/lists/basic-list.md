@@ -30,8 +30,8 @@ ListView(
 ## Interactive example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter lists hands-on example in DartPad" run="true"
-import 'package:flutter/material.dart';
+```dartpad title="Flutter lists hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
 
@@ -64,5 +64,5 @@ class MyApp extends StatelessWidget {
 </noscript>
 
 
-[`ListTile`]: {{site.api}}/flutter/material/ListTile-class.html
-[`ListView`]: {{site.api}}/flutter/widgets/ListView-class.html
+[`ListTile`]: {{site.material_ui}}/ListTile-class.html
+[`ListView`]: {{site.material_ui}}/ListView-class.html

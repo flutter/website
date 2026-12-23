@@ -4,9 +4,10 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 
 import '../../utils/visibility_observer.dart';
-import '../common/icon.dart';
 
 /// The "Built for the AI era" section.
 ///
@@ -96,7 +97,9 @@ class _CapabilityChip extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     return div(classes: 'why-flutter-chip', [
-      const div(classes: 'why-flutter-chip-check', [Icon(symbol: 'check')]),
+      const div(classes: 'why-flutter-chip-check', [
+        Icon(MaterialSymbols.check),
+      ]),
       span([.text(label)]),
     ]);
   }

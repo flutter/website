@@ -9,8 +9,6 @@ import 'package:jaspr_content/jaspr_content.dart';
 
 import '../../blog.dart';
 import 'blog_card.dart';
-import 'blog_index.dart';
-import 'client/blog_categories.dart';
 
 class BlogNextPosts extends StatelessComponent {
   const BlogNextPosts({
@@ -20,7 +18,7 @@ class BlogNextPosts extends StatelessComponent {
   });
 
   final Page currentPage;
-  final BlogCategory? category;
+  final BlogCategory category;
 
   @override
   Component build(BuildContext context) {
@@ -28,10 +26,10 @@ class BlogNextPosts extends StatelessComponent {
         .where(
           (page) =>
               page.url != currentPage.url &&
-              page.post.category == category?.slug,
+              page.post.category == category.slug,
         )
         .take(2)
-        .toList();
+        .toList(growable: false);
 
     if (nextPosts.isEmpty) return const .fragment([]);
 
@@ -45,11 +43,10 @@ class BlogNextPosts extends StatelessComponent {
     return section(classes: 'blog-next-posts', [
       h2([.text(nextPostsTitle)]),
       div(classes: 'blog-posts-grid', [
-        for (final post in nextPosts)
+        for (final (:post, :url) in nextPosts)
           BlogCard(
-            post: post.post,
-            url: post.url,
-            className: 'layout-grid',
+            post: post,
+            url: url,
           ),
       ]),
     ]);

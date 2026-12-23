@@ -1,5 +1,7 @@
-body.integrations {
-  section.hero {
-    background-image: var(--grad-blue-green-35);
+@layer pages {
+  body.integrations {
+    section.hero {
+      background-image: var(--grad-blue-green-35);
+    }
   }
 }

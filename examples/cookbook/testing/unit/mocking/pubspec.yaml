@@ -3,11 +3,12 @@ description: Use the Mockito package to mimic the behavior of services for testi
 
 resolution: workspace
 environment:
-  sdk: ^3.13.0-0
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.11.0
   flutter_localizations:
     sdk: flutter
   http: ^1.6.0
@@ -16,7 +17,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mockito: ^5.8.1
-  build_runner: ^2.16.1
+  build_runner: ^2.17.2
 
 flutter:
   uses-material-design: true

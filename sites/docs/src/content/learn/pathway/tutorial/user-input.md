@@ -28,8 +28,8 @@ but it needs a way for the user to input those guesses.
 In this lesson, build that functionality with two interaction widgets:
 [`TextField`][] and [`IconButton`][].
 
-[`TextField`]: {{site.api}}/flutter/material/TextField-class.html
-[`IconButton`]: {{site.api}}/flutter/material/IconButton-class.html
+[`TextField`]: {{site.material_ui}}/TextField-class.html
+[`IconButton`]: {{site.material_ui}}/IconButton-class.html
 
 ### Implement callback functions
 
@@ -116,7 +116,7 @@ You have seen some of these widgets in previous lessons:
 `Row` and `Padding`. New, though, is the [`Expanded`][] widget.
 When a child of a `Row` (or `Column`) is wrapped in `Expanded`,
 it tells that child to fill all the available space along the main axis
-(horizontal for`Row`, vertical for `Column`) that
+(horizontal for `Row`, vertical for `Column`) that
 hasn't been taken by other children.
 This makes the `TextField` stretch to take up all the space *except*
 what's taken by other widgets in the row.
@@ -622,10 +622,10 @@ class GuessInput extends StatelessWidget {
 
 This method does the same as the `onSubmitted` callback on the `TextField`.
 
-[`Icon`]: {{site.api}}/flutter/material/Icons-class.html
-[`TextButton`]: {{site.api}}/flutter/material/TextButton-class.html
-[`ElevatedButton`]: {{site.api}}/flutter/material/ElevatedButton-class.html
-[`IconButton`]: {{site.api}}/flutter/material/IconButton-class.html
+[`Icon`]: {{site.material_ui}}/Icons-class.html
+[`TextButton`]: {{site.material_ui}}/TextButton-class.html
+[`ElevatedButton`]: {{site.material_ui}}/ElevatedButton-class.html
+[`IconButton`]: {{site.material_ui}}/IconButton-class.html
 
 :::note Challenge - Share "on submitted" logic.
 

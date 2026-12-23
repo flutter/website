@@ -34,9 +34,8 @@ void main() {
     );
     addTearDown(() => temporaryDirectory.deleteSync(recursive: true));
 
-    File(
-      path.join(temporaryDirectory.path, 'source.dart'),
-    ).writeAsStringSync('void main() {}\n');
+    File(path.join(temporaryDirectory.path, 'source.dart'))
+        .writeAsStringSync('void main() {}\n');
     final target = File(path.join(temporaryDirectory.path, 'target.md'))
       ..writeAsStringSync(
         '<?code-excerpt "source.dart"?>\n'

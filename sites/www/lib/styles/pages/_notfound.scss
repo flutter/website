@@ -1,58 +1,60 @@
-@use '../core/breakpoints';
+@use 'package:site_shared/_sass/base/breakpoints';
 
-body.notfound {
-  #content {
-    h1,
-    h2 {
-      text-align: center;
-    }
-
-    h1 {
-      font-size: var(--font-size-heading-1);
-      margin-bottom: var(--gutter);
-    }
-
-    h2 {
-      font-size: var(--font-size-heading-3);
-      max-width: 658px;
-      margin: 0 auto var(--gutter);
-    }
-
-    img {
-      width: 100%;
-      max-width: 850px;
-      margin: 0 auto var(--gutter);
-      display: block;
-    }
-
-    .links {
-      display: grid;
-      grid-template-columns: 1fr;
-      text-align: center;
-      max-width: 620px;
-      margin: 0 auto var(--gutter);
-
-      ul li {
-        margin-bottom: var(--spacer-sm);
+@layer pages {
+  body.notfound {
+    #content {
+      h1,
+      h2 {
+        text-align: center;
       }
 
-      a {
-        color: var(--blue-6);
-        font-weight: var(--font-weight-bold);
-        font-size: var(--font-size-heading-5);
+      h1 {
+        font-size: var(--font-size-heading-1);
+        margin-bottom: var(--gutter);
+      }
 
-        &:hover {
-          text-decoration: underline;
+      h2 {
+        font-size: var(--font-size-heading-3);
+        max-width: 658px;
+        margin: 0 auto var(--gutter);
+      }
+
+      img {
+        width: 100%;
+        max-width: 850px;
+        margin: 0 auto var(--gutter);
+        display: block;
+      }
+
+      .links {
+        display: grid;
+        grid-template-columns: 1fr;
+        text-align: center;
+        max-width: 620px;
+        margin: 0 auto var(--gutter);
+
+        ul li {
+          margin-bottom: var(--spacer-sm);
+        }
+
+        a {
+          color: var(--blue-6);
+          font-weight: var(--site-fontWeight-bold);
+          font-size: var(--font-size-heading-5);
+
+          &:hover {
+            text-decoration: underline;
+          }
         }
       }
-    }
 
-    @include breakpoints.screen(sm) {
-      .links {
-        grid-template-columns: 1fr 1fr 15%;
-        justify-content: space-between;
-        position: relative;
-        text-align: left;
+      @include breakpoints.screen(sm) {
+        .links {
+          grid-template-columns: 1fr 1fr 15%;
+          justify-content: space-between;
+          position: relative;
+          text-align: left;
+        }
       }
     }
   }

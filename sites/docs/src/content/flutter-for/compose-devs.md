@@ -24,8 +24,6 @@ check out [Add Flutter to existing app][].
 This document can be used as a reference by jumping around
 and finding questions that are most relevant to your needs.
 This guide embeds sample code.
-By using the "Open in DartPad" button that appears on hover or focus,
-you can open and run some of the examples on DartPad.
 
 ## Overview
 
@@ -286,7 +284,7 @@ with extra space. `MainAxisAlignment.center` positions children in the
 center of the main axis. For `Row`, the main axis is the horizontal
 axis, inversely for `Column`, the main axis is the vertical axis.
 
-::: note
+:::note
 Whereas Flutter's `Row` and `Column` have `MainAxisAlignment`
 and `CrossAxisAlignment` to control how items are placed, the properties that
 control placement in Jetpack Compose are one vertical and horizontal property
@@ -834,7 +832,7 @@ To review a complete example, check out the [`Image`][] docs.
 [Flutter for Android developers]: /flutter-for/android-devs
 [Add Flutter to existing app]: /add-to-app
 [Material]: {{site.material}}/develop/flutter/
-[Platform adaptations]: /platform-integration/platform-adaptations
+[Platform adaptations]: /ui/adaptive-responsive/platform-adaptations
 [widget catalog]: /ui/widgets/layout
 [Understanding constraints]: /ui/layout/constraints
 [`WidgetApp`]: {{site.api}}/flutter/widgets/WidgetsApp-class.html
@@ -862,5 +860,5 @@ To review a complete example, check out the [`Image`][] docs.
 [`Image`]: {{site.api}}/flutter/widgets/Image-class.html
 [go_router]: {{site.pub-pkg}}/go_router
 [Google Fonts]: https://fonts.google.com/
-[google_fonts]: https://pub.dev/packages/google_fonts
-[`MaterialApp`]: https://api.flutter.dev/flutter/material/MaterialApp-class.html
+[google_fonts]: {{site.pub-pkg}}/google_fonts
+[`MaterialApp`]: {{site.material_ui}}/MaterialApp-class.html

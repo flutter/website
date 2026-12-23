@@ -223,7 +223,7 @@ create `box.dart` with the following contents:
 
 <?code-excerpt "lib/box.dart"?>
 ```dart title="box.dart"
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A simple blue 30x30 box.
 class DeferredBox extends StatelessWidget {
@@ -254,7 +254,7 @@ it has successfully loaded.
 
 <?code-excerpt "lib/use_deferred_box.dart"?>
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'box.dart' deferred as box;
 
@@ -338,7 +338,7 @@ entry in `pubspec.yaml`.
 :::
 
 <ol>
-<li><a id="step-3.1"></a>
+<li id="step-3.1">
 
 The `flutter build appbundle` command
 runs the validator and attempts to build the app with
@@ -451,7 +451,7 @@ changes to your `android/` directory automatically.
 
 </li>
 
-<li><a id="step-3.3"></a>
+<li id="step-3.3">
 
 Once the available
 loading units are generated and logged in

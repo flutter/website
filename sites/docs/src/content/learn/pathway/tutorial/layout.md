@@ -35,8 +35,8 @@ This includes high-level widgets like
 as well as lower-level widgets like [`Column`][] or [`Row`][] that
 lay out widgets vertically or horizontally.
 
-[`Scaffold`]: {{site.api}}/flutter/material/Scaffold-class.html
-[`AppBar`]: {{site.api}}/flutter/material/AppBar-class.html
+[`Scaffold`]: {{site.material_ui}}/Scaffold-class.html
+[`AppBar`]: {{site.material_ui}}/AppBar-class.html
 [`Column`]:  {{site.api}}/flutter/widgets/Column-class.html
 [`Row`]: {{site.api}}/flutter/widgets/Row-class.html
 
@@ -100,7 +100,7 @@ Considering your app's widget tree gets more important as your app grows.
 At this point, there's a "branch" in the widget tree for the first time,
 and it now looks like the following figure:
 
-<img src='/assets/images/docs/tutorial/widget_tree_with_app_bar.png' width="320px" alt="A screenshot that resembles the popular game Wordle.">
+<img src='/assets/images/docs/tutorial/widget_tree_with_app_bar.png' width="320px" alt="A widget tree diagram: MainApp → MaterialApp → Scaffold, branching to AppBar → Align → Text and Center → Tile.">
 
 
 ### Create a widget for the game page layout

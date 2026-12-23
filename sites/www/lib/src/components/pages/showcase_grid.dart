@@ -4,7 +4,6 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/utils/component_ref.dart';
 
 import '../common/filters.dart';
 
@@ -13,14 +12,15 @@ class ShowcaseGrid extends StatelessComponent {
   const ShowcaseGrid({required this.data, required this.items, super.key});
 
   final List<Map<String, Object?>> data;
-  final List<ComponentRef> items;
+  final List<Component> items;
 
   @override
   Component build(BuildContext context) {
     return Filters(
-      title: const h2([.text('User showcase')]),
+      title: const h2([.text('App showcase')]),
       data: data,
       items: items,
+      showInitialCount: 21,
       filters: const [
         FilterType('platforms', 'Platform', [
           'Mobile',
@@ -43,6 +43,7 @@ class ShowcaseGrid extends StatelessComponent {
           'Real Estate',
           'Smart Home & IoT',
           'Social',
+          'Telecom',
           'Transit & Logistics',
           'Travel & Lifestyle',
         ]),

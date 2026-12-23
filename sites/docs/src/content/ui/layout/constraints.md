@@ -162,8 +162,8 @@ Use the numbered horizontal scrolling bar to switch between
 29 different examples.
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Constraints DartPad hands-on example" run="true"
-import 'package:flutter/material.dart';
+```dartpad title="Constraints DartPad hands-on example" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const HomePage());
 
@@ -2073,7 +2073,7 @@ but not bigger than the screen.
 [`build`]: {{site.api}}/flutter/widgets/State/build.html
 [`RenderView`]: {{site.api}}/flutter/rendering/RenderView-class.html
 
-<a id="unbounded"></a>
+<FragmentTarget id="unbounded" />
 
 ## Unbounded constraints
 

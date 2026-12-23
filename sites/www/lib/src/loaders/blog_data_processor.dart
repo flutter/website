@@ -3,8 +3,12 @@
 // found in the LICENSE file.
 
 import 'package:jaspr_content/jaspr_content.dart';
+import 'package:site_shared/blog.dart';
 
-/// Adds derived data to each filesystem-backed blog post.
+/// Validates and adds derived data to each filesystem-backed blog post.
+///
+/// Run before the asset data loader so invalid cover image metadata
+/// is reported before the asset loader tries to resolve it.
 final class BlogPostDataProcessor implements DataLoader {
   static final RegExp _wordPattern = RegExp(r'\w+');
 
@@ -20,6 +24,15 @@ final class BlogPostDataProcessor implements DataLoader {
 
     final wordCount = _wordPattern.allMatches(page.content).length;
     final readingTime = (wordCount / 250).ceil();
+
+    if (page.data.page['image'] != null) {
+      throw ArgumentError(
+        'Unsupported "image" metadata at "${page.url}". '
+        'Use "coverImage" instead.',
+      );
+    }
+
+    Post.validateCoverImage(page.data.page['coverImage'], source: page.url);
 
     page.apply(
       data: {

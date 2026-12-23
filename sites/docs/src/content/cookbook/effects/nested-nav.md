@@ -378,8 +378,8 @@ Run the app:
   first screen.
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter nested navigation hands-on example in DartPad" run="true" height="640px"
-import 'package:flutter/material.dart';
+```dartpad title="Flutter nested navigation hands-on example in DartPad" height="640" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
 
 const routeHome = '/';
 const routeSettings = '/settings';

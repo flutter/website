@@ -242,9 +242,10 @@ The example below uses `ios`, replace `ios` with `macos` or `darwin`, as applica
 1. The `ios/Assets`, `ios/Resources`, and `ios/Classes` directories should now
    be empty and can be deleted.
 
-1. Add the `FlutterFramework` as a dependency.
+1. Add `FlutterFramework` as a dependency.
 
-   Update `Package.swift` to include `FlutterFramework`:
+   If your `Package.swift` doesn't already include `FlutterFramework`,
+   add it:
 
    ```swift title="Package.swift"
    dependencies: [
@@ -256,9 +257,22 @@ The example below uses `ios`, replace `ios` with `macos` or `darwin`, as applica
            name: "plugin_name",
            dependencies: [
                [!.product(name: "FlutterFramework", package: "FlutterFramework")!]
-           ]
+           ],
+           // ...
        )
    ]
+   ```
+
+1. Set your plugin's minimum Dart and Flutter versions.
+
+   `FlutterFramework` requires Flutter 3.41 or later.
+   In the `pubspec.yaml` file of the package that contains `Package.swift`,
+   set the `environment` constraints to at least the following versions:
+
+   ```yaml title="pubspec.yaml"
+   environment:
+     sdk: ^3.11.0
+     flutter: ">=3.41.0"
    ```
 
 1. If your header files are no longer in the same directory as your
@@ -463,11 +477,11 @@ The example below uses `ios`, replace `ios` with `macos` or `darwin`, as applica
       Swift Package Manager feature turned on migrates the project to add
       Swift Package Manager integration.
 
-      This raises the example app's Flutter SDK requirement to version 3.24 or
-      higher.
+      This raises the example app's Flutter SDK requirement.
 
-      If you'd like to run the example app using an older Flutter SDK version,
-      do not commit the migration's changes to your version control system.
+      If you'd like to run the example app using an
+      older Flutter SDK version that your plugin supports,
+      don't commit the migration's changes to your version control system.
       If needed, you can always
       [undo the Swift Package Manager migration][removeSPM].
       :::
@@ -494,5 +508,5 @@ The example below uses `ios`, replace `ios` with `macos` or `darwin`, as applica
 [Bundling resources]: https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package#Explicitly-declare-or-exclude-resources
 [Xcode resource detection]: https://developer.apple.com/documentation/xcode/bundling-resources-with-a-swift-package#:~:text=Xcode%20detects%20common%20resource%20types%20for%20Apple%20platforms%20and%20treats%20them%20as%20a%20resource%20automatically
 [removeSPM]: /packages-and-plugins/swift-package-manager/for-app-developers#how-to-remove-swift-package-manager-integration
-[update unit tests in the plugin's example app]: /packages-and-plugins/swift-package-manager/for-plugin-authors/#how-to-update-unit-tests-in-a-plugins-example-app
+[update unit tests in the plugin's example app]: /packages-and-plugins/swift-package-manager/for-plugin-authors#how-to-update-unit-tests-in-a-plugins-example-app
 [testing plugins]: https://docs.flutter.dev/testing/testing-plugins

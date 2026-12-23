@@ -37,7 +37,7 @@ Before you move on, you need to add this logic to your app.
     add an import to it from your `lib/main.dart` file:
 
     ```dart title="main.dart" highlightLines=3
-    import 'package:flutter/material.dart';
+    import 'package:material_ui/material_ui.dart';
 
     import 'game.dart';
     ```
@@ -46,8 +46,9 @@ Before you move on, you need to add this logic to your app.
 
 The `legalGuesses` and `legalWords` lists in `lib/game.dart` only contain a
 small sample of five-letter words (such as `aback`, `abase`, and `abate`) for
-brevity. When testing your app later in this tutorial, only words defined in
-`lib/game.dart` are accepted as valid guesses.
+brevity. The hidden word is always one of the `legalWords`,
+but when testing your app later in this tutorial,
+any five-letter guess is evaluated.
 :::
 
 ### Anatomy of a stateless widget

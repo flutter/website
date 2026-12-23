@@ -59,10 +59,18 @@ brandonbadger:
   name: "Brandon Badger"
   image: "brandonbadger.webp"
   link: null
+carlosmendonca:
+  name: "Carlos Mendonça"
+  image: "carlosmendonca.webp"
+  link: "https://github.com/CarlosMendonca"
 chinmaygarde:
   name: "Chinmay Garde"
   image: "chinmaygarde.webp"
   link: "https://github.com/chinmaygarde"
+chrisraygill:
+  name: "Chris Gill"
+  image: "chrisraygill.webp"
+  link: "https://github.com/chrisraygill"
 clocksmith:
   name: "Anthony Robledo"
   image: "clocksmith.jpg"
@@ -162,6 +170,10 @@ josealba:
   name: "Jose Alba"
   image: "josealba.jpg"
   link: "https://github.com/JoseAlba"
+jtmcdole:
+  name: "John \"codefu\" McDole"
+  image: "jtmcdole.webp"
+  link: "https://github.com/jtmcdole"
 justinmc:
   name: "Justin McCandless"
   image: "justinmc.jpg"
@@ -342,6 +354,10 @@ verygoodopensource:
   name: "Very Good Ventures"
   image: "verygoodopensource.webp"
   link: "https://github.com/VeryGoodOpenSource"
+vpm238:
+  name: Vishal Prabhu Motwani
+  image: "vpm238.webp"
+  link: "https://github.com/vpm238"
 wmleler:
   name: "Wm Leler"
   image: "wmleler.jpg"

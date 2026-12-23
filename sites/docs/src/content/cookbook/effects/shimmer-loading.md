@@ -68,7 +68,7 @@ class CircleListItem extends StatelessWidget {
         child: ClipOval(
           child: Image.network(
             'https://docs.flutter.dev/assets/images/'
-            'exercise/split-check/Avatar1.jpg',
+            'exercise/effects/split-check/Avatar1.jpg',
             fit: BoxFit.cover,
           ),
         ),
@@ -119,7 +119,7 @@ class CardListItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           child: Image.network(
             'https://docs.flutter.dev/assets/images/'
-            'exercise/split-check/Food1.jpg',
+            'exercise/effects/split-check/Food1.jpg',
             fit: BoxFit.cover,
           ),
         ),
@@ -549,8 +549,8 @@ on and off as the content loads.
 ## Interactive example
 
 <?code-excerpt "lib/original_example.dart" remove="code-excerpt-closing-bracket"?>
-```dartpad title="Flutter shimmer loading hands-on example in DartPad" run="true"
-import 'package:flutter/material.dart';
+```dartpad title="Flutter shimmer loading hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(
@@ -811,7 +811,7 @@ class CircleListItem extends StatelessWidget {
         child: ClipOval(
           child: Image.network(
             'https://docs.flutter.dev/assets/images/'
-            'exercise/split-check/Avatar1.jpg',
+            'exercise/effects/split-check/Avatar1.jpg',
             fit: BoxFit.cover,
           ),
         ),
@@ -849,7 +849,7 @@ class CardListItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           child: Image.network(
             'https://docs.flutter.dev/assets/images/'
-            'exercise/split-check/Food1.jpg',
+            'exercise/effects/split-check/Food1.jpg',
             fit: BoxFit.cover,
           ),
         ),
@@ -900,5 +900,5 @@ class CardListItem extends StatelessWidget {
 [cloning the example code]: https://github.com/flutter/codelabs
 [issue 44152]: {{site.repo.flutter}}/issues/44152
 [`LinearGradient`]: {{site.api}}/flutter/painting/LinearGradient-class.html
-[`Listenable`]: {{site.api}}/flutter/foundation/Listenable-class.html
+[`Listenable`]: {{site.api}}/flutter/package-listen_listen/Listenable-class.html
 [`ShaderMask`]: {{site.api}}/flutter/widgets/ShaderMask-class.html

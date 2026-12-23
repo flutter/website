@@ -67,7 +67,7 @@ adding `_ContactGroupsView` to the bottom of the file.
 
 <?code-excerpt "fwe/rolodex/lib/step3_slivers/screens/contact_groups_v1.dart (contact_groups_view)"?>
 ```dart
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../data/contact_group.dart';
 import '../main.dart';
@@ -194,6 +194,13 @@ Widget _buildTrailing(List<Contact> contacts, BuildContext context) {
 This helper creates the trailing content for each list item.
 It shows the contact count and a forward arrow.
 
+The helper uses the `Contact` class,
+so add the following import to the top of the file:
+
+```dart
+import '../data/contact.dart';
+```
+
 Now, update the `CupertinoListSection` in `_ContactGroupsView` to
 use icons and the trailing helper. Update the code within the
 `ValueListenableBuilder.builder` callback in the `build` method:
@@ -246,7 +253,7 @@ update `lib/screens/adaptive_layout.dart` to display the contacts list page:
 <?code-excerpt "fwe/rolodex/lib/step3_slivers/screens/adaptive_layout.dart"?>
 ```dart
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'contacts.dart';
 
@@ -358,6 +365,14 @@ class ContactListsPage extends StatelessWidget {
     return _ContactListView(listId: listId);
   }
 }
+```
+
+The view uses the `ContactGroup` class and the `contactGroupsModel` variable,
+so add the following imports to the top of `lib/screens/contacts.dart`:
+
+```dart
+import '../data/contact_group.dart';
+import '../main.dart';
 ```
 
 This basic implementation demonstrates how to use slivers with dynamic
@@ -472,6 +487,13 @@ class ContactListSection extends StatelessWidget {
 
 This widget creates the familiar alphabetized sections that
 you see in the iOS Contacts app.
+
+The widget uses the `Contact` class,
+so add the following import to the top of the file:
+
+```dart
+import '../data/contact.dart';
+```
 
 ### Use `SliverList` for the alphabetized sections
 

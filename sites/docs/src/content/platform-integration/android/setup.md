@@ -58,6 +58,21 @@ install and set up the latest stable version of [Android Studio][].
     If you already have Android Studio installed,
     ensure that it's [up to date][as-update].
 
+    <div class="linux-only">
+
+    :::note
+    On Linux, launch Android Studio at least once after installation
+    so `flutter doctor` can detect it and identify its version.
+    Before the first launch, `flutter doctor` only checks
+    `/opt/android-studio` and `$HOME/android-studio`,
+    without an extra versioned subdirectory
+    (such as `/opt/android-studio/2025.1.1`).
+    To point Flutter to another directory,
+    run `flutter config --android-studio-dir=<path>`.
+    :::
+
+    </div>
+
  1. <h3>Install Android SDK and tools</h3>
 
     1. Launch **Android Studio**.
@@ -377,7 +392,7 @@ or begin improving integration with Android.
           <a class="text-button" href="/deployment/android">Build and deploy to Android</a>
         </li>
         <li>
-          <a class="text-button" href="/platform-integration/bind-native-code">Bind to native Android code</a>
+          <a class="text-button" href="/interop/bind-native-code">Bind to native Android code</a>
         </li>
         <li>
           <a class="text-button" href="/platform-integration/android/splash-screen">Add a splash screen</a>

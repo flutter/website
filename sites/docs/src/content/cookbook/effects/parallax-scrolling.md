@@ -554,9 +554,9 @@ Run the app:
 * Scroll up and down to observe the parallax effect.
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter parallax scrolling hands-on example in DartPad" run="true"
-import 'package:flutter/material.dart';
+```dartpad title="Flutter parallax scrolling hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 
 const Color darkBlue = Color.fromARGB(255, 18, 32, 47);
 

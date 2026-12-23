@@ -16,6 +16,8 @@ and images would fade in as they're loaded? Use the
 `FadeInImage` works with images of any type: in-memory, local assets,
 or images from the internet.
 
+{% render "docs/cookbook/material-ui-dependency.md", site: site %}
+
 ## In-memory
 
 To use a single-pixel, transparent PNG as the placeholder image,
@@ -57,7 +59,7 @@ complete the following steps:
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final Uint8List transparentImage = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4'
@@ -135,7 +137,7 @@ complete the following steps:
 
 <?code-excerpt "lib/asset_main.dart"?>
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MyApp());

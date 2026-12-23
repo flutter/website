@@ -1,42 +1,56 @@
-// Overrides for printing so only page content is printed
 @media print {
+  // Keep print defaults in the same layer as the components so
+  // more specific rules can preserve button styles and alert accents.
+  @layer components {
+    a {
+      text-decoration: underline;
+    }
 
-  // Ignore navigation elements and other non-necessary interactive ones.
-  #site-header,
-  .site-footer,
-  #sidenav,
-  .navbar,
-  #site-toc--side,
-  #page-github-links,
-  .glue-cookie-notification-bar,
-  #site-banner,
-  .code-block-wrapper .copy-button,
-  nav.breadcrumbs {
-    display: none !important;
+    .alert,
+    pre {
+      border: 1px solid black;
+    }
   }
 
-  // Make sure content fills up 100% of width.
-  #page-content {
-    max-width: 100% !important;
-    margin-left: 0;
-    padding-left: 0;
-    border: none;
-    flex: 1;
-  }
+  @layer overrides {
+    // Ignore navigation elements and other non-necessary interactive ones.
+    #site-header,
+    .site-footer,
+    #sidenav,
+    .navbar,
+    #site-toc--side,
+    #page-github-links,
+    .glue-cookie-notification-bar,
+    #site-banner,
+    .code-block-wrapper .copy-button,
+    nav.breadcrumbs {
+      display: none !important;
+    }
 
-  // Remove DartPad iframes since they are not functional.
-  iframe[src^="https://dartpad"]:not(#try-dart-pad) {
-    display: none;
-  }
+    // Make sure content fills up 100% of width.
+    #page-content {
+      max-width: 100% !important;
+      margin-left: 0;
+      padding-left: 0;
+      border: none;
+      flex: 1;
+    }
 
-  // Display underlines under links.
-  a {
-    text-decoration: underline;
-  }
+    // Remove DartPad iframes since they are not functional.
+    iframe.embedded-dartpad,
+    .embedded-dartpad-hint {
+      display: none;
+    }
 
-  // Show borders around notes and code blocks.
-  .alert,
-  pre {
-    border: 1px solid black;
+    // Override the inline height so the entire DartPad source prints.
+    pre.embedded-dartpad {
+      height: auto !important;
+      overflow: visible;
+
+      > code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    }
   }
 }

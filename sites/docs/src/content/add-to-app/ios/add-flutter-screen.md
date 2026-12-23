@@ -364,8 +364,6 @@ func showFlutter() {
 See [Loading sequence and performance][]
 for more explorations on latency and memory usage.
 
-<a id="using-the-flutterappdelegate" aria-hidden="true"></a>
-
 ## Using FlutterAppDelegate and FlutterSceneDelegate
 
 As of Flutter 3.41, `UIScene` support is the default for iOS apps,
@@ -1109,7 +1107,7 @@ When in doubt, you can use an `UnconstrainedBox` to test the usability of
 a widget for a content-sized view, as in the following example:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(MyApp());
 

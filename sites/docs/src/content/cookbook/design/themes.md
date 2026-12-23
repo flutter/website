@@ -77,8 +77,8 @@ Most instances of `ThemeData` set values for the following two properties. These
 1. [`colorScheme`][] defines the colors.
 1. [`textTheme`][] defines text styling.
 
-[`colorScheme`]: {{site.api}}/flutter/material/ThemeData/colorScheme.html
-[`textTheme`]: {{site.api}}/flutter/material/ThemeData/textTheme.html
+[`colorScheme`]: {{site.material_ui}}/ThemeData/colorScheme.html
+[`textTheme`]: {{site.material_ui}}/ThemeData/textTheme.html
 
 To learn what colors, fonts, and other properties, you can define,
 check out the [`ThemeData`][] documentation.
@@ -160,11 +160,11 @@ To learn more, watch this short Widget of the Week video on the `Theme` widget:
 ## Try an interactive example
 
 <?code-excerpt "lib/main.dart (FullApp)"?>
-```dartpad title="Flutter themes hands-on example in DartPad" run="true"
-import 'package:flutter/material.dart';
+```dartpad title="Flutter themes hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, google_fonts: ^9.0.0, material_ui: ^1.11.0}"
 // Include the Google Fonts package to provide more text format options
 // https://pub.dev/packages/google_fonts
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MyApp());
@@ -266,5 +266,5 @@ class MyHomePage extends StatelessWidget {
   <img src="/assets/images/docs/cookbook/themes.png" alt="Themes Demo" class="site-mobile-screenshot" />
 </noscript>
 
-[`copyWith()`]: {{site.api}}/flutter/material/ThemeData/copyWith.html
-[`ThemeData`]: {{site.api}}/flutter/material/ThemeData-class.html
+[`copyWith()`]: {{site.material_ui}}/ThemeData/copyWith.html
+[`ThemeData`]: {{site.material_ui}}/ThemeData-class.html

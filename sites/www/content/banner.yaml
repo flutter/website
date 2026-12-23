@@ -7,8 +7,7 @@
 # - link: Required, absolute https URL that the whole banner links to.
 
 text: >-
-  Flutter 3.47 is here! Standalone design packages are now opt-in.
-  Learn more
+  Flutter Wrapped 2026 is here! Look back at a year of community contributions
 mobileText: >-
-  Flutter 3.47 is here! Learn more
-link: https://flutter.dev/blog/whats-new-in-flutter-3-47
+  Flutter Wrapped 2026 is here!
+link: https://flutter.dev/blog/flutter-wrapped-2026

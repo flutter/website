@@ -5,7 +5,9 @@ description: >-
   use IDEs and which editor features matter most.
 publishDate: 2022-09-12
 author: jayoung-lee
-image: images/1lHHYRiiookkYcA-Uhq9pgg.webp
+coverImage:
+  url: images/1lHHYRiiookkYcA-Uhq9pgg.webp
+  showInPost: false
 category: news
 layout: blog
 ---
@@ -68,4 +70,4 @@ Another insight we gained from the survey is that Flutter developers from differ
 
 Our goal is to deliver a useful and complete development experience that minimizes the friction to get started with Flutter and maximizes developers’ productivity. We will take account of these and future study findings to inform our roadmap for future Flutter IDE support and documentation. As a first step, we’re making minor updates to our website’s getting started documentation to reflect the IDE preferences and patterns of usage described above.
 
-The insights we gain from this and other surveys are invaluable to us and ensure that we invest in the right areas to continue improving the Flutter developer experience. Thank you to everyone who participated! If you’re interested in participating in future user studies, you can sign up at [https://flutter.dev/research-signup](https://flutter.dev/research-signup). We’ll be back next quarter to share the Q3 survey results. See you in the next article!
+The insights we gain from this and other surveys are invaluable to us and ensure that we invest in the right areas to continue improving the Flutter developer experience. Thank you to everyone who participated! We’ll be back next quarter to share the Q3 survey results. See you in the next article!

@@ -57,7 +57,8 @@ Available providers include the following:
 
 <Tab name="Firebase AI Logic">
 
-To connect to Gemini using the Vertex AI for Firebase SDK, follow these instructions:
+To connect to Gemini using the Firebase AI Logic SDK,
+follow these instructions:
 
  1. [Create a new Firebase project][] using the Firebase Console.
 
@@ -77,7 +78,7 @@ To connect to Gemini using the Vertex AI for Firebase SDK, follow these instruct
     bindings are initialized and then initialize Firebase:
 
     ```dart
-    import 'package:flutter/material.dart';
+    import 'package:material_ui/material_ui.dart';
     import 'package:firebase_core/firebase_core.dart';
     import 'firebase_options.dart';
 
@@ -90,7 +91,7 @@ To connect to Gemini using the Vertex AI for Firebase SDK, follow these instruct
     }
     ```
 
- 6. Create an instance of the Vertex AI for Firebase generative model and wrap it
+ 6. Create an instance of the Firebase AI Logic generative model and wrap it
     with your `SurfaceController` and `A2uiTransportAdapter`:
 
     ```dart
@@ -109,7 +110,7 @@ To connect to Gemini using the Vertex AI for Firebase SDK, follow these instruct
       systemPromptFragments: ['You are a helpful assistant.'],
     );
 
-    final model = FirebaseAI.vertexAI().generativeModel(
+    final model = FirebaseAI.agentPlatform().generativeModel(
       model: 'gemini-3.5-flash',
       systemInstruction: Content.system(promptBuilder.systemPromptJoined()),
     );
@@ -183,7 +184,7 @@ Follow these instructions:
     to the agent-generated content.
 
     ```dart
-    import 'package:flutter/material.dart';
+    import 'package:material_ui/material_ui.dart';
     import 'package:genui/genui.dart';
     import 'package:genui_a2a/genui_a2a.dart';
     import 'package:logging/logging.dart';
@@ -388,9 +389,11 @@ follow that provider's SDK documentation to implement a connection,
 and stream its results into an `A2uiTransportAdapter`.
 
 :::warning
-`PromptBuilder.chat()` generates a system prompt that might be
-**3,000–5,000+ tokens** long, which can
-exceed the context window of on-device or small models.
+Even with the basic catalog, the system prompt that `PromptBuilder.chat()`
+generates can exceed the context window of a small or on-device model.
+The prompt length depends on the widget catalog and the system prompt
+fragments you provide. Use your target model's tokenizer to count the
+tokens, then compare that count with the model's context window.
 If you are targeting an on-device LLM, consider:
 
 - Writing a compact custom system prompt that covers only the
@@ -620,7 +623,7 @@ To add your own widgets, use the following instructions.
 
     ```dart
     import 'package:json_schema_builder/json_schema_builder.dart';
-    import 'package:flutter/material.dart';
+    import 'package:material_ui/material_ui.dart';
     import 'package:genui/genui.dart';
 
     final _schema = S.object(
@@ -817,11 +820,11 @@ void main() async {
 
 ### I'm getting errors about my minimum macOS/iOS version.
 
-Firebase has a [minimum version requirement][] for Apple's platforms,
-which might be higher than Flutter's default.
-Check your `Podfile` (for iOS) and `CMakeLists.txt` (for macOS)
-to ensure that you're targeting a version that meets or exceeds
-Firebase's requirements.
+Choose a [deployment target supported by Flutter][supported-platforms]
+that meets the minimum in the build error.
+In Xcode,
+[set the Runner target's minimum deployment version][deployment-target]
+to that version.
 
 [Create a new Firebase project]: https://support.google.com/appsheet/answer/10104995
 [create an issue]: {{site.repo.organization}}/genui/issues/new/choose
@@ -830,4 +833,5 @@ Firebase's requirements.
 [Firebase's Flutter setup guide]: https://firebase.google.com/docs/flutter/setup
 [`genui`]: {{site.pub-pkg}}/genui
 [Key components]: /ai/genui/components
-[minimum version requirement]: https://firebase.google.com/support/release-notes/ios
+[deployment-target]: /packages-and-plugins/swift-package-manager/for-app-developers#how-to-use-a-swift-package-manager-flutter-plugin-that-requires-a-higher-os-version
+[supported-platforms]: /reference/supported-platforms

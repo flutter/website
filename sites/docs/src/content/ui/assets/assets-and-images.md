@@ -157,6 +157,7 @@ For example:
 <?code-excerpt "main.dart (root-bundle-load)"?>
 ```dart
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:material_ui/material_ui.dart';
 
 Future<String> loadAsset() async {
   return await rootBundle.loadString('assets/config.json');
@@ -513,7 +514,7 @@ For more details, see
 
 [add-to-app]: /add-to-app/ios
 [Adding a splash screen to your Android app]: /platform-integration/android/splash-screen
-[Adding a splash screen to your iOS app]: /platform-integration/ios/splash-screen
+[Adding a splash screen to your iOS app]: /platform-integration/ios/launch-screen
 [`AssetBundle`]: {{site.api}}/flutter/services/AssetBundle-class.html
 [`AssetImage`]: {{site.api}}/flutter/painting/AssetImage-class.html
 [`DefaultAssetBundle`]: {{site.api}}/flutter/widgets/DefaultAssetBundle-class.html
@@ -540,8 +541,8 @@ For more details, see
 [`runApp()`]: {{site.api}}/flutter/widgets/runApp.html
 [`video_player` plugin]: {{site.pub}}/packages/video_player
 [MediaQueryData.size]: {{site.api}}/flutter/widgets/MediaQueryData/size.html
-[MaterialApp]: {{site.api}}/flutter/material/MaterialApp-class.html
-[CupertinoApp]: {{site.api}}/flutter/cupertino/CupertinoApp-class.html
+[MaterialApp]: {{site.material_ui}}/MaterialApp-class.html
+[CupertinoApp]: {{site.cupertino_ui}}/CupertinoApp-class.html
 [Transforming assets at build time]: /ui/assets/asset-transformation
 [flavors feature]: /deployment/flavors
 [`assets` field]: /tools/pubspec#assets

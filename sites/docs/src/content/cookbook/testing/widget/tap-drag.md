@@ -32,6 +32,8 @@ This recipe uses the following steps:
   3. Ensure tapping a button adds the todo.
   4. Ensure swipe-to-dismiss removes the todo.
 
+{% render "docs/cookbook/material-ui-dependency.md", site: site %}
+
 ## 1. Create a widget to test
 
 For this example,
@@ -197,8 +199,8 @@ testWidgets('Add and remove a todo', (tester) async {
 
 <?code-excerpt "test/main_test.dart"?>
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('Add and remove a todo', (tester) async {
@@ -292,5 +294,5 @@ class _TodoListState extends State<TodoList> {
 [`pump()`]: {{site.api}}/flutter/flutter_test/WidgetTester/pump.html
 [`pumpAndSettle()`]: {{site.api}}/flutter/flutter_test/WidgetTester/pumpAndSettle.html
 [`tap()`]: {{site.api}}/flutter/flutter_test/WidgetController/tap.html
-[`TextField`]: {{site.api}}/flutter/material/TextField-class.html
+[`TextField`]: {{site.material_ui}}/TextField-class.html
 [`WidgetTester`]: {{site.api}}/flutter/flutter_test/WidgetTester-class.html

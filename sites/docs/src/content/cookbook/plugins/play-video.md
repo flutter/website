@@ -91,7 +91,7 @@ If you use network-based videos,
 
 Flutter web does **not** support `dart:io`,
 so avoid using the `VideoPlayerController.file` constructor for the plugin.
-Using this constructor attempts to create a`VideoPlayerController.file`
+Using this constructor attempts to create a `VideoPlayerController.file`
 that throws an `UnimplementedError`.
 
 Different web browsers might have different video-playback capabilities,
@@ -246,10 +246,10 @@ FloatingActionButton(
 ## Complete example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter video player hands-on example in DartPad" run="true"
+```dart
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 void main() => runApp(const VideoPlayerApp());

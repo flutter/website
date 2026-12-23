@@ -14,6 +14,8 @@ This recipe uses the following steps:
   2. Delete data on the server.
   3. Update the screen.
 
+{% render "docs/cookbook/material-ui-dependency.md", site: site %}
+
 ## 1. Add the `http` package
 
 To add the `http` package as a dependency,
@@ -28,6 +30,7 @@ Import the `http` package.
 <?code-excerpt "lib/main.dart (Http)"?>
 ```dart
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 ```
 
 {% render "docs/cookbook/networking/internet-permission.md" %}
@@ -145,8 +148,8 @@ Now you've got a function that deletes the data from the internet.
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 
 Future<Album> fetchAlbum() async {
   final response = await http.get(

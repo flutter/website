@@ -4,7 +4,9 @@ description: >-
   On performance, add-to-app, plugins, and more
 publishDate: 2019-11-19
 author: jayoung-lee
-image: images/0UMfWbaBispXV0tMD.webp
+coverImage:
+  url: images/0UMfWbaBispXV0tMD.webp
+  showInPost: false
 category: news
 layout: blog
 ---
@@ -75,4 +77,4 @@ We collected over 1,600 comments from this one question, and several team member
 
 <DashImage figure src="images/0c_10W3HCaw0k6u_h.webp" alt="*Track the progress on Github*" caption="*Track the progress on Github*" />
 
-Thank you again for participating in the survey! Please continue to provide valuable feedback to the Flutter team and help us plan for the coming quarters. Flutter’s UX research team also performs a variety of user experience studies so that we can learn how to make your experience with Flutter more pleasant. If you are interested in participating, please [sign up](https://flutter.dev/research-signup) for future studies.
+Thank you again for participating in the survey! Please continue to provide valuable feedback to the Flutter team and help us plan for the coming quarters.

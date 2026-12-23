@@ -16,6 +16,8 @@ This recipe uses the following steps:
   4. Get a `title` from user input.
   5. Display the response on screen.
 
+{% render "docs/cookbook/material-ui-dependency.md", site: site %}
+
 ## 1. Add the `http` package
 
 To add the `http` package as a dependency,
@@ -30,6 +32,7 @@ Import the `http` package.
 <?code-excerpt "lib/main.dart (Http)"?>
 ```dart
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 ```
 
 {% render "docs/cookbook/networking/internet-permission.md" %}
@@ -231,8 +234,8 @@ FutureBuilder<Album>(
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 
 Future<Album> createAlbum(String title) async {
   final response = await http.post(

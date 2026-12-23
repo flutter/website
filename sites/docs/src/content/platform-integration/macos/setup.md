@@ -72,6 +72,10 @@ compile and debug native Swift and Objective-C code.
     To support [Flutter plugins][] that use native macOS code,
     install the latest version of [CocoaPods][].
 
+    CocoaPods recommends installing a newer version of Ruby separately
+    from the Ruby that comes with macOS.
+    Older Ruby versions can cause dependency installation errors.
+
     Install CocoaPods following the
     [CocoaPods installation guide][].
 
@@ -169,7 +173,7 @@ or begin expanding integration with macOS.
           <a class="text-button" href="/deployment/macos">Build and deploy to macOS</a>
         </li>
         <li>
-          <a class="text-button" href="/platform-integration/bind-native-code">Bind to native macOS code</a>
+          <a class="text-button" href="/interop/bind-native-code">Bind to native macOS code</a>
         </li>
         <li>
           <a class="text-button" href="/platform-integration/macos/platform-views">Embed native macOS views</a>

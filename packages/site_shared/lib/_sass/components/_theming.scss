@@ -1,15 +1,25 @@
-#theme-switcher {
-  position: relative;
+@layer components {
+  #theme-switcher {
+    position: relative;
 
-  >.dropdown-content {
-    right: -0.5rem;
+    >.dropdown-content {
+      right: -0.5rem;
+      --icon-size: 20px;
+    }
 
-    .material-symbols {
-      font-size: 20px;
+    button[aria-selected="true"] {
+      background-color: var(--site-primary-color-highlight);
     }
   }
+}
 
-  button[aria-selected="true"] {
-    background-color: var(--site-primary-color-highlight);
+@layer overrides {
+  body:not(.dark-mode) .dark-mode-visible:not(.always-dark-mode, .always-dark-mode *) {
+    display: none !important;
+  }
+
+  body.dark-mode .light-mode-visible,
+  .always-dark-mode .light-mode-visible {
+    display: none !important;
   }
 }

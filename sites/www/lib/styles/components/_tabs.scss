@@ -1,119 +1,121 @@
-@use '../core/breakpoints';
+@use 'package:site_shared/_sass/base/breakpoints';
 
-.tabs {
-  --text-width: 394px;
-  --anim-offset: 200px;
+@layer components {
+  .tabs {
+    --text-width: 394px;
+    --anim-offset: 200px;
 
-  .tabs-header,
-  .tabs-footer {
-    margin-bottom: 60px;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    min-width: 100%;
-    flex-direction: column;
+    .tabs-header,
+    .tabs-footer {
+      margin-bottom: 60px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      min-width: 100%;
+      flex-direction: column;
 
-    h2 {
-      font-size: 32px;
-      font-weight: var(--font-weight-normal);
-      max-width: 800px;
-      margin-bottom: 45px;
+      h2 {
+        font-size: 32px;
+        font-weight: var(--site-fontWeight-normal);
+        max-width: 800px;
+        margin-bottom: 45px;
+      }
     }
-  }
 
-  .tabs-footer {
-    margin-top: 40px;
-  }
+    .tabs-footer {
+      margin-top: 40px;
+    }
 
-  .tabs-menu {
-    ul {
-      display: inline-block;
-      background-color: var(--grey-1);
-      overflow: hidden;
-      border-radius: var(--ui-border-radius);
-      text-wrap: nowrap;
+    .tabs-menu {
+      ul {
+        display: inline-block;
+        background-color: var(--grey-1);
+        overflow: hidden;
+        border-radius: var(--ui-border-radius);
+        text-wrap: nowrap;
 
-      li {
-        max-width: calc(100% / 3);
-        border: none;
+        li {
+          max-width: calc(100% / 3);
+          border: none;
 
-        &:hover {
-          background-color: var(--grey-3);
-          color: var(--grey-6);
+          &:hover {
+            background-color: var(--grey-3);
+            color: var(--grey-6);
+          }
+
+          &.active {
+            background-color: var(--blue-6);
+            color: white;
+          }
+        }
+      }
+
+      @include breakpoints.screen(lg) {
+        ul li {
+          width: 165px;
+        }
+      }
+    }
+
+    .tab-content {
+      display: none;
+      grid-template-columns: 1fr;
+      transform: translateY(var(--anim-offset));
+      opacity: 0;
+      position: relative;
+
+      &.no-spy {
+        transform: none;
+      }
+
+      &.active {
+        animation: marketing-slide-up 600ms var(--site-anim-func) forwards;
+        display: grid;
+      }
+
+      .media {
+        img, video {
+          width: 100%;
+          max-width: 600px;
+          margin: 0 auto;
+        }
+      }
+
+      .text {
+        padding: var(--gutter-sm);
+
+        h3 {
+          font-size: var(--font-size-heading-2);
+          margin-bottom: var(--gutter-sm);
+          color: black;
         }
 
-        &.active {
-          background-color: var(--blue-6);
-          color: white;
+        p {
+          font-size: var(--font-size-heading-4);
+          margin-bottom: var(--spacer);
         }
+      }
+    }
+
+    .extra-content {
+      display: none;
+      opacity: 0;
+
+      &.active {
+        animation: marketing-slide-up 600ms var(--site-anim-func) forwards;
+        display: block;
       }
     }
 
     @include breakpoints.screen(lg) {
-      ul li {
-        width: 165px;
-      }
-    }
-  }
+      .tab-content {
+        grid-template-columns: 1fr var(--text-width);
+        align-items: center;
 
-  .tab-content {
-    display: none;
-    grid-template-columns: 1fr;
-    top: var(--anim-offset);
-    opacity: 0;
-    position: relative;
-
-    &.no-spy {
-      top: 0;
-    }
-
-    &.active {
-      animation: marketing-slide-up 600ms var(--ui-anim-func) forwards;
-      display: grid;
-    }
-
-    .media {
-      img, video {
-        width: 100%;
-        max-width: 600px;
-        margin: 0 auto;
-      }
-    }
-
-    .text {
-      padding: var(--gutter-sm);
-
-      h3 {
-        font-size: var(--font-size-heading-2);
-        margin-bottom: var(--gutter-sm);
-        color: black;
-      }
-
-      p {
-        font-size: var(--font-size-heading-4);
-        margin-bottom: var(--spacer);
-      }
-    }
-  }
-
-  .extra-content {
-    display: none;
-    opacity: 0;
-
-    &.active {
-      animation: marketing-slide-up 600ms var(--ui-anim-func) forwards;
-      display: block;
-    }
-  }
-
-  @include breakpoints.screen(lg) {
-    .tab-content {
-      grid-template-columns: 1fr var(--text-width);
-      align-items: center;
-
-      .media {
-        img, video {
-          max-width: 100%;
+        .media {
+          img, video {
+            max-width: 100%;
+          }
         }
       }
     }

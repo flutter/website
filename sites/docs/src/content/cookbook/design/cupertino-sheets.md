@@ -77,8 +77,8 @@ showCupertinoSheet<void>(
 ## Interactive example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter CupertinoSheet hands-on example in DartPad" run="true"
-import 'package:flutter/cupertino.dart';
+```dartpad title="Flutter CupertinoSheet hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, cupertino_ui: ^1.1.6}"
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 void main() => runApp(const CupertinoSheetDemo());
 
@@ -140,4 +140,4 @@ class CupertinoSheetPage extends StatelessWidget {
 }
 ```
 
-[`showCupertinoSheet`]: {{site.api}}/flutter/cupertino/showCupertinoSheet.html
+[`showCupertinoSheet`]: {{site.cupertino_ui}}/showCupertinoSheet.html

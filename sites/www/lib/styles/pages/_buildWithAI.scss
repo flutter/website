@@ -1,226 +1,234 @@
-@use '../core/breakpoints';
+@use 'package:site_shared/_sass/base/breakpoints';
 
-body.buildWithAI {
-  section.hero {
-    background-image: linear-gradient(35deg, #dcf5ff 10%, #f3fcff 60%);
-  }
-
-  #notification.module {
-    padding-bottom: 0 !important;
-    padding-top: var(--gutter);
-  }
-
-  .tabs {
-    .tab-content {
-      @include breakpoints.screen(lg) {
-        grid-template-columns: 1fr 1fr;
-      }
+@layer pages {
+  body.buildWithAI {
+    section.hero {
+      background-image: linear-gradient(35deg, #dcf5ff 10%, #f3fcff 60%);
     }
 
-    .media {
-      @include breakpoints.screen(lg) {
-        max-width: 330px !important;
-
-        margin: 0 5rem 0 auto;
-      }
+    #notification.module {
+      padding-bottom: 0 !important;
+      padding-top: var(--gutter);
     }
 
-    .tabs-menu {
-      max-width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
-
-      ul > li {
-        max-width: unset !important;
-        width: auto !important;
-      }
-    }
-  }
-
-  #tabs {
-    padding-bottom: 2rem !important;
-
-    .tabs-header {
-      margin-bottom: 0;
-    }
-
-    .tabs-menu {
-      ul {
-        background-color: transparent !important;
-        display: flex !important;
-        gap: 1rem;
-
-        li {
-          background-color: var(--grey-1);
-          border-radius: var(--ui-border-radius);
-
-          &.active {
-            background-color: var(--blue-6);
-          }
+    .tabs {
+      .tab-content {
+        @include breakpoints.screen(lg) {
+          grid-template-columns: 1fr 1fr;
         }
-      }
-    }
-
-    h2 {
-      font-size: 32px;
-      font-weight: var(--font-weight-normal);
-      max-width: 800px;
-      margin: 0 auto 45px;
-      text-align: center;
-    }
-
-    .alternating-item {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 2rem;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-
-      &.reversed {
-        flex-direction: row-reverse;
       }
 
       .media {
-        flex: 1;
-        display: flex;
-        justify-content: center;
+        @include breakpoints.screen(lg) {
+          max-width: 330px !important;
 
-        img {
-          max-width: 100%;
-          height: auto;
-        }
-
-        img.genkit-logo {
-          max-width: 220px !important;
-          border-radius: 50%;
-          transform: translate(-50px, -10px);
+          margin: 0 5rem 0 auto;
         }
       }
 
-      .text {
-        flex: 1;
-        padding: 6rem;
+      .tabs-menu {
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
 
-        h3 {
-          font-size: var(--font-size-heading-2);
-          margin-bottom: var(--gutter-sm);
-          color: black;
+        ul > li {
+          max-width: unset !important;
+          width: auto !important;
         }
+      }
+    }
 
-        p {
-          font-size: var(--font-size-heading-4);
-          margin-bottom: var(--spacer);
+    #tabs {
+      padding-bottom: 2rem !important;
+
+      .tabs-header {
+        margin-bottom: 0;
+      }
+
+      .tabs-menu {
+        ul {
+          background-color: transparent !important;
+          display: flex !important;
+          gap: 1rem;
+
+          li {
+            background-color: var(--grey-1);
+            border-radius: var(--ui-border-radius);
+
+            &.active {
+              background-color: var(--blue-6);
+            }
+          }
         }
       }
 
-      @media (max-width: 1023px) {
-        flex-direction: column !important;
+      h2 {
+        font-size: 32px;
+        font-weight: var(--site-fontWeight-normal);
+        max-width: 800px;
+        margin: 0 auto 45px;
         text-align: center;
+      }
+
+      .alternating-item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
 
         &.reversed {
-          flex-direction: column !important;
-        }
-
-        .text {
-          padding: 1rem 0;
+          flex-direction: row-reverse;
         }
 
         .media {
-          margin-bottom: 2rem;
+          flex: 1;
+          display: flex;
+          justify-content: center;
+
+          img {
+            max-width: 100%;
+            height: auto;
+          }
 
           img.genkit-logo {
+            max-width: 220px !important;
+            border-radius: 50%;
+            transform: translate(-50px, -10px);
+          }
+
+          img.mediapipe-logo {
+            width: 200px;
             max-width: 200px !important;
           }
         }
-      }
-    }
-  }
 
-  #feature-columns {
-    padding-top: 0;
+        .text {
+          flex: 1;
+          padding: 6rem;
 
-    .feature-column-container {
-      display: flex;
-      flex-direction: column;
-
-      img {
-        margin-top: auto;
-      }
-    }
-  }
-
-  #feature-grid {
-    background: linear-gradient(
-      124.64deg,
-      var(--blue-5) 0%,
-      var(--violet-4) 100%
-    );
-  }
-
-  #find-inspiration-carousel {
-    padding: 56px 0;
-    background-color: transparent;
-
-    hgroup {
-      padding-left: 0 !important;
-    }
-
-    @include breakpoints.screen(lg) {
-      padding: var(--gutter-md) 0;
-    }
-
-    .carousel {
-      .carousel-slider {
-        padding: 20px 0 50px;
-
-        .story-item {
-          min-width: 222px;
-          max-width: 222px;
-
-          &:first-child {
-            margin-left: var(--gutter);
-
-            @include breakpoints.screen(xl) {
-              margin-left: var(--gutter-auto);
-            }
+          h3 {
+            font-size: var(--font-size-heading-2);
+            margin-bottom: var(--gutter-sm);
+            color: black;
           }
 
-          img {
-            min-width: 222px;
-            max-width: 222px;
+          p {
+            font-size: var(--font-size-heading-4);
+            margin-bottom: var(--spacer);
+          }
+        }
+
+        @media (max-width: 1023px) {
+          flex-direction: column !important;
+          text-align: center;
+
+          &.reversed {
+            flex-direction: column !important;
           }
 
           .text {
-            padding-right: 0;
-
-            h3 {
-              font-size: 24px;
-            }
+            padding: 1rem 0;
           }
 
-          .learn-more-button {
-            display: none;
-          }
+          .media {
+            margin-bottom: 2rem;
 
-          a {
-            cursor: pointer;
-
-            &:hover {
-              color: var(--blue-6);
+            img.genkit-logo,
+            img.mediapipe-logo {
+              max-width: 200px !important;
             }
           }
         }
       }
+    }
 
-      .carousel-progress {
-        .carousel-completed {
-          height: 4px;
-          border-radius: 4px;
-          margin-bottom: 32px;
+    #feature-columns {
+      padding-top: 0;
+
+      .feature-column-container {
+        display: flex;
+        flex-direction: column;
+
+        img {
+          margin-top: auto;
+        }
+      }
+    }
+
+    #feature-grid {
+      background: linear-gradient(
+        124.64deg,
+        var(--blue-5) 0%,
+        var(--violet-4) 100%
+      );
+    }
+
+    #find-inspiration-carousel {
+      padding: 56px 0;
+      background-color: transparent;
+
+      hgroup {
+        padding-left: 0 !important;
+      }
+
+      @include breakpoints.screen(lg) {
+        padding: var(--gutter-md) 0;
+      }
+
+      .carousel {
+        .carousel-slider {
+          padding: 20px 0 50px;
+
+          .story-item {
+            min-width: 222px;
+            max-width: 222px;
+
+            &:first-child {
+              margin-left: var(--gutter);
+
+              @include breakpoints.screen(xl) {
+                margin-left: var(--gutter-auto);
+              }
+            }
+
+            img {
+              min-width: 222px;
+              max-width: 222px;
+            }
+
+            .text {
+              padding-right: 0;
+
+              h3 {
+                font-size: 24px;
+              }
+            }
+
+            .learn-more-button {
+              display: none;
+            }
+
+            a {
+              cursor: pointer;
+
+              &:hover {
+                color: var(--blue-6);
+              }
+            }
+          }
+        }
+
+        .carousel-progress {
+          .carousel-completed {
+            height: 4px;
+            border-radius: 4px;
+            margin-bottom: 32px;
+          }
         }
       }
     }

@@ -6,7 +6,9 @@ description: >-
   now supports the modern web!
 publishDate: 2019-05-07
 author: kevmoo
-image: images/1jQBkI-cZwOP_KAEnPhzDtg.webp
+coverImage:
+  url: images/1jQBkI-cZwOP_KAEnPhzDtg.webp
+  showInPost: false
 category: news
 layout: blog
 ---
@@ -61,4 +63,4 @@ Our planned work includes:
 
 * Improved performance, browser support, and accessibility.
 
-Go to [flutter.dev/web](https://flutter.dev/web) to find examples, documentation, and links to more resources. We’re excited to see what you build!
+Go to [flutter.dev/web](/development/web) to find examples, documentation, and links to more resources. We’re excited to see what you build!

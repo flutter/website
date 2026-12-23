@@ -12,3 +12,8 @@ Flutter websites maintained in this repository.
 
   The marketing website for Flutter,
   hosted at [flutter.dev](https://flutter.dev).
+
+- [`/blog_redirects`](blog_redirects)
+
+  Firebase Hosting redirects from legacy `blog.flutter.dev` URLs
+  to the [Flutter blog](https://flutter.dev/blog).

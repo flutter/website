@@ -21,6 +21,8 @@ This recipe uses the following steps:
   3. Create a detail screen that can display information about a todo.
   4. Navigate and pass data to the detail screen.
 
+{% render "docs/cookbook/material-ui-dependency.md", site: site %}
+
 ## 1. Define a todo class
 
 First, you need a simple way to represent todos. For this example,
@@ -177,8 +179,8 @@ body: ListView.builder(
 ### Interactive example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter passing data hands-on example in DartPad" run="true"
-import 'package:flutter/material.dart';
+```dartpad title="Flutter passing data hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
 
 class Todo {
   final String title;
@@ -323,7 +325,7 @@ ListView.builder(
 
 <?code-excerpt "lib/main_routesettings.dart"?>
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Todo {
   final String title;
@@ -410,6 +412,6 @@ class DetailScreen extends StatelessWidget {
 
 [`ModalRoute.of()`]: {{site.api}}/flutter/widgets/ModalRoute/of.html
 [`Navigator.push()`]: {{site.api}}/flutter/widgets/Navigator/push.html
-[`onTap()`]: {{site.api}}/flutter/material/ListTile/onTap.html
+[`onTap()`]: {{site.material_ui}}/ListTile/onTap.html
 [`RouteSettings`]: {{site.api}}/flutter/widgets/RouteSettings-class.html
 [Use lists]: /cookbook/lists/basic-list

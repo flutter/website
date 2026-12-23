@@ -25,6 +25,12 @@ they follow the official Dart format:
 dart run dash_site format-dart
 ```
 
+## Check DartPad examples
+
+For each changed embedded DartPad example,
+check the declared dependencies and
+select **Run** in the site preview to verify the example works.
+
 ## Check for broken links
 
 Run the following command to check for any unlinked or broken
@@ -35,4 +41,16 @@ dart run dash_site check-link-references
 ```
 
 If any broken links are found, try to patch them or alert the user.
+
+## Check for duplicate IDs
+
+Run the following command after building the site
+to verify that no element ID is repeated on its rendered page:
+
+```bash
+dart run dash_site check-duplicate-ids
+```
+
+If any duplicate IDs are found,
+try to remove or rename the extra IDs or alert the user.
 

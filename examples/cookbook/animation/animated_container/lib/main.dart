@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const AnimatedContainerApp());
 
@@ -68,6 +68,7 @@ class _AnimatedContainerAppState extends State<AnimatedContainerApp> {
               );
             });
           },
+          tooltip: 'Animate',
           child: const Icon(Icons.play_arrow),
         ),
         // #enddocregion FAB

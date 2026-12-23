@@ -96,8 +96,8 @@ see the [Gestures][] section of the cookbook.
 :::
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter snackbar hands-on example in DartPad" run="true"
-import 'package:flutter/material.dart';
+```dartpad title="Flutter snackbar hands-on example in DartPad" dependencies="{flutter: {sdk: flutter}, material_ui: ^1.11.0}"
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const SnackBarDemo());
 
@@ -151,6 +151,6 @@ class SnackBarPage extends StatelessWidget {
 </noscript>
 
 [Gestures]: /cookbook/gestures
-[material library]: {{site.api}}/flutter/material/material-library.html
-[`Scaffold`]: {{site.api}}/flutter/material/Scaffold-class.html
-[`SnackBar`]: {{site.api}}/flutter/material/SnackBar-class.html
+[material library]: {{site.material_ui}}
+[`Scaffold`]: {{site.material_ui}}/Scaffold-class.html
+[`SnackBar`]: {{site.material_ui}}/SnackBar-class.html

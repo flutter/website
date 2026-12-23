@@ -4,18 +4,18 @@ description: >-
   A closer look at building a web app with Flutter and Firebase
 publishDate: 2021-05-17
 author: verygoodopensource
-image: images/0diM5YKjX2b2OgNvD.webp
+coverImage:
+  alt: ""
+  url: images/0diM5YKjX2b2OgNvD.webp
 category: case-study
 layout: blog
 ---
-
-<DashImage figure src="images/0diM5YKjX2b2OgNvD.webp" />
 
 We (the folks at Very Good Ventures) teamed up with Google to bring an interactive experience to this year’s Google I/O: a [photo booth](https://photobooth.flutter.dev/)! You can take pictures with well-known Google mascots: [Flutter’s Dash](https://flutter.dev/dash), Android Jetpack, Chrome’s Dino, and Firebase’s Sparky, and decorate photos with stickers, including party hats, pizza, funky glasses, and more. Finally, you can share photos on social media and download them to update your profile picture for the event!
 
 <DashImage figure src="images/0OQnK58irOAv-Pjzq.webp" alt="Flutter’s Dash, Firebase’s Sparky, Android Jetpack, and Chrome’s Dino" caption="Flutter’s Dash, Firebase’s Sparky, Android Jetpack, and Chrome’s Dino" />
 
-We built the I/O Photo Booth using [Flutter on the web](https://flutter.dev/web) and [Firebase](https://firebase.google.com/). Because [Flutter now offers support for web apps](https://flutter.dev/blog/whats-new-in-flutter-2-0), we thought it would be a great way to make this app easily accessible to attendees all over the world for this year’s virtual Google I/O. Flutter’s web support eliminates the barrier of having to install an app from an app store and also gives you the flexibility to run it on your device of choice: mobile, desktop, or tablet. That opens up the I/O Photo Booth experience to anyone with access to any browser and device without requiring a download.
+We built the I/O Photo Booth using [Flutter on the web](/development/web) and [Firebase](https://firebase.google.com/). Because [Flutter now offers support for web apps](https://flutter.dev/blog/whats-new-in-flutter-2-0), we thought it would be a great way to make this app easily accessible to attendees all over the world for this year’s virtual Google I/O. Flutter’s web support eliminates the barrier of having to install an app from an app store and also gives you the flexibility to run it on your device of choice: mobile, desktop, or tablet. That opens up the I/O Photo Booth experience to anyone with access to any browser and device without requiring a download.
 
 Even though I/O Photo Booth was designed to be a web experience, all of the code is written with a platform-agnostic architecture. When native support for elements like the camera plugin are available for their respective platforms, the same code works across all platforms (desktop, web, and mobile).
 

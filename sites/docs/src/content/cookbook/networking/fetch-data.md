@@ -23,6 +23,8 @@ This recipe uses the following steps:
   3. Convert the response into a custom Dart object.
   4. Fetch and display the data with Flutter.
 
+{% render "docs/cookbook/material-ui-dependency.md", site: site %}
+
 ## 1. Add the `http` package
 
 The [`http`][] package provides the
@@ -40,6 +42,7 @@ Import the http package.
 <?code-excerpt "lib/main.dart (Http)"?>
 ```dart
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 ```
 
 {% render "docs/cookbook/networking/internet-permission.md" %}
@@ -245,8 +248,8 @@ see the following recipes:
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 
 Future<Album> fetchAlbum() async {
   final response = await http.get(

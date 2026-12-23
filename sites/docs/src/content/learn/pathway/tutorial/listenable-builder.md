@@ -33,7 +33,7 @@ wiring up your UI to respond to data changes from the ViewModel.
 provided `ChangeNotifier` calls `notifyListeners()`.
 
 [`ListenableBuilder`]: {{site.api}}/flutter/widgets/ListenableBuilder-class.html
-[`ChangeNotifier`]: {{site.api}}/flutter/foundation/ChangeNotifier-class.html
+[`ChangeNotifier`]: {{site.api}}/flutter/package-listen_listen/ChangeNotifier-class.html
 
 ### Create the article view widget
 
@@ -46,7 +46,7 @@ Start by creating the basic stateful structure:
 
 <?code-excerpt "fwe/wikipedia_reader/lib/step4a_main.dart"?>
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ArticleView extends StatefulWidget {
   const ArticleView({super.key});
@@ -74,7 +74,7 @@ Next, initialize your `ArticleViewModel` mapping it to the state's lifecycle.
 Provide the ViewModel and execute `fetchArticle()` within `initState()`:
 
 <?code-excerpt "fwe/wikipedia_reader/lib/step4b_main.dart (view-model)"?>
-```dart highlightLines=2-8
+```dart highlightLines=9-15
 class ArticleView extends StatefulWidget {
   const ArticleView({super.key});
 
@@ -300,10 +300,13 @@ class ArticlePage extends StatelessWidget {
 
 ### Add article content and button
 
-Complete the layout with an article widget and navigation button:
+Complete the layout with an article widget and navigation button.
+The new widgets use `summary` and `nextArticleCallback`,
+so the layout can no longer be a constant.
+Remove `const` from `return const SingleChildScrollView(`:
 
 <?code-excerpt "fwe/wikipedia_reader/lib/step4_main.dart (page)"?>
-```dart highlightLines=16-20
+```dart highlightLines=13,16-20
 class ArticlePage extends StatelessWidget {
   const ArticlePage({
     super.key,

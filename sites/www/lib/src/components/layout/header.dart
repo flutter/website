@@ -6,14 +6,15 @@ import 'dart:async';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/components/layout/theme_switcher.dart';
+import 'package:site_shared/material_symbols.dart';
+import 'package:site_shared/util.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../data/nav_items.dart';
-import '../../models/content/banner_content.dart';
 import '../../models/layout/nav_content.dart';
 import '../../utils/scroll_spy.dart';
-import '../common/icon.dart';
-import 'banner.dart';
 
 @client
 class Header extends StatefulComponent {
@@ -21,14 +22,21 @@ class Header extends StatefulComponent {
     super.key,
     required this.contrastLogoSrc,
     required this.defaultLogoSrc,
-    required this.banner,
+    required this.darkLogoSrc,
+    this.banner,
     required this.pageUrl,
+    required this.supportsDarkMode,
   });
 
   final String contrastLogoSrc;
   final String defaultLogoSrc;
-  final BannerContent banner;
+  final String darkLogoSrc;
+  final Component? banner;
   final String pageUrl;
+
+  /// Whether the current page supports a dark theme,
+  /// in which case the header includes a theme switcher.
+  final bool supportsDarkMode;
 
   @override
   State<Header> createState() => _HeaderState();
@@ -145,7 +153,7 @@ class _HeaderState extends State<Header> {
       if (_isMobile && _navOpen) 'mobile-nav-open',
       if (_searchActive) 'searching',
       'site-header',
-    ].join(' ');
+    ].toClasses;
 
     final isBlog = component.pageUrl.startsWith('/blog');
 
@@ -153,17 +161,39 @@ class _HeaderState extends State<Header> {
       classes: headerClasses,
       attributes: const {'role': 'banner'},
       [
-        Banner(banner: component.banner),
+        ?component.banner,
         div(classes: 'content', [
           div([
             div(classes: 'logo logo-contrast', [
               a(href: '/', [
-                img(src: component.contrastLogoSrc, alt: 'Flutter'),
+                img(
+                  src: component.contrastLogoSrc,
+                  width: 154,
+                  height: 44,
+                  alt: 'Flutter',
+                ),
               ]),
             ]),
             div(classes: 'logo logo-default', [
               a(href: '/', [
-                img(src: component.defaultLogoSrc, alt: 'Flutter'),
+                img(
+                  classes: 'light-mode-visible',
+                  src: component.defaultLogoSrc,
+                  width: 156,
+                  height: 44,
+                  alt: 'Flutter',
+                ),
+                // Don't load the dark logo on pages without dark mode, and
+                // lazy load it otherwise so it's only fetched when displayed.
+                if (component.supportsDarkMode)
+                  img(
+                    classes: 'dark-mode-visible',
+                    src: component.darkLogoSrc,
+                    width: 156,
+                    height: 44,
+                    alt: 'Flutter',
+                    loading: MediaLoading.lazy,
+                  ),
               ]),
             ]),
             if (isBlog)
@@ -197,12 +227,12 @@ class _HeaderState extends State<Header> {
                 'icon-btn',
                 'search',
                 if (_navOpen || _searchActive) 'active',
-              ].join(' '),
+              ].toClasses,
               [
                 span(
                   events: {'click': (_) => _toggleSearch()},
                   const [
-                    Icon(symbol: 'search'),
+                    Icon(MaterialSymbols.search),
                   ],
                 ),
                 const form(action: 'https://docs.flutter.dev/search', [
@@ -220,10 +250,11 @@ class _HeaderState extends State<Header> {
                 if (_searchActive)
                   span(
                     events: {'click': (_) => _toggleSearch()},
-                    const [Icon(symbol: 'close')],
+                    const [Icon(MaterialSymbols.close)],
                   ),
               ],
             ),
+            if (component.supportsDarkMode) const NestedThemeSwitcher(),
             const a(
               href: 'https://docs.flutter.dev/get-started/quick',
               id: 'get-started__header',
@@ -235,11 +266,7 @@ class _HeaderState extends State<Header> {
                 classes: 'icon-btn hamburger',
                 events: {'click': (_) => _toggleMobileNav()},
                 const [
-                  Icon(
-                    symbol: 'menu',
-                    label: 'Open navigation menu',
-                    size: .md,
-                  ),
+                  Icon(MaterialSymbols.menu, label: 'Open navigation menu'),
                 ],
               ),
             if (_navOpen)
@@ -247,11 +274,7 @@ class _HeaderState extends State<Header> {
                 classes: 'icon-btn close',
                 events: {'click': (_) => _toggleMobileNav()},
                 const [
-                  Icon(
-                    symbol: 'close',
-                    label: 'Close navigation menu',
-                    size: .md,
-                  ),
+                  Icon(MaterialSymbols.close, label: 'Close navigation menu'),
                 ],
               ),
           ]),
@@ -290,7 +313,7 @@ class _NavEntry extends StatelessComponent {
       return li([
         a(
           href: data.href,
-          classes: ['btn', 'top-level', if (isActive) 'active'].join(' '),
+          classes: ['btn', 'top-level', if (isActive) 'active'].toClasses,
           [.text(data.label)],
         ),
       ]);
@@ -301,18 +324,18 @@ class _NavEntry extends StatelessComponent {
       [
         a(
           href: data.href,
-          classes: ['btn', 'top-level', if (isActive) 'active'].join(' '),
+          classes: ['btn', 'top-level', if (isActive) 'active'].toClasses,
           events: {
             'click': ?onMobileClick,
           },
           [
             .text('${data.label} '),
-            const Icon(symbol: 'arrow_drop_down', size: .md),
+            const Icon(MaterialSymbols.arrow_drop_down),
           ],
         ),
         const div(classes: 'dd-connector', []),
         div(
-          classes: ['dd', if (data.secondColumn != null) 'dd-double'].join(' '),
+          classes: ['dd', if (data.secondColumn != null) 'dd-double'].toClasses,
           [
             ul([
               _NavDropdownLink(
@@ -362,7 +385,7 @@ class _NavDropdownLink extends StatelessComponent {
             'btn',
             if (isNested) 'subMenu',
             if (pageUrl == link.href) 'active',
-          ].join(' '),
+          ].toClasses,
           href: link.href,
           target: link.isExternal ? Target.blank : null,
           [.text(link.label)],

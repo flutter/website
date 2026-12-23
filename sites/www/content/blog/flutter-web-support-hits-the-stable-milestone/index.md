@@ -4,12 +4,12 @@ description: >-
   Publish to web and mobile from the same codebase
 publishDate: 2021-03-03
 author: mariam_hasnany
-image: images/1bbkcrsggiQLxNDRAgHiSBQ.webp
+coverImage:
+  alt: ""
+  url: images/1bbkcrsggiQLxNDRAgHiSBQ.webp
 category: news
 layout: blog
 ---
-
-<DashImage figure src="images/1bbkcrsggiQLxNDRAgHiSBQ.webp" />
 
 Our vision for Flutter is to be a portable UI framework for building beautiful app experiences on any platform. Today, as part of [Flutter 2](https://flutter.dev/blog/whats-new-in-flutter-2-0), we’re announcing that Flutter’s web support has hit the stable milestone.
 
@@ -159,6 +159,6 @@ We’re also continuing to refine a few areas over the coming months:
 
 With the portability of Dart, the power of the web platform, and the flexibility of the Flutter framework, you can now build apps for iOS, Android, and the browser from the same codebase.
 
-For those of you who already have an existing Flutter web app, you can now build your app in the [stable channel](https://github.com/flutter/flutter/wiki/Flutter-build-release-channels#stable). If you are new to building Flutter web apps, check out [flutter.dev/web](https://flutter.dev/web), our [get started codelab](https://flutter.dev/docs/get-started/codelab-web), and the Flutter Engage [web breakout session](https://youtu.be/HAstl_NkXl0). And, as you’re building your web app, be sure to file any issues on [GitHub](https://goo.gle/flutter_web_issue).
+For those of you who already have an existing Flutter web app, you can now build your app in the [stable channel](https://github.com/flutter/flutter/wiki/Flutter-build-release-channels#stable). If you are new to building Flutter web apps, check out [flutter.dev/web](/development/web), our [get started codelab](https://flutter.dev/docs/get-started/codelab-web), and the Flutter Engage [web breakout session](https://youtu.be/HAstl_NkXl0). And, as you’re building your web app, be sure to file any issues on [GitHub](https://goo.gle/flutter_web_issue).
 
 We can’t wait to see what you build with Flutter’s new web support!

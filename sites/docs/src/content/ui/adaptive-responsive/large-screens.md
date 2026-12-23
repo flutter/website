@@ -129,7 +129,7 @@ Another way to approach these situations is to
 use the `maxWidth` property of `BoxConstraints`.
 This involves the following:
 
-* Wrap the `GridView`in a `ConstrainedBox` and give
+* Wrap the `GridView` in a `ConstrainedBox` and give
   it a `BoxConstraints` with a maximum width set.
 * Use a `Container` instead of a `ConstrainedBox`
   if you want other functionality like setting the
@@ -139,7 +139,7 @@ For choosing the maximum width value,
 consider using the values recommended
 by Material 3 in the [Applying layout][] guide.
 
-[Applying layout]: https://m3.material.io/foundations/layout/applying-layout/window-size-classes
+[Applying layout]: https://m3.material.io/foundations/layout/breakpoints/overview
 
 ## Foldables
 
@@ -247,7 +247,7 @@ For more information (and corresponding example code),
 check out [Problem: Navigation rail][], a section in the
 [Developing Flutter apps for Large screens][article] article.
 
-[article]: {{site.flutter-blog}}/developing-flutter-apps-for-large-screens-53b7b0e17f10
-[`BottomNavigationBar`]: {{site.api}}/flutter/material/BottomNavigationBar-class.html
-[`NavigationRail`]: {{site.api}}/flutter/material/NavigationRail-class.html
-[Problem: Navigation rail]: {{site.flutter-blog}}/developing-flutter-apps-for-large-screens-53b7b0e17f10#:~:text=Problem%3A%20Navigation%20rail1
+[article]: {{site.flutter-blog}}/developing-flutter-apps-for-large-screens
+[`BottomNavigationBar`]: {{site.material_ui}}/BottomNavigationBar-class.html
+[`NavigationRail`]: {{site.material_ui}}/NavigationRail-class.html
+[Problem: Navigation rail]: {{site.flutter-blog}}/developing-flutter-apps-for-large-screens#problem-navigation-rail

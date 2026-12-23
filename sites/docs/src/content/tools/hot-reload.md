@@ -37,7 +37,7 @@ To hot reload a Flutter app manually:
     select **Save All** (`cmd-s`/`ctrl-s`),
     or click the hot reload button on the toolbar.
 
-    <a id="hot-reload-on-save" aria-hidden="true"></a>
+    <FragmentTarget id="hot-reload-on-save" />
 
     :::tip To enable hot reload on save
     From your preferred IDE,
@@ -80,7 +80,7 @@ Your app continues to execute from where it was prior
 to run the hot reload command.
 The code updates and execution continues.
 
-<a id="hot-restart" aria-hidden="true"></a>
+<FragmentTarget id="hot-restart" />
 
 :::secondary
 **What is the difference between hot reload, hot restart,
@@ -377,7 +377,7 @@ For example, consider the following code:
 
 <?code-excerpt "lib/hot-reload/before.dart (build)"?>
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(MyApp());
@@ -398,6 +398,7 @@ After running this app, change the code as follows:
 <?code-excerpt "lib/hot-reload/after.dart (main)"?>
 ```dart
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const Center(child: Text('Hello', textDirection: TextDirection.ltr)));

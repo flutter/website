@@ -26,27 +26,18 @@ final class ServeSiteCommand extends Command<int> {
 
   @override
   Future<int> run() async {
-    if (installJasprCliIfNecessary() case final jasprInstallResult
-        when jasprInstallResult != 0) {
-      return jasprInstallResult;
-    }
-
     final release = argResults!.flag('release');
     final selectedSite = this.selectedSite;
-    final jasprPorts = selectedSite.jasprPorts;
 
     final process = await Process.start(
       Platform.resolvedExecutable,
       [
-        'pub',
-        'global',
         'run',
         'jaspr_cli:jaspr',
         'serve',
-        '--port=${jasprPorts.serve}',
-        '--web-port=${jasprPorts.webDev}',
-        '--proxy-port=${jasprPorts.proxy}',
+        '--port=${selectedSite.jasprPort}',
         '--dart-define=PRODUCTION=false',
+        ...nonProductionDartDefines(),
         if (release) '--release',
       ],
       workingDirectory: selectedSite.directory,
