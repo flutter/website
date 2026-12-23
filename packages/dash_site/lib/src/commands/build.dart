@@ -5,14 +5,18 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:io/io.dart' as io;
 import 'package:path/path.dart' as path;
 
-import '../sites.dart';
+import '../config.dart';
+import '../runner.dart';
 import '../utils.dart';
 
+/// Builds the configured site in static rendering mode.
 final class BuildSiteCommand extends Command<int> {
   static const String _releaseFlag = 'release';
 
+  /// Creates the `build` command.
   BuildSiteCommand() {
     argParser.addFlag(
       _releaseFlag,
@@ -31,27 +35,33 @@ final class BuildSiteCommand extends Command<int> {
 
   @override
   Future<int> run() => buildSite(
+    dashSiteConfig,
     selectedSite,
     productionRelease: argResults.get<bool>(_releaseFlag, false),
   );
 }
 
-Future<int> buildSite(Site site, {required bool productionRelease}) async {
+/// Builds [site] using Jaspr and copies/normalizes its static output.
+Future<int> buildSite(
+  DashSiteConfig config,
+  SiteConfig site, {
+  required bool productionRelease,
+}) async {
+  final root = verifiedRepositoryRoot(config.rootSentinelPath);
   final process = await Process.start(
     Platform.resolvedExecutable,
     [
       'run',
       'jaspr_cli:jaspr',
       'build',
-      '-O4',
-      '--extra-js-compiler-option=--no-source-maps',
+      ...site.jasprBuildArgs,
       '--sitemap-domain=${site.baseUrl}',
       // Exclude secondary Markdown, plain-text, XML, and JSON outputs.
       r'--sitemap-exclude=\.(md|txt|xml|json)$',
       '--dart-define=PRODUCTION=$productionRelease',
-      if (!productionRelease) ...nonProductionDartDefines(),
+      if (!productionRelease) ...config.nonProductionDartDefines(),
     ],
-    workingDirectory: site.directory,
+    workingDirectory: path.join(root, site.directory),
     mode: ProcessStartMode.inheritStdio,
   );
 
@@ -60,16 +70,24 @@ Future<int> buildSite(Site site, {required bool productionRelease}) async {
     return processExitCode;
   }
 
-  final buildOutputDirectoryPath = path.join(
-    repositoryRoot,
-    site.buildOutputDirectory,
+  final jasprOutputPath = path.join(
+    root,
+    site.jasprOutputDirectory ?? site.buildOutputDirectory,
   );
-  if (!Directory(buildOutputDirectoryPath).existsSync()) {
+  if (!Directory(jasprOutputPath).existsSync()) {
     stderr.writeln(
-      'Error: Jaspr output directory not found at: '
-      '$buildOutputDirectoryPath',
+      'Error: Jaspr output directory not found at: $jasprOutputPath',
     );
     return 1;
+  }
+
+  final buildOutputDirectoryPath = path.join(root, site.buildOutputDirectory);
+  if (!path.equals(jasprOutputPath, buildOutputDirectoryPath)) {
+    final outputDir = Directory(buildOutputDirectoryPath);
+    if (outputDir.existsSync()) {
+      outputDir.deleteSync(recursive: true);
+    }
+    io.copyPathSync(jasprOutputPath, buildOutputDirectoryPath);
   }
 
   _move404File(buildOutputDirectoryPath);

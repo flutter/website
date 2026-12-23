@@ -8,6 +8,7 @@ environment:
 workspace:
   - packages/analysis_defaults
   - packages/dash_media_convert
+  - packages/dash_site
   - packages/excerpter
   - packages/site_shared
   - packages/site_skills

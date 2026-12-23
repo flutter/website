@@ -5,17 +5,14 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:path/path.dart' as path;
 
-import '../sites.dart';
+import '../runner.dart';
 import '../utils.dart';
 
+/// Starts a local Jaspr development server for the configured site.
 final class ServeSiteCommand extends Command<int> {
-  @override
-  String get description => 'Serve the site locally.';
-
-  @override
-  String get name => 'serve';
-
+  /// Creates the `serve` command.
   ServeSiteCommand() {
     argParser.addFlag(
       'release',
@@ -25,9 +22,17 @@ final class ServeSiteCommand extends Command<int> {
   }
 
   @override
+  String get description => 'Serve the site locally.';
+
+  @override
+  String get name => 'serve';
+
+  @override
   Future<int> run() async {
     final release = argResults!.flag('release');
-    final selectedSite = this.selectedSite;
+    final site = selectedSite;
+
+    final root = verifiedRepositoryRoot(dashSiteConfig.rootSentinelPath);
 
     final process = await Process.start(
       Platform.resolvedExecutable,
@@ -35,17 +40,17 @@ final class ServeSiteCommand extends Command<int> {
         'run',
         'jaspr_cli:jaspr',
         'serve',
-        '--port=${selectedSite.jasprPort}',
+        if (site.jasprPort case final port?) '--port=$port',
+        ...site.jasprServeArgs,
         '--dart-define=PRODUCTION=false',
-        ...nonProductionDartDefines(),
+        ...dashSiteConfig.nonProductionDartDefines(),
         if (release) '--release',
       ],
-      workingDirectory: selectedSite.directory,
+      workingDirectory: path.join(root, site.directory),
       runInShell: true,
       mode: ProcessStartMode.inheritStdio,
     );
 
-    final processExitCode = await process.exitCode;
-    return processExitCode;
+    return await process.exitCode;
   }
 }

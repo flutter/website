@@ -9,13 +9,16 @@ import 'package:args/command_runner.dart';
 import 'package:linkcheck/linkcheck.dart' as linkcheck show run;
 import 'package:path/path.dart' as path;
 
+import '../config.dart';
 import '../firebase.dart';
-import '../sites.dart';
+import '../runner.dart';
 import '../utils.dart';
 
+/// Verifies internal and optional external links via the Firebase emulator.
 final class CheckLinksCommand extends Command<int> {
   static const String _externalFlag = 'external';
 
+  /// Creates the `check-links` command.
   CheckLinksCommand() {
     argParser.addFlag(
       _externalFlag,
@@ -33,6 +36,7 @@ final class CheckLinksCommand extends Command<int> {
 
   @override
   Future<int> run() => _checkLinks(
+    config: dashSiteConfig,
     site: selectedSite,
     checkExternal: argResults.get<bool>(_externalFlag, false),
   );
@@ -46,9 +50,11 @@ final String _skipFilePath = path.join(
 );
 
 Future<int> _checkLinks({
-  required Site site,
+  required DashSiteConfig config,
+  required SiteConfig site,
   bool checkExternal = false,
 }) async {
+  final root = verifiedRepositoryRoot(config.rootSentinelPath);
   final emulatorPort = site.firebaseEmulatorPort;
 
   if (await _isPortInUse(emulatorPort)) {
@@ -68,8 +74,14 @@ Future<int> _checkLinks({
     'Using firebase-tools $firebaseToolsVersion to start the '
     'Firebase hosting emulator asynchronously...',
   );
-  final firebaseConfigDirectory = path.join(repositoryRoot, site.directory);
-  final firebaseConfigFileName = path.basename(site.firebaseConfigPath);
+  final firebaseConfigDirectory = path.join(
+    root,
+    site.firebaseWorkingDirectory,
+  );
+  final firebaseConfigFileName = path.relative(
+    path.join(root, site.firebaseConfigPath),
+    from: firebaseConfigDirectory,
+  );
   final emulatorProcess = await Process.start(
     firebaseCliExecutable,
     [
@@ -88,11 +100,9 @@ Future<int> _checkLinks({
   );
 
   print('Connecting to the emulator...');
-  // Give the emulator a few seconds to start up.
   await Future<void>.delayed(const Duration(seconds: 8));
 
   try {
-    // Check to see if the emulator is running.
     if (!(await _isPortInUse(emulatorPort))) {
       stderr.writeln('Error: The Firebase hosting emulator did not start!');
       return 1;
@@ -102,7 +112,7 @@ Future<int> _checkLinks({
       final result = await linkcheck.run([
         ':$emulatorPort',
         '--skip-file',
-        _skipFilePath,
+        path.join(root, _skipFilePath),
         if (checkExternal) 'external',
       ], stdout);
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -115,37 +125,28 @@ Future<int> _checkLinks({
     }
   } finally {
     print('Shutting down Firebase hosting emulator...');
-    // Try to gracefully terminate the process by sending two sigterm signals.
     emulatorProcess.kill(ProcessSignal.sigterm);
-    await Future<void>.delayed(const Duration(seconds: 1));
-    emulatorProcess.kill(ProcessSignal.sigterm);
-    await Future<void>.delayed(const Duration(seconds: 3));
-
-    // If the emulator hasn't shut down by done, try to force terminate it.
-    emulatorProcess.kill(ProcessSignal.sigkill);
-    await Future<void>.delayed(const Duration(seconds: 1));
-    print('Done!\n');
+    await emulatorProcess.exitCode.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () {
+        emulatorProcess.kill(ProcessSignal.sigkill);
+        return -1;
+      },
+    );
   }
 }
 
-/// If the specified [port] is in use.
+/// Checks if [port] is currently in use on localhost.
 Future<bool> _isPortInUse(int port) async {
   try {
-    // Try to bind to the specified port.
-    final server = await ServerSocket.bind(
+    final socket = await Socket.connect(
       InternetAddress.loopbackIPv4,
       port,
-    ).timeout(const Duration(seconds: 5)); // Ignore timeout.
-
-    // If we reach this line, the port was available,
-    // and we know the Firebase hosting emulator is not running.
-    // So close the fake server and return as not in use.
-    await server.close();
-    return false;
-  } on SocketException {
-    // If there is a socket exception,
-    // assume it is because the Firebase hosting emulator is already
-    // using the port.
+      timeout: const Duration(seconds: 2),
+    );
+    await socket.close();
     return true;
+  } on SocketException {
+    return false;
   }
 }

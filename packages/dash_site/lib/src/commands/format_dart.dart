@@ -5,14 +5,16 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
-import 'package:path/path.dart' as path;
 
-import '../sites.dart';
+import '../config.dart';
+import '../runner.dart';
 import '../utils.dart';
 
+/// Formats or verifies formatting of Dart code across the repository.
 final class FormatDartCommand extends Command<int> {
   static const String _checkFlag = 'check';
 
+  /// Creates the `format-dart` command.
   FormatDartCommand() {
     argParser.addFlag(
       _checkFlag,
@@ -30,23 +32,30 @@ final class FormatDartCommand extends Command<int> {
   String get name => 'format-dart';
 
   @override
-  Future<int> run() async =>
-      formatDart(justCheck: argResults.get<bool>(_checkFlag, false));
+  Future<int> run() async => formatDart(
+    dashSiteConfig,
+    justCheck: argResults.get<bool>(_checkFlag, false),
+  );
 }
 
-int formatDart({bool justCheck = false}) {
-  final directoriesToFormat = [
-    'examples',
-    'packages',
-    for (final site in Site.values) site.directory,
-    path.join('tool', 'dash_site'),
-  ];
+/// Runs `dart format` across configured directories using [config].
+int formatDart(
+  DashSiteConfig config, {
+  bool justCheck = false,
+  String? workingDirectory,
+  List<String>? directories,
+}) {
+  final resolvedWorkingDirectory =
+      workingDirectory ?? verifiedRepositoryRoot(config.rootSentinelPath);
+  final directoriesToFormat = directories ?? config.formatDirectories();
+  final experiments = config.formatExperiments;
 
   final dartFormatOutput = Process.runSync(Platform.resolvedExecutable, [
     'format',
-    if (justCheck) ...['-o', 'none'], // Don't make changes if just checking.
+    if (justCheck) ...['-o', 'none'],
+    if (experiments.isNotEmpty) '--enable-experiment=${experiments.join(',')}',
     ...directoriesToFormat,
-  ]);
+  ], workingDirectory: resolvedWorkingDirectory);
 
   final normalOutput = dartFormatOutput.stdout.toString();
   final errorOutput = dartFormatOutput.stderr.toString();
@@ -59,7 +68,6 @@ int formatDart({bool justCheck = false}) {
     return 1;
   }
 
-  // If just checking formatting, exit with error code if any files changed.
   if (justCheck && !normalOutput.contains('(0 changed)')) {
     stderr.writeln('Error: Some files needed to be formatted!');
     return 1;
