@@ -136,51 +136,70 @@ final class AlertBlockSyntax extends md.BlockSyntax {
 
 /// The supported types of alerts, otherwise known as asides or callouts.
 enum _AlertType {
+  /// An alert for a feature that's still in development and might change.
   experimental(
     cssClass: 'alert-warning',
     icon: MaterialSymbols.construction,
     defaultTitle: 'Experimental',
   ),
+
+  /// An alert for context or clarification.
   note(
     cssClass: 'alert-info',
     icon: MaterialSymbols.info,
     defaultTitle: 'Note',
   ),
+
+  /// An alert for information that only applies to Flutter.
   flutterNote(
     cssClass: 'alert-info',
     icon: MaterialSymbols.flutter,
     defaultTitle: 'Flutter note',
   ),
+
+  /// An alert for information about when a feature was added or changed.
   versionNote(
     cssClass: 'alert-info',
     icon: MaterialSymbols.merge_type,
     defaultTitle: 'Version note',
   ),
+
+  /// An alert for an optional shortcut or technique.
   tip(
     cssClass: 'alert-success',
     icon: MaterialSymbols.lightbulb,
     defaultTitle: 'Tip',
   ),
+
+  /// An alert for the preferred choice between valid approaches.
   recommend(
     cssClass: 'alert-success',
     icon: MaterialSymbols.bolt,
     defaultTitle: 'Recommended',
   ),
+
+  /// An alert for a detail that readers need but might overlook.
   important(
     cssClass: 'alert-important',
     icon: MaterialSymbols.feedback,
     defaultTitle: 'Important',
   ),
+
+  /// An alert for the risk of a serious or unrecoverable problem.
   warning(
     cssClass: 'alert-warning',
     icon: MaterialSymbols.warning,
     defaultTitle: 'Warning',
   ),
+
+  /// An alert for the risk of a minor or recoverable problem.
   caution(
     cssClass: 'alert-error',
     icon: MaterialSymbols.error,
     defaultTitle: 'Caution',
   ),
+
+  /// A neutral alert for related content, without an icon or default title.
   secondary(
     cssClass: 'alert-secondary',
   );
