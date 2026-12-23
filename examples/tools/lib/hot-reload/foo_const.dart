@@ -2,7 +2,7 @@
 
 // #docregion const
 const foo = 1;
-const bar = foo; // Convert foo to a const...
+const bar = foo; // Convert bar to a const...
 void onClick() {
   print(foo);
   print(bar);
