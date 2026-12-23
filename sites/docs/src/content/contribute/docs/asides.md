@@ -98,8 +98,8 @@ Choose the one that best describes what you want to tell readers:
 | [`recommend`](#recommend)       | Help readers choose between valid approaches.             |
 | [`important`](#important)       | Emphasize a detail readers need but might overlook.       |
 | [`experimental`](#experimental) | Identify a feature that's still in development.           |
-| [`caution`](#caution)           | Point out the risk of a minor or recoverable problem.     |
-| [`warning`](#warning)           | Point out the risk of a serious or unrecoverable problem. |
+| [`caution`](#caution)           | Tell readers to proceed carefully to avoid a problem.     |
+| [`warning`](#warning)           | Warn about a risk to readers' work, money, or security.   |
 | [`secondary`](#secondary)       | Group related content, without an icon or default title.  |
 
 {:.table .table-striped}
@@ -226,28 +226,32 @@ Describe which parts of the API or behavior might change.
 
 ```markdown
 :::caution
-Use a `caution` aside for the risk of a minor or recoverable problem,
-such as a build failure caused by a missing dependency.
+Use a `caution` aside when readers should proceed carefully
+but can recover from a mistake,
+such as one that causes a build failure or a crash.
 :::
 ```
 
 :::caution
-Use a `caution` aside for the risk of a minor or recoverable problem,
-such as a build failure caused by a missing dependency.
+Use a `caution` aside when readers should proceed carefully
+but can recover from a mistake,
+such as one that causes a build failure or a crash.
 :::
 
 <FragmentTarget id="warning" />
 
 ```markdown
 :::warning
-Use a `warning` aside for the risk of a serious or unrecoverable problem,
-such as an exposed private key or permanent data loss.
+Use a `warning` aside for an action that readers shouldn't take or can't undo,
+because they could lose work, lose money, or create a security risk.
+For example, warn readers not to commit a private key.
 :::
 ```
 
 :::warning
-Use a `warning` aside for the risk of a serious or unrecoverable problem,
-such as an exposed private key or permanent data loss.
+Use a `warning` aside for an action that readers shouldn't take or can't undo,
+because they could lose work, lose money, or create a security risk.
+For example, warn readers not to commit a private key.
 :::
 
 ### Group related content
