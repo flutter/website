@@ -218,20 +218,22 @@ enum _AsideType {
     defaultTitle: 'Important',
   ),
 
-  /// An aside for the risk of a serious or unrecoverable problem.
-  warning(
-    id: 'warning',
-    cssClass: 'aside-warning',
-    icon: MaterialSymbols.warning,
-    defaultTitle: 'Warning',
-  ),
-
   /// An aside for the risk of a minor or recoverable problem.
   caution(
     id: 'caution',
+    cssClass: 'aside-warning',
+    icon: MaterialSymbols.warning,
+    defaultTitle: 'Caution',
+  ),
+
+  /// An aside for the risk of a serious or unrecoverable problem.
+  ///
+  /// Styled as more severe than [caution].
+  warning(
+    id: 'warning',
     cssClass: 'aside-error',
     icon: MaterialSymbols.report,
-    defaultTitle: 'Caution',
+    defaultTitle: 'Warning',
   ),
 
   /// A neutral aside for related content, without an icon or default title.
