@@ -3,7 +3,7 @@ On iOS 14 and later, enable the Dart multicast DNS service in the
 This adds [debugging functionalities such as hot-reload and DevTools][]
 using `flutter attach`.
 
-:::warning
+:::caution
 Never enable this service in the **Release** version of your app.
 The Apple App Store might reject your app.
 :::

@@ -122,7 +122,7 @@ to apply shaders to already rendered content.
 [`ImageFilter`][] provides a constructor, [`ImageFilter.shader`][],
 for creating an [`ImageFilter`][] with a custom fragment shader.
 
-:::warning
+:::caution
 The `ImageFilter` API for custom shaders is only supported by the [Impeller][] backend.
 Using it on other backends will throw an error.
 :::

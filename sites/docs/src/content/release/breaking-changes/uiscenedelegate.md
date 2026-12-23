@@ -186,7 +186,7 @@ new `didInitializeImplicitFlutterEngine` callback.
     </Tab>
     </Tabs>
 
-    :::warning
+    :::caution
     If you try to access the `FlutterViewController` in
     `application:didFinishLaunchingWithOptions:`, your app might crash.
     Use the `FlutterImplicitEngineDelegate` protocol instead.

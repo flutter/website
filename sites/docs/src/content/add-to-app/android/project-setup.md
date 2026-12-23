@@ -11,7 +11,7 @@ subproject or as AARs.
 The integration flow can be done using the Android Studio
 IDE with the [Flutter plugin][] or manually.
 
-:::warning
+:::caution
 Your existing Android app might support architectures
 such as `mips` or `x86`. Flutter currently [only supports][]
 building ahead-of-time (AOT) compiled libraries
@@ -454,7 +454,7 @@ val filePath = settingsDir.parentFile.toString() + "/flutter_module/.android/inc
 apply(from = File(filePath))
 ```
 
-:::warning
+:::version-note
 The ability to invoke `include_flutter.groovy` from Kotlin code
 requires Flutter 3.27.
 To determine your current Flutter version,
