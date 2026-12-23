@@ -34,22 +34,21 @@ import '../../material_symbols.dart';
 /// If the title starts with the name of the alert type,
 /// the icon is hidden from assistive technologies as it's redundant.
 final class AlertBlockSyntax extends md.BlockSyntax {
-  @override
-  RegExp get pattern => RegExp(r'^:::([a-zA-Z-]+)(?:\s+(.*))?$');
-
   const AlertBlockSyntax();
 
+  static final RegExp _openingPattern = RegExp(
+    r'^:::([a-zA-Z-]+)(?:\s+(.*))?$',
+  );
+
   @override
-  bool canParse(md.BlockParser parser) {
-    return pattern.hasMatch(parser.current.content);
-  }
+  RegExp get pattern => _openingPattern;
 
   @override
   md.Node? parse(md.BlockParser parser) {
     final match = pattern.firstMatch(parser.current.content);
     if (match == null) return null;
 
-    final alertType = _AlertType.fromTypeId(match.group(1)!.toLowerCase());
+    final alertType = _AlertType.fromId(match.group(1)!.toLowerCase());
     final customTitle = match.group(2)?.trim() ?? '';
     final title = customTitle.isEmpty ? alertType.defaultTitle : customTitle;
 
@@ -76,55 +75,51 @@ final class AlertBlockSyntax extends md.BlockSyntax {
       parser.document,
     ).parseLines(parentSyntax: this);
 
-    final alertChildren = <md.Node>[];
+    return md.Element('aside', [
+      if (title != null) _buildHeader(alertType, title),
+      md.Element('div', contentNodes)..attributes['class'] = 'alert-content',
+    ])..attributes['class'] = 'alert ${alertType.cssClass}';
+  }
 
-    // If title is provided, create and add a header.
-    if (title != null) {
-      final headerChildren = <md.Node>[];
+  /// Builds the header with the [title] and the icon for the [type], if any.
+  static md.Element _buildHeader(_AlertType type, String title) {
+    // Unless the title starts with the name of the alert type,
+    // the icon is the only non-color indication of the type.
+    final typeName = type.defaultTitle;
+    final iconLabel = typeName != null && !_startsWithPhrase(title, typeName)
+        ? typeName
+        : null;
 
-      // If the type has a corresponding icon, add it to the header.
-      if (alertType.icon case final icon?) {
-        final svgElement =
-            md.Element('svg', [
-                md.Element('path', [])..attributes['d'] = icon.path,
-              ])
-              ..attributes['viewBox'] = '0 -960 960 960'
-              ..attributes['width'] = '1em'
-              ..attributes['height'] = '1em'
-              ..attributes['fill'] = 'currentColor'
-              ..attributes['aria-hidden'] = 'true';
-        final iconElement = md.Element('span', [svgElement])
-          ..attributes['class'] = 'icon';
+    return md.Element('div', [
+      if (type.icon case final icon?) _buildIcon(icon, label: iconLabel),
+      // Leave the inline Markdown for the document to parse later,
+      // once it knows about any link references defined after the alert.
+      md.Element('span', [md.UnparsedContent(title)]),
+    ])..attributes['class'] = 'alert-header';
+  }
 
-        // Unless the title starts with the name of the alert type,
-        // the icon is the only non-color indication of the type.
-        if (alertType.defaultTitle case final typeName?
-            when !_startsWithPhrase(title, typeName)) {
-          iconElement.attributes['role'] = 'img';
-          iconElement.attributes['aria-label'] = typeName;
-        } else {
-          iconElement.attributes['aria-hidden'] = 'true';
-        }
-        headerChildren.add(iconElement);
-      }
+  /// Builds the [icon] with the [label] as its accessible name, or
+  /// hidden from assistive technologies if the [label] is `null`.
+  static md.Element _buildIcon(IconData icon, {required String? label}) {
+    final svg =
+        md.Element('svg', [
+            md.Element('path', [])..attributes['d'] = icon.path,
+          ])
+          ..attributes['viewBox'] = '0 -960 960 960'
+          ..attributes['width'] = '1em'
+          ..attributes['height'] = '1em'
+          ..attributes['fill'] = 'currentColor'
+          ..attributes['aria-hidden'] = 'true';
 
-      // Parse the title as inline Markdown to support links, emphasis, etc.
-      final titleNodes = parser.document.parseInline(title);
-      headerChildren.add(md.Element('span', titleNodes));
-
-      alertChildren.add(
-        md.Element('div', headerChildren)..attributes['class'] = 'alert-header',
-      );
-    }
-
-    final contentElement = md.Element('div', contentNodes)
-      ..attributes['class'] = 'alert-content';
-    alertChildren.add(contentElement);
-
-    final alertElement = md.Element('aside', alertChildren)
-      ..attributes['class'] = 'alert ${alertType.cssClass}';
-
-    return alertElement;
+    return md.Element('span', [svg])
+      ..attributes.addAll({
+        'class': 'icon',
+        if (label != null) ...{
+          'role': 'img',
+          'aria-label': label,
+        } else
+          'aria-hidden': 'true',
+      });
   }
 
   /// Whether [text] starts with [phrase] as whole words, ignoring case.
@@ -138,6 +133,7 @@ final class AlertBlockSyntax extends md.BlockSyntax {
 enum _AlertType {
   /// An alert for a feature that's still in development and might change.
   experimental(
+    id: 'experimental',
     cssClass: 'alert-warning',
     icon: MaterialSymbols.science,
     defaultTitle: 'Experimental',
@@ -145,6 +141,7 @@ enum _AlertType {
 
   /// An alert for context or clarification.
   note(
+    id: 'note',
     cssClass: 'alert-info',
     icon: MaterialSymbols.info,
     defaultTitle: 'Note',
@@ -152,6 +149,7 @@ enum _AlertType {
 
   /// An alert for information that only applies to Flutter.
   flutterNote(
+    id: 'flutter-note',
     cssClass: 'alert-info',
     icon: MaterialSymbols.flutter,
     defaultTitle: 'Flutter note',
@@ -159,6 +157,7 @@ enum _AlertType {
 
   /// An alert for information about when a feature was added or changed.
   versionNote(
+    id: 'version-note',
     cssClass: 'alert-info',
     icon: MaterialSymbols.history,
     defaultTitle: 'Version note',
@@ -166,6 +165,7 @@ enum _AlertType {
 
   /// An alert for an optional shortcut or technique.
   tip(
+    id: 'tip',
     cssClass: 'alert-success',
     icon: MaterialSymbols.lightbulb,
     defaultTitle: 'Tip',
@@ -173,6 +173,7 @@ enum _AlertType {
 
   /// An alert for the preferred choice between valid approaches.
   recommend(
+    id: 'recommend',
     cssClass: 'alert-success',
     icon: MaterialSymbols.thumb_up,
     defaultTitle: 'Recommended',
@@ -180,6 +181,7 @@ enum _AlertType {
 
   /// An alert for a detail that readers need but might overlook.
   important(
+    id: 'important',
     cssClass: 'alert-important',
     icon: MaterialSymbols.feedback,
     defaultTitle: 'Important',
@@ -187,6 +189,7 @@ enum _AlertType {
 
   /// An alert for the risk of a serious or unrecoverable problem.
   warning(
+    id: 'warning',
     cssClass: 'alert-warning',
     icon: MaterialSymbols.warning,
     defaultTitle: 'Warning',
@@ -194,6 +197,7 @@ enum _AlertType {
 
   /// An alert for the risk of a minor or recoverable problem.
   caution(
+    id: 'caution',
     cssClass: 'alert-error',
     icon: MaterialSymbols.report,
     defaultTitle: 'Caution',
@@ -201,10 +205,14 @@ enum _AlertType {
 
   /// A neutral alert for related content, without an icon or default title.
   secondary(
+    id: 'secondary',
     cssClass: 'alert-secondary',
   );
 
-  /// The CSS class to add to `aside` element
+  /// The ID that follows the opening `:::` in the Markdown.
+  final String id;
+
+  /// The CSS class to add to the `aside` element.
   final String cssClass;
 
   /// The Material Symbols icon to display in the alert header.
@@ -222,26 +230,20 @@ enum _AlertType {
   final String? defaultTitle;
 
   const _AlertType({
+    required this.id,
     required this.cssClass,
     this.icon,
     this.defaultTitle,
   });
 
-  /// Returns the [_AlertType] corresponding to the given [typeId].
-  ///
-  /// If the [typeId] does not match any known type,
-  /// an [ArgumentError] is thrown.
-  static _AlertType fromTypeId(String typeId) => switch (typeId) {
-    'experimental' => _AlertType.experimental,
-    'note' => _AlertType.note,
-    'flutter-note' => _AlertType.flutterNote,
-    'version-note' => _AlertType.versionNote,
-    'tip' => _AlertType.tip,
-    'recommend' => _AlertType.recommend,
-    'important' => _AlertType.important,
-    'warning' => _AlertType.warning,
-    'caution' => _AlertType.caution,
-    'secondary' => _AlertType.secondary,
-    _ => throw ArgumentError('Unknown alert type: $typeId'),
+  static final Map<String, _AlertType> _byId = {
+    for (final type in values) type.id: type,
   };
+
+  /// Returns the [_AlertType] with the given [id].
+  ///
+  /// If the [id] does not match any known type,
+  /// an [ArgumentError] is thrown.
+  static _AlertType fromId(String id) =>
+      _byId[id] ?? (throw ArgumentError('Unknown alert type: $id'));
 }
