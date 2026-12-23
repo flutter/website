@@ -80,7 +80,7 @@ you don't need an extra import:
 import 'package:material_ui/material_ui.dart';
 ```
 
-:::warning
+:::caution
 Don't import `package:flutter_localizations/flutter_localizations.dart`
 alongside `package:material_ui/material_ui.dart` or
 `package:cupertino_ui/cupertino_ui.dart` without `show` or `hide`.

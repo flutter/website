@@ -4,7 +4,7 @@ shortTitle: Integrate Flutter (Legacy)
 description: Learn how to integrate a Flutter module into your existing iOS project.
 ---
 
-:::warning
+:::important
 
 As of Flutter 3.44, Swift Package Manager (SwiftPM) replaces CocoaPods
 as the default dependency manager for iOS and macOS Flutter apps.

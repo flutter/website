@@ -7,7 +7,7 @@ description: >-
 
 {% render "docs/breaking-changes.md" %}
 
-:::warning
+:::important
 This guide only applies to apps and plugins that already use the
 Kotlin Gradle Plugin (KGP).
 If your project doesn't currently apply KGP,

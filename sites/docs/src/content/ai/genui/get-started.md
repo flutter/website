@@ -388,7 +388,7 @@ To use `genui` with another agent provider,
 follow that provider's SDK documentation to implement a connection,
 and stream its results into an `A2uiTransportAdapter`.
 
-:::warning
+:::caution
 Even with the basic catalog, the system prompt that `PromptBuilder.chat()`
 generates can exceed the context window of a small or on-device model.
 The prompt length depends on the widget catalog and the system prompt

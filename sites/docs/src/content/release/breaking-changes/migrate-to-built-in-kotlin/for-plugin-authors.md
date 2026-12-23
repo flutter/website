@@ -6,7 +6,7 @@ description: >-
 
 This guide outlines the migration steps specifically for plugin authors.
 
-:::warning
+:::important
 Migrating to built-in Kotlin requires a minimum Flutter version of 3.44.
 
 This migration uses `kotlin.compilerOptions {}`,

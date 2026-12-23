@@ -33,7 +33,7 @@ pop-up buttons, and modal dialogs.
 
 ## Building macOS apps
 
-:::warning macOS Intel (x64) deprecation
+:::important macOS Intel (x64) deprecation
 As Apple phases out Intel-based Macs,
 Flutter is phasing out support for Intel (x64) hardware.
 For details on the timeline and impact,

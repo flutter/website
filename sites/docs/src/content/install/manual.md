@@ -207,7 +207,7 @@ then extract the SDK to where you want it stored.
 
 <div class="macos-only">
 
-:::warning
+:::important
 **Note for Intel Macs:**
 Flutter is deprecating support for Intel-based Macs (x64).
 Future Flutter releases will require Apple Silicon.

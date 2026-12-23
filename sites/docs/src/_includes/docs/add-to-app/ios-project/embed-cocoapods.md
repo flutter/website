@@ -135,7 +135,7 @@ into your iOS app, complete the following procedure.
 
 #### Set LLDB Init File
 
-:::warning
+:::caution
 Set your scheme to use Flutter's LLDB Init File. Without this file, debugging
 on an iOS 26 or later device may crash.
 :::

@@ -11,7 +11,7 @@ an AGP version created before 9.0.0 to an AGP version 9.0.0+.
 You should also use the minimum compatible dependency versions
 listed in the [Android Gradle Plugin docs][AGP block].
 
-:::warning
+:::important
 This guide only applies to apps that already use the
 Kotlin Gradle Plugin (KGP).
 
