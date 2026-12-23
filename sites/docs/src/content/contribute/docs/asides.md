@@ -42,8 +42,7 @@ The body can include **formatting**, links, lists, and code blocks.
 
 The first line that contains only `:::` closes the aside,
 so you can't nest one aside inside another.
-If you omit the closing line,
-the rest of the page becomes part of the aside.
+If you omit the closing line, the site fails to build.
 
 ### Customize an aside's title
 
