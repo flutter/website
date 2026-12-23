@@ -6,10 +6,10 @@ import 'package:site_shared/markdown.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('renders alert with inline SVG icon in header', () {
+  test('renders aside with inline SVG icon in header', () {
     final html = parseMarkdownToHtml(':::note\nThis is a note\n:::\n');
 
-    expect(html, contains('<aside class="alert alert-info">'));
+    expect(html, contains('<aside class="aside aside-info">'));
     expect(html, contains('class="icon"'));
     expect(html, contains('<svg'));
     expect(html, contains('viewBox="0 -960 960 960"'));
@@ -88,8 +88,8 @@ void main() {
   test('omits the header for types without a default title', () {
     final html = parseMarkdownToHtml(':::secondary\nA summary.\n:::\n');
 
-    expect(html, contains('<aside class="alert alert-secondary">'));
-    expect(html, isNot(contains('alert-header')));
+    expect(html, contains('<aside class="aside aside-secondary">'));
+    expect(html, isNot(contains('aside-header')));
   });
 
   test('throws for unknown types', () {

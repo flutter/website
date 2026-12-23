@@ -14,7 +14,7 @@ import 'package:jaspr_content/jaspr_content.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:markdown_description_list/markdown_description_list.dart';
 
-import 'alert_syntax.dart';
+import 'aside_syntax.dart';
 import 'attribute_syntax.dart';
 import 'fenced_code_block_syntax.dart';
 import 'header_syntax.dart';
@@ -27,7 +27,7 @@ const List<md.BlockSyntax> _blockSyntaxes = [
   CustomFencedCodeBlockSyntax(),
   HeaderWithAttributesSyntax(),
   AttributeBlockSyntax(),
-  AlertBlockSyntax(),
+  AsideBlockSyntax(),
   DescriptionListSyntax(),
   md.TableSyntax(),
   md.FootnoteDefSyntax(),

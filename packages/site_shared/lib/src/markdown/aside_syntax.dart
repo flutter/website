@@ -6,35 +6,35 @@ import 'package:markdown/markdown.dart' as md;
 
 import '../../material_symbols.dart';
 
-/// A custom Markdown block syntax for alerts that are
+/// A custom Markdown block syntax for asides that are
 /// opened and closed with `:::`.
 ///
 /// Example:
 ///
 /// ```md
-/// :::important The title of my alert
-/// The content of my alert.
+/// :::important The title of my aside
+/// The content of my aside.
 /// :::
 /// ```
 ///
 /// This renders as HTML similar to:
 /// ```html
-/// <aside class="alert alert-important">
-///   <div class="alert-header">
+/// <aside class="aside aside-important">
+///   <div class="aside-header">
 ///     <span class="icon" role="img" aria-label="Important">important_icon</span>
-///     <span>The title of my alert</span>
+///     <span>The title of my aside</span>
 ///   </div>
-///   <div class="alert-content">
-///     <p>The content of my alert.</p>
+///   <div class="aside-content">
+///     <p>The content of my aside.</p>
 ///   </div>
 /// </aside>
 /// ```
 ///
-/// If no title is provided, the title defaults to the name of the alert type.
-/// If the title starts with the name of the alert type,
+/// If no title is provided, the title defaults to the name of the aside type.
+/// If the title starts with the name of the aside type,
 /// the icon is hidden from assistive technologies as it's redundant.
-final class AlertBlockSyntax extends md.BlockSyntax {
-  const AlertBlockSyntax();
+final class AsideBlockSyntax extends md.BlockSyntax {
+  const AsideBlockSyntax();
 
   static final RegExp _openingPattern = RegExp(
     r'^:::([a-zA-Z-]+)(?:\s+(.*))?$',
@@ -48,9 +48,9 @@ final class AlertBlockSyntax extends md.BlockSyntax {
     final match = pattern.firstMatch(parser.current.content);
     if (match == null) return null;
 
-    final alertType = _AlertType.fromId(match.group(1)!.toLowerCase());
+    final asideType = _AsideType.fromId(match.group(1)!.toLowerCase());
     final customTitle = match.group(2)?.trim() ?? '';
-    final title = customTitle.isEmpty ? alertType.defaultTitle : customTitle;
+    final title = customTitle.isEmpty ? asideType.defaultTitle : customTitle;
 
     // Advance past the opening line.
     parser.advance();
@@ -76,14 +76,14 @@ final class AlertBlockSyntax extends md.BlockSyntax {
     ).parseLines(parentSyntax: this);
 
     return md.Element('aside', [
-      if (title != null) _buildHeader(alertType, title),
-      md.Element('div', contentNodes)..attributes['class'] = 'alert-content',
-    ])..attributes['class'] = 'alert ${alertType.cssClass}';
+      if (title != null) _buildHeader(asideType, title),
+      md.Element('div', contentNodes)..attributes['class'] = 'aside-content',
+    ])..attributes['class'] = 'aside ${asideType.cssClass}';
   }
 
   /// Builds the header with the [title] and the icon for the [type], if any.
-  static md.Element _buildHeader(_AlertType type, String title) {
-    // Unless the title starts with the name of the alert type,
+  static md.Element _buildHeader(_AsideType type, String title) {
+    // Unless the title starts with the name of the aside type,
     // the icon is the only non-color indication of the type.
     final typeName = type.defaultTitle;
     final iconLabel = typeName != null && !_startsWithPhrase(title, typeName)
@@ -93,9 +93,9 @@ final class AlertBlockSyntax extends md.BlockSyntax {
     return md.Element('div', [
       if (type.icon case final icon?) _buildIcon(icon, label: iconLabel),
       // Leave the inline Markdown for the document to parse later,
-      // once it knows about any link references defined after the alert.
+      // once it knows about any link references defined after the aside.
       md.Element('span', [md.UnparsedContent(title)]),
-    ])..attributes['class'] = 'alert-header';
+    ])..attributes['class'] = 'aside-header';
   }
 
   /// Builds the [icon] with the [label] as its accessible name, or
@@ -129,84 +129,84 @@ final class AlertBlockSyntax extends md.BlockSyntax {
   ).hasMatch(text);
 }
 
-/// The supported types of alerts, otherwise known as asides or callouts.
-enum _AlertType {
-  /// An alert for a feature that's still in development and might change.
+/// The supported types of asides, otherwise known as alerts or callouts.
+enum _AsideType {
+  /// An aside for a feature that's still in development and might change.
   experimental(
     id: 'experimental',
-    cssClass: 'alert-warning',
+    cssClass: 'aside-warning',
     icon: MaterialSymbols.science,
     defaultTitle: 'Experimental',
   ),
 
-  /// An alert for context or clarification.
+  /// An aside for context or clarification.
   note(
     id: 'note',
-    cssClass: 'alert-info',
+    cssClass: 'aside-info',
     icon: MaterialSymbols.info,
     defaultTitle: 'Note',
   ),
 
-  /// An alert for information that only applies to Flutter.
+  /// An aside for information that only applies to Flutter.
   flutterNote(
     id: 'flutter-note',
-    cssClass: 'alert-info',
+    cssClass: 'aside-info',
     icon: MaterialSymbols.flutter,
     defaultTitle: 'Flutter note',
   ),
 
-  /// An alert for information about when a feature was added or changed.
+  /// An aside for information about when a feature was added or changed.
   versionNote(
     id: 'version-note',
-    cssClass: 'alert-info',
+    cssClass: 'aside-info',
     icon: MaterialSymbols.history,
     defaultTitle: 'Version note',
   ),
 
-  /// An alert for an optional shortcut or technique.
+  /// An aside for an optional shortcut or technique.
   tip(
     id: 'tip',
-    cssClass: 'alert-success',
+    cssClass: 'aside-success',
     icon: MaterialSymbols.lightbulb,
     defaultTitle: 'Tip',
   ),
 
-  /// An alert for the preferred choice between valid approaches.
+  /// An aside for the preferred choice between valid approaches.
   recommend(
     id: 'recommend',
-    cssClass: 'alert-success',
+    cssClass: 'aside-success',
     icon: MaterialSymbols.thumb_up,
     defaultTitle: 'Recommended',
   ),
 
-  /// An alert for a detail that readers need but might overlook.
+  /// An aside for a detail that readers need but might overlook.
   important(
     id: 'important',
-    cssClass: 'alert-important',
+    cssClass: 'aside-important',
     icon: MaterialSymbols.feedback,
     defaultTitle: 'Important',
   ),
 
-  /// An alert for the risk of a serious or unrecoverable problem.
+  /// An aside for the risk of a serious or unrecoverable problem.
   warning(
     id: 'warning',
-    cssClass: 'alert-warning',
+    cssClass: 'aside-warning',
     icon: MaterialSymbols.warning,
     defaultTitle: 'Warning',
   ),
 
-  /// An alert for the risk of a minor or recoverable problem.
+  /// An aside for the risk of a minor or recoverable problem.
   caution(
     id: 'caution',
-    cssClass: 'alert-error',
+    cssClass: 'aside-error',
     icon: MaterialSymbols.report,
     defaultTitle: 'Caution',
   ),
 
-  /// A neutral alert for related content, without an icon or default title.
+  /// A neutral aside for related content, without an icon or default title.
   secondary(
     id: 'secondary',
-    cssClass: 'alert-secondary',
+    cssClass: 'aside-secondary',
   );
 
   /// The ID that follows the opening `:::` in the Markdown.
@@ -215,12 +215,12 @@ enum _AlertType {
   /// The CSS class to add to the `aside` element.
   final String cssClass;
 
-  /// The Material Symbols icon to display in the alert header.
+  /// The Material Symbols icon to display in the aside header.
   ///
   /// If `null`, no icon is displayed.
   final IconData? icon;
 
-  /// The default title to display in the alert header if
+  /// The default title to display in the aside header if
   /// no title is explicitly provided in the Markdown.
   ///
   /// If `null`, no title will be displayed if one wasn't explicitly provided.
@@ -229,21 +229,21 @@ enum _AlertType {
   /// a custom title doesn't already start with it.
   final String? defaultTitle;
 
-  const _AlertType({
+  const _AsideType({
     required this.id,
     required this.cssClass,
     this.icon,
     this.defaultTitle,
   });
 
-  static final Map<String, _AlertType> _byId = {
+  static final Map<String, _AsideType> _byId = {
     for (final type in values) type.id: type,
   };
 
-  /// Returns the [_AlertType] with the given [id].
+  /// Returns the [_AsideType] with the given [id].
   ///
   /// If the [id] does not match any known type,
   /// an [ArgumentError] is thrown.
-  static _AlertType fromId(String id) =>
-      _byId[id] ?? (throw ArgumentError('Unknown alert type: $id'));
+  static _AsideType fromId(String id) =>
+      _byId[id] ?? (throw ArgumentError('Unknown aside type: $id'));
 }
