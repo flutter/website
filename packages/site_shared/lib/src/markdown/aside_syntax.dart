@@ -226,7 +226,7 @@ enum _AsideType {
     defaultTitle: 'Caution',
   ),
 
-  /// An aside for a risk to readers' work, money, or security.
+  /// An aside for a risk to readers' work, money, security, or users.
   ///
   /// Styled as more severe than [caution].
   warning(

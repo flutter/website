@@ -11,7 +11,7 @@ subproject or as AARs.
 The integration flow can be done using the Android Studio
 IDE with the [Flutter plugin][] or manually.
 
-:::caution
+:::warning
 Your existing Android app might support architectures
 such as `mips` or `x86`. Flutter currently [only supports][]
 building ahead-of-time (AOT) compiled libraries
