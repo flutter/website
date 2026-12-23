@@ -218,7 +218,7 @@ enum _AsideType {
     defaultTitle: 'Important',
   ),
 
-  /// An aside for the risk of a minor or recoverable problem.
+  /// An aside for a situation where readers should proceed carefully.
   caution(
     id: 'caution',
     cssClass: 'aside-warning',
@@ -226,7 +226,7 @@ enum _AsideType {
     defaultTitle: 'Caution',
   ),
 
-  /// An aside for the risk of a serious or unrecoverable problem.
+  /// An aside for a risk to readers' work, money, or security.
   ///
   /// Styled as more severe than [caution].
   warning(
