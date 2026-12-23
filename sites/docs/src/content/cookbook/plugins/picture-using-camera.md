@@ -60,7 +60,7 @@ To add the packages as dependencies, run `flutter pub add`:
 $ flutter pub add camera path_provider path
 ```
 
-:::tip
+:::important
 On iOS, the following lines must be added inside
 `ios/Runner/Info.plist` to access the camera and microphone:
 
@@ -161,7 +161,7 @@ you *cannot* use the camera to display a preview and take pictures.
 Next, use the `CameraPreview` widget from the `camera` package to
 display a preview of the camera's feed.
 
-:::note Remember
+:::important Remember
 You must wait until the controller has finished
 initializing before working with the camera. Therefore,
 you must wait for the `_initializeControllerFuture()`, created

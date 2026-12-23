@@ -24,7 +24,7 @@ see [Hosting native iOS views][].
 [Hosting native Android views]: /platform-integration/android/platform-views
 [Hosting native iOS views]: /platform-integration/ios/platform-views
 
-:::version-note
+:::note
 Platform view support on macOS isn't fully functional as of the current release.
 For example, gesture support isn't yet available on macOS.
 Stay tuned for a future stable release.

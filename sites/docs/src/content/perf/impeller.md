@@ -3,7 +3,7 @@ title: Impeller rendering engine
 description: What is Impeller and how to enable it?
 ---
 
-:::note
+:::version-note
 As of the 3.27 release, Impeller is the default
 rendering engine for both iOS and Android API 29+.
 To see _detailed_ info on where Impeller is currently supported,
