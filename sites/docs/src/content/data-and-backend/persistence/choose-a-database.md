@@ -119,27 +119,32 @@ If your data doesn't need to leave the device,
 you can store it locally without a cloud backend:
 
 * **SQLite:** store and query larger amounts of structured relational
-  data on the device. Use [`sqflite`][] for direct SQL queries, or
-  [`drift`][] for type-safe Dart queries, reactive data streams, and
-  schema migrations across mobile, desktop, and web. For a
-  step-by-step example, check out
+  data on the device.
+  For example, use [`sqflite`][] for direct SQL queries,
+  or [`drift`][] for type-safe Dart queries, reactive data streams,
+  and schema migrations across mobile, desktop, and web.
+  For a step-by-step example, check out
   [Persist data with SQLite][sqlite-recipe], or read
   [Persistent storage architecture: SQL][sql-architecture] to learn
   how to structure a local database layer in a larger app.
-* **Object databases:** use [`isar_community`][] or [`objectbox`][] to
-  store Dart objects and query them by their fields.
-  For example, you can watch a query for incomplete tasks and
+* **Object databases:** store Dart objects and query them by their fields,
+  for example, with [`objectbox`][].
+  You can watch a query for incomplete tasks and
   update the list on screen when a user completes a task.
-* **Key-value storage:** use [`hive_ce`][] to look up objects by key
-  and watch for changes to individual values.
+* **Key-value storage:** save simple preferences and settings
+  with a package such as [`shared_preferences`][].
+  Get started with the [Store key-value data on disk][key-value-recipe]
+  recipe, or check out
+  [Persistent storage architecture: Key-value data][key-value-architecture].
+  For larger keyed data, packages such as [`hive_ce`][] let you
+  look up objects by key and watch for changes to individual values.
   For example, a chat app can save a draft message for each
   conversation and retrieve it by conversation ID.
-  For simple settings like a theme preference, use
-  [`shared_preferences`][]. Get started with the
-  [Store key-value data on disk][key-value-recipe] recipe, or check out
-  [Persistent storage architecture: Key-value data][key-value-architecture].
   To store sensitive data like authentication tokens or encrypted
-  records, use [`flutter_secure_storage`][] instead.
+  records, use a package such as [`flutter_secure_storage`][] instead.
+
+To explore other local storage options,
+browse [database packages on pub.dev][pub-databases].
 
 By default, these local storage options store data only
 on the local device, so data isn't synced across devices or preserved
@@ -203,11 +208,11 @@ To start building with a cloud database, check out the following resources:
 [firestore-rules]: {{site.firebase}}/docs/firestore/security/get-started
 [`flutter_secure_storage`]: {{site.pub-pkg}}/flutter_secure_storage
 [`hive_ce`]: {{site.pub-pkg}}/hive_ce
-[`isar_community`]: {{site.pub-pkg}}/isar_community
 [key-value-architecture]: /app-architecture/design-patterns/key-value-data
 [key-value-recipe]: /cookbook/persistence/key-value
 [`objectbox`]: {{site.pub-pkg}}/objectbox
 [offline-first]: /app-architecture/design-patterns/offline-first
+[pub-databases]: {{site.pub}}/packages?q=topic%3Adatabase
 [realtime-db]: {{site.firebase}}/docs/database/flutter/start
 [`shared_preferences`]: {{site.pub-pkg}}/shared_preferences
 [`sqflite`]: {{site.pub-pkg}}/sqflite
