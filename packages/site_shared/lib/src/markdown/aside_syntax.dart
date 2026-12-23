@@ -43,7 +43,8 @@ import '../../material_symbols.dart';
 /// The icon is labeled with the name of the type for assistive technologies,
 /// unless the title already starts with that name.
 ///
-/// Parsing throws an [ArgumentError] if the type isn't supported.
+/// Parsing throws an [ArgumentError] if the type isn't supported or
+/// a [FormatException] if the aside isn't closed or contains another aside.
 final class AsideBlockSyntax extends md.BlockSyntax {
   /// Creates a block syntax that parses asides.
   const AsideBlockSyntax();
@@ -67,19 +68,31 @@ final class AsideBlockSyntax extends md.BlockSyntax {
     final title = customTitle.isEmpty ? asideType.defaultTitle : customTitle;
 
     // Advance past the opening line.
+    final openingLine = parser.current.content;
     parser.advance();
 
-    // Collect content lines until we find the closing :::.
+    // Collect content lines until we find the closing `:::`.
     final contentLines = <String>[];
-    while (!parser.isDone) {
-      final line = parser.current.content;
-      if (line.trim() == ':::') {
-        // Consume the closing line.
-        parser.advance();
-        break;
+    while (true) {
+      if (parser.isDone) {
+        throw FormatException(
+          'Aside is missing a closing `:::` line',
+          openingLine,
+        );
       }
-      contentLines.add(line);
+
+      final line = parser.current.content;
+      if (pattern.hasMatch(line.trimLeft())) {
+        throw FormatException(
+          "Asides can't be nested, so close this aside with `:::` "
+          'before starting `${line.trim()}`',
+          openingLine,
+        );
+      }
+
       parser.advance();
+      if (line.trim() == ':::') break;
+      contentLines.add(line);
     }
 
     // Create a new BlockParser with the same document context.
