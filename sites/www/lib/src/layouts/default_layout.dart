@@ -2,10 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/layout/banner.dart' show BannerContent;
 import 'package:site_shared/layouts.dart';
+import 'package:site_shared/seo.dart';
 
 import '../components/layout/banner.dart';
 import '../components/layout/footer.dart';
@@ -112,6 +114,10 @@ class DefaultLayout extends DashLayout {
           BannerContent.fromMap,
         );
 
+        final pageData = page.data.page;
+        final title = (pageData['title'] as String?)?.trim() ?? '';
+        final noIndex = isNoIndexFlag(pageData['noindex']);
+
         return .fragment([
           Header(
             pageUrl: page.url,
@@ -121,11 +127,63 @@ class DefaultLayout extends DashLayout {
             darkLogoSrc: context.asset('/images/flutter-logo-dark.svg'),
             banner: Banner(banner: banner),
           ),
-          child,
+          div(
+            styles: const Styles(display: Display.contents),
+            attributes: {
+              if (!noIndex && pageData['sitemap'] != false) ...{
+                'data-pagefind-body': '',
+                'data-pagefind-weight': ?_pagefindWeight(page.url),
+                'data-pagefind-filter':
+                    'section:${_pagefindSiteCategory(page.url)}',
+              } else
+                'data-pagefind-ignore': 'all',
+            },
+            [
+              if (!noIndex && pageData['sitemap'] != false) ...[
+                span(
+                  classes: 'site-search-sr-only',
+                  attributes: const {'data-pagefind-meta': 'title'},
+                  [.text(title)],
+                ),
+                span(
+                  classes: 'site-search-sr-only',
+                  attributes: {
+                    'data-pagefind-filter':
+                        'site:${_pagefindCrossSiteCategory(page.url)}',
+                  },
+                  const [],
+                ),
+              ],
+              child,
+            ],
+          ),
           const Footer(),
           if (page.url.contains('consultants')) const ConsultantsCookieSnack(),
         ]);
       },
     );
   }
+}
+
+String _pagefindSiteCategory(String url) {
+  if (url.startsWith('/blog')) return 'Blog';
+  if (url.startsWith('/showcase')) return 'Showcase';
+  return 'Flutter';
+}
+
+String _pagefindCrossSiteCategory(String url) {
+  if (url.startsWith('/blog')) return 'Flutter Blog';
+  return 'Flutter';
+}
+
+String? _pagefindWeight(String url) {
+  if (url == '/blog' ||
+      url == '/blog/' ||
+      url == '/showcase' ||
+      url == '/showcase/') {
+    return '0.25';
+  }
+  if (url.startsWith('/blog/')) return '0.7';
+  if (url.startsWith('/showcase/')) return '0.6';
+  return null;
 }

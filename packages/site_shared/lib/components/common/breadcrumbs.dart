@@ -30,7 +30,10 @@ class PageBreadcrumbs extends StatelessComponent {
 
     return nav(
       classes: 'breadcrumbs',
-      attributes: {'aria-label': 'breadcrumb'},
+      attributes: const {
+        'aria-label': 'breadcrumb',
+        'data-pagefind-ignore': 'all',
+      },
       [
         ol(
           classes: 'breadcrumb-list',

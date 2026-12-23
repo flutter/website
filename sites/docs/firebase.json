@@ -1014,6 +1014,20 @@
         ]
       },
       {
+        "source": "/pagefind/**",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "max-age=86400" }
+        ]
+      },
+      {
+        "source": "/pagefind/@(pagefind-entry.json|pagefind.js|pagefind-worker.js)",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "*" },
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
         "source": "404.html",
         "headers": [
           { "key": "Cache-Control", "value": "max-age=0, must-revalidate" }

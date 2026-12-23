@@ -689,3 +689,23 @@
     }
   }
 }
+
+// Keep header trigger overrides unlayered so they win over unlayered
+// `_search-dialog.scss` styles while remaining outside `@layer components`.
+.site-header {
+  .site-search-trigger {
+    color: white;
+    margin-inline-end: 0.75rem;
+  }
+
+  &.mobile-nav-open .site-search-trigger {
+    display: none;
+  }
+}
+
+body.interior,
+body.in-content {
+  .site-header:not(.mobile-nav-open) .site-search-trigger {
+    color: var(--site-base-fgColor-lighter);
+  }
+}

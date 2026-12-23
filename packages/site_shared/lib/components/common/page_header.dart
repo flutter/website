@@ -55,11 +55,17 @@ final class PageHeader extends StatelessComponent {
               .text(description),
             ],
           ),
-        PageHeaderOptions(
-          title: title,
-          markdownUrl: markdownUrl,
-          sourceUrl: sourceInfo.sourceUrl,
-          issueUrl: sourceInfo.issueUrl,
+        div(
+          styles: const Styles(display: Display.contents),
+          attributes: const {'data-pagefind-ignore': 'all'},
+          [
+            PageHeaderOptions(
+              title: title,
+              markdownUrl: markdownUrl,
+              sourceUrl: sourceInfo.sourceUrl,
+              issueUrl: sourceInfo.issueUrl,
+            ),
+          ],
         ),
       ],
     );
