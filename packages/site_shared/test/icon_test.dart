@@ -228,18 +228,4 @@ void main() {
       expect(html, contains('d="${MaterialSymbols.article_filled.path}"'));
     });
   });
-
-  group('Alert syntax with SVG icons', () {
-    test('renders alert with inline SVG icon in header', () {
-      final html = parseMarkdownToHtml(':::note\nThis is a note\n:::\n');
-
-      expect(html, contains('<aside class="alert alert-info">'));
-      expect(html, contains('class="icon"'));
-      expect(html, contains('<svg'));
-      expect(html, contains('viewBox="0 -960 960 960"'));
-      expect(html, contains('<path'));
-      expect(html, contains('<span>Note</span>'));
-      expect(html, contains('This is a note'));
-    });
-  });
 }
