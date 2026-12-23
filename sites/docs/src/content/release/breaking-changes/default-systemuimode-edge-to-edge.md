@@ -132,7 +132,7 @@ Ensure both styles are updated consistently in both files.
 This modified style opts your app out of edge-to-edge for
 apps targeting Android SDK 15.
 
-:::note
+:::warning
 If your app runs on Android 16 or above, to avoid crashes you can
 create a `your_app/android/app/src/main/res/values-35` resource
 directory that contains styles without the

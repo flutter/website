@@ -101,9 +101,10 @@ Use these rules to structure and format documentation.
 - Use a **note** for useful supplementary information.
 - Use a **caution** when readers should proceed carefully
   but can recover from a mistake,
-  such as one that causes a build failure or a crash.
+  such as one that causes a build failure or a crash during development.
 - Use a **warning** for an action that readers shouldn't take or can't undo,
-  because they could lose work, lose money, or create a security risk.
+  because they could lose work, lose money, create a security risk,
+  or ship an app that breaks for users.
 - Keep the notice short and state the consequence and how to avoid it.
   Don't hide essential steps inside a note.
   Put required actions in the main flow.
