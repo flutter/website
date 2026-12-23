@@ -99,6 +99,45 @@ void main() {
     );
   });
 
+  test('throws for asides without a closing line', () {
+    for (final markdown in [
+      ':::note Unclosed\nSome content.\n\n## Next section\n',
+      '1. A step.\n\n   :::note Unclosed\n   Some content.\n\n1. Next step.\n',
+    ]) {
+      expect(
+        () => parseMarkdownToHtml(markdown),
+        throwsA(
+          isFormatException
+              .having((e) => e.message, 'message', contains('closing `:::`'))
+              .having((e) => e.source, 'source', ':::note Unclosed'),
+        ),
+        reason: markdown,
+      );
+    }
+  });
+
+  test('throws for asides that contain another aside', () {
+    for (final markdown in [
+      ':::note Outer\nSome content.\n\n:::tip Inner\nA tip.\n:::\n:::\n',
+      ':::note Outer\nSome content.\n\n:::tip Inner\nA tip.\n:::\n',
+      ':::note Outer\n- An item.\n\n  :::tip Inner\n  A tip.\n  :::\n:::\n',
+    ]) {
+      expect(
+        () => parseMarkdownToHtml(markdown),
+        throwsA(
+          isFormatException
+              .having(
+                (e) => e.message,
+                'message',
+                allOf(contains("can't be nested"), contains('`:::tip Inner`')),
+              )
+              .having((e) => e.source, 'source', ':::note Outer'),
+        ),
+        reason: markdown,
+      );
+    }
+  });
+
   test('parses Markdown and document link references in the title', () {
     final html = parseMarkdownToHtml(
       ':::tip Use `dart` from [Dart][]\nSome content.\n:::\n\n'
