@@ -89,18 +89,18 @@ The following example adds a note to the first step:
 Our sites support the following aside types.
 Choose the one that best describes what you want to tell readers:
 
-| Type                            | Use it to                                                 |
-|---------------------------------|-----------------------------------------------------------|
-| [`note`](#note)                 | Clarify a detail.                                         |
-| [`flutter-note`](#flutter-note) | Give Flutter-only instructions in a Dart guide.           |
-| [`version-note`](#version-note) | Specify which release added or changed a feature.         |
-| [`tip`](#tip)                   | Share an optional shortcut or technique.                  |
-| [`recommend`](#recommend)       | Help readers choose between valid approaches.             |
-| [`important`](#important)       | Emphasize a detail readers need but might overlook.       |
-| [`experimental`](#experimental) | Identify a feature that's still in development.           |
-| [`caution`](#caution)           | Tell readers to proceed carefully to avoid a problem.     |
-| [`warning`](#warning)           | Warn about a risk to readers' work, money, or security.   |
-| [`secondary`](#secondary)       | Group related content, without an icon or default title.  |
+| Type                            | Use it to                                                      |
+|---------------------------------|----------------------------------------------------------------|
+| [`note`](#note)                 | Clarify a detail.                                              |
+| [`flutter-note`](#flutter-note) | Give Flutter-only instructions in a Dart guide.                |
+| [`version-note`](#version-note) | Specify which release added or changed a feature.              |
+| [`tip`](#tip)                   | Share an optional shortcut or technique.                       |
+| [`recommend`](#recommend)       | Help readers choose between valid approaches.                  |
+| [`important`](#important)       | Emphasize a detail readers need but might overlook.            |
+| [`experimental`](#experimental) | Identify a feature that's still in development.                |
+| [`caution`](#caution)           | Tell readers to proceed carefully to avoid a problem.          |
+| [`warning`](#warning)           | Warn about a risk to readers' work, money, security, or users. |
+| [`secondary`](#secondary)       | Group related content, without an icon or default title.       |
 
 {:.table .table-striped}
 
@@ -228,14 +228,14 @@ Describe which parts of the API or behavior might change.
 :::caution
 Use a `caution` aside when readers should proceed carefully
 but can recover from a mistake,
-such as one that causes a build failure or a crash.
+such as one that causes a build failure or a crash during development.
 :::
 ```
 
 :::caution
 Use a `caution` aside when readers should proceed carefully
 but can recover from a mistake,
-such as one that causes a build failure or a crash.
+such as one that causes a build failure or a crash during development.
 :::
 
 <FragmentTarget id="warning" />
@@ -243,14 +243,16 @@ such as one that causes a build failure or a crash.
 ```markdown
 :::warning
 Use a `warning` aside for an action that readers shouldn't take or can't undo,
-because they could lose work, lose money, or create a security risk.
+because they could lose work, lose money, create a security risk,
+or ship an app that breaks for users.
 For example, warn readers not to commit a private key.
 :::
 ```
 
 :::warning
 Use a `warning` aside for an action that readers shouldn't take or can't undo,
-because they could lose work, lose money, or create a security risk.
+because they could lose work, lose money, create a security risk,
+or ship an app that breaks for users.
 For example, warn readers not to commit a private key.
 :::
 
