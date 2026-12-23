@@ -1,12 +1,11 @@
 @media print {
   // Keep print defaults in the same layer as the components so
-  // more specific rules can preserve button styles and alert accents.
+  // more specific rules can preserve button styles.
   @layer components {
     a {
       text-decoration: underline;
     }
 
-    .alert,
     pre {
       border: 1px solid black;
     }
