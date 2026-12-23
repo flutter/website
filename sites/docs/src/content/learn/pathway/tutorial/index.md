@@ -19,7 +19,8 @@ the critical features of Flutter development (and more!)
 
 ### Before you begin
 
-This tutorial is the third step in the Flutter learning pathway, and therefore assumes that you have:
+This tutorial is the third step in the Flutter learning pathway,
+and therefore assumes that you have:
 1. A [working Flutter environment](/learn/pathway/quick-install)
 2. Familiarity with [Dart fundamentals](https://dart.dev/learn/tutorial)
 
