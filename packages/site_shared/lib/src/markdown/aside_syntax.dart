@@ -6,36 +6,50 @@ import 'package:markdown/markdown.dart' as md;
 
 import '../../material_symbols.dart';
 
-/// A custom Markdown block syntax for asides that are
-/// opened and closed with `:::`.
+/// A Markdown block syntax for asides, also known as alerts or callouts.
 ///
-/// Example:
+/// An aside starts with `:::`, its type, and
+/// an optional title that can include inline Markdown.
+/// It ends with `:::` on a line of its own:
 ///
-/// ```md
-/// :::important The title of my aside
-/// The content of my aside.
+/// ```markdown
+/// :::important Commit your app's lockfile
+/// The `pubspec.lock` file keeps everyone on
+/// the **same dependency versions**.
 /// :::
 /// ```
 ///
-/// This renders as HTML similar to:
+/// This example renders as HTML similar to the following:
+///
 /// ```html
 /// <aside class="aside aside-important">
 ///   <div class="aside-header">
-///     <span class="icon" role="img" aria-label="Important">important_icon</span>
-///     <span>The title of my aside</span>
+///     <span class="icon" role="img" aria-label="Important">
+///       <svg>...</svg>
+///     </span>
+///     <span>Commit your app's lockfile</span>
 ///   </div>
 ///   <div class="aside-content">
-///     <p>The content of my aside.</p>
+///     <p>
+///       The <code>pubspec.lock</code> file keeps everyone on
+///       the <strong>same dependency versions</strong>.
+///     </p>
 ///   </div>
 /// </aside>
 /// ```
 ///
-/// If no title is provided, the title defaults to the name of the aside type.
-/// If the title starts with the name of the aside type,
-/// the icon is hidden from assistive technologies as it's redundant.
+/// Asides without a title use the default title for their type, if it has one.
+///
+/// The icon is labeled with the name of the type for assistive technologies,
+/// unless the title already starts with that name.
+///
+/// Parsing throws an [ArgumentError] if the type isn't supported.
 final class AsideBlockSyntax extends md.BlockSyntax {
+  /// Creates a block syntax that parses asides.
   const AsideBlockSyntax();
 
+  /// Matches the opening line of an aside,
+  /// capturing its type and optional title.
   static final RegExp _openingPattern = RegExp(
     r'^:::([a-zA-Z-]+)(?:\s+(.*))?$',
   );
@@ -81,7 +95,7 @@ final class AsideBlockSyntax extends md.BlockSyntax {
     ])..attributes['class'] = 'aside ${asideType.cssClass}';
   }
 
-  /// Builds the header with the [title] and the icon for the [type], if any.
+  /// Builds the aside header with the [title] and the [type]'s icon, if any.
   static md.Element _buildHeader(_AsideType type, String title) {
     // Unless the title starts with the name of the aside type,
     // the icon is the only non-color indication of the type.
@@ -98,8 +112,10 @@ final class AsideBlockSyntax extends md.BlockSyntax {
     ])..attributes['class'] = 'aside-header';
   }
 
-  /// Builds the [icon] with the [label] as its accessible name, or
-  /// hidden from assistive technologies if the [label] is `null`.
+  /// Builds an element that displays the [icon].
+  ///
+  /// The [label] is the icon's accessible name.
+  /// If it's `null`, the icon is hidden from assistive technologies.
   static md.Element _buildIcon(IconData icon, {required String? label}) {
     final svg =
         md.Element('svg', [
@@ -129,7 +145,9 @@ final class AsideBlockSyntax extends md.BlockSyntax {
   ).hasMatch(text);
 }
 
-/// The supported types of asides, otherwise known as alerts or callouts.
+/// A type of aside supported by [AsideBlockSyntax].
+///
+/// Each type determines the aside's style, icon, and default title.
 enum _AsideType {
   /// An aside for a feature that's still in development and might change.
   experimental(
@@ -209,26 +227,26 @@ enum _AsideType {
     cssClass: 'aside-secondary',
   );
 
-  /// The ID that follows the opening `:::` in the Markdown.
+  /// The ID used for this type in Markdown, such as `flutter-note`.
   final String id;
 
-  /// The CSS class to add to the `aside` element.
+  /// The CSS class added to the `<aside>` element to style this type.
   final String cssClass;
 
-  /// The Material Symbols icon to display in the aside header.
+  /// The Material Symbols icon displayed in the aside header.
   ///
-  /// If `null`, no icon is displayed.
+  /// If `null`, the header doesn't include an icon.
   final IconData? icon;
 
-  /// The default title to display in the aside header if
-  /// no title is explicitly provided in the Markdown.
+  /// The title displayed in the aside header if the Markdown doesn't set one.
   ///
-  /// If `null`, no title will be displayed if one wasn't explicitly provided.
+  /// If `null`, an aside without a custom title doesn't have a header.
   ///
-  /// Also used as the icon's accessible name if
-  /// a custom title doesn't already start with it.
+  /// Also used as the icon's accessible name,
+  /// unless a custom title already starts with it.
   final String? defaultTitle;
 
+  /// Creates an aside type identified by [id] and styled with [cssClass].
   const _AsideType({
     required this.id,
     required this.cssClass,
@@ -236,14 +254,14 @@ enum _AsideType {
     this.defaultTitle,
   });
 
+  /// All aside types, keyed by [id].
   static final Map<String, _AsideType> _byId = {
     for (final type in values) type.id: type,
   };
 
-  /// Returns the [_AsideType] with the given [id].
+  /// Returns the aside type with the given [id].
   ///
-  /// If the [id] does not match any known type,
-  /// an [ArgumentError] is thrown.
+  /// Throws an [ArgumentError] if no type has that ID.
   static _AsideType fromId(String id) =>
       _byId[id] ?? (throw ArgumentError('Unknown aside type: $id'));
 }
