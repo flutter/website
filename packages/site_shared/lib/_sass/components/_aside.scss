@@ -1,35 +1,35 @@
 @layer components {
-  aside.alert {
+  aside.aside {
     // The surface, borders, icon, and, by default, title
     // are all derived from this color, which types can override.
-    --alert-color: var(--site-base-fgColor-alt);
-    --alert-title-color: var(--alert-color);
+    --aside-color: var(--site-base-fgColor-alt);
+    --aside-title-color: var(--aside-color);
     // Keep the surface tint subtle.
     // Stronger tints drop titles and links below a 4.5:1 contrast ratio.
-    --alert-bgColor: color-mix(in srgb, var(--alert-color) 6%, transparent);
-    --alert-borderColor: color-mix(in srgb, var(--alert-color) 25%, transparent);
+    --aside-bgColor: color-mix(in srgb, var(--aside-color) 6%, transparent);
+    --aside-borderColor: color-mix(in srgb, var(--aside-color) 25%, transparent);
 
     padding: 0.75rem 1rem;
     margin-block: 1rem;
-    border: 1px solid var(--alert-borderColor);
+    border: 1px solid var(--aside-borderColor);
     border-radius: var(--site-radius);
-    background-color: var(--alert-bgColor);
+    background-color: var(--aside-bgColor);
     color: var(--site-base-fgColor);
 
     // Backgrounds usually aren't printed, and
     // subtle borders can be hard to perceive, so rely on a solid border.
     @media print, (prefers-contrast: more) {
-      border-color: var(--alert-color);
+      border-color: var(--aside-color);
     }
 
-    .alert-header {
+    .aside-header {
       display: flex;
       align-items: flex-start;
       gap: 0.625rem;
       margin-block-end: 0.25rem;
       font-family: var(--site-ui-fontFamily);
       font-weight: 600;
-      color: var(--alert-title-color);
+      color: var(--aside-title-color);
 
       .icon {
         --icon-size: 1.25rem;
@@ -38,7 +38,7 @@
       }
     }
 
-    .alert-content {
+    .aside-content {
       > :first-child {
         margin-top: 0;
       }
@@ -56,31 +56,31 @@
     :not(pre) > code,
     kbd {
       background-color: color-mix(in srgb, var(--site-base-bgColor) 65%, transparent);
-      border-color: var(--alert-borderColor);
+      border-color: var(--aside-borderColor);
     }
 
-    &.alert-success {
-      --alert-color: var(--site-alert-tip-color);
+    &.aside-success {
+      --aside-color: var(--site-alert-tip-color);
     }
 
-    &.alert-important {
-      --alert-color: var(--site-alert-important-color);
+    &.aside-important {
+      --aside-color: var(--site-alert-important-color);
     }
 
-    &.alert-warning {
-      --alert-color: var(--site-alert-warning-color);
+    &.aside-warning {
+      --aside-color: var(--site-alert-warning-color);
     }
 
-    &.alert-info {
-      --alert-color: var(--site-alert-info-color);
+    &.aside-info {
+      --aside-color: var(--site-alert-info-color);
     }
 
-    &.alert-secondary {
-      --alert-title-color: var(--site-base-fgColor);
+    &.aside-secondary {
+      --aside-title-color: var(--site-base-fgColor);
     }
 
-    &.alert-error {
-      --alert-color: var(--site-alert-error-color);
+    &.aside-error {
+      --aside-color: var(--site-alert-error-color);
     }
   }
 }
