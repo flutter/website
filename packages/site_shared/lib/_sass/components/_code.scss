@@ -10,8 +10,10 @@
 
   // Inline code spans found within the primary contents of the page.
   // Targets all <code> elements, but <pre><code> shouldn't have many of these.
+  // Asides are included separately as some layouts don't have a <main>.
   main code,
-  main kbd {
+  main kbd,
+  :where(aside.alert) :is(code, kbd) {
     font-size: 0.9em;
     line-height: 1.25em;
     padding: 0.05rem 0.2rem;
@@ -24,7 +26,8 @@
     word-break: normal;
   }
 
-  main kbd {
+  main kbd,
+  :where(aside.alert) kbd {
     font-weight: 500;
     padding: 0.05rem 0.35rem;
 

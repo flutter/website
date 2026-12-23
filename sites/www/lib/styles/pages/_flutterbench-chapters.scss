@@ -240,7 +240,8 @@ $prose-max-width: 760px;
         }
       }
 
-      code {
+      // Code in alerts keeps the shared style, which contrasts with their tint.
+      code:not(:where(aside.alert code)) {
         @include bench.inline-code;
       }
 
