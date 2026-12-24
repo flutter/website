@@ -148,6 +148,12 @@ The example directory structure resembles the following:
     You can optionally change the location of this output
     with the `--output` flag.
 
+    To avoid copying the `Flutter.xcframework` bundle
+    into the output directory,
+    you can pass the `--remote` flag to use a remote binary dependency instead.
+    For requirements and limitations,
+    refer to [Use a remote Flutter framework](#remote-flutter-framework).
+
  1. <h3>Add FlutterNativeIntegration to your Xcode project</h3>
 
     1. Open your existing iOS app in Xcode.
@@ -194,6 +200,8 @@ The example directory structure resembles the following:
        This allows you to make changes to your Flutter application
        without needing to re-run `flutter build swift-package`.
        This requires Flutter to be installed on the machine.
+       This option isn't supported when you use a
+       [remote Flutter framework](#remote-flutter-framework).
 
        ```
        FLUTTER_APPLICATION_PATH=$SRCROOT/../my_flutter_app
@@ -259,6 +267,81 @@ The example directory structure resembles the following:
        ```
 
 {:.steps}
+
+## Use a remote Flutter framework {: #remote-flutter-framework}
+
+By default, `flutter build swift-package` copies
+the `Flutter.xcframework` bundle into `FlutterNativeIntegration`
+for each build mode.
+To configure the Flutter framework as a remote binary dependency instead,
+pass the `--remote` flag:
+
+```console
+flutter build swift-package --platform ios --remote
+```
+
+With `--remote`, Swift Package Manager downloads the framework archive
+and verifies its checksum when it resolves package dependencies.
+Flutter still builds and includes your compiled Dart code (`App.xcframework`),
+native assets, and Flutter plugins locally in `FlutterNativeIntegration`.
+
+Use this option to avoid storing or distributing
+the large `Flutter.xcframework` bundle
+when you share the generated package with other developers,
+machines, or continuous integration systems,
+including those without the Flutter SDK installed.
+
+Complete the remaining steps in
+[Integrate with Swift Package Manager](#integrate-with-swiftpm),
+including the scheme pre-action and the target Run Script build phase.
+Those scripts verify that the active Flutter build mode
+matches your Xcode build configuration.
+
+### Requirements and limitations {: #remote-framework-limitations}
+
+Keep the following requirements and limitations in mind
+when you use `--remote`:
+
+* **Release channels only:** The `--remote` flag works only on the
+  `beta` and `stable` [release channels][].
+* **No automatic rebuilds in Xcode:** A remote Flutter framework isn't
+  compatible with rebuilding your Flutter app during an Xcode build.
+  Even if you set `FLUTTER_APPLICATION_PATH` and
+  `ENABLE_USER_SCRIPT_SANDBOXING=NO`,
+  Xcode skips rebuilding your Flutter app
+  and only verifies the framework build mode.
+  After you change your Flutter app's code or dependencies,
+  rerun `flutter build swift-package --platform ios --remote`.
+* **Manual build mode switching:** Xcode can't switch between Debug, Profile,
+  and Release [build modes][] automatically.
+  If your target build mode doesn't match the mode configured in
+  `FlutterNativeIntegration`, the build fails with an error
+  and instructions to switch modes.
+
+[release channels]: /install/upgrade#switching-flutter-channels
+
+### Switch build modes {: #switch-build-modes}
+
+By default, `flutter build swift-package` generates packages
+for the Debug, Profile, and Release build modes
+and sets the active mode to Debug.
+Before you build for a different mode in Xcode,
+switch `FlutterNativeIntegration` to that mode
+by using Xcode or the command line:
+
+* **In Xcode:** In the Project navigator,
+  right-click `FlutterNativeIntegration` and select
+  **Switch to Debug Mode**, **Switch to Profile Mode**,
+  or **Switch to Release Mode**.
+
+* **From the command line:** Run the Swift package plugin
+  from the `FlutterNativeIntegration` directory,
+  replacing `BUILD_MODE` with `debug`, `profile`, or `release`:
+
+  ```console
+  cd my_flutter_app/build/ios/SwiftPackages/FlutterNativeIntegration
+  swift package plugin --allow-writing-to-package-directory switch-to-BUILD_MODE
+  ```
 
 ## Set local network privacy permissions {: #local-network-permissions}
 
