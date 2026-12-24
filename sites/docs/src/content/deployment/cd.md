@@ -25,11 +25,11 @@ You can use fastlane with the following tooling:
 
 * [GitHub Actions][]
   * Example: [GitHub Action in Flutter Project][]
+  * [Depot][] (for managed macOS runners)
 * [Travis][]
 * [GitLab][]
 * [CircleCI][]
    * [Building and deploying Flutter apps with Fastlane][]
-* [Depot][]
 
 This guide shows how to set up fastlane and then integrate it with
 your existing testing and continuous integration (CI) workflows.
