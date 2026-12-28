@@ -374,10 +374,8 @@ For details, consult the
 
 ## Shrink your code with R8
 
-[R8][] is the new code shrinker from Google.
+[R8][] is the code shrinker from Google.
 It's enabled by default when you build a release APK or AAB.
-To disable R8, pass the `--no-shrink` flag to
-`flutter build apk` or `flutter build appbundle`.
 
 :::note
 Obfuscation and minification can considerably extend
@@ -412,6 +410,7 @@ Review the default [App Manifest][manifest] file:
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         [!android:label="[project]"!]
+        ...>
         ...
     </application>
     ...
@@ -421,10 +420,10 @@ Review the default [App Manifest][manifest] file:
 
 Verify the following values:
 
-| Tag                                | Attribute | Value                                                                                                   |
-|------------------------------------|-----------|-----------------------------------------------------------------------------------------------------------|
-| [`application`][applicationtag]    | Edit the `android:label` in the [`application`][applicationtag] tag to reflect the final name of the app. |
-| [`uses-permission`][permissiontag] | Add the `android.permission.INTERNET` [permission][permissiontag] value to the `android:name` attribute if your app needs Internet access. The standard template doesn't include this tag but allows Internet access during development to enable communication between Flutter tools and a running app. |
+| Tag | Attribute | Description |
+| --- | --- | --- |
+| [`application`][applicationtag] | `android:label` | Edit `android:label` to reflect the final name of the app. |
+| [`uses-permission`][permissiontag] | `android:name` | Add the `android.permission.INTERNET` [permission][permissiontag] value if your app needs Internet access. The standard template doesn't include this tag but allows Internet access during development to enable communication between Flutter tools and a running app. |
 
 {:.table .table-striped}
 
