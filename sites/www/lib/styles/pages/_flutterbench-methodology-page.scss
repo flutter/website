@@ -5,39 +5,40 @@
 // Flutter Bench's methodology page: its prose width and closing call to
 // action, plus the methodology summary card on the leaderboard page.
 
+@use 'package:site_shared/_sass/base/breakpoints';
+@use 'package:site_shared/_sass/base/mixins';
 @use 'flutterbench-shared' as bench;
 
-$prose-max-width: 760px;
-
 @layer pages {
-  // On narrow screens, the rollup metrics table (a plain Markdown table)
-  // becomes a stack of cards: the metric and its notation, then its definition.
-  @media (max-width: 767.98px) {
-    body.flutterbench-methodology section.content
-      .chapter-content
-      .table-wrapper:not(.dataset-table-wrapper) {
-      overflow: visible;
+  body.flutterbench-methodology section.content :is(a, summary):focus-visible,
+  .flutterbench-page .bench-methodology-card a:focus-visible {
+    outline: 2px solid var(--site-primary-color);
+    outline-offset: 2px;
+  }
 
-      table {
-        display: block;
+  body.flutterbench-methodology section.content {
+    .chapter-content .table-wrapper:not(.dataset-table-wrapper) {
+      // Keep each grader type or metric notation on one line.
+      td:nth-child(2) code {
+        white-space: nowrap;
+      }
 
-        // Visually hidden, but still read by screen readers.
-        thead {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          overflow: hidden;
-          clip-path: inset(50%);
-          white-space: nowrap;
-        }
+      // Stack each grader or metric with its type or notation and description.
+      @include breakpoints.screen-below(md) {
+        overflow: visible;
 
+        table,
         tbody {
           display: block;
         }
 
+        thead {
+          @include mixins.visually-hidden;
+        }
+
         tr {
           display: grid;
-          grid-template-columns: 1fr auto;
+          grid-template-columns: 1fr fit-content(50%);
           gap: 8px 12px;
           padding: 16px 20px;
         }
@@ -47,7 +48,7 @@ $prose-max-width: 760px;
         }
 
         td:nth-child(2) {
-          justify-self: end;
+          text-align: right;
         }
 
         td:nth-child(3) {
@@ -55,13 +56,30 @@ $prose-max-width: 760px;
         }
       }
     }
-  }
 
-  // On the methodology page, tables and cards match the prose width.
-  // The Insights page keeps the full width for its task table.
-  body.flutterbench-methodology section.content {
+    // The Insights page uses the same chapters but needs a wider task table.
     .story-chapter .chapter-content {
       max-width: 900px;
+
+      code {
+        overflow-wrap: anywhere;
+      }
+
+      @include breakpoints.screen(md) {
+        @include breakpoints.screen-below(lg) {
+          .table-wrapper :is(th, td) {
+            padding-inline: 12px;
+          }
+        }
+      }
+
+      // Keep file descriptions beneath their names on narrow screens.
+      @include breakpoints.screen-below(sm) {
+        .file-tree .tree-entry {
+          flex-direction: column;
+          overflow-wrap: anywhere;
+        }
+      }
     }
 
     // Closing call to action at the end of the page.
@@ -96,6 +114,7 @@ $prose-max-width: 760px;
           align-items: center;
           gap: 6px;
           padding: 8px 16px;
+          text-wrap: balance;
           border-radius: var(--site-radius-sm);
           font-family: var(--site-ui-fontFamily);
           font-size: 14px;
@@ -143,11 +162,11 @@ $prose-max-width: 760px;
     border: 1px solid var(--ui-border-color);
     border-radius: 24px;
 
-    @media (max-width: 767.98px) {
+    @include breakpoints.screen-below(md) {
       padding: 24px;
     }
 
-    h3 {
+    h2 {
       margin-bottom: 8px;
       font-family: var(--site-ui-fontFamily);
       font-size: 18px;
@@ -156,10 +175,13 @@ $prose-max-width: 760px;
     }
 
     p {
-      margin-bottom: 14px;
       font-size: 14px;
       line-height: 1.6;
       color: bench.$text-color;
+
+      & + p {
+        margin-top: 14px;
+      }
     }
 
     a {
