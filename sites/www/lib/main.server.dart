@@ -195,12 +195,12 @@ void main() {
 /// On top of the parser's default block syntaxes, also adds:
 ///
 /// - [MermaidBlockSyntax] so `MermaidProcessor` has diagrams to transform.
-/// - [AlertBlockSyntax] for `:::note`-style alerts.
+/// - [AsideBlockSyntax] for `:::note`-style asides.
 md.Document _buildMarkdownDocument(Page page) => md.Document(
   blockSyntaxes: [
     ...MarkdownParser.defaultBlockSyntaxes,
     const MermaidBlockSyntax(),
-    const AlertBlockSyntax(),
+    const AsideBlockSyntax(),
   ],
   extensionSet: md.ExtensionSet.gitHubWeb,
 );
