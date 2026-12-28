@@ -5,5 +5,6 @@
 /// Utilities meant to be used when running on the server.
 library;
 
+export 'src/utils/asset_content_hash.dart';
 export 'src/utils/cache_busted_build_asset_url.dart';
 export 'src/utils/theme_script.dart';

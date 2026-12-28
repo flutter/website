@@ -1,6 +1,7 @@
 @use '../base/mixins';
 
-// Align the managed banner with the site theme, including dark mode.
+// DashLayout loads Google Glue's unlayered stylesheet before the site CSS.
+// Keep these overrides unlayered so the banner follows the site theme.
 body .glue-cookie-notification-bar {
   background-color: var(--site-inset-bgColor);
   color: var(--site-inset-fgColor);

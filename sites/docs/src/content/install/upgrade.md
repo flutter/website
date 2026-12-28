@@ -123,11 +123,23 @@ To switch to a specific Flutter version:
    You can find the Flutter SDK's path using `flutter doctor --verbose`.
    :::
 
-1. Use `git checkout` to switch to your desired **Flutter version**:
+1. Use `git checkout` to switch to your desired **Flutter version**.
+   Use the version exactly as it appears in the archive.
+   For example, to switch to Flutter 3.32.0:
 
    ```console
-   $ git checkout <Flutter version>
+   $ git checkout 3.32.0
    ```
+
+1. To finish the switch and confirm the version, run `flutter --version`:
+
+   ```console
+   $ flutter --version
+   ```
+
+   You don't need to build the SDK yourself.
+   The first time you run a `flutter` command after switching,
+   the tool rebuilds itself and downloads the files that it needs.
 
 <FragmentTarget id="upgrading-packages" />
 

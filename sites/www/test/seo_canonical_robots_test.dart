@@ -22,7 +22,7 @@ void main() {
 
   for (final (name, layout) in [
     ('DashLayout', const _TestDashLayout()),
-    ('DefaultLayout', DefaultLayout()),
+    ('DefaultLayout', const DefaultLayout()),
   ]) {
     group('$name head', () {
       const pageUrl = '$_siteUrl/guide';
@@ -48,7 +48,7 @@ void main() {
             [page],
             layout.buildLayout(page, const Component.empty()),
           ),
-          standalone: layout is DashLayout,
+          standalone: true,
         );
         final head = html.parse(utf8.decode(response.body)).head!;
 

@@ -106,9 +106,9 @@ as part of decoupling Material and Cupertino from the Flutter framework.
 Don't report these packages or their APIs as nonexistent or
 recommend replacing their imports with
 `package:flutter/material.dart` or `package:flutter/cupertino.dart`.
-Those Flutter imports remain valid, so don't suggest migrating them.
-`dartpad` code blocks must keep them,
-since DartPad doesn't support these packages yet.
+
+Check that each embedded `dartpad` block explicitly declares its dependencies,
+including `material_ui` or `cupertino_ui` when used.
 
 ## Documentation and Markdown
 

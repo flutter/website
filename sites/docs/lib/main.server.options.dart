@@ -17,8 +17,6 @@ import 'package:docs_flutter_dev_site/src/components/pages/cuj/cuj_filters_sideb
     as _cuj_filters_sidebar;
 import 'package:docs_flutter_dev_site/src/components/pages/archive_table.dart'
     as _archive_table;
-import 'package:docs_flutter_dev_site/src/components/pages/glossary_search_section.dart'
-    as _glossary_search_section;
 import 'package:docs_flutter_dev_site/src/components/pages/learning_resource_filters.dart'
     as _learning_resource_filters;
 import 'package:docs_flutter_dev_site/src/components/pages/learning_resource_filters_sidebar.dart'
@@ -32,6 +30,8 @@ import 'package:site_shared/components/common/client/expandable.dart'
     as _expandable;
 import 'package:site_shared/components/common/client/feedback.dart'
     as _feedback;
+import 'package:site_shared/components/common/client/glossary_search_section.dart'
+    as _glossary_search_section;
 import 'package:site_shared/components/common/client/on_this_page_button.dart'
     as _on_this_page_button;
 import 'package:site_shared/components/common/client/page_header_options.dart'
@@ -92,10 +92,7 @@ ServerOptions get defaultServerOptions => ServerOptions(
     _cuj_filters_sidebar.CujFiltersSidebar:
         ClientTarget<_cuj_filters_sidebar.CujFiltersSidebar>(
           'cuj_filters_sidebar',
-        ),
-    _glossary_search_section.GlossarySearchSection:
-        ClientTarget<_glossary_search_section.GlossarySearchSection>(
-          'glossary_search_section',
+          params: __cuj_filters_sidebarCujFiltersSidebar,
         ),
     _learning_resource_filters.LearningResourceFilters:
         ClientTarget<_learning_resource_filters.LearningResourceFilters>(
@@ -123,6 +120,10 @@ ServerOptions get defaultServerOptions => ServerOptions(
       'site_shared:feedback',
       params: __feedbackFeedbackComponent,
     ),
+    _glossary_search_section.GlossarySearchSection:
+        ClientTarget<_glossary_search_section.GlossarySearchSection>(
+          'site_shared:glossary_search_section',
+        ),
     _on_this_page_button.OnThisPageButton:
         ClientTarget<_on_this_page_button.OnThisPageButton>(
           'site_shared:on_this_page_button',
@@ -183,6 +184,9 @@ Map<String, Object?> __pagenavPageNav(_pagenav.PageNav c) => {
 Map<String, Object?> __archive_tableArchiveTable(
   _archive_table.ArchiveTable c,
 ) => {'os': c.os, 'channel': c.channel};
+Map<String, Object?> __cuj_filters_sidebarCujFiltersSidebar(
+  _cuj_filters_sidebar.CujFiltersSidebar c,
+) => {'showCoverageFilter': c.showCoverageFilter};
 Map<String, Object?> __collapse_buttonCollapseButton(
   _collapse_button.CollapseButton c,
 ) => {'classes': c.classes, 'title': c.title};
@@ -218,10 +222,12 @@ Map<String, Object?> __triggerTrigger(_trigger.Trigger c) => {'child': c.child};
 Map<String, Object?> __dartpad_injectorDartPadInjector(
   _dartpad_injector.DartPadInjector c,
 ) => {
+  'archive': c.archive,
+  'file': c.file,
+  'source': c.source,
   'title': c.title,
-  'theme': c.theme,
   'height': c.height,
-  'runAutomatically': c.runAutomatically,
+  'theme': c.theme,
 };
 Map<String, Object?> __site_switcherSiteSwitcher(
   _site_switcher.SiteSwitcher c,

@@ -21,6 +21,7 @@ dependencies:
   puppeteer: ^3.28.0
   visual_diff:
     path: ../../packages/visual_diff
+  xml: ^7.1.0
 
 dev_dependencies:
   analysis_defaults:

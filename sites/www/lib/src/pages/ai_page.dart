@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import '../components/common/carousel.dart';
 import '../components/common/feature_grid.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/sections/cta_section.dart';
 import '../components/sections/feature_columns_section.dart';
 import '../components/sections/hero_section.dart';
@@ -56,7 +56,7 @@ class AiPage extends StatelessComponent {
                   'Dart & Flutter MCP server, agent skills, and AI plugins!',
                 ),
                 RawText('&nbsp;'),
-                Icon.linkArrow(large: true),
+                LinkArrowIcon(large: true),
               ],
             ),
           ]),
@@ -158,6 +158,73 @@ class AiPage extends StatelessComponent {
                 ),
               ]),
             ]),
+            // MediaPipe Section
+            div(classes: 'alternating-item', [
+              div(classes: 'media', [
+                img(
+                  classes: 'mediapipe-logo',
+                  src: context.asset(
+                    'images/build-with-ai/mediapipe-logo.svg',
+                  ),
+                  width: 200,
+                  height: 200,
+                  alt: 'MediaPipe Logo',
+                ),
+              ]),
+              const div(classes: 'text', [
+                h3([.text('MediaPipe')]),
+                p([
+                  .text(
+                    'Run Google\'s on-device ML pipelines across mobile, '
+                    'desktop, and the web with MediaPipe Tasks for Flutter '
+                    'using the ',
+                  ),
+                  a(
+                    href: 'https://pub.dev/packages/mediapipe_vision',
+                    target: Target.blank,
+                    [.text('Vision')],
+                  ),
+                  .text(', '),
+                  a(
+                    href: 'https://pub.dev/packages/mediapipe_audio',
+                    target: Target.blank,
+                    [.text('Audio')],
+                  ),
+                  .text(', '),
+                  a(
+                    href: 'https://pub.dev/packages/mediapipe_text',
+                    target: Target.blank,
+                    [.text('Text')],
+                  ),
+                  .text(', '),
+                  a(
+                    href: 'https://pub.dev/packages/mediapipe_decision',
+                    target: Target.blank,
+                    [.text('Decision')],
+                  ),
+                  .text(', or '),
+                  a(
+                    href: 'https://pub.dev/packages/mediapipe_retrieval',
+                    target: Target.blank,
+                    [.text('Retrieval')],
+                  ),
+                  .text(' Flutter packages, or explore the '),
+                  a(
+                    href: 'https://google.github.io/flutter-mediapipe/',
+                    target: Target.blank,
+                    [.text('live gallery')],
+                  ),
+                  .text('.'),
+                ]),
+                a(
+                  classes: 'btn',
+                  href:
+                      'https://developers.google.com/edge/mediapipe/solutions',
+                  target: Target.blank,
+                  [.text('Get started')],
+                ),
+              ]),
+            ]),
           ]),
         ]),
         section(id: 'feature-grid', classes: 'module', [
@@ -211,6 +278,17 @@ class AiPage extends StatelessComponent {
                 url: 'https://genkit.dev/docs/dart/overview',
                 icon: context.asset(
                   '/development/images/icons/get-started-in-docs.svg',
+                ),
+              ),
+              FeatureGridItem(
+                title: 'Run on-device ML with MediaPipe Tasks for Flutter',
+                description:
+                    'Explore the official MediaPipe packages on pub.dev for '
+                    'face and pose landmarks, object detection, text '
+                    'embeddings, audio classification, and more.',
+                url: 'https://pub.dev/publishers/google.dev/packages?q=mediapipe',
+                icon: context.asset(
+                  '/development/images/icons/see-the-samples.svg',
                 ),
               ),
             ],

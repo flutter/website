@@ -1,4 +1,4 @@
-FROM dart:3.14.1@sha256:9f319448188a66344cc72658bf093e6289ac1ab14164b92bd0d100c3a1ea11f0
+FROM dart:3.14.4@sha256:95c84167b55b857e846ed1b5d3642003aabc9fc26c737130db1391245a739823
 
 RUN apt-get update && apt-get install -y --no-install-recommends curl gpg ca-certificates \
     # Install the GitHub CLI. \

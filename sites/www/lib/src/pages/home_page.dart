@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import '../components/common/carousel.dart';
 import '../components/common/feature.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/common/tabs.dart';
 import '../components/sections/cta_section.dart';
 import '../components/sections/newsletter_section.dart';
@@ -395,7 +395,7 @@ class HomePage extends StatelessComponent {
           a(href: '/showcase/google-pay', classes: 'btn quiet collapsed', [
             .text('Read story '),
             RawText('&nbsp;'),
-            Icon.linkArrow(),
+            LinkArrowIcon(),
           ]),
         ]),
         div(classes: 'media', [
@@ -568,7 +568,7 @@ class HomePage extends StatelessComponent {
             a(classes: 'btn quiet', href: '/community', [
               .text('Join the community '),
               RawText('&nbsp;'),
-              Icon.linkArrow(),
+              LinkArrowIcon(),
             ]),
           ]),
         ]),
@@ -600,7 +600,7 @@ class HomePage extends StatelessComponent {
               [
                 .text('Get packages '),
                 RawText('&nbsp;'),
-                Icon.linkArrow(),
+                LinkArrowIcon(),
               ],
             ),
           ]),
@@ -650,7 +650,7 @@ class HomePage extends StatelessComponent {
             [
               .text('Read more'),
               RawText('&nbsp;'),
-              Icon.linkArrow(),
+              LinkArrowIcon(),
             ],
           ),
           const div(classes: 'carousel-card-bg', []),

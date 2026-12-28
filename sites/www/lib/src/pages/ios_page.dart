@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../components/common/carousel.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../models/content/ios_content.dart';
 import '../models/content/showcase_content.dart';
 import '../utils/asset_utils.dart';
@@ -457,7 +457,7 @@ class IosPage extends StatelessComponent {
               attributes: {'target': '_blank'},
               [
                 .text('Connect with a consultancy\u00A0'),
-                Icon.linkArrow(),
+                LinkArrowIcon(),
               ],
             ),
           ]),

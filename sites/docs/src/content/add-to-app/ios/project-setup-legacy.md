@@ -49,7 +49,7 @@ create a Flutter module first.
 Use the following command to create a Flutter module.
 
 ```console
-$ cd /path/to/my_flutter
+$ cd /path/to/
 $ flutter create --template module my_flutter
 ```
 

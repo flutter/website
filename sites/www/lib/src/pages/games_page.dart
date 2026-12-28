@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import '../components/common/carousel.dart';
 import '../components/common/feature_grid.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/common/tabs.dart';
 import '../components/common/video_carousel.dart';
 import '../components/pages/games_adaptive_media.dart';
@@ -122,7 +122,7 @@ class GamesPage extends StatelessComponent {
                     ]),
                     div(classes: 'a-wrapper', [
                       a(
-                        classes: 'btn white-btn',
+                        classes: 'btn white-outline',
                         href: 'https://github.com/flutter/games/tree/main/templates/endless_runner',
                         [.text('Get started')],
                       ),
@@ -150,7 +150,7 @@ class GamesPage extends StatelessComponent {
                     ]),
                     div(classes: 'a-wrapper', [
                       a(
-                        classes: 'btn white-btn',
+                        classes: 'btn white-outline',
                         href: 'https://github.com/flutter/games/tree/main/templates/basic',
                         [.text('Get started')],
                       ),
@@ -176,7 +176,7 @@ class GamesPage extends StatelessComponent {
                     ]),
                     div(classes: 'a-wrapper', [
                       a(
-                        classes: 'btn white-btn',
+                        classes: 'btn white-outline',
                         href: 'https://github.com/flutter/games/tree/main/templates/card',
                         [.text('Get started')],
                       ),
@@ -207,16 +207,18 @@ class GamesPage extends StatelessComponent {
                   ),
                 ]),
                 div(classes: 'btn-wrapper', [
-                  a(classes: 'btn', href: 'https://superdash.flutter.dev/', [
-                    .text('Play now'),
-                  ]),
+                  a(
+                    classes: 'btn white-outline',
+                    href: 'https://superdash.flutter.dev/',
+                    [.text('Play now')],
+                  ),
                   a(
                     classes: 'btn quiet',
                     href: 'https://github.com/flutter/super_dash',
                     [
                       .text('Get the code '),
                       RawText('&nbsp;'),
-                      Icon.linkArrow(),
+                      LinkArrowIcon(),
                     ],
                   ),
                 ]),
@@ -247,9 +249,11 @@ class GamesPage extends StatelessComponent {
                     'It takes advantage of the powerful infrastructure provided by Flutter, but simplifies the code you need to build your game.',
                   ),
                 ]),
-                a(classes: 'btn', href: 'https://flame-engine.org/', [
-                  .text('Learn more'),
-                ]),
+                a(
+                  classes: 'btn white-outline',
+                  href: 'https://flame-engine.org/',
+                  [.text('Learn more')],
+                ),
               ]),
               div(classes: 'media', [
                 img(
@@ -299,7 +303,7 @@ class GamesPage extends StatelessComponent {
               h2([.text('Flutter games resources')]),
             ]),
             a(
-              classes: 'btn white-btn',
+              classes: 'btn white-outline',
               href: 'https://www.youtube.com/playlist?list=PLjxrf2q8roU20X0-JrLJ_zODME0sjnelZ',
               [.text('View all')],
             ),
@@ -319,11 +323,7 @@ class GamesPage extends StatelessComponent {
               a(
                 classes: 'btn quiet',
                 href: 'https://flutter.dev/showcase/pubg-mobile',
-                [
-                  .text('Read story '),
-                  RawText('&nbsp;'),
-                  Icon.linkArrow(),
-                ],
+                [.text('Read story'), LinkArrowIcon()],
               ),
             ]),
             div(classes: 'media', [

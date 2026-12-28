@@ -29,7 +29,7 @@ Google Play from making apps available to incompatible devices.
 ## Description of change
 
 The Flutter Gradle Plugin now programmatically sets `abiFilters` for
-non-debuggable builds when the `--splits-per-abi` option is not enabled
+non-debuggable builds when the `--split-per-abi` option is not enabled
 by default to:
 - `armeabi-v7a`
 - `arm64-v8a`
@@ -48,13 +48,13 @@ If your app doesn't customize `abiFilters`, no changes are required.
 If your app needs to customize which architectures are included, you have
 several options:
 
-### Option 1: Use the splits-per-abi flag
+### Option 1: Use the split-per-abi flag
 
 If you want to control architecture inclusion, use Flutter's built-in
-`--splits-per-abi` option instead of manually configuring `abiFilters`:
+`--split-per-abi` option instead of manually configuring `abiFilters`:
 
 ```console
-flutter build apk --splits-per-abi
+flutter build apk --split-per-abi
 ```
 
 This creates separate APKs for each architecture and automatically disables

@@ -68,12 +68,17 @@ void setUpCodeBlockCopyButtons() {
       }
 
       // Clipboard write and transient feedback reset run asynchronously.
-      unawaited(_handleCopy(button, toCopy));
+      unawaited(copyToClipboardWithFeedback(button, toCopy));
     }).toJS,
   );
 }
 
-Future<void> _handleCopy(web.Element button, String toCopy) async {
+/// Writes [toCopy] to the clipboard and temporarily displays feedback on
+/// [button], restoring its original label and attributes after two seconds.
+Future<void> copyToClipboardWithFeedback(
+  web.Element button,
+  String toCopy,
+) async {
   var feedbackLabel = 'Copied!';
   try {
     await web.window.navigator.clipboard.writeText(toCopy).toDart;
@@ -84,9 +89,13 @@ Future<void> _handleCopy(web.Element button, String toCopy) async {
   final existing = _pendingResets.remove(button);
   existing?.timer.cancel();
 
-  final originalTitle = existing?.title ?? button.getAttribute('title');
-  final originalAriaLabel =
-      existing?.ariaLabel ?? button.getAttribute('aria-label');
+  // A saved `null` means the attribute was absent before the first copy.
+  final originalTitle = existing != null
+      ? existing.title
+      : button.getAttribute('title');
+  final originalAriaLabel = existing != null
+      ? existing.ariaLabel
+      : button.getAttribute('aria-label');
   final wasIconButton =
       existing?.wasIconButton ?? button.classList.contains('icon-button');
   final originalButtonText =

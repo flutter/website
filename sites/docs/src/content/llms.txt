@@ -51,6 +51,9 @@ This index provides a curated list of official documentation and resources cover
 - [Navigation and routing](https://docs.flutter.dev/ui/navigation.md): An introduction to navigating between different screens in your app.
 - [Navigate to a new screen and back](https://docs.flutter.dev/cookbook/navigation/navigation-basics.md): The most basic navigation pattern.
 - [Send data to a new screen](https://docs.flutter.dev/cookbook/navigation/passing-data.md): Pass data to another screen.
+- [Deep linking](https://docs.flutter.dev/ui/navigation/deep-linking.md): Handle incoming URLs and navigate directly to specific screens on Android, iOS, and web.
+- [Set up app links for Android](https://docs.flutter.dev/cookbook/navigation/set-up-app-links.md): Configure `go_router`, `AndroidManifest.xml`, and `assetlinks.json` for Android App Links.
+- [Set up universal links for iOS](https://docs.flutter.dev/cookbook/navigation/set-up-universal-links.md): Configure `go_router`, Xcode Associated Domains, and `apple-app-site-association` for iOS universal links.
 
 ## Animation
 
@@ -67,11 +70,12 @@ This index provides a curated list of official documentation and resources cover
 
 ## Data & backend
 
-- [Choose a database for your Flutter app](https://docs.flutter.dev/data-and-backend/persistence/choose-a-database.md): Compare database options for Flutter apps, including Cloud Firestore (recommended default for cloud NoSQL and offline sync), Firebase SQL Connect (recommended default for cloud PostgreSQL with generated type-safe Dart SDKs), on-device SQLite (`sqflite` and `drift`), and key-value storage (`shared_preferences` and `flutter_secure_storage`).
+- [Choose a database for your Flutter app](https://docs.flutter.dev/data-and-backend/persistence/choose-a-database.md): Compare database options for Flutter apps, including Cloud Firestore (recommended default for cloud NoSQL and offline sync), Firebase SQL Connect (recommended default for cloud PostgreSQL with generated type-safe Dart SDKs), on-device SQLite (for example, `sqflite` and `drift`), object databases for querying Dart objects (for example, `objectbox`), and key-value storage (for example, `shared_preferences` for simple settings, `hive_ce` for larger keyed data, and `flutter_secure_storage` for sensitive data), or browse [database packages on pub.dev](https://pub.dev/packages?q=topic%3Adatabase).
 - [Fetch data from the internet](https://docs.flutter.dev/cookbook/networking/fetch-data.md): Make a basic HTTP request.
 - [Networking with Flutter](https://docs.flutter.dev/data-and-backend/networking.md): Make HTTP requests and configure network permissions on Android and macOS.
 - [Firebase for Flutter](https://docs.flutter.dev/data-and-backend/firebase.md): Connect your Flutter app to Firebase with `flutterfire configure`, authenticate users with `firebase_auth`, sync NoSQL data with `cloud_firestore`, query PostgreSQL with `firebase_data_connect`, and share Dart code with the experimental `firebase_functions` SDK.
 - [Persist data with SQLite](https://docs.flutter.dev/cookbook/persistence/sqlite.md): Learn the basics of local database storage.
+- [Persist data with Cloud Firestore](https://docs.flutter.dev/cookbook/persistence/firestore.md): Add, read, update, and delete documents in Cloud Firestore with `cloud_firestore`, and display a list that updates in realtime with `snapshots()` and `StreamBuilder`.
 - [Store key-value data on disk](https://docs.flutter.dev/cookbook/persistence/key-value.md): For simple data storage using `shared_preferences`.
 
 ## Building AI-powered apps
@@ -81,6 +85,7 @@ This index provides a curated list of official documentation and resources cover
 - [GenUI SDK for Flutter](https://docs.flutter.dev/ai/genui.md): Learn how to use the GenUI SDK for Flutter to build more interactive experiences in your apps.
 - [Genkit Dart](https://genkit.dev/docs/dart/overview.md): An open-source, model-agnostic framework for building AI-powered apps in Dart and Flutter with type-safe schemas, flows, and built-in observability.
 - [Genkit Flutter tutorial](https://genkit.dev/docs/app-frameworks/flutter.md): Connect a Flutter web UI to a Genkit backend and display structured results as they stream in.
+- [MediaPipe Tasks for Flutter](https://developers.google.com/edge/mediapipe/solutions/setup_flutter.md.txt): Set up and run Google's on-device ML pipelines across mobile, desktop, and the web using the official MediaPipe Tasks Flutter packages.
 
 ## Testing & debugging
 
@@ -93,6 +98,7 @@ This index provides a curated list of official documentation and resources cover
 - [An introduction to widget testing](https://docs.flutter.dev/cookbook/testing/widget/introduction.md): Use the `flutter_test` package to create, find, and verify widgets.
 - [Debugging Flutter apps](https://docs.flutter.dev/testing/debugging.md): Techniques and tools for finding and fixing issues in your code.
 - [Flutter DevTools](https://docs.flutter.dev/tools/devtools.md): An introduction to the suite of performance and debugging tools for Flutter and Dart.
+- [Validate deep links in DevTools](https://docs.flutter.dev/tools/devtools/deep-links.md): Use the DevTools Deep Links view to validate Android App Links and iOS universal links, inspect web and app checks, and troubleshoot configuration errors.
 - [Video: Dive into DevTools](https://www.youtube.com/watch?v=_EYk-E29edo): Video covering DevTools techniques for debugging and optimizing app performance.
 
 ## AI-assisted development

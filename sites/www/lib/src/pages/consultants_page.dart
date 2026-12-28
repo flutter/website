@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../components/common/carousel.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/pages/consultants_grid.dart';
 import '../components/sections/cta_section.dart';
 import '../components/sections/newsletter_section.dart';
@@ -116,7 +116,7 @@ class ConsultantsPage extends StatelessComponent {
             [
               .text('${resource.buttonText} '),
               const RawText('&nbsp;'),
-              const Icon.linkArrow(),
+              const LinkArrowIcon(),
             ],
           ),
         ],

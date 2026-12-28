@@ -115,9 +115,11 @@ In the **Deployment** section of the **Build Settings** tab:
 
 `iOS Deployment Target`
 : The minimum iOS version that your app supports.
-  Flutter supports iOS 13 and later. If your app or plugins
-  include Objective-C or Swift code that makes use of APIs newer
-  than iOS 13, update this setting to the highest required version.
+  To check which versions of iOS Flutter supports deploying to,
+  check out Flutter's [Supported deployment platforms][].
+  If your app or plugins include Objective-C or Swift code
+  that uses APIs newer than the minimum iOS version Flutter supports,
+  update this setting to the highest required version.
 
 The **General** tab of your project settings should resemble
 the following:
@@ -507,6 +509,7 @@ detailed overview of the process of releasing an app to the App Store.
 [distributionguide_testflight]: https://help.apple.com/xcode/mac/current/#/dev2539d985f
 [distributionguide_upload]: https://help.apple.com/xcode/mac/current/#/dev442d7f2ca
 [obfuscate your Dart code]: /deployment/obfuscate
+[Supported deployment platforms]: /reference/supported-platforms#mobile-platforms
 [TestFlight]: {{site.apple-dev}}/testflight/
 [app_bundle_export_method]: https://help.apple.com/xcode/mac/current/#/dev31de635e5
 [apple_transport_app]: https://apps.apple.com/us/app/transporter/id1450874784

@@ -132,8 +132,10 @@ faster, with less jank. To do this, Flutter uses advanced browser features that
 require specific HTTP response headers.
 
 :::important
-Flutter web applications compiled with WebAssembly won't run with multiple-threads
-unless the server is configured to send specific HTTP headers.
+Without the following HTTP headers,
+Flutter web applications compiled with WebAssembly still run,
+but render on a single thread.
+The headers enable multi-threaded rendering.
 :::
 
 | Name | Value |

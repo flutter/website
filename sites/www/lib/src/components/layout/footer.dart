@@ -43,9 +43,7 @@ class Footer extends StatelessComponent {
               ]),
             ]),
             li([
-              a(href: 'https://blog.flutter.dev', target: Target.blank, [
-                .text('News'),
-              ]),
+              a(href: '/blog', [.text('News')]),
             ]),
             li([
               a(href: '/brand', [.text('Brand')]),

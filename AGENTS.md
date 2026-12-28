@@ -90,6 +90,9 @@ dart run dash_site check-all
 # This doesn't update references to them, so do that afterward:
 dart run dash_site optimize-images <image paths...>
 
+# Download Material Symbols SVGs and update the generated Dart icon data:
+dart run dash_site update-icons
+
 # Run local visual regression diffing against main (or another base branch):
 dart run dash_site --site=docs visual-diff
 dart run dash_site --site=www visual-diff
@@ -124,6 +127,23 @@ try to keep each line under 80 characters long.
 Avoid using "see", "see the", or "for more information, see" to introduce
 links or references. Prefer action-oriented or descriptive phrasings such as
 "refer to", "consult", or "visit" (for example, "To learn about X, visit Y").
+
+## Agent skills
+
+The skills in `.agents/skills/` whose names begin with `site-skills-`
+are installed copies of the shared skills in `packages/site_skills/skills/`.
+The `dart-lang/site-www` repository also uses these shared skills.
+
+To change one of these skills,
+edit the source in `packages/site_skills/skills/`,
+then update the installed copies:
+
+```bash
+dart run skills@ get --package site_skills --all --agent generic
+```
+
+Don't edit the installed copies directly.
+To learn more, refer to `packages/site_skills/README.md`.
 
 ## Coding guidelines
 

@@ -74,7 +74,7 @@ Next, initialize your `ArticleViewModel` mapping it to the state's lifecycle.
 Provide the ViewModel and execute `fetchArticle()` within `initState()`:
 
 <?code-excerpt "fwe/wikipedia_reader/lib/step4b_main.dart (view-model)"?>
-```dart highlightLines=2-8
+```dart highlightLines=9-15
 class ArticleView extends StatefulWidget {
   const ArticleView({super.key});
 
@@ -300,10 +300,13 @@ class ArticlePage extends StatelessWidget {
 
 ### Add article content and button
 
-Complete the layout with an article widget and navigation button:
+Complete the layout with an article widget and navigation button.
+The new widgets use `summary` and `nextArticleCallback`,
+so the layout can no longer be a constant.
+Remove `const` from `return const SingleChildScrollView(`:
 
 <?code-excerpt "fwe/wikipedia_reader/lib/step4_main.dart (page)"?>
-```dart highlightLines=16-20
+```dart highlightLines=13,16-20
 class ArticlePage extends StatelessWidget {
   const ArticlePage({
     super.key,

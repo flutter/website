@@ -4,6 +4,7 @@
 
 import 'package:jaspr/jaspr.dart';
 
+import '../../material_symbols.dart';
 import 'button.dart';
 
 /// HTML data attribute marking server-rendered code-block copy buttons.
@@ -53,7 +54,7 @@ final class CodeBlockCopyButton extends StatelessComponent {
       classes: ['copy-button', ...classes],
       title: title,
       content: buttonText,
-      icon: isIconButton ? 'content_copy' : null,
+      icon: isIconButton ? MaterialSymbols.content_copy : null,
       attributes: {
         'type': 'button',
         'aria-label': title,

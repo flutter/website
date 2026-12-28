@@ -139,7 +139,7 @@ For choosing the maximum width value,
 consider using the values recommended
 by Material 3 in the [Applying layout][] guide.
 
-[Applying layout]: https://m3.material.io/foundations/layout/applying-layout/window-size-classes
+[Applying layout]: https://m3.material.io/foundations/layout/breakpoints/overview
 
 ## Foldables
 

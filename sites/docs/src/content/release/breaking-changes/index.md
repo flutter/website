@@ -34,13 +34,20 @@ consider submitting your tests to the framework's [test registry][].
 The following guides are available.
 They're sorted by release and listed in alphabetical order:
 
-<!-- ### Not yet released to stable -->
+### Not yet released to stable
+
+* [Android deferred components require Play Feature Delivery][]
+* [Bundle Dart VM service artifacts for custom embedders and platforms][]
+
+[Android deferred components require Play Feature Delivery]: /release/breaking-changes/deferred-components-play-feature-delivery
+[Bundle Dart VM service artifacts for custom embedders and platforms]: /release/breaking-changes/vm-service-artifacts
 
 <FragmentTarget id="released-in-flutter-350" />
 
 ### Released in Flutter 3.50
 
 * [Added `enabled` to `DropdownButtonFormField` and made `onChanged` optional][] (`material_ui` 1.8.0)
+* [Flutter Gradle Plugin uses the Android Gradle Plugin Variant API][]
 * [Migrate to standalone `material_ui` and `cupertino_ui` packages][]
 * [Raised minimum Android build tool versions][]
 * [Restrict Android engine flags in release mode][]
@@ -50,6 +57,7 @@ They're sorted by release and listed in alphabetical order:
 * [WidgetSpan order in right-to-left text][]
 
 [Added `enabled` to `DropdownButtonFormField` and made `onChanged` optional]: /release/breaking-changes/dropdownbuttonformfield-enabled-parameter
+[Flutter Gradle Plugin uses the Android Gradle Plugin Variant API]: /release/breaking-changes/flutter-gradle-plugin-variant-api
 [Migrate to standalone `material_ui` and `cupertino_ui` packages]: /release/breaking-changes/material-ui-and-cupertino-ui
 [Raised minimum Android build tool versions]: /release/breaking-changes/android-build-tool-minimum-versions
 [Restrict Android engine flags in release mode]: /release/breaking-changes/restrict-android-engine-flags-release-mode

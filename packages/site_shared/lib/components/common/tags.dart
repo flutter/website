@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../util.dart';
-import 'material_icon.dart';
+import 'icon.dart';
 
 /// A display of multiple categorical or descriptive tags.
 class Tags extends StatelessComponent {
@@ -45,8 +45,8 @@ class Tag extends StatelessComponent {
   /// The text displayed in this tag.
   final String content;
 
-  /// The ID of the optional Material Symbols icon displayed before [content].
-  final String? icon;
+  /// The optional Material Symbols icon displayed before [content].
+  final IconData? icon;
 
   /// The optional tooltip text for this tag.
   final String? title;
@@ -78,7 +78,7 @@ class Tag extends StatelessComponent {
       'aria-label': ?(label ?? title),
     },
     [
-      if (icon case final iconId?) MaterialIcon(iconId),
+      if (icon case final iconData?) Icon(iconData),
       span([.text(content)]),
     ],
   );

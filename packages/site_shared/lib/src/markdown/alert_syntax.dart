@@ -4,6 +4,8 @@
 
 import 'package:markdown/markdown.dart' as md;
 
+import '../../material_symbols.dart';
+
 /// A custom Markdown block syntax for alerts that are
 /// opened and closed with `:::`.
 ///
@@ -19,7 +21,7 @@ import 'package:markdown/markdown.dart' as md;
 /// ```html
 /// <aside class="alert alert-important">
 ///   <div class="alert-header">
-///     <span class="material-symbols" aria-hidden="true">important_icon</span>
+///     <span class="icon" role="img" aria-label="Important">important_icon</span>
 ///     <span>The title of my alert</span>
 ///   </div>
 ///   <div class="alert-content">
@@ -27,6 +29,10 @@ import 'package:markdown/markdown.dart' as md;
 ///   </div>
 /// </aside>
 /// ```
+///
+/// If no title is provided, the title defaults to the name of the alert type.
+/// If the title starts with the name of the alert type,
+/// the icon is hidden from assistive technologies as it's redundant.
 final class AlertBlockSyntax extends md.BlockSyntax {
   @override
   RegExp get pattern => RegExp(r'^:::([a-zA-Z-]+)(?:\s+(.*))?$');
@@ -44,11 +50,8 @@ final class AlertBlockSyntax extends md.BlockSyntax {
     if (match == null) return null;
 
     final alertType = _AlertType.fromTypeId(match.group(1)!.toLowerCase());
-    var title = match.group(2)?.trim();
-
-    if (title == null || title.isEmpty) {
-      title = alertType.defaultTitle;
-    }
+    final customTitle = match.group(2)?.trim() ?? '';
+    final title = customTitle.isEmpty ? alertType.defaultTitle : customTitle;
 
     // Advance past the opening line.
     parser.advance();
@@ -76,15 +79,32 @@ final class AlertBlockSyntax extends md.BlockSyntax {
     final alertChildren = <md.Node>[];
 
     // If title is provided, create and add a header.
-    if (title != null && title.isNotEmpty) {
+    if (title != null) {
       final headerChildren = <md.Node>[];
 
       // If the type has a corresponding icon, add it to the header.
-      if (alertType.iconId case final iconId?) {
-        final iconElement = md.Element('span', [md.Text(iconId)])
-          ..attributes['class'] = 'material-symbols'
-          ..attributes['translate'] = 'no'
-          ..attributes['aria-hidden'] = 'true';
+      if (alertType.icon case final icon?) {
+        final svgElement =
+            md.Element('svg', [
+                md.Element('path', [])..attributes['d'] = icon.path,
+              ])
+              ..attributes['viewBox'] = '0 -960 960 960'
+              ..attributes['width'] = '1em'
+              ..attributes['height'] = '1em'
+              ..attributes['fill'] = 'currentColor'
+              ..attributes['aria-hidden'] = 'true';
+        final iconElement = md.Element('span', [svgElement])
+          ..attributes['class'] = 'icon';
+
+        // Unless the title starts with the name of the alert type,
+        // the icon is the only non-color indication of the type.
+        if (alertType.defaultTitle case final typeName?
+            when !_startsWithPhrase(title, typeName)) {
+          iconElement.attributes['role'] = 'img';
+          iconElement.attributes['aria-label'] = typeName;
+        } else {
+          iconElement.attributes['aria-hidden'] = 'true';
+        }
         headerChildren.add(iconElement);
       }
 
@@ -106,55 +126,80 @@ final class AlertBlockSyntax extends md.BlockSyntax {
 
     return alertElement;
   }
+
+  /// Whether [text] starts with [phrase] as whole words, ignoring case.
+  static bool _startsWithPhrase(String text, String phrase) => RegExp(
+    '^${RegExp.escape(phrase)}\\b',
+    caseSensitive: false,
+  ).hasMatch(text);
 }
 
 /// The supported types of alerts, otherwise known as asides or callouts.
 enum _AlertType {
+  /// An alert for a feature that's still in development and might change.
   experimental(
     cssClass: 'alert-warning',
-    iconId: 'construction',
+    icon: MaterialSymbols.science,
     defaultTitle: 'Experimental',
   ),
+
+  /// An alert for context or clarification.
   note(
     cssClass: 'alert-info',
-    iconId: 'info',
+    icon: MaterialSymbols.info,
     defaultTitle: 'Note',
   ),
+
+  /// An alert for information that only applies to Flutter.
   flutterNote(
     cssClass: 'alert-info',
-    iconId: 'flutter',
+    icon: MaterialSymbols.flutter,
     defaultTitle: 'Flutter note',
   ),
+
+  /// An alert for information about when a feature was added or changed.
   versionNote(
     cssClass: 'alert-info',
-    iconId: 'merge_type',
+    icon: MaterialSymbols.history,
     defaultTitle: 'Version note',
   ),
+
+  /// An alert for an optional shortcut or technique.
   tip(
     cssClass: 'alert-success',
-    iconId: 'lightbulb',
+    icon: MaterialSymbols.lightbulb,
     defaultTitle: 'Tip',
   ),
+
+  /// An alert for the preferred choice between valid approaches.
   recommend(
     cssClass: 'alert-success',
-    iconId: 'bolt',
+    icon: MaterialSymbols.thumb_up,
     defaultTitle: 'Recommended',
   ),
+
+  /// An alert for a detail that readers need but might overlook.
   important(
     cssClass: 'alert-important',
-    iconId: 'feedback',
+    icon: MaterialSymbols.feedback,
     defaultTitle: 'Important',
   ),
+
+  /// An alert for the risk of a serious or unrecoverable problem.
   warning(
     cssClass: 'alert-warning',
-    iconId: 'warning',
+    icon: MaterialSymbols.warning,
     defaultTitle: 'Warning',
   ),
+
+  /// An alert for the risk of a minor or recoverable problem.
   caution(
     cssClass: 'alert-error',
-    iconId: 'error',
+    icon: MaterialSymbols.report,
     defaultTitle: 'Caution',
   ),
+
+  /// A neutral alert for related content, without an icon or default title.
   secondary(
     cssClass: 'alert-secondary',
   );
@@ -162,20 +207,23 @@ enum _AlertType {
   /// The CSS class to add to `aside` element
   final String cssClass;
 
-  /// The Material Symbols icon ID to display in the alert header.
+  /// The Material Symbols icon to display in the alert header.
   ///
   /// If `null`, no icon is displayed.
-  final String? iconId;
+  final IconData? icon;
 
   /// The default title to display in the alert header if
   /// no title is explicitly provided in the Markdown.
   ///
   /// If `null`, no title will be displayed if one wasn't explicitly provided.
+  ///
+  /// Also used as the icon's accessible name if
+  /// a custom title doesn't already start with it.
   final String? defaultTitle;
 
   const _AlertType({
     required this.cssClass,
-    this.iconId,
+    this.icon,
     this.defaultTitle,
   });
 

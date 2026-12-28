@@ -99,8 +99,8 @@ final _argParser = ArgParser()
   ..addMultiOption(
     _excludeOption,
     help:
-        'Regular expressions of paths to exclude when '
-        'processing a directory recursively.\n'
+        'Regular expressions of paths to exclude, '
+        'relative to the processed directory.\n'
         'Dot files and directories are always excluded.',
   )
   ..addOption(

@@ -14,7 +14,7 @@ needing to manage any intermediate behavior.
 title: What you'll accomplish
 items:
   - title: Discover implicit animations in Flutter
-    icon: auto_awesome
+    icon: auto_awesome_motion
   - title: Animate property changes with AnimatedContainer
     icon: animation
   - title: Customize timing with duration and curves
@@ -203,7 +203,7 @@ subtitle: Here's a summary of what you built and learned in this lesson.
 completed: true
 items:
   - title: Discovered implicit animations
-    icon: auto_awesome
+    icon: auto_awesome_motion
     details: >-
       Implicit animations are widgets that automatically
       animate changes to their properties.

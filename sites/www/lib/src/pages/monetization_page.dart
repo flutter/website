@@ -6,7 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../components/common/feature_grid.dart';
-import '../components/common/icon.dart';
+import '../components/common/link_arrow_icon.dart';
 import '../components/common/tabs.dart';
 import '../components/sections/case_studies.dart';
 import '../components/sections/cta_section.dart';
@@ -312,7 +312,7 @@ class MonetizationPage extends StatelessComponent {
                       [
                         .text('Read more '),
                         RawText('&nbsp;'),
-                        Icon.linkArrow(),
+                        LinkArrowIcon(),
                       ],
                     ),
                   ]),
@@ -324,7 +324,7 @@ class MonetizationPage extends StatelessComponent {
                       [
                         .text('View docs '),
                         RawText('&nbsp;'),
-                        Icon.linkArrow(),
+                        LinkArrowIcon(),
                       ],
                     ),
                   ]),
