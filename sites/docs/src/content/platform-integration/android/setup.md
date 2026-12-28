@@ -8,7 +8,7 @@ description: >-
 Learn how to set up your development environment
 to run, build, and deploy Flutter apps for Android devices.
 
-:::warning
+:::important
 If you haven't set up Flutter already,
 visit and follow [Install Flutter][] first.
 

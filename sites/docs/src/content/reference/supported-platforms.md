@@ -44,7 +44,7 @@ Flutter supports deploying to the following platforms.
 
 ## Desktop platforms
 
-:::warning macOS Intel (x64) deprecation
+:::important macOS Intel (x64) deprecation
 Flutter is phasing out support for Intel-based Macs.
 macOS Tahoe (26) is the last release for Intel-based Macs.
 macOS Golden Gate (27) requires Apple Silicon.

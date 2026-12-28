@@ -253,7 +253,7 @@ The initialization process is split into the following stages:
 [embedded-mode]: /platform-integration/web/embedding-flutter-web#embedded-mode
 [js-promise]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
 
-:::warning
+:::important
 When you provide a custom `onEntrypointLoaded` callback,
 `_flutter.loader.load()` consumes loader-stage options (such as
 `wasmAllowList`, `renderer`, `entrypointBaseUrl`,
