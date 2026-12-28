@@ -130,8 +130,8 @@ follow these instructions:
     );
     ```
 
-[Create a new Firebase project]: https://support.google.com/appsheet/answer/10104995
-[Enable the Gemini API]: https://firebase.google.com/docs/gemini-in-firebase/set-up-gemini
+[Create a new Firebase project]: https://console.firebase.google.com/
+[Enable the Gemini API]: https://firebase.google.com/docs/ai-logic/get-started?platform=flutter
 [Firebase's Flutter setup guide]: https://firebase.google.com/docs/flutter/setup
 [`firebase_ai_logic`]: {{site.pub-pkg}}/firebase_ai_logic
 
@@ -826,9 +826,9 @@ In Xcode,
 [set the Runner target's minimum deployment version][deployment-target]
 to that version.
 
-[Create a new Firebase project]: https://support.google.com/appsheet/answer/10104995
+[Create a new Firebase project]: https://console.firebase.google.com/
 [create an issue]: {{site.repo.organization}}/genui/issues/new/choose
-[Enable the Gemini API]: https://firebase.google.com/docs/gemini-in-firebase/set-up-gemini
+[Enable the Gemini API]: https://firebase.google.com/docs/ai-logic/get-started?platform=flutter
 [examples]: {{site.repo.organization}}/genui/blob/main/examples
 [Firebase's Flutter setup guide]: https://firebase.google.com/docs/flutter/setup
 [`genui`]: {{site.pub-pkg}}/genui
