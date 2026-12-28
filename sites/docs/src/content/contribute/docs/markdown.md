@@ -48,6 +48,22 @@ check out the dedicated documentation on [Code blocks][].
 
 [Code blocks]: /contribute/docs/code-blocks
 
+## Asides
+
+Use an aside to draw attention to a short note, tip, or warning.
+Start the aside with `:::` followed by the type and an optional title.
+End it with `:::` on a line of its own.
+
+```markdown
+:::tip Optional custom title
+Use a tip to share a shortcut that saves readers time.
+:::
+```
+
+To explore the available aside types and learn when to use each one,
+refer to [Asides][].
+
+[Asides]: /contribute/docs/asides
 
 ## Mermaid diagrams
 
