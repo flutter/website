@@ -1,29 +1,44 @@
 @layer components {
   aside.alert {
-    padding: 0.75rem;
-    margin-block-start: 1rem;
-    margin-block-end: 1rem;
-    border-left: solid 0.25rem var(--site-inset-borderColor);
-    background-color: var(--site-inset-bgColor-translucent, var(--site-inset-bgColor));
-    color: var(--site-inset-fgColor);
-    --alert-title-color: var(--site-base-fgColor);
+    // The surface, borders, icon, and, by default, title
+    // are all derived from this color, which types can override.
+    --alert-color: var(--site-base-fgColor-alt);
+    --alert-title-color: var(--alert-color);
+    // Keep the surface tint subtle.
+    // Stronger tints drop titles and links below a 4.5:1 contrast ratio.
+    --alert-bgColor: color-mix(in srgb, var(--alert-color) 6%, transparent);
+    --alert-borderColor: color-mix(in srgb, var(--alert-color) 25%, transparent);
+
+    padding: 0.75rem 1rem;
+    margin-block: 1rem;
+    border: 1px solid var(--alert-borderColor);
+    border-radius: var(--site-radius);
+    background-color: var(--alert-bgColor);
+    color: var(--site-base-fgColor);
+
+    // Backgrounds usually aren't printed, and
+    // subtle borders can be hard to perceive, so rely on a solid border.
+    @media print, (prefers-contrast: more) {
+      border-color: var(--alert-color);
+    }
 
     .alert-header {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-block-end: 0.5rem;
+      align-items: flex-start;
+      gap: 0.625rem;
+      margin-block-end: 0.25rem;
       font-family: var(--site-ui-fontFamily);
-      font-size: 1.125rem;
-      font-weight: 500;
-      -webkit-font-smoothing: antialiased;
+      font-weight: 600;
       color: var(--alert-title-color);
-      --icon-size: 1.25em;
+
+      .icon {
+        --icon-size: 1.25rem;
+        // Center the icon on the first line, even if the title wraps.
+        height: 1lh;
+      }
     }
 
     .alert-content {
-      color: var(--site-base-fgColor);
-
       > :first-child {
         margin-top: 0;
       }
@@ -37,34 +52,35 @@
       margin-bottom: 0;
     }
 
+    // The default inline code colors look muddy on a tinted surface.
+    :not(pre) > code,
+    kbd {
+      background-color: color-mix(in srgb, var(--site-base-bgColor) 65%, transparent);
+      border-color: var(--alert-borderColor);
+    }
+
     &.alert-success {
-      border-color: var(--site-alert-tip-color);
-      --alert-title-color: var(--site-alert-tip-color);
+      --alert-color: var(--site-alert-tip-color);
     }
 
     &.alert-important {
-      border-color: var(--site-alert-important-color);
-      --alert-title-color: var(--site-alert-important-color);
+      --alert-color: var(--site-alert-important-color);
     }
 
     &.alert-warning {
-      border-color: var(--site-alert-warning-color);
-      --alert-title-color: var(--site-alert-warning-color);
+      --alert-color: var(--site-alert-warning-color);
     }
 
     &.alert-info {
-      border-color: var(--site-alert-info-color);
-      --alert-title-color: var(--site-alert-info-color);
+      --alert-color: var(--site-alert-info-color);
     }
 
     &.alert-secondary {
-      border-color: var(--site-inset-borderColor);
       --alert-title-color: var(--site-base-fgColor);
     }
 
     &.alert-error {
-      border-color: var(--site-alert-error-color);
-      --alert-title-color: var(--site-alert-error-color);
+      --alert-color: var(--site-alert-error-color);
     }
   }
 }
