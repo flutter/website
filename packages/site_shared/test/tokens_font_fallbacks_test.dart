@@ -10,8 +10,13 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 void main() {
-  test('_tokens.scss declares metric-matched font fallbacks', () {
+  test('_tokens.scss declares metric-matched font fallbacks by weight', () {
     final tokensScss = File('lib/_sass/base/_tokens.scss').readAsStringSync();
+    final normalizedTokens = tokensScss.replaceAll(RegExp(r'\s+'), ' ');
+
+    final fontFaceBlocks = RegExp(
+      r'@font-face\s*\{([^}]*)\}',
+    ).allMatches(tokensScss).map((m) => m.group(1)!).toList();
 
     for (final family in const [
       'Google Sans Flex Fallback Roboto',
@@ -20,37 +25,68 @@ void main() {
       'Google Sans Flex Fallback DejaVu',
       'Google Sans Code Fallback',
     ]) {
-      expect(tokensScss, contains("font-family: '$family';"));
-    }
+      final blocks = fontFaceBlocks
+          .where((block) => block.contains("font-family: '$family';"))
+          .toList();
 
-    for (final descriptor in const [
-      'size-adjust:',
-      'ascent-override:',
-      'descent-override:',
-      'line-gap-override:',
-    ]) {
-      expect(tokensScss, contains(descriptor));
+      expect(
+        blocks,
+        hasLength(greaterThanOrEqualTo(2)),
+        reason:
+            '$family must declare separate normal and bold @font-face rules',
+      );
+
+      final hasBoldBlock = blocks.any(
+        (block) =>
+            block.contains('font-weight: 600 700;') && block.contains('Bold'),
+      );
+      expect(
+        hasBoldBlock,
+        isTrue,
+        reason: '$family must define a dedicated bold (600 700) local face',
+      );
+
+      for (final block in blocks) {
+        expect(
+          block,
+          isNot(contains('font-weight: 400 700;')),
+          reason: '$family must not bind a single local face across 400..700',
+        );
+        expect(
+          block,
+          isNot(contains('font-weight: 500 700;')),
+          reason: '$family must not bind a single local face across 500..700',
+        );
+        for (final descriptor in const [
+          'size-adjust:',
+          'ascent-override:',
+          'descent-override:',
+          'line-gap-override:',
+        ]) {
+          expect(block, contains(descriptor));
+        }
+      }
     }
 
     expect(
-      tokensScss,
+      normalizedTokens,
       contains(
-        "--site-ui-fontFamily: 'Google Sans Flex',\n"
-        "      'Google Sans Flex Fallback Roboto',",
+        "--site-ui-fontFamily: 'Google Sans Flex', "
+        "'Google Sans Flex Fallback Roboto'",
       ),
     );
     expect(
-      tokensScss,
+      normalizedTokens,
       contains(
-        "--site-body-fontFamily: 'Google Sans Flex',\n"
-        "      'Google Sans Flex Fallback Roboto',",
+        "--site-body-fontFamily: 'Google Sans Flex', "
+        "'Google Sans Flex Fallback Roboto'",
       ),
     );
     expect(
-      tokensScss,
+      normalizedTokens,
       contains(
         "--site-code-fontFamily: 'Google Sans Code', "
-        "'Google Sans Code Fallback',",
+        "'Google Sans Code Fallback'",
       ),
     );
   });
