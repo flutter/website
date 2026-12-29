@@ -114,7 +114,7 @@ $prose-max-width: 760px;
       }
 
       p {
-        &:not(:where(aside.alert p:last-child)) {
+        &:not(:where(aside.aside p:last-child)) {
           margin-bottom: 1.25rem;
         }
         font-size: var(--font-size-heading-5);
@@ -122,8 +122,8 @@ $prose-max-width: 760px;
         color: bench.$text-color;
       }
 
-      // Alert titles aren't paragraphs, so set the prose size on the alert.
-      aside.alert {
+      // Aside titles aren't paragraphs, so set the prose size on the aside.
+      aside.aside {
         font-size: var(--font-size-heading-5);
       }
 
@@ -240,8 +240,8 @@ $prose-max-width: 760px;
         }
       }
 
-      // Code in alerts keeps the shared style, which contrasts with their tint.
-      code:not(:where(aside.alert code)) {
+      // Code in asides keeps the shared style, which contrasts with their tint.
+      code:not(:where(aside.aside code)) {
         @include bench.inline-code;
       }
 
@@ -340,12 +340,12 @@ $prose-max-width: 760px;
         gap: var(--spacer-sm);
         width: 100%;
 
-        // Prose, including `:::note` alerts, stays at a readable width.
+        // Prose, including `:::note` asides, stays at a readable width.
         > p,
         > ul,
         > ol,
         > blockquote,
-        > aside.alert {
+        > aside.aside {
           width: 100%;
           max-width: $prose-max-width;
           margin-block: 0 4px;

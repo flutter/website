@@ -31,7 +31,7 @@ The resulting project structure should resemble this directory tree.
 
 </FileTree>
 
-:::warning
+:::caution
 Always use `Flutter.xcframework` and `App.xcframework` bundles
 located in the same directory.
 Mixing `.xcframework` imports from different directories

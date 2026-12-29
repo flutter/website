@@ -13,7 +13,7 @@ shortTitle: Staggered
 * For each property being animated, create a `Tween`.
 :::
 
-:::tip Terminology
+:::note Terminology
 If the concept of tweens or tweening is new to you, refer to the
 [Animations in Flutter tutorial][].
 :::

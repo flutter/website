@@ -629,7 +629,7 @@ For example, if you were to use
 the [`AsyncSnapshot`][] classes provided by Flutter have
 this functionality built in.
 
-:::note Real world example
+:::note Real-world example
 While building the Compass app, we found a bug that was solved by using
 the Command pattern. [Read about it on GitHub][].
 :::
