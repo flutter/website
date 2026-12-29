@@ -17,7 +17,6 @@ import 'build.dart';
 /// A command to compare screenshots and page metadata with a saved baseline.
 final class VisualDiffCommand extends Command<int> {
   static const String _updateBaselineFlag = 'update-baseline';
-  static const String _updateFlag = 'update';
   static const String _fromOption = 'from';
   static const String _branchOption = 'branch';
   static const String _currentFlag = 'current';
@@ -29,14 +28,12 @@ final class VisualDiffCommand extends Command<int> {
   static const String _limitOption = 'limit';
   static const String _viewportOption = 'viewport';
   static const String _concurrencyOption = 'concurrency';
-  static const String _chromePathOption = 'chrome-path';
   static const String _outputDirOption = 'output-dir';
   static const String _maxHeightOption = 'max-height';
   static const String _javascriptFlag = 'javascript';
   static const String _minDiffPixelsOption = 'min-diff-pixels';
   static const String _rendererOption = 'renderer';
   static const String _rendererPathOption = 'renderer-path';
-  static const String _obscuraPathOption = 'obscura-path';
   static const String _configOption = 'config';
   static const String _allRoutesFlag = 'all-routes';
   static const String _retryFailedFlag = 'retry-failed';
@@ -49,12 +46,6 @@ final class VisualDiffCommand extends Command<int> {
       help:
           'Copy saved screenshots to the baseline. '
           'Use --route to update only specific pages.',
-    );
-    argParser.addFlag(
-      _updateFlag,
-      defaultsTo: false,
-      negatable: false,
-      help: 'Alias for --update-baseline.',
     );
     argParser.addOption(
       _fromOption,
@@ -75,7 +66,9 @@ final class VisualDiffCommand extends Command<int> {
     argParser.addFlag(
       _buildFlag,
       defaultsTo: true,
-      help: 'Build the site before capturing screenshots.',
+      help:
+          'Build the site before capturing screenshots. '
+          'Required with --from and --branch.',
     );
     argParser.addFlag(
       _openFlag,
@@ -113,10 +106,6 @@ final class VisualDiffCommand extends Command<int> {
       help: 'Set the number of parallel capture workers.',
     );
     argParser.addOption(
-      _chromePathOption,
-      help: 'Path to the Chrome or Chromium executable.',
-    );
-    argParser.addOption(
       _outputDirOption,
       help: 'Directory for the baseline, screenshots, and report.',
     );
@@ -151,10 +140,6 @@ final class VisualDiffCommand extends Command<int> {
       help: 'Path to the executable for the selected renderer.',
     );
     argParser.addOption(
-      _obscuraPathOption,
-      help: 'Path to the Obscura executable.',
-    );
-    argParser.addOption(
       _configOption,
       help: 'Path to a YAML file with route selection rules.',
     );
@@ -184,9 +169,10 @@ final class VisualDiffCommand extends Command<int> {
     final site = selectedSite;
     final results = argResults;
 
-    final updateBaselineRequested =
-        results.get<bool>(_updateBaselineFlag, false) ||
-        results.get<bool>(_updateFlag, false);
+    final updateBaselineRequested = results.get<bool>(
+      _updateBaselineFlag,
+      false,
+    );
     final fromBranch = results?.option(_fromOption);
     final useCurrentForBaseline = results.get<bool>(_currentFlag, false);
 
@@ -198,6 +184,21 @@ final class VisualDiffCommand extends Command<int> {
         updateBaselineRequested || fromBranch != null || useCurrentForBaseline;
 
     final shouldBuild = results.get<bool>(_buildFlag, true);
+    final branchRef = results?.option(_branchOption);
+    if (!shouldBuild && (fromBranch != null || branchRef != null)) {
+      final refOption = fromBranch != null ? _fromOption : _branchOption;
+      final alternative = fromBranch != null
+          ? 'To create a baseline from an existing local build, '
+                'use --$_currentFlag --no-$_buildFlag.'
+          : 'To compare an existing local build, '
+                'use --no-$_buildFlag without --$_branchOption.';
+      usageException(
+        "Can't use --no-$_buildFlag with --$refOption, "
+        'which builds the site in a temporary Git worktree.\n'
+        '$alternative',
+      );
+    }
+
     final shouldOpen = results.get<bool>(_openFlag, true);
     final serveOnly = results.get<bool>(_serveFlag, false);
     final explicitRoutes = results?.multiOption(_routeOption);
@@ -211,12 +212,7 @@ final class VisualDiffCommand extends Command<int> {
     final backend = rendererName == 'obscura'
         ? SnapshotBackend.obscura
         : SnapshotBackend.chrome;
-    final customRendererPath = results?.option(_rendererPathOption);
-    final obscuraPath =
-        results?.option(_obscuraPathOption) ?? customRendererPath;
-    final chromePath =
-        results?.option(_chromePathOption) ??
-        (backend == SnapshotBackend.chrome ? customRendererPath : null);
+    final rendererPath = results?.option(_rendererPathOption);
     final configPath = results?.option(_configOption);
     final allRoutes = results.get<bool>(_allRoutesFlag, false);
     final retryFailed = results.get<bool>(_retryFailedFlag, false);
@@ -329,8 +325,10 @@ final class VisualDiffCommand extends Command<int> {
 
     final runner = SnapshotRunner(
       backend: backend,
-      customChromePath: chromePath,
-      customObscuraPath: obscuraPath,
+      customChromePath: backend == SnapshotBackend.chrome ? rendererPath : null,
+      customObscuraPath: backend == SnapshotBackend.obscura
+          ? rendererPath
+          : null,
       concurrency: concurrency,
       maxHeight: maxHeight,
       disableJavaScript: !enableJavaScript,
@@ -356,7 +354,6 @@ final class VisualDiffCommand extends Command<int> {
           disableLimits: allRoutes,
           viewports: viewports,
           runner: runner,
-          shouldBuild: shouldBuild,
         );
       } else if (useCurrentForBaseline) {
         return await _createBaselineFromCurrent(
@@ -425,7 +422,6 @@ final class VisualDiffCommand extends Command<int> {
       File(path.join(baselineDir.path, 'content_hashes.json')),
     );
 
-    final branchRef = results?.option(_branchOption);
     GitWorktree? branchWorktree;
     final Directory currentBuildDir;
 
@@ -726,11 +722,8 @@ final class VisualDiffCommand extends Command<int> {
     bool disableLimits = false,
     required List<SnapshotViewport> viewports,
     required SnapshotRunner runner,
-    required bool shouldBuild,
   }) async {
     final totalStopwatch = Stopwatch()..start();
-    Duration? pubGetElapsed;
-    Duration? buildElapsed;
 
     print('Creating a baseline from "$fromBranch"...');
 
@@ -740,38 +733,36 @@ final class VisualDiffCommand extends Command<int> {
     );
 
     try {
-      if (shouldBuild) {
-        print('Resolving dependencies for "$fromBranch"...');
-        final pubGetStopwatch = Stopwatch()..start();
-        final pubGetResult = await Process.run('dart', [
-          'pub',
-          'get',
-        ], workingDirectory: worktree.directory.path);
-        pubGetElapsed = pubGetStopwatch.elapsed;
-        if (pubGetResult.exitCode != 0) {
-          stderr.writeln(
-            'Error: Could not resolve dependencies for "$fromBranch".\n'
-            '${pubGetResult.stderr}',
-          );
-          return pubGetResult.exitCode;
-        }
+      print('Resolving dependencies for "$fromBranch"...');
+      final pubGetStopwatch = Stopwatch()..start();
+      final pubGetResult = await Process.run('dart', [
+        'pub',
+        'get',
+      ], workingDirectory: worktree.directory.path);
+      final pubGetElapsed = pubGetStopwatch.elapsed;
+      if (pubGetResult.exitCode != 0) {
+        stderr.writeln(
+          'Error: Could not resolve dependencies for "$fromBranch".\n'
+          '${pubGetResult.stderr}',
+        );
+        return pubGetResult.exitCode;
+      }
 
-        print('Building ${site.name} from "$fromBranch"...');
-        final buildStopwatch = Stopwatch()..start();
-        final buildResult = await Process.run('dart', [
-          'run',
-          'dash_site',
-          '--site=${site.name}',
-          'build',
-        ], workingDirectory: worktree.directory.path);
-        buildElapsed = buildStopwatch.elapsed;
-        if (buildResult.exitCode != 0) {
-          stderr.writeln(
-            'Error: Could not build ${site.name} from "$fromBranch".\n'
-            '${buildResult.stderr}',
-          );
-          return buildResult.exitCode;
-        }
+      print('Building ${site.name} from "$fromBranch"...');
+      final buildStopwatch = Stopwatch()..start();
+      final buildResult = await Process.run('dart', [
+        'run',
+        'dash_site',
+        '--site=${site.name}',
+        'build',
+      ], workingDirectory: worktree.directory.path);
+      final buildElapsed = buildStopwatch.elapsed;
+      if (buildResult.exitCode != 0) {
+        stderr.writeln(
+          'Error: Could not build ${site.name} from "$fromBranch".\n'
+          '${buildResult.stderr}',
+        );
+        return buildResult.exitCode;
       }
 
       final baselineBuildDir = Directory(
@@ -779,8 +770,7 @@ final class VisualDiffCommand extends Command<int> {
       );
       if (!baselineBuildDir.existsSync()) {
         stderr.writeln(
-          'Error: No baseline build in ${baselineBuildDir.path}.\n'
-          'Try again without --no-build.',
+          'Error: The build produced no output in ${baselineBuildDir.path}.',
         );
         return 1;
       }
@@ -832,14 +822,8 @@ final class VisualDiffCommand extends Command<int> {
       );
       print('Baseline timing');
       print('  Total time:       ${_formatDuration(totalStopwatch.elapsed)}');
-      if (shouldBuild) {
-        if (pubGetElapsed != null) {
-          print('  Dependencies:     ${_formatDuration(pubGetElapsed)}');
-        }
-        if (buildElapsed != null) {
-          print('  Site build:       ${_formatDuration(buildElapsed)}');
-        }
-      }
+      print('  Dependencies:     ${_formatDuration(pubGetElapsed)}');
+      print('  Site build:       ${_formatDuration(buildElapsed)}');
       print('  Screenshots:      ${_formatDuration(snapshotElapsed)}');
       print('');
       return 0;

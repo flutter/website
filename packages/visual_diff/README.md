@@ -134,7 +134,8 @@ the command can reuse the baseline screenshot.
 Changes to JavaScript or images alone don't trigger a new capture.
 
 By default, the command uses headless Chrome.
-To specify a Chrome or Chromium executable, pass its path to `--chrome-path`.
+To specify the executable for the selected renderer,
+pass its path to `--renderer-path`.
 
 To use Obscura, download a build from [Obscura releases][]
 that doesn't have `-no-render` in its name.
@@ -146,8 +147,6 @@ dart run dash_site --site=docs visual-diff --from=main --renderer=obscura
 dart run dash_site --site=docs visual-diff --renderer=obscura
 ```
 
-To specify the Obscura executable, use `--obscura-path`.
-You can also use `--renderer-path` for either renderer.
 Both renderers cache fonts in `.visual-diff/.font-cache/`.
 
 [Obscura releases]: https://github.com/h4ckf0r0day/obscura/releases
@@ -175,6 +174,8 @@ added or removed screenshots, or capture failures.
 It exits with code `0` if all comparisons pass.
 
 To reuse an existing local site build, pass `--no-build`.
+You can't combine it with `--from` or `--branch`,
+which build the site in a temporary Git worktree.
 To save the results in a different directory, pass its path to `--output-dir`
 when you create the baseline and when you run the comparison.
 

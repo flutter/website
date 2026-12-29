@@ -595,7 +595,7 @@ final class SnapshotRunner {
       stderr.writeln(
         'Error: Could not start Obscura with "$obscuraBin".\n'
         'Check that obscura is on your PATH or specify its path '
-        'with --obscura-path.\n'
+        'with --renderer-path.\n'
         'To install Obscura, visit '
         'https://github.com/h4ckf0r0day/obscura/releases.\n'
         '$e',
