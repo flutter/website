@@ -7,12 +7,12 @@ import 'package:jaspr/jaspr.dart';
 
 import '../models/diff_manifest.dart';
 
-/// The active diff review mode.
+/// A way to compare the baseline with the current build.
 enum ReviewMode {
-  sideBySide('Side-by-Side', '1'),
+  sideBySide('Side by side', '1'),
   swipe('Swipe', '2'),
-  onionSkin('Onion Skin', '3'),
-  diffMask('Diff Mask', '4'),
+  onionSkin('Onion skin', '3'),
+  diffMask('Diff mask', '4'),
   toggle('Toggle', '5'),
   metadata('Metadata', '6');
 
@@ -22,8 +22,7 @@ enum ReviewMode {
   const ReviewMode(this.label, this.keyHint);
 }
 
-/// The top navigation header containing site brand, changed route counters,
-/// review mode selection pills, and theme/shortcut toggles.
+/// The report summary and controls for selecting a comparison mode.
 class HeaderComponent extends StatelessComponent {
   final DiffManifest manifest;
   final int changedRoutesCount;
@@ -47,23 +46,23 @@ class HeaderComponent extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     return header(classes: 'vd-header', [
-      // Left: Logo & badges
       div(classes: 'vd-brand', [
         const span(
           attributes: {'style': 'font-size: 18px;'},
           [.text('📸')],
         ),
-        const span([.text('Visual Diff')]),
+        const span([.text('Visual diff')]),
         span(classes: 'vd-brand-badge', [.text(manifest.site.toUpperCase())]),
         if (changedRoutesCount > 0)
           span(
             classes: 'vd-badge vd-badge-changed',
-            [.text('$changedRoutesCount changed')],
+            attributes: const {'title': 'Routes with visual changes'},
+            [.text('Changed ($changedRoutesCount)')],
           )
-        else
+        else if (!manifest.hasDiff)
           const span(
             classes: 'vd-badge vd-badge-unchanged',
-            [.text('All match')],
+            [.text('No changes')],
           ),
         if (manifest.metadataChangedCount > 0)
           span(
@@ -74,14 +73,13 @@ class HeaderComponent extends StatelessComponent {
                   'border: 1px solid rgba(14, 165, 233, 0.3); '
                   'font-weight: 600;',
               'title':
-                  '${manifest.metadataChangedCount} routes have title '
-                  'or meta tag changes',
+                  'Screenshots with metadata changes: '
+                  '${manifest.metadataChangedCount}',
             },
-            [.text('${manifest.metadataChangedCount} meta')],
+            [.text('Metadata (${manifest.metadataChangedCount})')],
           ),
       ]),
 
-      // Center: Review Mode selector pills
       div(classes: 'vd-header-center', [
         div(classes: 'vd-mode-pills', [
           for (final mode in ReviewMode.values)
@@ -99,22 +97,25 @@ class HeaderComponent extends StatelessComponent {
         ]),
       ]),
 
-      // Right: Actions (Theme & Shortcuts)
       div(classes: 'vd-header-actions', [
-        // Dark / Light theme toggle
         button(
           classes: 'vd-icon-btn',
-          attributes: const {'title': 'Toggle theme (T)'},
+          attributes: {
+            'title': isDarkMode ? 'Use light theme (T)' : 'Use dark theme (T)',
+            'aria-label': isDarkMode ? 'Use light theme' : 'Use dark theme',
+          },
           events: {'click': (_) => onToggleTheme()},
           [
             .text(isDarkMode ? '☀️' : '🌙'),
           ],
         ),
 
-        // Shortcuts dialog button
         button(
           classes: 'vd-icon-btn',
-          attributes: const {'title': 'Keyboard shortcuts (?)'},
+          attributes: const {
+            'title': 'Keyboard shortcuts (?)',
+            'aria-label': 'Keyboard shortcuts',
+          },
           events: {'click': (_) => onOpenShortcuts()},
           const [
             .text('?'),

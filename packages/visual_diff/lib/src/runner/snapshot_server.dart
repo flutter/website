@@ -6,7 +6,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
-/// A lightweight in-process static HTTP server for snapshotting and reviewing.
+/// A local HTTP server for capturing screenshots of a site build.
 final class SnapshotServer {
   final HttpServer _server;
   final Directory rootDirectory;
@@ -16,7 +16,7 @@ final class SnapshotServer {
   int get port => _server.port;
   String get baseUrl => 'http://127.0.0.1:$port';
 
-  /// Starts a local static file server serving files from [rootDirectory].
+  /// Starts serving files from [rootDirectory].
   static Future<SnapshotServer> start(
     Directory rootDirectory, {
     int port = 0,
@@ -46,9 +46,7 @@ final class SnapshotServer {
             request.response.headers.set('Cache-Control', 'no-cache');
             request.response.headers.add('Access-Control-Allow-Origin', '*');
             final content = file.readAsStringSync();
-            // Strip tracking/noscript iframes (e.g. Google Tag Manager ns.html)
-            // and neutralize external embed iframes (e.g. YouTube) so headless
-            // Chrome never hangs on cross-origin frame lifecycle events.
+            // Prevent external frames from delaying page loads in Chrome.
             var sanitized = content.replaceAll(
               RegExp(
                 r'<noscript[^>]*>[\s\S]*?<iframe[\s\S]*?</iframe>[\s\S]*?</noscript>',
@@ -89,8 +87,7 @@ final class SnapshotServer {
             await request.response.close();
             return;
           } else {
-            // Speed optimization: Allow browser to cache CSS, JS, fonts,
-            // and images in memory instead of refetching on every route.
+            // Let the browser reuse static assets across routes.
             request.response.headers.set(
               'Cache-Control',
               'public, max-age=3600, immutable',
@@ -101,7 +98,6 @@ final class SnapshotServer {
           }
         }
 
-        // Check for 404.html fallback.
         final notFoundFile = File(path.join(rootDirectory.path, '404.html'));
         if (notFoundFile.existsSync()) {
           request.response.statusCode = HttpStatus.notFound;
@@ -115,12 +111,12 @@ final class SnapshotServer {
         }
 
         request.response.statusCode = HttpStatus.notFound;
-        request.response.write('Not Found: $decodedPath');
+        request.response.write('Page not found: $decodedPath');
         await request.response.close();
       } catch (error) {
         try {
           request.response.statusCode = HttpStatus.internalServerError;
-          request.response.write('Internal Server Error: $error');
+          request.response.write('Server error: $error');
           await request.response.close();
         } catch (_) {}
       }
@@ -137,11 +133,16 @@ final class SnapshotServer {
     }
 
     final candidate = File(path.join(rootDirectory.path, relative));
+    // Encoded separators can hide `..` segments from URI normalization.
+    if (!path.isWithin(rootDirectory.path, candidate.path)) {
+      return null;
+    }
+
     if (candidate.existsSync()) {
       return candidate;
     }
 
-    // Try relative + index.html
+    // A route can map to either a directory index or an HTML file.
     final indexCandidate = File(
       path.join(rootDirectory.path, relative, 'index.html'),
     );
@@ -149,7 +150,6 @@ final class SnapshotServer {
       return indexCandidate;
     }
 
-    // Try relative + .html
     final htmlCandidate = File('${candidate.path}.html');
     if (htmlCandidate.existsSync()) {
       return htmlCandidate;

@@ -15,8 +15,7 @@ import 'viewers/side_by_side_viewer.dart';
 import 'viewers/swipe_slider_viewer.dart';
 import 'viewers/toggle_viewer.dart';
 
-/// The central canvas displaying the active screenshot diff inspection mode
-/// and the Viewport toggle switcher.
+/// The comparison and viewport controls for the selected route.
 class CanvasComponent extends StatelessComponent {
   final DiffRoute? route;
   final DiffEntry? entry;
@@ -62,7 +61,7 @@ class CanvasComponent extends StatelessComponent {
                   [.text('🔍')],
                 ),
                 .text(
-                  'Select a route from the list to inspect diffs.',
+                  'Select a route to review its screenshots and metadata.',
                 ),
               ],
             ),
@@ -72,13 +71,12 @@ class CanvasComponent extends StatelessComponent {
     }
 
     return main_(classes: 'vd-canvas', [
-      // Top bar for selected route and viewport toggle
       div(classes: 'vd-canvas-bar', [
         div(classes: 'vd-canvas-info', [
           span(classes: 'vd-canvas-route', [.text(activeRoute.route)]),
           span(
             classes: 'vd-badge vd-badge-${activeRoute.status.name}',
-            [.text(activeRoute.status.name.toUpperCase())],
+            [.text(activeRoute.status.label)],
           ),
           if (activeRoute.hasHeaderDiff)
             const span(
@@ -87,9 +85,9 @@ class CanvasComponent extends StatelessComponent {
                 'style':
                     'background: rgba(14, 165, 233, 0.15); color: #0284c7; '
                     'border: 1px solid rgba(14, 165, 233, 0.3);',
-                'title': 'Header title, canonical, or meta tags have changes',
+                'title': 'The page title, canonical URL, or meta tags changed.',
               },
-              [.text('META DIFF')],
+              [.text('Metadata')],
             ),
           span(
             classes: 'vd-canvas-dimensions',
@@ -97,14 +95,13 @@ class CanvasComponent extends StatelessComponent {
           ),
         ]),
 
-        // Viewport Switcher Toggle (Desktop vs Mobile)
         div(classes: 'vd-viewport-switcher', [
           for (final vp in ['desktop', 'mobile'])
             () {
               final vpEntry = activeRoute.viewports[vp];
               final hasVp = vpEntry != null;
               final isVpActive = activeViewport == vp;
-              final vpUpper = vp.toUpperCase();
+              final label = vp == 'desktop' ? 'Desktop' : 'Mobile';
               return button(
                 classes: [
                   'vd-vp-btn',
@@ -114,8 +111,8 @@ class CanvasComponent extends StatelessComponent {
                 attributes: {
                   if (!hasVp) 'disabled': 'true',
                   'title': hasVp
-                      ? 'Switch to $vpUpper viewport (V)'
-                      : 'No $vpUpper snapshot available for this route',
+                      ? 'Switch to the $vp viewport (V)'
+                      : 'No $vp screenshot for this route',
                 },
                 events: hasVp ? {'click': (_) => onViewportChanged(vp)} : null,
                 [
@@ -123,7 +120,7 @@ class CanvasComponent extends StatelessComponent {
                     classes: 'vd-vp-icon',
                     [.text(vp == 'desktop' ? '🖥️' : '📱')],
                   ),
-                  span(classes: 'vd-vp-label', [.text(vpUpper)]),
+                  span(classes: 'vd-vp-label', [.text(label)]),
                   if (hasVp)
                     span(
                       classes: 'vd-status-dot ${vpEntry.status.name}',
@@ -142,9 +139,8 @@ class CanvasComponent extends StatelessComponent {
             }(),
         ]),
 
-        // Metrics for active viewport snapshot
         div(classes: 'vd-canvas-metrics', [
-          if (activeEntry.hasDiff) ...[
+          if (activeEntry.status == DiffStatus.changed) ...[
             span(
               attributes: const {
                 'style':
@@ -152,24 +148,23 @@ class CanvasComponent extends StatelessComponent {
               },
               [
                 .text(
-                  'Diff: ${activeEntry.diffPercentage.toStringAsFixed(2)}% '
+                  '${activeEntry.diffPercentage.toStringAsFixed(2)}% changed '
                   '(${activeEntry.diffPixels} px)',
                 ),
               ],
             ),
-          ] else ...[
+          ] else if (activeEntry.status == DiffStatus.unchanged) ...[
             const span(
               attributes: {
                 'style':
                     'color: var(--vd-badge-unchanged-text); font-weight: 500;',
               },
-              [.text('No visual differences detected in this viewport')],
+              [.text('No visual changes')],
             ),
           ],
         ]),
       ]),
 
-      // Scrollable viewport container
       div(classes: 'vd-viewport-container', [
         switch (mode) {
           ReviewMode.sideBySide => SideBySideViewer(entry: activeEntry),

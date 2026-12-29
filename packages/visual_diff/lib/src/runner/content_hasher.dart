@@ -9,13 +9,12 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as path;
 
-/// Holds cryptographic content hashes for global assets (CSS/JS) and
-/// prerendered route HTML files to allow smart skipping of unchanged pages.
+/// Hashes of site CSS and page HTML used to identify reusable screenshots.
 final class SiteContentHashes {
-  /// Combined hash of all global CSS and JS stylesheets/scripts.
+  /// The combined hash of the paths and contents of the CSS files.
   final String globalAssetsHash;
 
-  /// Map of route path (e.g. `/cookbook`) to HTML content hash.
+  /// The hash of each HTML file, keyed by route path.
   final Map<String, String> routeHashes;
 
   const SiteContentHashes({
@@ -36,8 +35,7 @@ final class SiteContentHashes {
     );
   }
 
-  /// Loads hashes from a JSON file, or returns null if the file does not exist
-  /// or cannot be parsed.
+  /// Loads hashes from [file] or returns `null` if it is missing or invalid.
   static SiteContentHashes? loadFromFile(File file) {
     if (!file.existsSync()) return null;
     try {
@@ -48,7 +46,7 @@ final class SiteContentHashes {
     }
   }
 
-  /// Saves content hashes to [file] with indentation.
+  /// Writes the hashes to [file] as indented JSON.
   void saveToFile(File file) {
     if (!file.parent.existsSync()) {
       file.parent.createSync(recursive: true);
@@ -57,9 +55,7 @@ final class SiteContentHashes {
     file.writeAsStringSync(encoder.convert(toJson()));
   }
 
-  /// Compares [routes] in [buildDir] against this baseline instance and returns
-  /// all route paths whose HTML file hash differs from the baseline, or which
-  /// are newly added routes.
+  /// Finds [routes] with new, changed, or missing HTML files in [buildDir].
   Set<String> findChangedRoutes({
     required Directory buildDir,
     required Iterable<String> routes,
@@ -104,13 +100,10 @@ final class SiteContentHashes {
     );
   }
 
-  /// Finds all `.css` stylesheet files in [buildDir] and computes an aggregate
-  /// MD5 hash based on their paths and contents.
+  /// Computes a single MD5 hash of the CSS paths and contents in [buildDir].
   ///
-  /// We purposefully restrict global asset hashing to CSS files. JavaScript
-  /// bundle compilation (e.g. Dart2JS deferred parts) embeds compilation
-  /// timestamps and symbol hashes that change on every build even when no
-  /// visual or code changes occurred.
+  /// The hash excludes JavaScript bundles because their generated contents
+  /// can vary between builds of the same source.
   static String computeGlobalAssetsHash(Directory buildDir) {
     if (!buildDir.existsSync()) return '';
 
@@ -187,14 +180,15 @@ final class SiteContentHashes {
     return null;
   }
 
-  /// Computes the MD5 hex string of [file]'s contents.
+  /// The MD5 hash of the contents of [file] as a hexadecimal string.
   static String computeFileHash(File file) {
     final bytes = file.readAsBytesSync();
     return md5.convert(bytes).toString();
   }
 
-  /// Safely computes the MD5 hex string of [file]'s contents, retrying on
-  /// transient file lock or concurrent write exceptions.
+  /// Returns the MD5 hash of [file] or `null` if the file is unavailable.
+  ///
+  /// Retries read errors up to twice while the build writes the file.
   static String? tryComputeFileHash(File file) {
     for (var attempt = 0; attempt < 3; attempt++) {
       try {

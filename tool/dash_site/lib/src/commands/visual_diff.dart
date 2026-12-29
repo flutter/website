@@ -14,7 +14,7 @@ import '../sites.dart';
 import '../utils.dart';
 import 'build.dart';
 
-/// Command to run local visual regression diffing against a baseline branch.
+/// A command to compare screenshots and page metadata with a saved baseline.
 final class VisualDiffCommand extends Command<int> {
   static const String _updateBaselineFlag = 'update-baseline';
   static const String _updateFlag = 'update';
@@ -47,9 +47,8 @@ final class VisualDiffCommand extends Command<int> {
       defaultsTo: false,
       negatable: false,
       help:
-          'Update baseline snapshots. When used with --from or --current, '
-          'creates a clean baseline. When used alone, updates the baseline '
-          'from current diff snapshots.',
+          'Copy saved screenshots to the baseline. '
+          'Use --route to update only specific pages.',
     );
     argParser.addFlag(
       _updateFlag,
@@ -59,131 +58,123 @@ final class VisualDiffCommand extends Command<int> {
     );
     argParser.addOption(
       _fromOption,
-      help:
-          'Git branch or ref to generate baseline snapshots from '
-          '(e.g. --from=main).',
+      help: 'Create a baseline from a Git ref, for example --from=main.',
     );
     argParser.addOption(
       _branchOption,
       help:
-          'Git branch or ref to diff against the baseline (defaults to the '
-          'current working copy).',
+          'Compare a Git ref with the saved baseline. '
+          'Defaults to your working tree.',
     );
     argParser.addFlag(
       _currentFlag,
       defaultsTo: false,
       negatable: false,
-      help:
-          'Generate baseline snapshots from the current branch or '
-          'working copy.',
+      help: 'Create a baseline from your working tree.',
     );
     argParser.addFlag(
       _buildFlag,
       defaultsTo: true,
-      help: 'Build the site before snapshotting.',
+      help: 'Build the site before capturing screenshots.',
     );
     argParser.addFlag(
       _openFlag,
       defaultsTo: true,
-      help: 'Automatically open the visual diff report in your browser.',
+      help: 'Start the review server and open the report in your browser.',
     );
     argParser.addFlag(
       _serveFlag,
       defaultsTo: false,
       negatable: false,
-      help:
-          'Start the review server and open the UI without '
-          're-running snapshots.',
+      help: 'Serve the saved report without capturing new screenshots.',
     );
     argParser.addMultiOption(
       _routeOption,
       splitCommas: true,
-      help: 'Specific route(s) to snapshot (e.g. --route=/cookbook).',
+      help: 'Select routes by path, such as --route=/cookbook.',
     );
     argParser.addOption(
       _routeFilterOption,
-      help: 'Regular expression pattern to filter discovered routes.',
+      help: 'Only include paths that match this regular expression.',
     );
     argParser.addOption(
       _limitOption,
-      help: 'Maximum number of routes to snapshot.',
+      help: 'Limit the number of routes to capture.',
     );
     argParser.addOption(
       _viewportOption,
       defaultsTo: 'all',
       allowed: ['all', 'desktop', 'mobile'],
-      help: 'Viewport(s) to snapshot.',
+      help: 'Choose which viewport sizes to capture.',
     );
     argParser.addOption(
       _concurrencyOption,
       defaultsTo: '4',
-      help: 'Number of concurrent browser pages for capturing snapshots.',
+      help: 'Set the number of parallel capture workers.',
     );
     argParser.addOption(
       _chromePathOption,
-      help: 'Path to custom Chrome or Chromium executable.',
+      help: 'Path to the Chrome or Chromium executable.',
     );
     argParser.addOption(
       _outputDirOption,
-      help: 'Custom directory for visual diff artifacts.',
+      help: 'Directory for the baseline, screenshots, and report.',
     );
     argParser.addOption(
       _maxHeightOption,
       defaultsTo: '4500',
       help:
-          'Maximum page snapshot height in pixels (0 for unconstrained full '
-          'page).',
+          'Limit screenshot height in pixels. '
+          'Use 0 to remove the limit.',
     );
     argParser.addFlag(
       _javascriptFlag,
       defaultsTo: false,
       negatable: true,
-      help:
-          'Enable JavaScript execution during snapshotting. Defaults to false '
-          'for faster initial load snapshots.',
+      help: 'Run JavaScript while capturing screenshots.',
     );
     argParser.addOption(
       _minDiffPixelsOption,
       defaultsTo: '50',
       help:
-          'Minimum number of differing pixels required to flag a snapshot as '
-          'changed (diffs with fewer pixels are treated as equal).',
+          'Minimum number of pixels that must differ '
+          'to flag a visual change.',
     );
     argParser.addOption(
       _rendererOption,
       defaultsTo: 'chrome',
       allowed: ['chrome', 'obscura'],
-      help: 'Snapshot rendering engine backend.',
+      help: 'Choose the browser to capture screenshots.',
     );
     argParser.addOption(
       _rendererPathOption,
-      help: 'Path to custom Chrome or Obscura executable.',
+      help: 'Path to the executable for the selected renderer.',
     );
     argParser.addOption(
       _obscuraPathOption,
-      help: 'Path to custom Obscura executable.',
+      help: 'Path to the Obscura executable.',
     );
     argParser.addOption(
       _configOption,
-      help: 'Path to custom visual_diff.yaml configuration file.',
+      help: 'Path to a YAML file with route selection rules.',
     );
     argParser.addFlag(
       _allRoutesFlag,
       defaultsTo: false,
       negatable: false,
-      help: 'Snapshot all routes, bypassing visual_diff.yaml limits.',
+      help: 'Ignore route sampling limits but keep exclusions.',
     );
     argParser.addFlag(
       _retryFailedFlag,
       defaultsTo: false,
       negatable: false,
-      help: 'Re-run only routes that failed in the previous diff run.',
+      help: 'Retry only routes that failed in the previous comparison.',
     );
   }
 
   @override
   String get description =>
-      'Run visual regression diffing against baseline snapshots.';
+      'Compare screenshots and page metadata with a saved baseline.';
 
   @override
   String get name => 'visual-diff';
@@ -200,7 +191,7 @@ final class VisualDiffCommand extends Command<int> {
     final useCurrentForBaseline = results.get<bool>(_currentFlag, false);
 
     if (fromBranch != null && useCurrentForBaseline) {
-      usageException('Cannot combine --$_fromOption and --$_currentFlag.');
+      usageException('Specify either --$_fromOption or --$_currentFlag.');
     }
 
     final isBaselineOperation =
@@ -239,7 +230,7 @@ final class VisualDiffCommand extends Command<int> {
     if (configPath != null) {
       final configFile = File(configPath);
       if (!configFile.existsSync()) {
-        usageException('Specified config file not found: $configPath');
+        usageException('Configuration file not found: $configPath');
       }
       config = VisualDiffConfig.loadFromFile(configFile);
     } else {
@@ -314,14 +305,13 @@ final class VisualDiffCommand extends Command<int> {
       }
 
       if (failedRoutes.isEmpty) {
-        print('✅ No failed routes found to retry.');
+        print('No failed routes to retry.');
         return 0;
       }
 
       effectiveExplicitRoutes = failedRoutes.toList()..sort();
-      print(
-        '🔁 Retrying ${effectiveExplicitRoutes.length} failed route(s)...\n',
-      );
+      final count = effectiveExplicitRoutes.length;
+      print('Retrying $count failed ${count == 1 ? 'route' : 'routes'}...');
     }
 
     final isTargeted =
@@ -356,7 +346,7 @@ final class VisualDiffCommand extends Command<int> {
 
     final totalStopwatch = Stopwatch()..start();
 
-    // Baseline management operations: always separate from diffing.
+    // Each baseline operation ends without running a comparison.
     if (isBaselineOperation) {
       if (fromBranch != null) {
         return await _createBaselineFromBranch(
@@ -402,25 +392,25 @@ final class VisualDiffCommand extends Command<int> {
       }
     }
 
-    // Normal diff run: ALWAYS assume a baseline exists.
     final baselineSnapshotCount = _countPngSnapshots(baselineDir);
     if (baselineSnapshotCount == 0) {
+      final command = 'dart run dash_site --site=${site.name} visual-diff';
+      final outputOption = customOutputDir == null
+          ? ''
+          : ' --output-dir="$customOutputDir"';
       stderr.writeln(
-        'Error: No baseline snapshots found for site "${site.name}".\n\n'
-        'Before running visual-diff, create a baseline first:\n'
-        '  • From a git branch (e.g. main):\n'
-        '    dart run dash_site --site=${site.name} visual-diff '
-        '--update-baseline --from=main\n'
-        '  • From the current working copy:\n'
-        '    dart run dash_site --site=${site.name} visual-diff '
-        '--update-baseline --current\n',
+        'Error: No baseline screenshots in ${baselineDir.path}.\n'
+        'Run one of these commands to create a baseline.\n\n'
+        'From the main branch:\n'
+        '  $command --from=main$outputOption\n'
+        'From your working tree:\n'
+        '  $command --current$outputOption',
       );
       return 1;
     }
 
-    print('⚡ Using existing baseline ($baselineSnapshotCount snapshots).\n');
+    print('Baseline screenshots: $baselineSnapshotCount');
 
-    // Load persisted baseline metadata and content hashes if present.
     final baselineMetaMap = <String, HeaderMetadata>{};
     final baselineMetaFile = File(path.join(baselineDir.path, 'metadata.json'));
     if (baselineMetaFile.existsSync()) {
@@ -440,13 +430,12 @@ final class VisualDiffCommand extends Command<int> {
       File(path.join(baselineDir.path, 'content_hashes.json')),
     );
 
-    // Build current working copy and capture snapshots eagerly if requested.
     final branchRef = results?.option(_branchOption);
     GitWorktree? branchWorktree;
     final Directory currentBuildDir;
 
     if (branchRef != null) {
-      print('ℹ️  Diffing against branch "$branchRef"...');
+      print('Comparing "$branchRef" with the saved baseline...');
       branchWorktree = await GitWorktree.create(
         repositoryRoot: repositoryRoot,
         baseRef: branchRef,
@@ -463,7 +452,7 @@ final class VisualDiffCommand extends Command<int> {
       currentBuildDir.createSync(recursive: true);
     }
 
-    // 3. Prepare current snapshot output directory.
+    // Keep results for other routes when comparing a subset.
     if (!isTargeted && currentDir.existsSync()) {
       currentDir.deleteSync(recursive: true);
     }
@@ -483,23 +472,21 @@ final class VisualDiffCommand extends Command<int> {
 
       if (shouldBuild) {
         if (branchWorktree != null) {
-          print(
-            '📦 Installing dependencies in branch worktree ($branchRef)...',
-          );
+          print('Resolving dependencies for "$branchRef"...');
           final pubGetResult = await Process.run('dart', [
             'pub',
             'get',
           ], workingDirectory: branchWorktree.directory.path);
           if (pubGetResult.exitCode != 0) {
             stderr.writeln(
-              'Error: Failed to get dependencies in branch worktree: '
+              'Error: Could not resolve dependencies for "$branchRef".\n'
               '${pubGetResult.stderr}',
             );
             await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
             return pubGetResult.exitCode;
           }
 
-          print('🔨 Building branch site in worktree ($branchRef)...');
+          print('Building ${site.name} from "$branchRef"...');
           buildStopwatch.start();
           final buildResult = await Process.run('dart', [
             'run',
@@ -510,7 +497,7 @@ final class VisualDiffCommand extends Command<int> {
           buildElapsed = buildStopwatch.elapsed;
           if (buildResult.exitCode != 0) {
             stderr.writeln(
-              'Error: Failed to build branch site in worktree: '
+              'Error: Could not build ${site.name} from "$branchRef".\n'
               '${buildResult.stderr}',
             );
             await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
@@ -518,22 +505,12 @@ final class VisualDiffCommand extends Command<int> {
           }
           buildFuture = Future.value(0);
         } else {
+          print('Building ${site.name} from your working tree...');
           if (isTargeted) {
-            print(
-              '🔨 Building ${site.name} in background while capturing '
-              'snapshots...\n'
-              '   (Tip: Pass --no-build if the site is already built to test '
-              'instantly.)',
-            );
-          } else {
-            print(
-              '🔨 Building ${site.name} in background while capturing '
-              'snapshots...',
-            );
+            print('To reuse an existing build, pass --no-build.');
           }
 
-          // If rebuilding, delete old index.html to ensure we wait for the
-          // fresh one.
+          // Wait for the new index before capturing pages from this build.
           if (indexFile.existsSync()) {
             try {
               indexFile.deleteSync();
@@ -553,8 +530,7 @@ final class VisualDiffCommand extends Command<int> {
       var buildDone = false;
       unawaited(buildFuture.whenComplete(() => buildDone = true));
 
-      // 1. Wait until index.html is built (indicating web assets are compiled
-      // and page rendering has commenced).
+      // Start capturing pages as soon as the build produces index.html.
       while (!buildDone && !indexFile.existsSync()) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }
@@ -570,7 +546,7 @@ final class VisualDiffCommand extends Command<int> {
         }
       }
 
-      print('⚡ Starting static server for progressive snapshotting...');
+      print('Starting the local server to capture screenshots...');
       final server = await SnapshotServer.start(currentBuildDir);
       final capturedRoutes = <String>{};
       final snapshotStopwatch = Stopwatch()..start();
@@ -616,27 +592,25 @@ final class VisualDiffCommand extends Command<int> {
 
       if (capturedRoutes.isEmpty) {
         stderr.writeln(
-          'Error: No routes discovered in current build directory: '
-          '${currentBuildDir.path}.\n'
-          'Run "dart run dash_site build" first or omit --no-build.',
+          'Error: No matching routes in ${currentBuildDir.path}.\n'
+          'Check the route filters and make sure the site is built.',
         );
         return 1;
       }
 
       if (isTargeted) {
-        print('🎯 Targeted run for ${capturedRoutes.length} route(s):');
+        print('Selected routes: ${capturedRoutes.length}');
         for (final r in capturedRoutes.take(5)) {
-          print('   • $r');
+          print('  $r');
         }
         if (capturedRoutes.length > 5) {
-          print('   • ... and ${capturedRoutes.length - 5} more');
+          print('  ... and ${capturedRoutes.length - 5} more');
         }
         print('');
       }
 
-      print('✅ Current snapshots saved to ${currentDir.path}\n');
+      print('Saved current screenshots to ${currentDir.path}.');
 
-      // Run pure Dart pixel diffing across all snapshots.
       final manifestFile = File(
         path.join(visualDiffDir.path, 'diff_manifest.json'),
       );
@@ -661,28 +635,22 @@ final class VisualDiffCommand extends Command<int> {
 
       totalStopwatch.stop();
 
-      print('\n📊 Visual diff manifest: ${manifestFile.path}');
-      print('\n⏱️  Timing Summary:');
-      print(
-        '   • Total time:        ${_formatDuration(totalStopwatch.elapsed)}',
-      );
+      print('\nReport data: ${manifestFile.path}');
+      print('\nTiming');
+      print('  Total time:       ${_formatDuration(totalStopwatch.elapsed)}');
       final totalBuildElapsed = buildElapsed;
       if (shouldBuild && totalBuildElapsed != null) {
         final indexInfo = indexReadyElapsed != null
             ? ' (index.html ready in ${_formatDuration(indexReadyElapsed)})'
             : '';
         print(
-          '   • Site build:        '
+          '  Site build:       '
           '${_formatDuration(totalBuildElapsed)}$indexInfo',
         );
       }
-      print(
-        '   • Snapshot capture:  ${_formatDuration(snapshotElapsed)}'
-        '${shouldBuild ? ' (overlapped with build)' : ''}',
-      );
-      print('   • Pixel diffing:     ${_formatDuration(diffElapsed)}');
+      print('  Screenshots:      ${_formatDuration(snapshotElapsed)}');
+      print('  Comparison:       ${_formatDuration(diffElapsed)}');
 
-      // 6. Open report in review server.
       if (shouldOpen) {
         return await _startReviewServer(
           visualDiffDir: visualDiffDir,
@@ -707,7 +675,7 @@ final class VisualDiffCommand extends Command<int> {
     );
     final clientJs = File(path.join(webDir.path, 'main.client.dart.js'));
     if (_needsClientJsCompilation(clientJs, webDir)) {
-      print('⚡ Compiling visual diff review web application...');
+      print('Compiling the report viewer...');
       final compileStopwatch = Stopwatch()..start();
       final res = await Process.run('dart', [
         'compile',
@@ -720,12 +688,12 @@ final class VisualDiffCommand extends Command<int> {
       compileStopwatch.stop();
       if (res.exitCode != 0) {
         stderr.writeln(
-          'Warning: Failed to compile visual diff client app: ${res.stderr}',
+          'Warning: Could not compile the report viewer.\n${res.stderr}',
         );
       } else {
         print(
-          '⚡ Compiled visual diff client app in '
-          '${_formatDuration(compileStopwatch.elapsed)}',
+          'Compiled the report viewer in '
+          '${_formatDuration(compileStopwatch.elapsed)}.',
         );
         final legacyJs = File(path.join(webDir.path, 'main.dart.js'));
         clientJs.copySync(legacyJs.path);
@@ -737,7 +705,7 @@ final class VisualDiffCommand extends Command<int> {
       webAppDirectory: webDir,
     );
 
-    print('\n🚀 Visual Diff Reviewer running at: ${reviewServer.url}');
+    print('\nReview the report at ${reviewServer.url}');
     if (shouldOpen) {
       await VisualDiffServer.openInBrowser(reviewServer.url);
     }
@@ -772,7 +740,7 @@ final class VisualDiffCommand extends Command<int> {
     Duration? pubGetElapsed;
     Duration? buildElapsed;
 
-    print('ℹ️  Generating baseline snapshots from branch "$fromBranch"...');
+    print('Creating a baseline from "$fromBranch"...');
 
     final worktree = await GitWorktree.create(
       repositoryRoot: repositoryRoot,
@@ -781,7 +749,7 @@ final class VisualDiffCommand extends Command<int> {
 
     try {
       if (shouldBuild) {
-        print('📦 Installing dependencies in baseline worktree...');
+        print('Resolving dependencies for "$fromBranch"...');
         final pubGetStopwatch = Stopwatch()..start();
         final pubGetResult = await Process.run('dart', [
           'pub',
@@ -790,13 +758,13 @@ final class VisualDiffCommand extends Command<int> {
         pubGetElapsed = pubGetStopwatch.elapsed;
         if (pubGetResult.exitCode != 0) {
           stderr.writeln(
-            'Error: Failed to get dependencies in baseline worktree: '
+            'Error: Could not resolve dependencies for "$fromBranch".\n'
             '${pubGetResult.stderr}',
           );
           return pubGetResult.exitCode;
         }
 
-        print('🔨 Building baseline site in worktree...');
+        print('Building ${site.name} from "$fromBranch"...');
         final buildStopwatch = Stopwatch()..start();
         final buildResult = await Process.run('dart', [
           'run',
@@ -807,7 +775,7 @@ final class VisualDiffCommand extends Command<int> {
         buildElapsed = buildStopwatch.elapsed;
         if (buildResult.exitCode != 0) {
           stderr.writeln(
-            'Error: Failed to build baseline site in worktree: '
+            'Error: Could not build ${site.name} from "$fromBranch".\n'
             '${buildResult.stderr}',
           );
           return buildResult.exitCode;
@@ -819,8 +787,8 @@ final class VisualDiffCommand extends Command<int> {
       );
       if (!baselineBuildDir.existsSync()) {
         stderr.writeln(
-          'Error: Baseline build output directory not found at: '
-          '${baselineBuildDir.path}',
+          'Error: No baseline build in ${baselineBuildDir.path}.\n'
+          'Try again without --no-build.',
         );
         return 1;
       }
@@ -836,8 +804,8 @@ final class VisualDiffCommand extends Command<int> {
 
       if (baselineRoutes.isEmpty) {
         stderr.writeln(
-          'Error: No routes discovered in baseline build directory: '
-          '${baselineBuildDir.path}',
+          'Error: No matching routes in ${baselineBuildDir.path}.\n'
+          'Check the route filters and sampling rules.',
         );
         return 1;
       }
@@ -847,7 +815,7 @@ final class VisualDiffCommand extends Command<int> {
       }
       baselineDir.createSync(recursive: true);
 
-      print('⚡ Starting static server for baseline snapshotting...');
+      print('Starting the local server to capture baseline screenshots...');
       final server = await SnapshotServer.start(baselineBuildDir);
       final snapshotStopwatch = Stopwatch()..start();
       try {
@@ -867,22 +835,20 @@ final class VisualDiffCommand extends Command<int> {
       totalStopwatch.stop();
 
       print(
-        '✅ Baseline snapshots from "$fromBranch" saved to '
-        '${baselineDir.path}\n',
+        'Saved baseline screenshots from "$fromBranch" to '
+        '${baselineDir.path}.\n',
       );
-      print('⏱️  Baseline Timing Summary:');
-      print(
-        '   • Total time:        ${_formatDuration(totalStopwatch.elapsed)}',
-      );
+      print('Baseline timing');
+      print('  Total time:       ${_formatDuration(totalStopwatch.elapsed)}');
       if (shouldBuild) {
         if (pubGetElapsed != null) {
-          print('   • Pub get:           ${_formatDuration(pubGetElapsed)}');
+          print('  Dependencies:     ${_formatDuration(pubGetElapsed)}');
         }
         if (buildElapsed != null) {
-          print('   • Site build:        ${_formatDuration(buildElapsed)}');
+          print('  Site build:       ${_formatDuration(buildElapsed)}');
         }
       }
-      print('   • Snapshot capture:  ${_formatDuration(snapshotElapsed)}');
+      print('  Screenshots:      ${_formatDuration(snapshotElapsed)}');
       print('');
       return 0;
     } finally {
@@ -908,7 +874,7 @@ final class VisualDiffCommand extends Command<int> {
     Duration? indexReadyElapsed;
     Duration? buildElapsed;
 
-    print('ℹ️  Generating baseline snapshots from current working copy...');
+    print('Creating a baseline from your working tree...');
 
     final currentBuildDir = Directory(
       path.join(repositoryRoot, site.buildOutputDirectory),
@@ -920,9 +886,7 @@ final class VisualDiffCommand extends Command<int> {
     final indexFile = File(path.join(currentBuildDir.path, 'index.html'));
     final Future<int> buildFuture;
     if (shouldBuild) {
-      print(
-        '🔨 Building current working copy for ${site.name} in background...',
-      );
+      print('Building ${site.name} from your working tree...');
       if (indexFile.existsSync()) {
         try {
           indexFile.deleteSync();
@@ -940,7 +904,7 @@ final class VisualDiffCommand extends Command<int> {
     var buildDone = false;
     unawaited(buildFuture.whenComplete(() => buildDone = true));
 
-    // 1. Wait until index.html is built.
+    // Start capturing pages as soon as the build produces index.html.
     while (!buildDone && !indexFile.existsSync()) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
@@ -961,7 +925,7 @@ final class VisualDiffCommand extends Command<int> {
     }
     baselineDir.createSync(recursive: true);
 
-    print('⚡ Starting static server for baseline snapshotting...');
+    print('Starting the local server to capture baseline screenshots...');
     final server = await SnapshotServer.start(currentBuildDir);
     final snapshotStopwatch = Stopwatch()..start();
     try {
@@ -995,23 +959,20 @@ final class VisualDiffCommand extends Command<int> {
     }
 
     totalStopwatch.stop();
-    print('✅ Baseline snapshots saved to ${baselineDir.path}\n');
-    print('⏱️  Baseline Timing Summary:');
-    print('   • Total time:        ${_formatDuration(totalStopwatch.elapsed)}');
+    print('Saved baseline screenshots to ${baselineDir.path}.\n');
+    print('Baseline timing');
+    print('  Total time:       ${_formatDuration(totalStopwatch.elapsed)}');
     final totalBuildElapsed = buildElapsed;
     if (shouldBuild && totalBuildElapsed != null) {
       final indexInfo = indexReadyElapsed != null
           ? ' (index.html ready in ${_formatDuration(indexReadyElapsed)})'
           : '';
       print(
-        '   • Site build:        '
+        '  Site build:       '
         '${_formatDuration(totalBuildElapsed)}$indexInfo',
       );
     }
-    print(
-      '   • Snapshot capture:  ${_formatDuration(snapshotElapsed)}'
-      '${shouldBuild ? ' (overlapped with build)' : ''}',
-    );
+    print('  Screenshots:      ${_formatDuration(snapshotElapsed)}');
     print('');
     return 0;
   }
@@ -1030,9 +991,9 @@ final class VisualDiffCommand extends Command<int> {
     final currentSnapshotCount = _countPngSnapshots(currentDir);
     if (currentSnapshotCount == 0) {
       stderr.writeln(
-        'Error: No current snapshots found in ${currentDir.path}.\n'
-        'Run visual-diff first to generate current snapshots, or specify '
-        '--from=<branch> or --current to create a baseline from scratch.',
+        'Error: No current screenshots in ${currentDir.path}.\n'
+        'Run visual-diff without --update-baseline to capture screenshots.\n'
+        'To create a baseline, use --from=main or --current.',
       );
       return 1;
     }
@@ -1042,7 +1003,7 @@ final class VisualDiffCommand extends Command<int> {
     }
 
     if (isTargeted && explicitRoutes != null && explicitRoutes.isNotEmpty) {
-      print('🔄 Updating baseline snapshots for targeted route(s)...');
+      print('Updating the baseline for the selected routes...');
       for (final route in explicitRoutes) {
         for (final vp in viewports) {
           final filename = snapshotFileName(route, vp.name);
@@ -1056,9 +1017,9 @@ final class VisualDiffCommand extends Command<int> {
           }
         }
       }
-      print('✅ Baseline updated for targeted route(s).\n');
+      print('Updated the baseline for the selected routes.');
     } else {
-      print('🔄 Updating baseline snapshots from all current snapshots...');
+      print('Copying all current screenshots to the baseline...');
       for (final entity in currentDir.listSync()) {
         if (entity is File && entity.path.endsWith('.png')) {
           entity.copySync(
@@ -1085,7 +1046,7 @@ final class VisualDiffCommand extends Command<int> {
           }
         }
       }
-      print('✅ Baseline updated from all current snapshots.\n');
+      print('Updated the baseline.');
     }
 
     final manifestFile = File(
@@ -1142,8 +1103,8 @@ final class VisualDiffCommand extends Command<int> {
   static String _formatDuration(Duration d) {
     if (d.inMinutes >= 1) {
       final secs = (d.inMilliseconds % 60000) / 1000;
-      return '${d.inMinutes}m ${secs.toStringAsFixed(1)}s';
+      return '${d.inMinutes} min ${secs.toStringAsFixed(1)} s';
     }
-    return '${(d.inMilliseconds / 1000).toStringAsFixed(1)}s';
+    return '${(d.inMilliseconds / 1000).toStringAsFixed(1)} s';
   }
 }

@@ -21,7 +21,7 @@ import 'snapshot_backend.dart';
 import 'snapshot_server.dart';
 import 'snapshot_viewport.dart';
 
-/// Captures screenshots of site routes using headless Chromium or Obscura.
+/// A screenshot runner for headless Chrome and Obscura.
 final class SnapshotRunner {
   final SnapshotBackend backend;
   final String? customChromePath;
@@ -49,8 +49,9 @@ final class SnapshotRunner {
                  fontCacheDirectory ?? FontCache.defaultCacheDirectory(),
            );
 
-  /// Captures snapshots of [routes] from [server] and saves them
-  /// to [outputDirectory].
+  /// Saves screenshots of [routes] to [outputDirectory].
+  ///
+  /// Returns the number of screenshots saved, including reused screenshots.
   Future<int> captureSnapshots({
     required SnapshotServer server,
     required List<String> routes,
@@ -79,8 +80,10 @@ final class SnapshotRunner {
     return result.capturedCount;
   }
 
-  /// Concurrently captures snapshots from a live [routeStream] as routes become
-  /// available (e.g. while Jaspr is rendering them in the background).
+  /// Captures screenshots as [routeStream] emits routes during a build.
+  ///
+  /// If the page HTML and site CSS match [baselineHashes],
+  /// the runner can reuse screenshots from [baselineDirectory].
   Future<({int capturedCount, Map<String, HeaderMetadata> metadata})>
   captureEagerSnapshots({
     required SnapshotServer server,
@@ -119,18 +122,16 @@ final class SnapshotRunner {
 
     final chromePath = _findChromeExecutable(customChromePath);
     if (chromePath != null) {
-      log('🌐 Using Chrome executable: $chromePath');
+      log('Chrome executable: $chromePath');
     } else {
-      log('🌐 Auto-resolving / downloading Chromium for Puppeteer...');
+      log('Looking for Chromium or downloading it with Puppeteer...');
     }
 
     final workerCount = concurrency.clamp(1, 16);
-    // Launch a pool of Chromium instances (e.g. 1 to 4) so rasterization
-    // and libpng compression execute across multiple independent compositor
-    // threads instead of bottlenecking on a single process.
+    // Use separate browser processes to render and encode PNGs in parallel.
     final browserPoolSize = (workerCount / 2).clamp(1, 4).toInt();
 
-    // Pre-warm font cache concurrently while Chromium instances launch.
+    // Fetch fonts while the browsers start.
     final prewarmFuture = fontCache.prewarm();
     final browsersFuture = Future.wait(
       List.generate(
@@ -194,18 +195,18 @@ final class SnapshotRunner {
     if (effectiveBaselineHashes != null &&
         effectiveBaselineHashes.globalAssetsHash != currentGlobalAssetsHash) {
       log(
-        '  🎨 Global styles or scripts changed. Full re-snapshotting required.',
+        'The CSS changed. '
+        'Capturing new screenshots for all selected routes.',
       );
     } else if (canSkipUnchanged) {
       log(
-        '  ⚡ Global styles and scripts unchanged. Reusing baseline for '
-        'unchanged HTML routes...',
+        'The CSS matches the baseline. '
+        'Reusing screenshots for pages with unchanged HTML...',
       );
     }
 
     final currentRouteHashes = <String, String>{};
 
-    // Shared work queue containing tasks for each (route, viewport) pair.
     final taskQueue = Queue<({String route, SnapshotViewport viewport})>();
     var streamCompleted = false;
     final completer = Completer<void>();
@@ -213,7 +214,6 @@ final class SnapshotRunner {
     try {
       final workers = <Future<void>>[];
 
-      // Listen to incoming routes from the stream and enqueue viewport tasks.
       late final StreamSubscription<String> streamSub;
       streamSub = routeStream.listen(
         (route) {
@@ -262,7 +262,7 @@ final class SnapshotRunner {
                     final progressStr = totalExpectedSnapshots != null
                         ? '$capturedCount/$totalExpectedSnapshots'
                         : '$capturedCount';
-                    log('  ⚡ [$progressStr] Reused baseline: $route');
+                    log('  [$progressStr] Reused baseline for $route');
                   }
                 }
               }
@@ -310,10 +310,8 @@ final class SnapshotRunner {
               await page.setJavaScriptEnabled(false);
             }
 
-            // Speed optimization 1: Abort all external third-party requests
-            // (e.g. analytics, tracking, ads). Fonts are intercepted and
-            // served locally from the FontCache in 0ms without network calls.
-            // Domain redirects to production site URLs are rewritten to local.
+            // Keep production redirects on the local server.
+            // Serve fonts from the cache and block other external requests.
             var inFlightRequests = 0;
             await page.setRequestInterception(true);
             page.onRequest.listen((request) async {
@@ -361,9 +359,8 @@ final class SnapshotRunner {
                   }
                 } else if (request.frame != null &&
                     request.frame != page.mainFrame) {
-                  // For subframes/iframes, respond with empty HTML rather than
-                  // aborting so Chrome's frame lifecycle watcher does not hang
-                  // waiting for an aborted frame's load event.
+                  // Send an empty document so Chrome receives the frame's
+                  // load event even when the external content is blocked.
                   await request.respond(
                     status: HttpStatus.ok,
                     contentType: 'text/html',
@@ -387,8 +384,7 @@ final class SnapshotRunner {
               if (inFlightRequests > 0) inFlightRequests--;
             });
 
-            // Speed optimization 2: Inject cookie-hiding CSS and disable
-            // transitions/animations so rendering is immediate and stable.
+            // Hide the cookie banner and stop animations during capture.
             if (!disableJavaScript) {
               await page.evaluateOnNewDocument(r'''() => {
                 const style = document.createElement('style');
@@ -418,7 +414,6 @@ final class SnapshotRunner {
             while (!streamCompleted || taskQueue.isNotEmpty) {
               if (taskQueue.isEmpty) {
                 if (streamCompleted) break;
-                // Wait briefly for more routes to arrive from stream.
                 await Future<void>.delayed(const Duration(milliseconds: 25));
                 continue;
               }
@@ -428,7 +423,6 @@ final class SnapshotRunner {
               final viewport = task.viewport;
 
               try {
-                // Only reconfigure viewport if different from previous task.
                 if (currentViewport?.name != viewport.name) {
                   await page.setViewport(
                     DeviceViewport(
@@ -446,9 +440,8 @@ final class SnapshotRunner {
                 final outputPath = path.join(outputDirectory.path, filename);
                 final url = '${server.baseUrl}$route';
 
-                // Speed optimization 3: Use Until.domContentLoaded instead of
-                // Until.load or networkIdle so slow external subresources or
-                // iframes never block navigation for 30s.
+                // Wait for the page and its assets to load.
+                // If loading fails or times out, capture what has rendered.
                 try {
                   await page.goto(
                     url,
@@ -457,8 +450,7 @@ final class SnapshotRunner {
                   );
                 } catch (_) {}
 
-                // If an unexpected font URL was missed during prewarming,
-                // wait briefly for its in-flight fetch to complete.
+                // Give uncached fonts time to load.
                 if (inFlightRequests > 0) {
                   final fontDeadline = DateTime.now().add(
                     const Duration(milliseconds: 500),
@@ -471,7 +463,6 @@ final class SnapshotRunner {
                   }
                 }
 
-                // Ensure local and icon fonts are rendered.
                 if (!disableJavaScript) {
                   try {
                     await page.evaluate<Object?>(
@@ -480,7 +471,7 @@ final class SnapshotRunner {
                   } catch (_) {}
                 }
 
-                // Extract live HTML header metadata (title, canonical, meta).
+                // Prefer the built HTML and fall back to the browser DOM.
                 if (!capturedMetadata.containsKey(route)) {
                   if (buildDirectory != null) {
                     final htmlFile = SiteContentHashes.resolveRouteHtmlFile(
@@ -510,7 +501,6 @@ final class SnapshotRunner {
                   }
                 }
 
-                // Render next animation frame when JS is enabled.
                 if (!disableJavaScript) {
                   try {
                     await page.evaluate<void>(
@@ -545,12 +535,12 @@ final class SnapshotRunner {
                 final progressStr = totalExpectedSnapshots != null
                     ? '$capturedCount/$totalExpectedSnapshots'
                     : '$capturedCount';
-                log('  ✓ [$progressStr] Captured: $filename');
+                log('  [$progressStr] Captured $filename');
               } catch (error) {
                 failedSnapshots[snapshotFileName(route, viewport.name)] = error
                     .toString();
                 stderr.writeln(
-                  '  ✗ Failed to snapshot $route (${viewport.name}): $error',
+                  'Error: Could not capture $route (${viewport.name}).\n$error',
                 );
               }
             }
@@ -580,7 +570,7 @@ final class SnapshotRunner {
     return (capturedCount: capturedCount, metadata: capturedMetadata);
   }
 
-  /// Concurrently captures snapshots using the lightweight Obscura engine.
+  /// Captures screenshots in parallel with Obscura.
   Future<({int capturedCount, Map<String, HeaderMetadata> metadata})>
   _captureEagerSnapshotsWithObscura({
     required SnapshotServer server,
@@ -613,15 +603,17 @@ final class SnapshotRunner {
       );
       final fontInfo = fontDir != null ? ' (fonts: ${fontDir.path})' : '';
       log(
-        '🌐 Connected to persistent Obscura CDP daemon on port '
+        'Connected to Obscura on port '
         '${daemon.port}$fontInfo',
       );
     } catch (e) {
       stderr.writeln(
-        'Error: Could not start Obscura daemon ($obscuraBin).\n'
-        'Install it via "brew install obscura" or pass '
-        '--renderer-path=<path>.\n'
-        'Details: $e',
+        'Error: Could not start Obscura with "$obscuraBin".\n'
+        'Check that obscura is on your PATH or specify its path '
+        'with --obscura-path.\n'
+        'To install Obscura, visit '
+        'https://github.com/h4ckf0r0day/obscura/releases.\n'
+        '$e',
       );
       return (capturedCount: 0, metadata: <String, HeaderMetadata>{});
     }
@@ -656,12 +648,13 @@ final class SnapshotRunner {
     if (effectiveBaselineHashes != null &&
         effectiveBaselineHashes.globalAssetsHash != currentGlobalAssetsHash) {
       log(
-        '  🎨 Global styles or scripts changed. Full re-snapshotting required.',
+        'The CSS changed. '
+        'Capturing new screenshots for all selected routes.',
       );
     } else if (canSkipUnchanged) {
       log(
-        '  ⚡ Global styles and scripts unchanged. Reusing baseline for '
-        'unchanged HTML routes...',
+        'The CSS matches the baseline. '
+        'Reusing screenshots for pages with unchanged HTML...',
       );
     }
 
@@ -721,7 +714,7 @@ final class SnapshotRunner {
                     final progressStr = totalExpectedSnapshots != null
                         ? '$capturedCount/$totalExpectedSnapshots'
                         : '$capturedCount';
-                    log('  ⚡ [$progressStr] Reused baseline: $route');
+                    log('  [$progressStr] Reused baseline for $route');
                   }
                 }
               }
@@ -776,10 +769,9 @@ final class SnapshotRunner {
               final url = '${server.baseUrl}$route';
 
               try {
-                // Navigate once per route.
+                // Reuse the loaded page across viewports.
                 await session.navigate(url);
 
-                // Capture each viewport on the loaded page.
                 for (final viewport in viewports) {
                   final filename = snapshotFileName(route, viewport.name);
                   final outputPath = path.join(outputDirectory.path, filename);
@@ -798,7 +790,7 @@ final class SnapshotRunner {
                   final progressStr = totalExpectedSnapshots != null
                       ? '$capturedCount/$totalExpectedSnapshots'
                       : '$capturedCount';
-                  log('  ✓ [$progressStr] Captured: $filename');
+                  log('  [$progressStr] Captured $filename');
                 }
 
                 if (!capturedMetadata.containsKey(route) &&
@@ -821,7 +813,7 @@ final class SnapshotRunner {
                     failedSnapshots[fn] = error.toString();
                   }
                 }
-                stderr.writeln('  ✗ Failed to snapshot $route: $error');
+                stderr.writeln('Error: Could not capture $route.\n$error');
                 try {
                   await session.close();
                 } catch (_) {}
@@ -866,7 +858,7 @@ final class SnapshotRunner {
     Set<String> succeededFilenames = const {},
     Map<String, String> failedSnapshots = const {},
   }) {
-    // Persist content hashes to output directory to allow skipping next time.
+    // Keep hashes for routes outside this run so later runs can reuse them.
     if (buildDirectory != null && currentRouteHashes.isNotEmpty) {
       try {
         final hashesFile = File(
@@ -885,7 +877,6 @@ final class SnapshotRunner {
       } catch (_) {}
     }
 
-    // Persist all captured header metadata to metadata.json in output dir.
     if (capturedMetadata.isNotEmpty) {
       try {
         final metaFile = File(path.join(outputDirectory.path, 'metadata.json'));
@@ -906,7 +897,7 @@ final class SnapshotRunner {
       } catch (_) {}
     }
 
-    // Persist or clear failed snapshots in failed.json in output dir.
+    // Keep failures available for --retry-failed until a capture succeeds.
     try {
       final failedFile = File(path.join(outputDirectory.path, 'failed.json'));
       final mergedFailed = <String, String>{};

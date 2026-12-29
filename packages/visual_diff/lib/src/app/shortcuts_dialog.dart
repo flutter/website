@@ -5,7 +5,9 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-/// Modal dialog showing keyboard navigation shortcuts.
+import 'header.dart';
+
+/// Keyboard shortcuts for navigating and comparing routes.
 class ShortcutsDialog extends StatelessComponent {
   final VoidCallback onClose;
 
@@ -13,19 +15,14 @@ class ShortcutsDialog extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
-    const shortcuts = [
-      ('Previous screenshot', '↑ or K'),
-      ('Next screenshot', '↓ or J'),
-      ('Toggle Baseline / Current', 'Space'),
-      ('Side-by-Side review mode', '1'),
-      ('Swipe Slider review mode', '2'),
-      ('Onion Skin review mode', '3'),
-      ('Diff Mask review mode', '4'),
-      ('Toggle Flicker review mode', '5'),
-      ('Metadata & SEO review mode', '6'),
-      ('Focus search bar', '/'),
-      ('Switch Viewport (Desktop / Mobile)', 'V'),
-      ('Toggle Dark / Light theme', 'T'),
+    final shortcuts = [
+      ('Previous route', '↑ or K'),
+      ('Next route', '↓ or J'),
+      ('Search routes', '/'),
+      ('Switch viewport', 'V'),
+      for (final mode in ReviewMode.values) (mode.label, mode.keyHint),
+      ('Switch screenshots in Toggle mode', 'Space'),
+      ('Switch theme', 'T'),
       ('Close this dialog', 'Esc or ?'),
     ];
 
@@ -38,10 +35,13 @@ class ShortcutsDialog extends StatelessComponent {
           events: {'click': (e) => e.stopPropagation()},
           [
             div(classes: 'vd-modal-header', [
-              const span([.text('Keyboard Shortcuts')]),
+              const span([.text('Keyboard shortcuts')]),
               button(
                 classes: 'vd-icon-btn',
-                attributes: const {'style': 'border: none;'},
+                attributes: const {
+                  'aria-label': 'Close keyboard shortcuts',
+                  'style': 'border: none;',
+                },
                 events: {'click': (_) => onClose()},
                 const [.text('✕')],
               ),

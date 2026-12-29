@@ -4,8 +4,7 @@
 
 import 'package:meta/meta.dart';
 
-/// Represents HTML header metadata captured for a route
-/// (e.g. title, canonical URL, and meta tags).
+/// The page title, canonical URL, and meta tags for one route.
 @immutable
 final class HeaderMetadata {
   /// The `<title>` content of the page.
@@ -14,13 +13,11 @@ final class HeaderMetadata {
   /// The `<link rel="canonical" href="...">` value, if present.
   final String? canonical;
 
-  /// All captured `<meta>` tags mapped by name or property to content.
+  /// The content of each `<meta>` tag, keyed by its `name`, `property`,
+  /// or `http-equiv` attribute.
   ///
-  /// Examples:
-  /// - `description`: `'Learn Flutter...'`
-  /// - `og:title`: `'Flutter'`
-  /// - `og:image`: `'https://flutter.dev/image.png'`
-  /// - `twitter:card`: `'summary_large_image'`
+  /// For example, `<meta property="og:title" content="Flutter">`
+  /// maps `og:title` to `Flutter`.
   final Map<String, String> meta;
 
   const HeaderMetadata({
@@ -73,14 +70,14 @@ final class HeaderMetadata {
   }
 }
 
-/// The type of change detected for a specific header or meta property.
+/// The kind of change to a metadata field.
 enum HeaderPropertyChangeType {
   added,
   removed,
   modified,
 }
 
-/// The diff detail for a single meta or header property.
+/// The previous and current values of a metadata field.
 @immutable
 final class HeaderPropertyDiff {
   final HeaderPropertyChangeType type;
@@ -109,7 +106,7 @@ final class HeaderPropertyDiff {
       );
 }
 
-/// The complete diff summary between baseline and current header metadata.
+/// Changes to a page's title, canonical URL, and meta tags.
 @immutable
 final class HeaderDiff {
   final bool titleChanged;
@@ -163,7 +160,7 @@ final class HeaderDiff {
         const {},
   );
 
-  /// Compares [baseline] and [current] metadata and returns a [HeaderDiff].
+  /// Compares the page metadata in [baseline] and [current].
   static HeaderDiff compare(HeaderMetadata? baseline, HeaderMetadata? current) {
     if (baseline == null && current == null) {
       return const HeaderDiff();

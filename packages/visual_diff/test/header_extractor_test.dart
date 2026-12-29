@@ -7,7 +7,7 @@ import 'package:visual_diff/visual_diff.dart';
 
 void main() {
   group('HeaderExtractor', () {
-    test('extracts title, canonical, and diverse meta tags correctly', () {
+    test('extracts the title, canonical URL, and meta tags', () {
       const html = '''
 <!DOCTYPE html>
 <html lang="en">
@@ -40,7 +40,7 @@ void main() {
       expect(meta.meta['robots'], equals('index, follow'));
     });
 
-    test('handles missing or malformed tags gracefully', () {
+    test('handles missing or malformed tags', () {
       const html = '<html><head></head><body>No meta</body></html>';
       final meta = extractHeaderMetadataFromHtml(html);
       expect(meta.title, isEmpty);
@@ -49,7 +49,7 @@ void main() {
     });
 
     test(
-      'correctly parses meta content containing apostrophes and newlines',
+      'parses meta tag values with apostrophes and newlines',
       () {
         const html = '''
 <head>

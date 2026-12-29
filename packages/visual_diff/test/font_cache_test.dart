@@ -76,7 +76,6 @@ void main() {
         );
         expect(serverRequestCount, equals(1));
 
-        // Second fetch should be served from memory cache.
         final res2 = await cache.getOrFetch(testUrl);
         expect(res2, isNotNull);
         expect(res2!.bodyBytes, equals(res1.bodyBytes));
@@ -86,7 +85,7 @@ void main() {
       },
     );
 
-    test('persists responses to disk and reloads on new instance', () async {
+    test('reuses responses from disk across cache instances', () async {
       final testUrl = 'http://localhost:${server.port}/font.css';
 
       final cache1 = FontCache(cacheDirectory: tempDir);
@@ -94,7 +93,7 @@ void main() {
       expect(serverRequestCount, equals(1));
       cache1.close();
 
-      // New cache instance without in-memory items should load from disk.
+      // A new instance can only reuse the response from disk.
       final cache2 = FontCache(cacheDirectory: tempDir);
       final res = await cache2.getOrFetch(testUrl);
       expect(res, isNotNull);
@@ -102,12 +101,11 @@ void main() {
         utf8.decode(res!.bodyBytes),
         contains('@font-face'),
       );
-      // Server request count must remain 1 (served from disk).
       expect(serverRequestCount, equals(1));
       cache2.close();
     });
 
-    test('deduplicates concurrent in-flight requests', () async {
+    test('shares a request across concurrent callers', () async {
       final cache = FontCache(cacheDirectory: tempDir);
       final testUrl = 'http://localhost:${server.port}/font.css';
 

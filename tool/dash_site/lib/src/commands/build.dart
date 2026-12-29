@@ -36,7 +36,9 @@ final class BuildSiteCommand extends Command<int> {
   );
 }
 
-/// Starts the Jaspr site build process.
+/// Starts a Jaspr build for [site] without waiting for it to finish.
+///
+/// To build from a separate Git worktree, pass its path as [rootDirectory].
 Future<Process> startSiteBuildProcess(
   Site site, {
   required bool productionRelease,

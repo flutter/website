@@ -1,135 +1,181 @@
-# Visual Diff
+# Visual regression testing
 
-A visual regression diffing engine, snapshot runner, and Argos-inspired
-interactive review UI built with Dart and Jaspr.
+Use `dart run dash_site visual-diff` to review visual changes to a site.
+The command compares new screenshots with a saved set called the _baseline_.
+It also checks for changes to page titles, canonical URLs, and `<meta>` tags.
 
-This package powers local and CI visual regression testing for Flutter and Dart
-documentation and marketing sites (`docs.flutter.dev` and `flutter.dev`).
+## Compare your changes with main
 
-## Overview
+Run these commands from the repository root.
+The examples use `--site=docs` for the documentation site.
+For the marketing site, replace `--site=docs` with `--site=www`.
+Each site has its own baseline.
 
-- **Pixel-precise comparison**:
-  Detects visual changes across desktop (`1280px`) and mobile (`390px`)
-  viewports with pure Dart image diffing and bounding box highlighting.
-- **Smart caching & route pruning**:
-  Skips unchanged routes when HTML files and global assets (CSS/JS) match the
-  baseline, and prunes repetitive routes via `visual_diff.yaml`.
-- **Interactive review UI**:
-  Argos-style Jaspr web interface to inspect side-by-side visual diffs,
-  toggle masks, compare HTML metadata, and accept or reject baseline updates.
-- **Switchable browser backends**:
-  Supports standard Chrome/Chromium and the lightweight headless Obscura engine.
+1.  Create a baseline from your local `main` branch.
+    The command builds the site in a temporary Git worktree,
+    leaving your local changes in place.
 
-## Usage
+    ```bash
+    dart run dash_site --site=docs visual-diff --from=main
+    ```
 
-Visual diffing is integrated into the `dash_site` CLI.
+1.  Compare your working tree with the saved baseline.
+
+    ```bash
+    dart run dash_site --site=docs visual-diff
+    ```
+
+1.  In the report that opens in your browser, select a route and a viewport.
+    Drag the **Swipe** slider to compare the screenshots,
+    select **Diff mask** to highlight changed pixels,
+    or select **Metadata** to compare the HTML metadata.
+    Press `?` for keyboard shortcuts.
+
+1.  To stop the review server, press `Control+C` in the terminal.
+
+By default, both commands capture only a sample of the pages
+in some large sections, such as the cookbook.
+To compare an edited page outside the sample,
+pass its path to `--route` in both commands.
+
+You can repeat the comparison as you edit the site.
+To include new changes from `main`, recreate the baseline.
+To compare a different Git ref with the saved baseline,
+pass `--branch` with the branch name, tag, or commit hash.
+
+The command saves screenshots and `diff_manifest.json` in
+`.visual-diff/docs/` or `.visual-diff/www/`.
+To reopen a saved report without rebuilding the site, use `--serve`.
 
 ```bash
-# Compare working branch against main:
-dart run dash_site --site=docs visual-diff
-dart run dash_site --site=www visual-diff
-
-# Generate or update baseline snapshots from the current working tree:
-dart run dash_site --site=docs visual-diff --update-baseline --current
-
-# Snapshot a specific route:
-dart run dash_site --site=docs visual-diff --route=/get-started
-
-# Snapshot all routes, ignoring visual_diff.yaml limits:
-dart run dash_site --site=docs visual-diff --all-routes
-
-# Open the review UI without re-running snapshots:
 dart run dash_site --site=docs visual-diff --serve
 ```
 
-## Renderers
+## Choose which routes to compare
 
-### Chrome (Default)
+To check a specific page, pass its path to `--route`.
+To check multiple pages, repeat the option or separate the paths with commas.
 
-Chrome runs via Puppeteer in headless mode with request interception and
-hardware-accelerated rasterization.
-
-- **Requirements**:
-  Google Chrome or Chromium installed on your system.
-  No extra setup required.
-- **Custom path**:
-  Pass `--chrome-path=<path>` if Chrome is installed in a non-standard location.
-
-### Obscura
-
-[Obscura](https://obscura.sh) is a lightweight headless browser and scraper
-written in Rust with pure CPU software rendering (`tiny_skia`).
-It runs as a persistent background daemon communicating over Chrome DevTools
-Protocol (CDP) WebSocket sessions.
-
-- **To use Obscura**:
-  Pass `--renderer=obscura`:
-
-  ```bash
-  dart run dash_site --site=docs visual-diff --renderer=obscura
-  ```
-
-- **Installation**:
-  - **macOS (Homebrew)**:
-    ```bash
-    brew install obscura
-    ```
-  - **Linux**:
-    Download the render-enabled release archive from
-    [GitHub releases](https://github.com/h4ckf0r0day/obscura/releases)
-    and place both `obscura` and `obscura-worker` on your `PATH`:
-    ```bash
-    curl -sL https://github.com/h4ckf0r0day/obscura/releases/latest/download/obscura-x86_64-linux.tar.gz | tar -xz
-    sudo mv obscura obscura-worker /usr/local/bin/
-    ```
-- **Custom path**:
-  Pass `--renderer-path=<path>` or `--obscura-path=<path>` to specify a custom
-  binary.
-- **Font handling**:
-  TrueType icon fonts (`MaterialSymbolsOutlined.ttf` and
-  `MaterialSymbolsRounded.ttf`) are automatically downloaded and cached in
-  `.visual-diff/.font-cache/ttf/` and supplied to Obscura via `--font-dir`.
-
-## Configuration (`visual_diff.yaml`)
-
-Each site can define a `visual_diff.yaml` file in its site root
-(for example, `sites/docs/visual_diff.yaml`):
-
-```yaml
-# Maximum snapshot height before clipping (prevents runaway tall pages).
-max_height: 4500
-
-# Concurrency for parallel worker pages.
-concurrency: 4
-
-# Minimum number of differing pixels required to flag a snapshot as changed.
-min_diff_pixels: 50
-
-# Route pruning: limit high-volume repetitive paths while ensuring modified
-# pages are always snapshotted.
-routes:
-  max_per_collection: 5
-  collections:
-    - prefix: /release/breaking-changes/
-      limit: 5
-    - prefix: /cookbook/
-      limit: 10
+```bash
+dart run dash_site --site=docs visual-diff --route=/reference/flutter-cli
 ```
 
-Any route whose compiled HTML file changed relative to the baseline is
-unconditionally snapshotted, regardless of collection limits.
+Use the same paths when you create the baseline.
+If the baseline lacks a screenshot for a route and viewport,
+the report lists that screenshot as **Added**.
 
-## Common CLI Options
+- To filter paths with a regular expression, use `--route-filter`.
+- To cap the number of routes, use `--limit`.
+- To retry routes that failed in the previous comparison, use `--retry-failed`.
 
-| Flag | Description | Default |
-| --- | --- | --- |
-| `--renderer` | Browser backend (`chrome`, `obscura`) | `chrome` |
-| `--current` | Use current branch as baseline instead of checking out git `main` | `false` |
-| `--update-baseline` | Update baseline snapshots from current results | `false` |
-| `--all-routes` | Snapshot all routes, bypassing `visual_diff.yaml` limits | `false` |
-| `--route` | Snapshot specific route(s), e.g. `--route=/cookbook` | all |
-| `--concurrency` | Number of concurrent browser workers | `4` |
-| `--max-height` | Maximum snapshot height in pixels (`0` for unlimited) | `4500` |
-| `--no-build` | Skip building the static site before snapshotting | `false` |
-| `--no-open` | Skip automatically opening the browser review UI | `false` |
-| `--serve` | Start the review server without capturing new snapshots | `false` |
+### Configure route sampling
+
+The [docs configuration][] and [www configuration][] set sampling limits
+for sections with many similar pages.
+To use a different YAML file, pass its path to `--config`.
+
+For example, this configuration selects the first 10 cookbook paths
+in alphabetical order and always includes the drawer recipe.
+
+```yaml
+routes:
+  - pattern: "/cookbook/**"
+    limit: 10
+    sort: asc
+
+include:
+  - /cookbook/design/drawer
+```
+
+Each `pattern` is a glob.
+Use `asc` or `desc` to sort matching paths before applying the limit.
+To skip paths, list their glob patterns under `exclude`.
+Paths in `include` bypass both exclusions and sampling limits.
+
+Use `--all-routes` to ignore sampling limits while keeping exclusions.
+Use `--route` to select paths directly and bypass the YAML rules.
+
+[docs configuration]: ../../sites/docs/visual_diff.yaml
+[www configuration]: ../../sites/www/visual_diff.yaml
+
+## Update the baseline
+
+By default, `--from` and `--current` replace the site's saved baseline.
+Use `--current` to capture a new baseline from your working tree,
+including uncommitted changes.
+
+```bash
+dart run dash_site --site=docs visual-diff --current
+```
+
+To accept the screenshots you reviewed without capturing them again,
+use `--update-baseline`.
+By default, this copies all screenshots and page metadata
+from the `current/` directory into the baseline.
+To copy only the screenshots of selected pages,
+specify their paths with `--route`.
+
+```bash
+dart run dash_site --site=docs visual-diff --update-baseline \
+  --route=/reference/flutter-cli
+```
+
+With `--route`, metadata changes remain in the report.
+To accept them, update the entire baseline by omitting `--route`.
+
+Updating the baseline doesn't delete screenshots of removed pages.
+To clear them, recreate the baseline with `--from` or `--current`.
+
+## Choose a renderer
+
+Use the same renderer and settings for the baseline and the comparison.
+If a page's HTML and the site's CSS match the baseline,
+the command can reuse the baseline screenshot.
+Changes to JavaScript or images alone don't trigger a new capture.
+
+By default, the command uses headless Chrome.
+To specify a Chrome or Chromium executable, pass its path to `--chrome-path`.
+
+To use Obscura, download a build from [Obscura releases][]
+that doesn't have `-no-render` in its name.
+Then add the directory containing `obscura` and `obscura-worker` to your `PATH`.
+Select Obscura for both runs:
+
+```bash
+dart run dash_site --site=docs visual-diff --from=main --renderer=obscura
+dart run dash_site --site=docs visual-diff --renderer=obscura
+```
+
+To specify the Obscura executable, use `--obscura-path`.
+You can also use `--renderer-path` for either renderer.
+Both renderers cache fonts in `.visual-diff/.font-cache/`.
+
+[Obscura releases]: https://github.com/h4ckf0r0day/obscura/releases
+
+## Adjust screenshot settings
+
+- To capture one viewport, use `--viewport=desktop` or `--viewport=mobile`.
+  By default, the command captures both desktop (1,280 CSS pixels wide)
+  and mobile (375 CSS pixels wide) screenshots.
+- To change the default height limit of 4,500 pixels, use `--max-height`.
+  Set it to `0` to remove the limit.
+- To run JavaScript during capture, pass `--javascript`.
+- To change how many workers capture screenshots in parallel,
+  use `--concurrency`.
+  The default is 4.
+- To change how many pixels must differ for a screenshot to count as changed,
+  use `--min-diff-pixels`.
+  The default is 50.
+
+## Run a comparison in CI
+
+To compare screenshots without opening the report, pass `--no-open`.
+The command exits with code `1` if it detects visual or metadata changes,
+added or removed screenshots, or capture failures.
+It exits with code `0` if all comparisons pass.
+
+To reuse an existing local site build, pass `--no-build`.
+To save the results in a different directory, pass its path to `--output-dir`
+when you create the baseline and when you run the comparison.
+
+For the full list of options, run `dart run dash_site visual-diff --help`.

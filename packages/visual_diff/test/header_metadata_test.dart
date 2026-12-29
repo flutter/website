@@ -7,7 +7,7 @@ import 'package:visual_diff/visual_diff.dart';
 
 void main() {
   group('HeaderMetadata', () {
-    test('serializes and deserializes cleanly with JSON', () {
+    test('preserves metadata when converting to and from JSON', () {
       const meta = HeaderMetadata(
         title: 'Widgets catalog | Flutter',
         canonical: 'https://docs.flutter.dev/ui/widgets',
@@ -31,7 +31,7 @@ void main() {
       expect(revived, equals(meta));
     });
 
-    test('HeaderDiff reports no diff for identical metadata', () {
+    test('HeaderDiff reports no changes for identical metadata', () {
       const a = HeaderMetadata(
         title: 'Home',
         canonical: 'https://flutter.dev/',
@@ -50,7 +50,7 @@ void main() {
       expect(diff.metaChanges.isEmpty, isTrue);
     });
 
-    test('HeaderDiff detects title and canonical changes', () {
+    test('HeaderDiff detects changes to the title and canonical URL', () {
       const baseline = HeaderMetadata(
         title: 'Old Title',
         canonical: 'https://flutter.dev/old',

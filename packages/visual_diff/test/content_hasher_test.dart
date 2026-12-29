@@ -17,7 +17,6 @@ void main() {
       tempDir = Directory.systemTemp.createTempSync('content_hasher_test_');
       buildDir = Directory(path.join(tempDir.path, 'build'))..createSync();
 
-      // Create dummy global assets
       File(path.join(buildDir.path, 'styles.css')).writeAsStringSync(
         'body { margin: 0; }',
       );
@@ -25,7 +24,6 @@ void main() {
         'console.log("hello");',
       );
 
-      // Create dummy routes
       File(path.join(buildDir.path, 'index.html')).writeAsStringSync(
         '<html><body><h1>Home</h1></body></html>',
       );
@@ -42,13 +40,12 @@ void main() {
       }
     });
 
-    test('computes deterministic global assets hash from CSS stylesheets', () {
+    test('produces the same hash until the CSS changes', () {
       final hash1 = SiteContentHashes.computeGlobalAssetsHash(buildDir);
       final hash2 = SiteContentHashes.computeGlobalAssetsHash(buildDir);
       expect(hash1, isNotEmpty);
       expect(hash1, equals(hash2));
 
-      // Altering CSS changes global assets hash
       File(path.join(buildDir.path, 'styles.css')).writeAsStringSync(
         'body { margin: 8px; }',
       );
@@ -56,7 +53,7 @@ void main() {
       expect(hash3, isNot(equals(hash1)));
     });
 
-    test('resolves route HTML files correctly', () {
+    test('locates the HTML file for each route', () {
       final rootFile = SiteContentHashes.resolveRouteHtmlFile(buildDir, '/');
       expect(rootFile, isNotNull);
       expect(rootFile!.path, endsWith('index.html'));
@@ -75,7 +72,7 @@ void main() {
       expect(nonexistent, isNull);
     });
 
-    test('computes site hashes across routes and serializes to JSON', () {
+    test('saves and loads site hashes as JSON', () {
       final hashes = SiteContentHashes.compute(
         buildDir: buildDir,
         routes: ['/', '/cookbook'],

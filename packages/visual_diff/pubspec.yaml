@@ -1,7 +1,7 @@
 name: visual_diff
 description: >-
-  Visual regression diffing engine, snapshot runner, and Argos-inspired
-  interactive review UI built with Dart and Jaspr.
+  Tools to capture and compare website screenshots
+  and review changes to page metadata.
 publish_to: none
 
 resolution: workspace

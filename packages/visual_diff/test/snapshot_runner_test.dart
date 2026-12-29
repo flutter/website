@@ -63,11 +63,11 @@ void main() {
     });
 
     test(
-      'skips unchanged routes when HTML and global assets match baseline',
+      'reuses screenshots when HTML and CSS match the baseline',
       () async {
         final runner = SnapshotRunner(concurrency: 1);
 
-        // 1. Capture baseline with buildDirectory
+        // Pass the build directory so the runner can hash the HTML and CSS.
         final baselineDir = Directory.systemTemp.createTempSync(
           'snapshot-runner-baseline-',
         );
@@ -85,7 +85,6 @@ void main() {
           );
           expect(baselineHashes.existsSync(), isTrue);
 
-          // 2. Capture current with baseline provided: should reuse baseline
           var loggedReused = false;
           final currentCount = await runner.captureSnapshots(
             server: server,

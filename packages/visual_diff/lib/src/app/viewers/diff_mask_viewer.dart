@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import '../../models/diff_entry.dart';
 
-/// Diff Mask viewer highlighting changed pixels in neon magenta.
+/// A mask that highlights the pixels that changed.
 class DiffMaskViewer extends StatelessComponent {
   final DiffEntry entry;
 
@@ -24,10 +24,17 @@ class DiffMaskViewer extends StatelessComponent {
         },
         [
           .text(
-            entry.status == DiffStatus.unchanged
-                ? 'No diff mask available because snapshots are '
-                      '100% identical.'
-                : 'No diff mask available for ${entry.status.name} routes.',
+            switch (entry.status) {
+              DiffStatus.unchanged =>
+                'No visual changes met the comparison threshold.',
+              DiffStatus.failed =>
+                'Capture failed. '
+                    'Select "Side by side" to review the error.',
+              DiffStatus.added || DiffStatus.removed =>
+                'A diff mask requires both screenshots. '
+                    'Select "Side by side" to review this route.',
+              DiffStatus.changed => 'No diff mask is available for this page.',
+            },
           ),
         ],
       );
@@ -37,7 +44,7 @@ class DiffMaskViewer extends StatelessComponent {
       img(
         classes: 'vd-diff-img',
         src: '/${entry.diffRelativePath}',
-        alt: 'Diff mask of ${entry.route}',
+        alt: 'Changed pixels on ${entry.route}',
       ),
     ]);
   }

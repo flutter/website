@@ -5,8 +5,7 @@
 import 'diff_entry.dart';
 import 'header_metadata.dart';
 
-/// Represents a single deduplicated route across multiple viewport snapshots
-/// (e.g. desktop and mobile).
+/// The comparison results for one route across all its viewports.
 final class DiffRoute {
   final String route;
   final Map<String, DiffEntry> viewports;
@@ -16,8 +15,7 @@ final class DiffRoute {
     required this.viewports,
   });
 
-  /// Retrieves the [DiffEntry] for [viewport], or the first available viewport
-  /// if not present.
+  /// The entry for [viewport] or the first available entry as a fallback.
   DiffEntry? entryForViewport(String viewport) {
     if (viewports.containsKey(viewport)) {
       return viewports[viewport];
@@ -25,11 +23,10 @@ final class DiffRoute {
     return viewports.isNotEmpty ? viewports.values.first : null;
   }
 
-  /// The aggregate diff status across all viewports for this route.
+  /// The overall status of this route across viewports.
   ///
-  /// If ANY viewport failed, the route is reported as [DiffStatus.failed].
-  /// Otherwise, if ANY viewport has differences, the route is detected as
-  /// [DiffStatus.changed].
+  /// A failed capture takes precedence over a visual change,
+  /// followed by an added screenshot, then a removed screenshot.
   DiffStatus get status {
     if (viewports.values.any((e) => e.status == DiffStatus.failed)) {
       return DiffStatus.failed;
@@ -54,13 +51,13 @@ final class DiffRoute {
     return null;
   }
 
-  /// Whether any viewport has visual differences or metadata changes.
+  /// Whether this route has any changes or failed captures.
   bool get hasDiff => status != DiffStatus.unchanged || hasHeaderDiff;
 
-  /// Whether HTML header metadata (title, canonical, or meta tags) changed.
+  /// Whether the page title, canonical URL, or meta tags changed.
   bool get hasHeaderDiff => headerDiff?.hasDiff ?? false;
 
-  /// Captured current header metadata for this route.
+  /// The first available page metadata for the current build.
   HeaderMetadata? get currentMetadata {
     for (final e in viewports.values) {
       if (e.currentMetadata != null) return e.currentMetadata;
@@ -68,7 +65,7 @@ final class DiffRoute {
     return null;
   }
 
-  /// Captured baseline header metadata for this route.
+  /// The first available page metadata for the baseline.
   HeaderMetadata? get baselineMetadata {
     for (final e in viewports.values) {
       if (e.baselineMetadata != null) return e.baselineMetadata;
@@ -76,7 +73,7 @@ final class DiffRoute {
     return null;
   }
 
-  /// Header diff between baseline and current for this route.
+  /// The first available metadata comparison for this route.
   HeaderDiff? get headerDiff {
     for (final e in viewports.values) {
       if (e.headerDiff != null) return e.headerDiff;
@@ -84,7 +81,7 @@ final class DiffRoute {
     return null;
   }
 
-  /// The maximum diff percentage among all viewports.
+  /// The largest percentage of changed pixels across viewports.
   double get maxDiffPercentage {
     var max = 0.0;
     for (final e in viewports.values) {
@@ -93,7 +90,7 @@ final class DiffRoute {
     return max;
   }
 
-  /// Total diff pixels across all viewports.
+  /// The number of changed pixels across all viewports.
   int get totalDiffPixels {
     var sum = 0;
     for (final e in viewports.values) {
@@ -102,7 +99,7 @@ final class DiffRoute {
     return sum;
   }
 
-  /// Groups a flat list of [DiffEntry] items by route into [DiffRoute] objects.
+  /// Groups [entries] by route and viewport.
   static Map<String, DiffRoute> groupEntries(List<DiffEntry> entries) {
     final map = <String, Map<String, DiffEntry>>{};
 

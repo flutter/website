@@ -20,7 +20,6 @@ void main() {
       diffDir = Directory.systemTemp.createTempSync('vd-server-diff-');
       webDir = Directory.systemTemp.createTempSync('vd-server-web-');
 
-      // Create manifest
       final manifestFile = File(path.join(diffDir.path, 'diff_manifest.json'));
       final manifest = DiffManifest.fromEntries(
         site: 'docs',
@@ -29,7 +28,6 @@ void main() {
       );
       manifest.saveToFile(manifestFile);
 
-      // Create dummy web assets
       File(path.join(webDir.path, 'index.html')).writeAsStringSync(
         '<!DOCTYPE html><html><body>Visual Diff App</body></html>',
       );
@@ -91,7 +89,35 @@ void main() {
       expect(res.statusCode, equals(HttpStatus.notFound));
     });
 
-    test('updates route baseline and removes diff via API', () async {
+    test('rejects encoded paths outside the served directories', () async {
+      final outsideDir = Directory.systemTemp.createTempSync('vd-outside-');
+      addTearDown(() => outsideDir.deleteSync(recursive: true));
+      File(
+        path.join(outsideDir.path, 'secret.txt'),
+      ).writeAsStringSync('secret');
+
+      final target = '${path.basename(outsideDir.path)}%2fsecret.txt';
+      for (final requestPath in [
+        '/baseline/..%2f..%2f$target',
+        '/..%2f$target',
+      ]) {
+        final req = await client.getUrl(Uri.parse('${server.url}$requestPath'));
+        final res = await req.close();
+        expect(res.statusCode, equals(HttpStatus.notFound));
+        await res.drain<void>();
+      }
+    });
+
+    test('does not let other origins read the report', () async {
+      final req = await client.getUrl(
+        Uri.parse('${server.url}/diff_manifest.json'),
+      );
+      final res = await req.close();
+      expect(res.headers.value('Access-Control-Allow-Origin'), isNull);
+      await res.drain<void>();
+    });
+
+    test('updates the baseline for one route', () async {
       final baselineDir = Directory(
         path.join(diffDir.path, 'baseline'),
       )..createSync();
@@ -102,7 +128,7 @@ void main() {
         path.join(diffDir.path, 'diff'),
       )..createSync();
 
-      // Route A (to be updated)
+      // Update only /a so the test can detect unintended changes to /b.
       File(
         path.join(baselineDir.path, 'a@desktop.png'),
       ).writeAsStringSync('old-a');
@@ -113,7 +139,6 @@ void main() {
         path.join(diffOutputDir.path, 'a@desktop.png'),
       ).writeAsStringSync('diff-a');
 
-      // Route B (should remain unchanged)
       File(
         path.join(baselineDir.path, 'b@desktop.png'),
       ).writeAsStringSync('b');
@@ -121,7 +146,9 @@ void main() {
         path.join(currentDir.path, 'b@desktop.png'),
       ).writeAsStringSync('b');
 
-      final manifestFile = File(path.join(diffDir.path, 'diff_manifest.json'));
+      final manifestFile = File(
+        path.join(diffDir.path, 'diff_manifest.json'),
+      );
       final manifest = DiffManifest.fromEntries(
         site: 'docs',
         baseRef: 'main',
@@ -159,24 +186,20 @@ void main() {
       );
       manifest.saveToFile(manifestFile);
 
-      // Call API to update /a
       final req = await client.postUrl(
         Uri.parse('${server.url}/api/update-baseline?route=/a'),
       );
       final res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
 
-      // Verify baseline for /a was updated to match current
       expect(
         File(path.join(baselineDir.path, 'a@desktop.png')).readAsStringSync(),
         equals('new-a'),
       );
-      // Verify diff file for /a was deleted
       expect(
         File(path.join(diffOutputDir.path, 'a@desktop.png')).existsSync(),
         isFalse,
       );
-      // Verify /b was untouched
       expect(
         File(path.join(baselineDir.path, 'b@desktop.png')).readAsStringSync(),
         equals('b'),

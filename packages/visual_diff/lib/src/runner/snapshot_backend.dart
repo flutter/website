@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-/// The browser engine used to capture rendered website snapshots.
+/// The browser used to capture screenshots.
 enum SnapshotBackend {
-  /// Headless Chromium via Puppeteer.
+  /// Headless Chrome or Chromium controlled by Puppeteer.
   chrome,
 
-  /// Lightweight Rust-powered headless browser (obscura.sh).
+  /// A local Obscura server.
   obscura;
 
   static SnapshotBackend fromString(String? value) {

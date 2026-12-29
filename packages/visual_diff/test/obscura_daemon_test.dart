@@ -8,13 +8,13 @@ import 'package:visual_diff/src/runner/snapshot_server.dart';
 import 'package:visual_diff/src/runner/snapshot_viewport.dart';
 
 void main() {
-  test('ObscuraDaemon captures snapshots over persistent CDP', () async {
-    // Check if obscura is installed
+  test('ObscuraDaemon captures screenshots over a CDP connection', () async {
+    // Skip this test when Obscura isn't installed.
     try {
       final res = Process.runSync('obscura', ['--version']);
       if (res.exitCode != 0) return;
     } catch (_) {
-      return; // Skip if obscura is not installed on this machine
+      return;
     }
 
     final tempDir = Directory.systemTemp.createTempSync('obscura_test_');
@@ -55,7 +55,7 @@ void main() {
   });
 
   test(
-    'ObscuraSession caps snapshot height and supports multi-workers',
+    'ObscuraSession limits screenshot height across workers',
     () async {
       try {
         final res = Process.runSync('obscura', ['--version']);
@@ -87,7 +87,6 @@ void main() {
           session2.navigate('${server.baseUrl}/'),
         ]);
 
-        // Capture desktop with maxHeight 1500 on session 1
         final bytesDesktop = await session1.captureViewportSnapshot(
           viewport: SnapshotViewport.desktop,
           maxHeight: 1500,
@@ -97,7 +96,6 @@ void main() {
         expect(imgDesktop!.width, equals(1280));
         expect(imgDesktop.height, equals(1500));
 
-        // Capture mobile with maxHeight 1200 on session 2
         final bytesMobile = await session2.captureViewportSnapshot(
           viewport: SnapshotViewport.mobile,
           maxHeight: 1200,

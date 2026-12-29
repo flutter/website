@@ -7,7 +7,7 @@ import 'package:jaspr/jaspr.dart';
 
 import '../../models/diff_entry.dart';
 
-/// 2-Up Side-by-Side viewer displaying Baseline and Current side by side.
+/// A side-by-side comparison of the baseline and current screenshots.
 class SideBySideViewer extends StatelessComponent {
   final DiffEntry entry;
 
@@ -18,17 +18,17 @@ class SideBySideViewer extends StatelessComponent {
     return div(classes: 'vd-2up-wrapper', [
       div(classes: 'vd-2up-pane', [
         div(classes: 'vd-pane-header', [
-          const span([.text('Baseline (Before)')]),
+          const span([.text('Baseline')]),
           if (entry.baselineRelativePath == null)
-            const span([.text('Missing (New)')])
+            const span([.text('Unavailable')])
           else
-            span([.text('${entry.width}x${entry.height}')]),
+            span([.text('${entry.width} × ${entry.height} px')]),
         ]),
         if (entry.baselineRelativePath != null)
           img(
             classes: 'vd-pane-img',
             src: '/${entry.baselineRelativePath}',
-            alt: 'Baseline snapshot of ${entry.route}',
+            alt: 'Baseline screenshot of ${entry.route}',
           )
         else
           const div(
@@ -37,24 +37,24 @@ class SideBySideViewer extends StatelessComponent {
                   'padding: 80px 40px; text-align: center; '
                   'color: var(--vd-text-muted); font-size: 13px;',
             },
-            [.text('No baseline exists for this newly added route.')],
+            [.text('No baseline screenshot for this route and viewport.')],
           ),
       ]),
       div(classes: 'vd-2up-pane', [
         div(classes: 'vd-pane-header', [
-          const span([.text('Current (After)')]),
+          const span([.text('Current')]),
           if (entry.status == DiffStatus.failed)
             const span([.text('Failed')])
           else if (entry.currentRelativePath == null)
-            const span([.text('Deleted')])
+            const span([.text('Removed')])
           else
-            span([.text('${entry.width}x${entry.height}')]),
+            span([.text('${entry.width} × ${entry.height} px')]),
         ]),
         if (entry.currentRelativePath != null)
           img(
             classes: 'vd-pane-img',
             src: '/${entry.currentRelativePath}',
-            alt: 'Current snapshot of ${entry.route}',
+            alt: 'Current screenshot of ${entry.route}',
           )
         else
           div(
@@ -70,7 +70,7 @@ class SideBySideViewer extends StatelessComponent {
                     'style':
                         'color: #f97316; font-weight: 600; margin-bottom: 8px;',
                   },
-                  [.text('Failed to capture snapshot in the current branch.')],
+                  [.text('Could not capture the current screenshot.')],
                 ),
                 if (entry.errorMessage != null)
                   div(
@@ -82,7 +82,9 @@ class SideBySideViewer extends StatelessComponent {
                     [.text(entry.errorMessage!)],
                   ),
               ] else
-                const .text('This route was removed in the current branch.'),
+                const .text(
+                  'No current screenshot for this route and viewport.',
+                ),
             ],
           ),
       ]),

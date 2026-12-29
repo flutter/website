@@ -7,8 +7,7 @@ import 'package:visual_diff/visual_diff.dart';
 
 void main() {
   group('DiffRoute & RouteTreeNode', () {
-    test('DiffRoute deduplicates viewports and detects changes '
-        'if any target differs', () {
+    test('DiffRoute reports changes in any viewport', () {
       final entries = [
         const DiffEntry(
           id: '404@desktop',
@@ -55,8 +54,7 @@ void main() {
       expect(routes.containsKey('/'), isTrue);
 
       final route404 = routes['/404']!;
-      // Even though desktop is unchanged, because mobile changed,
-      // the route itself is detected as CHANGED!
+      // The mobile screenshot changed even though the desktop one matches.
       expect(route404.status, equals(DiffStatus.changed));
       expect(route404.hasDiff, isTrue);
       expect(route404.maxDiffPercentage, equals(4.9));
@@ -68,7 +66,7 @@ void main() {
       expect(rootRoute.hasDiff, isFalse);
     });
 
-    test('RouteTreeNode builds concise hierarchical tree from routes', () {
+    test('RouteTreeNode groups routes by path segment', () {
       final routes = [
         DiffRoute(
           route: '/',
@@ -116,14 +114,12 @@ void main() {
 
       final tree = RouteTreeNode.buildTree(routes);
 
-      // Root has children: 'cookbook'
       expect(tree.children.containsKey('cookbook'), isTrue);
       final cookbook = tree.children['cookbook']!;
       expect(cookbook.segment, equals('cookbook'));
       expect(cookbook.path, equals('/cookbook'));
       expect(cookbook.route?.route, equals('/cookbook'));
 
-      // Cookbook has children 'effects' and 'design'
       expect(cookbook.children.containsKey('effects'), isTrue);
       expect(cookbook.children.containsKey('design'), isTrue);
 
@@ -133,24 +129,21 @@ void main() {
       expect(dragLeaf.route?.route, equals('/cookbook/effects/drag-a-widget'));
       expect(dragLeaf.status, equals(DiffStatus.changed));
 
-      // Ancestors inherit changed status and count
+      // Each ancestor reflects changes to its descendants.
       expect(effects.status, equals(DiffStatus.changed));
       expect(effects.changedCount, equals(1));
       expect(cookbook.status, equals(DiffStatus.changed));
       expect(cookbook.changedCount, equals(1));
 
-      // Changed nodes are automatically expanded
       expect(cookbook.isExpanded, isTrue);
       expect(effects.isExpanded, isTrue);
 
-      // Design node has no changes
       final design = cookbook.children['design']!;
       expect(design.status, equals(DiffStatus.unchanged));
       expect(design.changedCount, equals(0));
     });
 
-    test('RouteTreeNode sorts by diff % when sortByChange is true '
-        'and alphabetically when false', () {
+    test('RouteTreeNode sorts by change or by path segment', () {
       DiffRoute makeChanged(String route, double pct) => DiffRoute(
         route: route,
         viewports: {

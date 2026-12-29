@@ -6,15 +6,14 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
-/// Manages a temporary git worktree used to build baseline snapshots.
+/// A temporary Git worktree for building a site at a specific revision.
 final class GitWorktree {
   final Directory directory;
   final String baseRef;
 
   GitWorktree._(this.directory, this.baseRef);
 
-  /// Creates a temporary git worktree for [baseRef] in
-  /// the system temp directory.
+  /// Checks out [baseRef] in a temporary worktree and resolves dependencies.
   static Future<GitWorktree> create({
     required String repositoryRoot,
     String baseRef = 'main',
@@ -27,7 +26,7 @@ final class GitWorktree {
       ),
     );
 
-    print('🌿 Creating temporary git worktree for baseline ($baseRef)...');
+    print('Creating a temporary Git worktree for "$baseRef"...');
     final addResult = await Process.run(
       'git',
       ['worktree', 'add', '--detach', worktreeDir.path, baseRef],
@@ -36,11 +35,11 @@ final class GitWorktree {
 
     if (addResult.exitCode != 0) {
       throw StateError(
-        'Failed to create git worktree for $baseRef: ${addResult.stderr}',
+        'Could not create a Git worktree for "$baseRef".\n${addResult.stderr}',
       );
     }
 
-    print('📦 Resolving Dart packages in baseline worktree...');
+    print('Resolving Dart packages in the temporary worktree...');
     final pubResult = await Process.run(
       Platform.resolvedExecutable,
       ['pub', 'get'],
@@ -50,7 +49,7 @@ final class GitWorktree {
     if (pubResult.exitCode != 0) {
       await _cleanupWorktree(repositoryRoot, worktreeDir);
       throw StateError(
-        'Failed to run "dart pub get" in baseline worktree: '
+        'Could not run "dart pub get" in the temporary worktree.\n'
         '${pubResult.stderr}',
       );
     }
@@ -58,11 +57,11 @@ final class GitWorktree {
     return GitWorktree._(worktreeDir, baseRef);
   }
 
-  /// Builds the site in this worktree using dash_site.
+  /// Builds [siteName] in this worktree with `dash_site`.
   Future<void> buildSiteInWorktree({
     required String siteName,
   }) async {
-    print('🔨 Building baseline site in worktree ($baseRef)...');
+    print('Building $siteName from "$baseRef"...');
     final buildProcess = await Process.start(
       Platform.resolvedExecutable,
       ['run', 'dash_site', '--site=$siteName', 'build'],
@@ -73,13 +72,13 @@ final class GitWorktree {
 
     if (buildExitCode != 0) {
       throw StateError(
-        'Building site "$siteName" failed in worktree '
+        'The build for $siteName at "$baseRef" failed '
         'with exit code $buildExitCode.',
       );
     }
   }
 
-  /// Removes the git worktree and deletes its directory.
+  /// Removes the temporary Git worktree and its directory.
   Future<void> cleanup({required String repositoryRoot}) async {
     await _cleanupWorktree(repositoryRoot, directory);
   }
@@ -88,7 +87,7 @@ final class GitWorktree {
     String repositoryRoot,
     Directory worktreeDir,
   ) async {
-    print('🧹 Cleaning up temporary git worktree...');
+    print('Removing the temporary Git worktree...');
     try {
       await Process.run(
         'git',

@@ -15,8 +15,10 @@ import '../models/diff_manifest.dart';
 import '../models/header_metadata.dart';
 import 'pixel_differ.dart';
 
-/// Parses a snapshot filename (e.g. `reference__flutter-cli@desktop.png`)
-/// into its constituent route and viewport components.
+/// Extracts the route and viewport from a screenshot [filename].
+///
+/// For example, `reference__flutter-cli@desktop.png` represents
+/// the `/reference/flutter-cli` route at the `desktop` viewport.
 ({String route, String viewport}) parseSnapshotName(String filename) {
   final base = path.basenameWithoutExtension(filename);
   final atIndex = base.indexOf('@');
@@ -56,7 +58,7 @@ String _normalizeTargetRoute(String raw) {
   return route;
 }
 
-/// Fast bitwise comparison of two byte buffers using 64-bit word chunks.
+/// Whether [a] and [b] contain the same bytes.
 bool _bytesEqual(Uint8List a, Uint8List b) {
   if (identical(a, b)) return true;
   if (a.lengthInBytes != b.lengthInBytes) return false;
@@ -81,8 +83,7 @@ bool _bytesEqual(Uint8List a, Uint8List b) {
 @visibleForTesting
 bool bytesEqualForTesting(Uint8List a, Uint8List b) => _bytesEqual(a, b);
 
-/// Reads width and height directly from PNG IHDR chunk (bytes 16-23)
-/// without decompressing image pixel data.
+/// Reads the dimensions from the PNG header without decoding the image.
 ({int width, int height}) _readPngDimensions(Uint8List bytes) {
   if (bytes.length >= 24 &&
       bytes[0] == 0x89 &&
@@ -98,19 +99,17 @@ bool bytesEqualForTesting(Uint8List a, Uint8List b) => _bytesEqual(a, b);
   return (width: 0, height: 0);
 }
 
-/// Executes batch pixel diffing across entire snapshot directories
-/// and compiles a [DiffManifest].
+/// A tool for comparing two sets of screenshots and page metadata.
 final class BatchDiffer {
   final PixelDiffer pixelDiffer;
 
   const BatchDiffer({this.pixelDiffer = const PixelDiffer()});
 
-  /// Compares all PNG snapshots between [baselineDir] and [currentDir],
-  /// writes diff PNG masks to [diffOutputDir], and saves [DiffManifest]
-  /// to [manifestFile].
+  /// Compares the screenshots in [baselineDir] and [currentDir].
   ///
-  /// When [targetRoutes] is provided, only snapshots matching those routes
-  /// are diffed, and their results are merged into [manifestFile].
+  /// Writes diff masks to [diffOutputDir] and the report to [manifestFile].
+  /// If [targetRoutes] is nonempty,
+  /// the report retains previous results for other routes.
   Future<DiffManifest> run({
     required Directory baselineDir,
     required Directory currentDir,
@@ -149,7 +148,6 @@ final class BatchDiffer {
       }
     }
 
-    // Load persisted header metadata if present.
     final baselineMetaMap = <String, HeaderMetadata>{};
     final baselineMetaFile = File(path.join(baselineDir.path, 'metadata.json'));
     if (baselineMetaFile.existsSync()) {
@@ -184,7 +182,6 @@ final class BatchDiffer {
     }
     if (currentMetadata != null) {
       currentMetaMap.addAll(currentMetadata);
-      // Persist current metadata map to file.
       try {
         const encoder = JsonEncoder.withIndent('  ');
         final json = currentMetaMap.map((k, v) => MapEntry(k, v.toJson()));
@@ -192,8 +189,7 @@ final class BatchDiffer {
       } catch (_) {}
     }
 
-    // Load persisted failed snapshots map (filename -> errorMessage) if
-    // present.
+    // Distinguish failed captures from screenshots for removed pages.
     final failedMap = <String, String>{};
     final failedFile = File(path.join(currentDir.path, 'failed.json'));
     if (failedFile.existsSync()) {
@@ -216,6 +212,7 @@ final class BatchDiffer {
     final normalizedTargets = targetRoutes?.map(_normalizeTargetRoute).toSet();
 
     final List<String> filenamesToDiff;
+    final String scope;
     if (normalizedTargets != null && normalizedTargets.isNotEmpty) {
       filenamesToDiff = allFilenames.where((f) {
         final parsed = parseSnapshotName(f);
@@ -229,31 +226,29 @@ final class BatchDiffer {
         }
         return true;
       }).toList();
-
-      log(
-        '🔍 Comparing ${filenamesToDiff.length} snapshots for '
-        '${normalizedTargets.length} targeted route(s) in pure Dart...',
-      );
+      final count = normalizedTargets.length;
+      scope = count == 1 ? ' for 1 route' : ' for $count routes';
     } else if (targetViewports != null && targetViewports.isNotEmpty) {
       filenamesToDiff = allFilenames.where((f) {
         final parsed = parseSnapshotName(f);
         return targetViewports.contains(parsed.viewport);
       }).toList();
-
-      log(
-        '🔍 Comparing ${filenamesToDiff.length} snapshots for viewport(s) '
-        '${targetViewports.join(', ')} in pure Dart...',
-      );
+      scope = ' (${targetViewports.join(', ')})';
     } else {
       filenamesToDiff = allFilenames;
-      log('🔍 Comparing ${filenamesToDiff.length} snapshots in pure Dart...');
+      scope = '';
     }
+
+    final count = filenamesToDiff.length;
+    final screenshots = count == 1 ? '1 screenshot' : '$count screenshots';
+    log('Comparing $screenshots$scope...');
 
     final entries = <DiffEntry>[];
     final stopwatch = Stopwatch()..start();
 
     for (var i = 0; i < filenamesToDiff.length; i++) {
       final filename = filenamesToDiff[i];
+      final progress = '  [${i + 1}/$count]';
       final parsed = parseSnapshotName(filename);
       final id = path.basenameWithoutExtension(filename);
 
@@ -264,8 +259,22 @@ final class BatchDiffer {
       final cMeta = currentMetaMap[parsed.route];
       final headerDiff = HeaderDiff.compare(bMeta, cMeta);
 
-      if (currentFile == null && failedMap.containsKey(filename)) {
-        // Failed screenshot capture in current build.
+      void logUnchangedScreenshot() {
+        if (headerDiff.hasDiff) {
+          final changes = [
+            if (headerDiff.titleChanged) 'title',
+            if (headerDiff.canonicalChanged) 'canonical URL',
+            if (headerDiff.metaChanges.isNotEmpty)
+              'meta tags: ${headerDiff.metaChanges.length}',
+          ];
+          log('$progress Metadata changed: $filename (${changes.join(', ')})');
+        } else if (normalizedTargets != null || verbose) {
+          log('$progress Unchanged: $filename');
+        }
+      }
+
+      // A failed capture can leave behind a screenshot from an earlier run.
+      if (failedMap.containsKey(filename)) {
         var w = 0;
         var h = 0;
         if (baselineFile != null) {
@@ -302,9 +311,8 @@ final class BatchDiffer {
             errorMessage: failedMap[filename],
           ),
         );
-        log('  ⚠️ [${i + 1}/${filenamesToDiff.length}] Failed: $filename');
+        log('$progress Capture failed: $filename');
       } else if (baselineFile == null && currentFile != null) {
-        // Newly added screenshot.
         final bytes = currentFile.readAsBytesSync();
         final dims = _readPngDimensions(bytes);
         final int w;
@@ -336,9 +344,8 @@ final class BatchDiffer {
             headerDiff: headerDiff,
           ),
         );
-        log('  🟢 [${i + 1}/${filenamesToDiff.length}] Added: $filename');
+        log('$progress Added: $filename');
       } else if (baselineFile != null && currentFile == null) {
-        // Removed screenshot.
         final bytes = baselineFile.readAsBytesSync();
         final dims = _readPngDimensions(bytes);
         final int w;
@@ -370,13 +377,12 @@ final class BatchDiffer {
             headerDiff: headerDiff,
           ),
         );
-        log('  🔴 [${i + 1}/${filenamesToDiff.length}] Removed: $filename');
+        log('$progress Removed: $filename');
       } else if (baselineFile != null && currentFile != null) {
         final baselineBytes = baselineFile.readAsBytesSync();
         final currentBytes = currentFile.readAsBytesSync();
 
-        // FAST PATH: Identical PNG bytes guarantees 100% identical pixel
-        // content.
+        // Skip decoding when the PNG files match byte for byte.
         if (baselineBytes.length == currentBytes.length &&
             _bytesEqual(baselineBytes, currentBytes)) {
           final dims = _readPngDimensions(currentBytes);
@@ -405,26 +411,18 @@ final class BatchDiffer {
             ),
           );
 
-          if (headerDiff.hasDiff) {
-            log(
-              '  ℹ️  [${i + 1}/${filenamesToDiff.length}] Meta changed: '
-              '$filename (title: ${headerDiff.titleChanged}, '
-              'meta: ${headerDiff.metaChanges.length})',
-            );
-          } else if (normalizedTargets != null || verbose) {
-            log(
-              '  ✓ [${i + 1}/${filenamesToDiff.length}] Unchanged: $filename',
-            );
-          }
+          logUnchangedScreenshot();
           continue;
         }
 
-        // Byte diff detected: decode PNGs and evaluate pixel differences.
+        // Different PNG encodings can still produce identical pixels.
         final baselineImg = img.decodePng(baselineBytes);
         final currentImg = img.decodePng(currentBytes);
 
         if (baselineImg == null || currentImg == null) {
-          stderr.writeln('  ⚠️ Failed to decode PNG for $filename');
+          stderr.writeln(
+            'Warning: Skipping $filename because PNG decoding failed.',
+          );
           continue;
         }
 
@@ -458,8 +456,8 @@ final class BatchDiffer {
           );
           final pctStr = diffResult.diffPercentage.toStringAsFixed(2);
           log(
-            '  ⚠️ [${i + 1}/${filenamesToDiff.length}] Changed ($pctStr% '
-            '| ${diffResult.diffPixels} px): $filename',
+            '$progress Changed: $filename '
+            '($pctStr%, ${diffResult.diffPixels} px)',
           );
         } else {
           final oldDiff = File(path.join(diffOutputDir.path, filename));
@@ -487,17 +485,7 @@ final class BatchDiffer {
             ),
           );
 
-          if (headerDiff.hasDiff) {
-            log(
-              '  ℹ️  [${i + 1}/${filenamesToDiff.length}] Meta changed: '
-              '$filename (title: ${headerDiff.titleChanged}, '
-              'meta: ${headerDiff.metaChanges.length})',
-            );
-          } else if (normalizedTargets != null || verbose) {
-            log(
-              '  ✓ [${i + 1}/${filenamesToDiff.length}] Unchanged: $filename',
-            );
-          }
+          logUnchangedScreenshot();
         }
       }
     }
@@ -517,8 +505,7 @@ final class BatchDiffer {
         } catch (_) {}
       }
 
-      // Ensure every non-targeted snapshot known in baseline is preserved in
-      // the manifest so targeted runs never drop routes.
+      // Retain baseline entries for routes outside this comparison.
       for (final filename in allFilenames) {
         final id = path.basenameWithoutExtension(filename);
         final parsed = parseSnapshotName(filename);
@@ -574,8 +561,7 @@ final class BatchDiffer {
       allEntries = [...remainingExisting, ...entries];
     }
 
-    // Sort entries: changed first (highest diff % first),
-    // then added, removed, then unchanged.
+    // List the largest visual changes first within each status.
     allEntries.sort((a, b) {
       if (a.status != b.status) {
         final order = {
@@ -596,23 +582,13 @@ final class BatchDiffer {
     );
 
     manifest.saveToFile(manifestFile);
-    if (normalizedTargets != null && normalizedTargets.isNotEmpty) {
-      log(
-        '✨ Visual diff updated for ${normalizedTargets.length} route(s) '
-        'in ${elapsed}s: ${manifest.changedCount} changed, '
-        '${manifest.metadataChangedCount} meta changed, '
-        '${manifest.addedCount} added, ${manifest.removedCount} removed, '
-        '${manifest.failedCount} failed, ${manifest.unchangedCount} unchanged.',
-      );
-    } else {
-      log(
-        '✨ Visual diff complete in ${elapsed}s: '
-        '${manifest.changedCount} changed, '
-        '${manifest.metadataChangedCount} meta changed, '
-        '${manifest.addedCount} added, ${manifest.removedCount} removed, '
-        '${manifest.failedCount} failed, ${manifest.unchangedCount} unchanged.',
-      );
-    }
+    log(
+      'Comparison finished in $elapsed s.\n'
+      'Screenshots in the report: ${manifest.changedCount} changed, '
+      '${manifest.addedCount} added, ${manifest.removedCount} removed, '
+      '${manifest.failedCount} failed, ${manifest.unchangedCount} unchanged.\n'
+      'Screenshots with metadata changes: ${manifest.metadataChangedCount}',
+    );
 
     return manifest;
   }

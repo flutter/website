@@ -10,7 +10,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as path;
 
-/// A cached HTTP response for a font stylesheet or font binary file.
+/// A cached HTTP response for a font file or stylesheet.
 final class CachedFontResponse {
   final int status;
   final String? contentType;
@@ -25,11 +25,10 @@ final class CachedFontResponse {
   });
 }
 
-/// In-memory and persistent disk cache for Google Fonts and Material Symbols.
+/// A cache for Google Fonts and Material Symbols.
 ///
-/// Pre-warms or intercepts font requests on the first route and serves
-/// them locally for all subsequent routes via CDP `Fetch.fulfillRequest`,
-/// eliminating external network latency and stalls.
+/// The cache shares responses across pages in memory.
+/// Set [cacheDirectory] to reuse fonts across runs.
 final class FontCache {
   static const String defaultChromeUserAgent =
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
@@ -62,14 +61,14 @@ final class FontCache {
     }
   }
 
-  /// Default cache directory in system temp or `.visual-diff/.font-cache`.
+  /// The default font cache in the system's temporary directory.
   static Directory defaultCacheDirectory() {
     return Directory(
       path.join(Directory.systemTemp.path, 'visual_diff_font_cache'),
     );
   }
 
-  /// Checks if [url] points to Google Fonts CSS or a static font file.
+  /// Whether [url] uses a host that can serve Google Fonts.
   static bool isFontUrl(String url) {
     final uri = Uri.tryParse(url);
     if (uri == null) return false;
@@ -80,7 +79,7 @@ final class FontCache {
         host.endsWith('.googleapis.com');
   }
 
-  /// Pre-warms the cache by fetching [cssUrls] and all linked font binaries.
+  /// Caches the stylesheets at [cssUrls] and the fonts they reference.
   Future<void> prewarm([List<String> cssUrls = defaultKnownFontUrls]) async {
     final cssResponses = await Future.wait(
       cssUrls.map(getOrFetch),
@@ -107,12 +106,10 @@ final class FontCache {
     String url, {
     Map<String, String>? requestHeaders,
   }) async {
-    // 1. In-memory cache hit.
     if (_memoryCache[url] case final cached?) {
       return cached;
     }
 
-    // 2. Persistent disk cache hit.
     if (cacheDirectory != null) {
       final diskCached = _readFromDisk(url);
       if (diskCached != null) {
@@ -121,7 +118,7 @@ final class FontCache {
       }
     }
 
-    // 3. Deduplicate in-flight requests for the exact same URL.
+    // Share a pending request across pages that use the same font.
     if (_inFlight[url] case final inFlightFuture?) {
       return await inFlightFuture;
     }
@@ -155,7 +152,7 @@ final class FontCache {
       final uri = Uri.parse(url);
       final request = await _client.getUrl(uri);
 
-      // Supply modern Chrome User-Agent so Google Fonts delivers modern WOFF2.
+      // Request WOFF2 fonts by sending a Chrome user agent.
       final userAgent =
           requestHeaders?['user-agent'] ??
           requestHeaders?['User-Agent'] ??
@@ -183,7 +180,7 @@ final class FontCache {
         headers[name] = values.join(', ');
       });
 
-      // Ensure CORS header allows cross-origin font rendering.
+      // Allow pages on the local server to load the cached font.
       headers['access-control-allow-origin'] = '*';
 
       return CachedFontResponse(
@@ -257,9 +254,9 @@ final class FontCache {
     _client.close();
   }
 
-  /// Ensures local TrueType font files for icon fonts (such as Material Symbols
-  /// Outlined and Rounded) are cached in `cacheDirectory/ttf` so that software
-  /// rasterizers like Obscura can load them via `--font-dir`.
+  /// Caches TrueType files for Material Symbols in the `ttf` subdirectory.
+  ///
+  /// Obscura loads these fonts from the directory passed to `--font-dir`.
   Future<Directory?> ensureTtfFonts() async {
     final baseDir = cacheDirectory ?? defaultCacheDirectory();
     final ttfDir = Directory(path.join(baseDir.path, 'ttf'));

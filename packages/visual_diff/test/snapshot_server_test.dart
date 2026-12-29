@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as path;
@@ -81,6 +82,22 @@ void main() {
       final res2 = await req2.close();
       expect(res2.statusCode, equals(HttpStatus.ok));
       expect(res2.headers.contentType?.mimeType, equals('application/json'));
+    });
+
+    test('rejects encoded paths outside the served directory', () async {
+      final siblingDir = Directory('${tempDir.path}-sibling')..createSync();
+      addTearDown(() => siblingDir.deleteSync(recursive: true));
+      File(
+        path.join(siblingDir.path, 'secret.txt'),
+      ).writeAsStringSync('secret');
+
+      final siblingName = path.basename(siblingDir.path);
+      final req = await client.getUrl(
+        Uri.parse('${server.baseUrl}/..%2f$siblingName%2fsecret.txt'),
+      );
+      final res = await req.close();
+      expect(res.statusCode, equals(HttpStatus.notFound));
+      expect(await res.transform(utf8.decoder).join(), isNot('secret'));
     });
 
     test('serves custom 404.html on missing routes', () async {

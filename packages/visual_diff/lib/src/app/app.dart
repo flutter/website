@@ -18,7 +18,7 @@ import 'header.dart';
 import 'shortcuts_dialog.dart';
 import 'sidebar.dart';
 
-/// The root interactive Jaspr application for the Visual Diff Reviewer.
+/// An interactive report for reviewing screenshots and page metadata.
 class VisualDiffApp extends StatefulComponent {
   final DiffManifest? initialManifest;
 
@@ -77,7 +77,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
 
   void _setupKeyboardListeners() {
     _keydownListener = ((web.KeyboardEvent e) {
-      // Don't trigger shortcuts if user is typing in the search box.
+      // Leave keyboard input to the focused field.
       final activeEl = web.document.activeElement;
       final isInputActive =
           activeEl != null &&
@@ -156,7 +156,9 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
           .toDart;
 
       if (!response.ok) {
-        throw StateError('HTTP ${response.status}: Failed to fetch manifest');
+        throw StateError(
+          "Couldn't load the report (HTTP ${response.status}).",
+        );
       }
 
       final text = (await response.text().toDart).toDart;
@@ -169,7 +171,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
         _selectInitialRoute();
       });
     } catch (_) {
-      // Fallback: If no server manifest exists (e.g. running mock).
+      // Use sample data if the report is unavailable.
       final fallback = _createMockManifest();
       setState(() {
         manifest = fallback;
@@ -182,7 +184,6 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
   void _selectInitialRoute() {
     final routes = filteredRoutes;
     if (routes.isNotEmpty) {
-      // Prefer the first changed route, else the first route.
       final changed = routes.where((r) => r.hasDiff);
       selectedRoutePath = changed.isNotEmpty
           ? changed.first.route
@@ -212,12 +213,10 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
     if (currentManifest == null) return const [];
 
     final routes = routeGroups.values.where((r) {
-      // Status filter
       if (statusFilter != 'all' && r.status.name != statusFilter) {
         return false;
       }
 
-      // Search query filter
       if (searchQuery.isNotEmpty) {
         final query = searchQuery.toLowerCase();
         if (!r.route.toLowerCase().contains(query)) {
@@ -288,7 +287,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
                 },
                 [.text('⌛')],
               ),
-              .text('Loading visual diff manifest...'),
+              .text('Loading the report...'),
             ],
           ),
         ],
@@ -304,7 +303,6 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
       classes: 'vd-app',
       attributes: {'data-theme': isDarkMode ? 'dark' : 'light'},
       [
-        // Header
         HeaderComponent(
           manifest: currentManifest,
           changedRoutesCount: changedRoutesCount,
@@ -315,7 +313,6 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
           onOpenShortcuts: () => setState(() => showShortcuts = true),
         ),
 
-        // Main Workspace
         div(classes: 'vd-body', [
           SidebarComponent(
             manifest: currentManifest,
@@ -340,7 +337,6 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
           ),
         ]),
 
-        // Shortcuts modal dialog
         if (showShortcuts)
           ShortcutsDialog(onClose: () => setState(() => showShortcuts = false)),
       ],

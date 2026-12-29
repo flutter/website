@@ -8,8 +8,7 @@ import 'package:universal_web/web.dart' as web;
 
 import '../../models/diff_entry.dart';
 
-/// Onion skin viewer with cross-fade opacity slider between Baseline
-/// and Current.
+/// An overlay with a slider that adjusts the current screenshot's opacity.
 class OnionSkinViewer extends StatefulComponent {
   final DiffEntry entry;
 
@@ -41,7 +40,8 @@ class _OnionSkinViewerState extends State<OnionSkinViewer> {
         },
         [
           .text(
-            'Onion skin requires both baseline and current snapshots.',
+            'Onion skin requires both screenshots. '
+            'Select "Side by side" to review this route.',
           ),
         ],
       );
@@ -60,13 +60,13 @@ class _OnionSkinViewerState extends State<OnionSkinViewer> {
           img(
             classes: 'vd-onion-baseline',
             src: baselineSrc,
-            alt: 'Baseline snapshot',
+            alt: 'Baseline screenshot of ${entry.route}',
           ),
           img(
             classes: 'vd-onion-current',
             attributes: {'style': 'opacity: $opacity;'},
             src: currentSrc,
-            alt: 'Current snapshot with opacity',
+            alt: 'Current screenshot of ${entry.route}',
           ),
         ]),
         div(classes: 'vd-onion-bar', [
@@ -82,6 +82,7 @@ class _OnionSkinViewerState extends State<OnionSkinViewer> {
             type: InputType.range,
             classes: 'vd-onion-slider',
             attributes: {
+              'aria-label': 'Current screenshot opacity',
               'min': '0',
               'max': '100',
               'value': '$pct',

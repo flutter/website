@@ -10,7 +10,9 @@ import 'package:path/path.dart' as path;
 import 'content_hasher.dart';
 import 'visual_diff_config.dart';
 
-/// Discovers candidate routes from a site's build directory.
+/// Finds routes in [buildDirectory] or uses [explicitRoutes] if provided.
+///
+/// Explicit routes bypass [config] but still respect [filter] and [limit].
 List<String> discoverRoutes(
   Directory buildDirectory, {
   List<String>? explicitRoutes,
@@ -46,7 +48,7 @@ List<String> discoverRoutes(
     );
     final normalized = path.split(relativePath).join('/');
 
-    // Ignore hidden files or directories (e.g. .git, .hidden).
+    // Ignore hidden files and directories.
     if (normalized.startsWith('.') || normalized.contains('/.')) {
       return;
     }
@@ -111,8 +113,9 @@ void _safeScanHtmlFiles(Directory dir, void Function(File file) onFile) {
   }
 }
 
-/// Watches [buildDirectory] while [buildFuture] is completing, emitting newly
-/// rendered routes as soon as their HTML files are written.
+/// Emits routes as the build writes HTML files to [buildDirectory].
+///
+/// When [buildFuture] completes, the stream emits any remaining targets.
 Stream<String> watchBuildRoutes(
   Directory buildDirectory, {
   required Future<int> buildFuture,
@@ -128,8 +131,7 @@ Stream<String> watchBuildRoutes(
   var buildDone = false;
   unawaited(buildFuture.whenComplete(() => buildDone = true));
 
-  // 1. Wait until index.html is built (indicating web assets are compiled
-  // and page generation has begun).
+  // The first index.html indicates that the build has started writing pages.
   final indexFile = File(path.join(buildDirectory.path, 'index.html'));
   while (!buildDone && !indexFile.existsSync()) {
     await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -160,7 +162,7 @@ Stream<String> watchBuildRoutes(
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
 
-    // Final scan for remaining explicit targets.
+    // Include explicit paths even if the build produced no HTML for them.
     for (final r in targets) {
       if (!yieldedRoutes.contains(r)) {
         yieldedRoutes.add(r);
@@ -173,8 +175,7 @@ Stream<String> watchBuildRoutes(
     return;
   }
 
-  // 2. Repeatedly build snapshots for pages that are already built and watch
-  // the build directory for new pages.
+  // Start captures while the build continues to write pages.
   while (!buildDone) {
     if (buildDirectory.existsSync()) {
       final currentRoutes = discoverRoutes(
@@ -197,8 +198,7 @@ Stream<String> watchBuildRoutes(
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
 
-  // 3. Once the build process completes, check for final pages and yield all
-  // remaining routes.
+  // Include pages written between the last scan and the end of the build.
   if (buildDirectory.existsSync()) {
     final finalRoutes = discoverRoutes(
       buildDirectory,
@@ -230,7 +230,7 @@ String _normalizeRoute(String rawRoute) {
   return route;
 }
 
-/// Generates a standardized snapshot filename for a route and viewport name.
+/// The PNG filename for [route] at [viewportName].
 String snapshotFileName(String route, String viewportName) {
   final cleanRoute = route == '/'
       ? '__root__'

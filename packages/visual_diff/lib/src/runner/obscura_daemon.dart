@@ -10,8 +10,7 @@ import 'dart:typed_data';
 
 import 'snapshot_viewport.dart';
 
-/// Represents a dedicated WebSocket CDP session connected to an
-/// [ObscuraDaemon] process.
+/// A Chrome DevTools Protocol (CDP) session with an [ObscuraDaemon].
 final class ObscuraSession {
   final WebSocket _ws;
   String? _sessionId;
@@ -32,7 +31,7 @@ final class ObscuraSession {
         for (final completer in _pending.values) {
           if (!completer.isCompleted) {
             completer.completeError(
-              StateError('WebSocket connection closed unexpectedly.'),
+              StateError('The WebSocket connection closed unexpectedly.'),
             );
           }
         }
@@ -52,7 +51,7 @@ final class ObscuraSession {
   /// The CDP session ID associated with this target page.
   String? get sessionId => _sessionId;
 
-  /// Creates and initializes a new page target session on [ws].
+  /// Opens a session for a new page over [ws].
   static Future<ObscuraSession> connect(
     WebSocket ws, {
     bool disableJavaScript = true,
@@ -71,7 +70,7 @@ final class ObscuraSession {
     final createResult = createRes['result'] as Map<String, dynamic>?;
     final targetId = createResult?['targetId'] as String?;
     if (targetId == null) {
-      throw StateError('Failed to create target page: $createRes');
+      throw StateError('Could not create an Obscura page: $createRes');
     }
 
     final attachRes = await send(
@@ -82,7 +81,7 @@ final class ObscuraSession {
     final attachResult = attachRes['result'] as Map<String, dynamic>?;
     final sid = attachResult?['sessionId'] as String?;
     if (sid == null) {
-      throw StateError('Failed to attach to target $targetId: $attachRes');
+      throw StateError('Could not attach to target $targetId: $attachRes');
     }
     _sessionId = sid;
 
@@ -118,14 +117,14 @@ final class ObscuraSession {
       onTimeout: () {
         _pending.remove(id);
         throw TimeoutException(
-          'Timed out after ${timeout.inSeconds}s waiting for CDP "$method".',
+          'Timed out after ${timeout.inSeconds} s waiting for "$method".',
           timeout,
         );
       },
     );
   }
 
-  /// Navigates this page session to [url].
+  /// Navigates to [url].
   Future<void> navigate(
     String url, {
     Duration timeout = const Duration(seconds: 30),
@@ -133,8 +132,9 @@ final class ObscuraSession {
     await send('Page.navigate', {'url': url}, true, timeout);
   }
 
-  /// Captures a screenshot for [viewport], properly capping its height to
-  /// [maxHeight].
+  /// Captures a PNG for [viewport] with a height limit of [maxHeight] pixels.
+  ///
+  /// Set [maxHeight] to zero to omit the height limit.
   Future<Uint8List> captureViewportSnapshot({
     required SnapshotViewport viewport,
     int maxHeight = 4500,
@@ -206,8 +206,7 @@ final class ObscuraSession {
   }
 }
 
-/// Manages a persistent `obscura serve` process and provides lightweight CDP
-/// communication over WebSocket connections.
+/// An `obscura serve` process that accepts CDP commands over WebSockets.
 final class ObscuraDaemon {
   final Process _process;
   final int port;
@@ -229,7 +228,7 @@ final class ObscuraDaemon {
         for (final completer in _pending.values) {
           if (!completer.isCompleted) {
             completer.completeError(
-              StateError('WebSocket connection closed unexpectedly.'),
+              StateError('The WebSocket connection closed unexpectedly.'),
             );
           }
         }
@@ -246,11 +245,10 @@ final class ObscuraDaemon {
     );
   }
 
-  /// Starts an `obscura serve` background daemon on an available local port and
-  /// connects to its `/devtools/browser` WebSocket endpoint.
+  /// Starts Obscura and connects to its browser WebSocket.
   ///
-  /// When [workers] is greater than 1, launches Obscura with `--workers` to run
-  /// parallel CDP server processes behind the listener.
+  /// If [customPort] is omitted, the server uses an available local port.
+  /// Set [workers] above 1 to run multiple CDP workers in parallel.
   static Future<ObscuraDaemon> start({
     String obscuraBin = 'obscura',
     int? customPort,
@@ -288,8 +286,7 @@ final class ObscuraDaemon {
       },
     );
 
-    // Actively drain stdout and stderr so OS pipe buffers (typically 64KB on
-    // macOS/Linux) never fill up and cause the child process to block on write.
+    // Drain both pipes so full buffers don't block the Obscura process.
     process.stdout.listen((_) {});
     process.stderr.listen((_) {});
 
@@ -325,8 +322,7 @@ final class ObscuraDaemon {
     return ObscuraDaemon._(process, port, ws);
   }
 
-  /// Creates an independent worker session with its own dedicated WebSocket
-  /// connection to allow concurrent processing across Obscura worker processes.
+  /// Opens a separate WebSocket so this worker can run independently.
   Future<ObscuraSession> createWorkerSession({
     bool disableJavaScript = true,
   }) async {
@@ -337,8 +333,7 @@ final class ObscuraDaemon {
     );
   }
 
-  /// Sends a CDP command and awaits its matching response on the default
-  /// browser connection.
+  /// Sends a CDP command over the default connection and awaits a response.
   Future<Map<String, dynamic>> send(
     String method, [
     Map<String, dynamic>? params,
@@ -362,7 +357,7 @@ final class ObscuraDaemon {
       onTimeout: () {
         _pending.remove(id);
         throw TimeoutException(
-          'Timed out after ${timeout.inSeconds}s waiting for CDP "$method".',
+          'Timed out after ${timeout.inSeconds} s waiting for "$method".',
           timeout,
         );
       },
@@ -375,7 +370,7 @@ final class ObscuraDaemon {
     final createResult = createRes['result'] as Map<String, dynamic>?;
     final targetId = createResult?['targetId'] as String?;
     if (targetId == null) {
-      throw StateError('Failed to create target page: $createRes');
+      throw StateError('Could not create an Obscura page: $createRes');
     }
 
     final attachRes = await send('Target.attachToTarget', {
@@ -385,7 +380,7 @@ final class ObscuraDaemon {
     final attachResult = attachRes['result'] as Map<String, dynamic>?;
     final sessionId = attachResult?['sessionId'] as String?;
     if (sessionId == null) {
-      throw StateError('Failed to attach to target $targetId: $attachRes');
+      throw StateError('Could not attach to target $targetId: $attachRes');
     }
 
     if (disableJavaScript) {
@@ -397,8 +392,9 @@ final class ObscuraDaemon {
     return sessionId;
   }
 
-  /// Navigates to [url] and captures a PNG screenshot for [viewport], properly
-  /// capping its height to [maxHeight].
+  /// Navigates to [url] and captures a PNG for [viewport].
+  ///
+  /// Set [maxHeight] to zero to omit the height limit.
   Future<Uint8List> captureSnapshot({
     required String sessionId,
     required String url,

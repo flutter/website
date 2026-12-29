@@ -5,8 +5,7 @@
 import 'diff_entry.dart';
 import 'diff_route.dart';
 
-/// Represents a hierarchical tree node for routes, inspired by VS Code test
-/// trees.
+/// A node in a tree of routes grouped by path segment.
 final class RouteTreeNode {
   final String segment;
   final String path;
@@ -56,7 +55,7 @@ final class RouteTreeNode {
     return count;
   }
 
-  /// Maximum diff percentage of this node or any descendant route.
+  /// The largest percentage of changed pixels in this subtree.
   double get maxDiffPercentage {
     var max = route?.maxDiffPercentage ?? 0.0;
     for (final child in children.values) {
@@ -93,11 +92,11 @@ final class RouteTreeNode {
     }
   }
 
-  /// Builds a tree of [RouteTreeNode]s from a list of [DiffRoute]s.
+  /// Groups [routes] by path segment and expands branches with changes.
   ///
-  /// When [sortByChange] is true, sibling nodes are ordered by status
-  /// (changed, added, removed, unchanged) and descending [maxDiffPercentage].
-  /// When false, sibling nodes are sorted alphabetically by [segment].
+  /// If [sortByChange] is true, the tree orders siblings by status,
+  /// then by the percentage of changed pixels, largest first.
+  /// Otherwise, it orders siblings alphabetically by path segment.
   static RouteTreeNode buildTree(
     List<DiffRoute> routes, {
     bool sortByChange = true,
@@ -138,8 +137,7 @@ final class RouteTreeNode {
       }
     }
 
-    // Automatically expand all ancestor nodes that contain changed routes
-    // so they are immediately visible to the reviewer.
+    // Expand ancestors so changed routes are visible when the tree opens.
     void autoExpandChanges(RouteTreeNode node) {
       if (node.changedCount > 0) {
         node.isExpanded = true;

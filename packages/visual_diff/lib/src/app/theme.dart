@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-/// CSS variables and stylesheets for the Argos-inspired Visual Diff viewer.
+/// Styles for the visual comparison report.
 const String visualDiffStyles = r'''
 :root {
   --vd-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --vd-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Dark Theme (Default Argos-inspired palette) */
+  /* Default dark theme */
   --vd-bg: #0d1117;
   --vd-bg-secondary: #161b22;
   --vd-bg-tertiary: #21262d;
@@ -17,7 +17,7 @@ const String visualDiffStyles = r'''
   --vd-surface-active: #282e36;
   --vd-border: #30363d;
   --vd-border-subtle: #21262d;
-  
+
   --vd-text-primary: #f0f6fc;
   --vd-text-secondary: #8b949e;
   --vd-text-muted: #6e7681;
@@ -106,7 +106,7 @@ body {
   user-select: none;
 }
 
-/* App Layout */
+/* App layout */
 .vd-app {
   display: flex;
   flex-direction: column;
@@ -229,7 +229,7 @@ body {
   border-color: var(--vd-accent);
 }
 
-/* Main Body Layout */
+/* Main content */
 .vd-body {
   display: flex;
   flex: 1;
@@ -322,7 +322,7 @@ body {
   opacity: 0.8;
 }
 
-/* Sidebar Route List & Tree View */
+/* Route list */
 .vd-route-list {
   flex: 1;
   overflow-y: auto;
@@ -472,8 +472,6 @@ body {
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
 }
 
 .vd-badge-changed {
@@ -515,7 +513,7 @@ body {
   border-radius: 4px;
 }
 
-/* Main Canvas */
+/* Comparison view */
 .vd-canvas {
   flex: 1;
   display: flex;
@@ -524,7 +522,7 @@ body {
   overflow: hidden;
 }
 
-/* Canvas Toolbar */
+/* Comparison toolbar */
 .vd-canvas-bar {
   height: 48px;
   background-color: var(--vd-bg-secondary);
@@ -589,7 +587,7 @@ body {
   border-color: #2ea043;
 }
 
-/* Viewport Switcher Controls */
+/* Viewport selector */
 .vd-viewport-switcher {
   display: flex;
   gap: 3px;
@@ -644,7 +642,7 @@ body {
   border: 1px solid var(--vd-badge-changed-border);
 }
 
-/* Viewport Containers */
+/* Viewport containers */
 .vd-viewport-container {
   flex: 1;
   overflow: auto;
@@ -656,7 +654,7 @@ body {
   background-size: 20px 20px;
 }
 
-/* 2-Up / Side by Side Viewer */
+/* Side by side */
 .vd-2up-wrapper {
   display: flex;
   gap: 20px;
@@ -693,7 +691,7 @@ body {
   height: auto;
 }
 
-/* Swipe Slider Viewer - Pixel Perfect with clip-path */
+/* Swipe */
 .vd-swipe-wrapper {
   position: relative;
   display: grid;
@@ -843,7 +841,7 @@ body {
   right: 10px;
 }
 
-/* Onion Skin Viewer */
+/* Onion skin */
 .vd-onion-wrapper {
   position: relative;
   display: grid;
@@ -888,7 +886,7 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Diff Mask Viewer */
+/* Diff mask */
 .vd-diff-wrapper {
   position: relative;
   background: var(--vd-surface);
@@ -904,7 +902,7 @@ body {
   height: auto;
 }
 
-/* Toggle / Flicker Viewer */
+/* Toggle */
 .vd-toggle-wrapper {
   position: relative;
   background: var(--vd-surface);
@@ -935,7 +933,7 @@ body {
   backdrop-filter: blur(4px);
 }
 
-/* Modal */
+/* Keyboard shortcuts */
 .vd-modal-backdrop {
   position: fixed;
   inset: 0;

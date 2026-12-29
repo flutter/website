@@ -8,9 +8,7 @@ import 'package:jaspr/jaspr.dart';
 import '../../models/diff_entry.dart';
 import '../../models/header_metadata.dart';
 
-/// Renders a dedicated metadata and SEO comparison view for a route,
-/// displaying side-by-side or diffed `<title>`, `<link rel="canonical">`,
-/// and `<meta>` tags.
+/// A comparison of page titles, canonical URLs, and `<meta>` tags.
 class MetadataViewer extends StatelessComponent {
   final DiffEntry entry;
 
@@ -42,7 +40,7 @@ class MetadataViewer extends StatelessComponent {
           ),
           span(
             attributes: {'style': 'font-size: 15px; font-weight: 500;'},
-            [.text('No HTML header metadata recorded for this route.')],
+            [.text('No page metadata is available for this route.')],
           ),
         ],
       );
@@ -56,15 +54,13 @@ class MetadataViewer extends StatelessComponent {
             'display: flex; flex-direction: column; gap: 20px;',
       },
       [
-        // 1. Page Title Card
         _buildPropertyCard(
-          title: 'Page Title (<title>)',
+          title: 'Page title (<title>)',
           isChanged: diff.titleChanged,
           baselineValue: bMeta?.title,
           currentValue: cMeta?.title,
         ),
 
-        // 2. Canonical URL Card
         if (bMeta?.canonical != null || cMeta?.canonical != null)
           _buildPropertyCard(
             title: 'Canonical URL (<link rel="canonical">)',
@@ -73,7 +69,6 @@ class MetadataViewer extends StatelessComponent {
             currentValue: cMeta?.canonical,
           ),
 
-        // 3. Meta Tags Section
         _buildMetaTagsSection(bMeta: bMeta, cMeta: cMeta, diff: diff),
       ],
     );
@@ -115,13 +110,13 @@ class MetadataViewer extends StatelessComponent {
               const span(
                 classes: 'vd-badge vd-badge-changed',
                 attributes: {'style': 'font-size: 11px; padding: 2px 8px;'},
-                [.text('CHANGED')],
+                [.text('Changed')],
               )
             else
               const span(
                 classes: 'vd-badge vd-badge-unchanged',
                 attributes: {'style': 'font-size: 11px; padding: 2px 8px;'},
-                [.text('MATCH')],
+                [.text('Unchanged')],
               ),
           ],
         ),
@@ -147,7 +142,7 @@ class MetadataViewer extends StatelessComponent {
                       attributes: {
                         'style': 'font-weight: 600; margin-right: 6px;',
                       },
-                      [.text('− Baseline:')],
+                      [.text('− Baseline')],
                     ),
                     span([
                       .text(baselineValue.isEmpty ? '(empty)' : baselineValue),
@@ -167,7 +162,7 @@ class MetadataViewer extends StatelessComponent {
                       attributes: {
                         'style': 'font-weight: 600; margin-right: 6px;',
                       },
-                      [.text('+ Current:')],
+                      [.text('+ Current')],
                     ),
                     span([
                       .text(currentValue.isEmpty ? '(empty)' : currentValue),
@@ -231,7 +226,7 @@ class MetadataViewer extends StatelessComponent {
                     'text-transform: uppercase; letter-spacing: 0.5px; '
                     'color: var(--vd-text-muted);',
               },
-              [.text('Meta Tags (${allKeys.length})')],
+              [.text('Meta tags (${allKeys.length})')],
             ),
             if (diff.metaChanges.isNotEmpty)
               span(
@@ -239,13 +234,13 @@ class MetadataViewer extends StatelessComponent {
                 attributes: const {
                   'style': 'font-size: 11px; padding: 2px 8px;',
                 },
-                [.text('${diff.metaChanges.length} MODIFIED')],
+                [.text('${diff.metaChanges.length} changed')],
               )
             else
               const span(
                 classes: 'vd-badge vd-badge-unchanged',
                 attributes: {'style': 'font-size: 11px; padding: 2px 8px;'},
-                [.text('ALL MATCH')],
+                [.text('Unchanged')],
               ),
           ],
         ),
@@ -255,7 +250,7 @@ class MetadataViewer extends StatelessComponent {
             attributes: {
               'style': 'color: var(--vd-text-muted); font-size: 13px;',
             },
-            [.text('No <meta> tags detected.')],
+            [.text('No <meta> tags found.')],
           )
         else
           div(
@@ -290,18 +285,18 @@ class MetadataViewer extends StatelessComponent {
     final String badgeLabel;
     if (change == null) {
       badgeClass = 'vd-badge-unchanged';
-      badgeLabel = 'MATCH';
+      badgeLabel = 'Unchanged';
     } else {
       switch (change.type) {
         case HeaderPropertyChangeType.added:
           badgeClass = 'vd-badge-added';
-          badgeLabel = 'ADDED';
+          badgeLabel = 'Added';
         case HeaderPropertyChangeType.removed:
           badgeClass = 'vd-badge-removed';
-          badgeLabel = 'REMOVED';
+          badgeLabel = 'Removed';
         case HeaderPropertyChangeType.modified:
           badgeClass = 'vd-badge-changed';
-          badgeLabel = 'MODIFIED';
+          badgeLabel = 'Changed';
       }
     }
 

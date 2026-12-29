@@ -24,8 +24,8 @@ class TocLayout extends DocLayout {
         builder: (context) {
           final normalizedCurrentUrl = _normalizeUrl(page.url);
 
-          // Find all direct child pages of the current page and sort them
-          // deterministically: first by frontmatter 'order', then by path.
+          // Keep cards in the same order across builds.
+          // Break ties in the frontmatter's 'order' field by page path.
           final childPages = [
             for (final pageToCheck in context.pages)
               if (_isDirectChild(normalizedCurrentUrl, pageToCheck.url) &&

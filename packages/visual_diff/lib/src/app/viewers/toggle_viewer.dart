@@ -10,7 +10,7 @@ import 'package:universal_web/web.dart' as web;
 
 import '../../models/diff_entry.dart';
 
-/// Flicker / Toggle viewer that flips between Baseline and Current in-place.
+/// A view that switches between the baseline and current screenshots.
 class ToggleViewer extends StatefulComponent {
   final DiffEntry entry;
   final bool initialShowCurrent;
@@ -53,7 +53,12 @@ class _ToggleViewerState extends State<ToggleViewer> {
     super.dispose();
   }
 
+  bool get canToggle =>
+      component.entry.baselineRelativePath != null &&
+      component.entry.currentRelativePath != null;
+
   void toggle() {
+    if (!canToggle) return;
     setState(() {
       showCurrent = !showCurrent;
     });
@@ -72,28 +77,34 @@ class _ToggleViewerState extends State<ToggleViewer> {
     final activeSrc = showCurrent
         ? (currentSrc ?? baselineSrc)
         : (baselineSrc ?? currentSrc);
-    final activeLabel = showCurrent ? 'CURRENT (AFTER)' : 'BASELINE (BEFORE)';
+    final isCurrent = canToggle ? showCurrent : currentSrc != null;
+    final activeLabel = isCurrent ? 'Current' : 'Baseline';
 
     return div(
       classes: 'vd-toggle-wrapper',
       events: {'click': (_) => toggle()},
-      attributes: const {'style': 'cursor: pointer;'},
+      attributes: {if (canToggle) 'style': 'cursor: pointer;'},
       [
         if (activeSrc != null)
           img(
             classes: 'vd-toggle-img',
             src: activeSrc,
-            alt: activeLabel,
+            alt: '$activeLabel screenshot of ${entry.route}',
           ),
         div(
           classes: 'vd-toggle-indicator',
           attributes: {
-            'style': showCurrent
+            'style': isCurrent
                 ? 'border-color: #3fb950; color: #3fb950;'
                 : 'border-color: #2f81f7; color: #58a6ff;',
           },
           [
-            .text('$activeLabel (Click or Space to toggle)'),
+            if (canToggle)
+              .text('$activeLabel · Click or press Space to switch')
+            else if (activeSrc != null)
+              .text('$activeLabel screenshot only')
+            else
+              const .text('No screenshots available.'),
           ],
         ),
       ],

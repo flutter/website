@@ -2,7 +2,6 @@
 # Controls route sampling and exclusions to improve test performance.
 
 routes:
-  # Sample representative pages from large documentation sections.
   - pattern: "/cookbook/**"
     limit: 10
     sort: asc

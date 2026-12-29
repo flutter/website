@@ -11,8 +11,7 @@ import 'package:path/path.dart' as path;
 import '../differ/batch_differ.dart';
 import '../models/diff_manifest.dart';
 
-/// A local HTTP server that serves the Jaspr visual diff review application
-/// alongside the compared screenshot artifacts.
+/// A local HTTP server for the comparison report and its screenshots.
 final class VisualDiffServer {
   final HttpServer _server;
   final Directory visualDiffDirectory;
@@ -27,7 +26,7 @@ final class VisualDiffServer {
   int get port => _server.port;
   String get url => 'http://127.0.0.1:$port';
 
-  /// Starts the visual diff review server on [port] (defaults to dynamic port).
+  /// Starts the review server on [port] or an available port by default.
   static Future<VisualDiffServer> start({
     required Directory visualDiffDirectory,
     Directory? webAppDirectory,
@@ -50,7 +49,7 @@ final class VisualDiffServer {
     return diffServer;
   }
 
-  /// Attempts to resolve the default web application directory for visual diff.
+  /// Locates the report viewer's web directory.
   static Future<Directory?> defaultWebAppDirectory() async {
     try {
       final packageUri = await Isolate.resolvePackageUri(
@@ -72,7 +71,6 @@ final class VisualDiffServer {
       try {
         final decodedPath = Uri.decodeComponent(request.uri.path);
 
-        // 1. Serve manifest JSON
         if (decodedPath == '/diff_manifest.json') {
           final manifestFile = File(
             path.join(visualDiffDirectory.path, 'diff_manifest.json'),
@@ -87,20 +85,18 @@ final class VisualDiffServer {
               'Cache-Control',
               'no-store, no-cache, must-revalidate, max-age=0',
             );
-            request.response.headers.add('Access-Control-Allow-Origin', '*');
             await manifestFile.openRead().pipe(request.response);
             return;
           }
         }
 
-        // 2. API to accept/update baseline for a specific route
         if (request.method == 'POST' && decodedPath == '/api/update-baseline') {
           final targetRoute = request.uri.queryParameters['route'];
           if (targetRoute == null || targetRoute.isEmpty) {
             request.response.statusCode = HttpStatus.badRequest;
             request.response.headers.contentType = ContentType.json;
             request.response.write(
-              jsonEncode({'error': 'Missing route parameter'}),
+              jsonEncode({'error': 'Specify a route to update.'}),
             );
             await request.response.close();
             return;
@@ -113,7 +109,7 @@ final class VisualDiffServer {
             request.response.statusCode = HttpStatus.notFound;
             request.response.headers.contentType = ContentType.json;
             request.response.write(
-              jsonEncode({'error': 'diff_manifest.json not found'}),
+              jsonEncode({'error': 'Could not find diff_manifest.json.'}),
             );
             await request.response.close();
             return;
@@ -161,7 +157,6 @@ final class VisualDiffServer {
 
           request.response.headers.contentType = ContentType.json;
           request.response.headers.set('Cache-Control', 'no-cache');
-          request.response.headers.add('Access-Control-Allow-Origin', '*');
           request.response.write(
             jsonEncode({
               'success': true,
@@ -173,7 +168,6 @@ final class VisualDiffServer {
           return;
         }
 
-        // 2. Serve screenshot artifacts from baseline, current, or diff
         if (decodedPath.startsWith('/baseline/') ||
             decodedPath.startsWith('/current/') ||
             decodedPath.startsWith('/diff/')) {
@@ -181,18 +175,17 @@ final class VisualDiffServer {
           final artifactFile = File(
             path.join(visualDiffDirectory.path, relPath),
           );
-          if (artifactFile.existsSync()) {
+          if (path.isWithin(visualDiffDirectory.path, artifactFile.path) &&
+              artifactFile.existsSync()) {
             request.response.headers.contentType = _resolveContentType(
               artifactFile.path,
             );
             request.response.headers.add('Cache-Control', 'no-cache');
-            request.response.headers.add('Access-Control-Allow-Origin', '*');
             await artifactFile.openRead().pipe(request.response);
             return;
           }
         }
 
-        // 3. Serve web app assets or index.html fallback
         final webDir = webAppDirectory;
         if (webDir != null && webDir.existsSync()) {
           final appFile = _resolveWebAppFile(webDir, decodedPath);
@@ -209,8 +202,7 @@ final class VisualDiffServer {
             return;
           }
 
-          // Fallback to index.html for client routing only if not an asset
-          // request.
+          // Let the client handle paths that don't refer to assets.
           final ext = path.extension(decodedPath);
           if (ext.isEmpty) {
             final indexFile = File(path.join(webDir.path, 'index.html'));
@@ -227,12 +219,12 @@ final class VisualDiffServer {
         }
 
         request.response.statusCode = HttpStatus.notFound;
-        request.response.write('Not Found: $decodedPath');
+        request.response.write('File not found: $decodedPath');
         await request.response.close();
       } catch (error) {
         try {
           request.response.statusCode = HttpStatus.internalServerError;
-          request.response.write('Internal Server Error: $error');
+          request.response.write('Server error: $error');
           await request.response.close();
         } catch (_) {}
       }
@@ -249,6 +241,11 @@ final class VisualDiffServer {
     }
 
     final file = File(path.join(webDir.path, relative));
+    // Encoded separators can hide `..` segments from URI normalization.
+    if (!path.isWithin(webDir.path, file.path)) {
+      return null;
+    }
+
     if (file.existsSync()) {
       return file;
     }
@@ -282,9 +279,9 @@ final class VisualDiffServer {
     '.ttf': ContentType('font', 'ttf'),
   };
 
-  /// Opens the review UI in the default system browser.
+  /// Opens the report in the default browser.
   static Future<void> openInBrowser(String url) async {
-    print('📂 Opening Visual Diff Reviewer: $url');
+    print('Opening the report in your browser...');
     if (Platform.isMacOS) {
       await Process.run('open', [url]);
     } else if (Platform.isLinux) {

@@ -9,45 +9,45 @@ import 'package:meta/meta.dart';
 
 import 'diff_entry.dart';
 
-/// The complete visual regression manifest summarizing all compared routes.
+/// A report of screenshot and metadata comparisons for one site.
 @immutable
 final class DiffManifest {
-  /// The site identifier, e.g. `docs` or `www`.
+  /// The site identifier, such as `docs` or `www`.
   final String site;
 
-  /// When the diff run completed.
+  /// When the comparison finished.
   final DateTime timestamp;
 
-  /// The baseline git branch or ref used.
+  /// The baseline identifier, such as a Git ref.
   final String baseRef;
 
-  /// Total number of screenshot pairs evaluated.
+  /// The number of entries, including missing screenshots and failed captures.
   final int totalCount;
 
-  /// Number of screenshots with visual differences.
+  /// The number of screenshots with visual changes.
   final int changedCount;
 
-  /// Number of screenshots with header metadata differences
-  /// (such as title, canonical URL, or meta tags).
+  /// The number of entries with changes to the page metadata.
+  ///
+  /// This count includes entries with unchanged screenshots.
   final int metadataChangedCount;
 
-  /// Number of newly introduced screenshots.
+  /// The number of screenshots added.
   final int addedCount;
 
-  /// Number of removed screenshots.
+  /// The number of screenshots removed.
   final int removedCount;
 
-  /// Number of screenshots that failed to capture.
+  /// The number of failed captures.
   final int failedCount;
 
-  /// Number of identical screenshots.
+  /// The number of screenshots classified as visually unchanged.
   final int unchangedCount;
 
-  /// All compared screenshot entries.
+  /// The results for each route and viewport.
   final List<DiffEntry> entries;
 
-  /// Whether any visual differences, metadata changes, additions, removals,
-  /// or failures were detected.
+  /// Whether the report contains any changes or failed captures.
   bool get hasDiff =>
       changedCount > 0 ||
       addedCount > 0 ||

@@ -10,7 +10,7 @@ import '../models/diff_entry.dart';
 import '../models/diff_manifest.dart';
 import '../models/diff_route.dart';
 
-/// The sidebar containing the search bar, status filters, and flat route list.
+/// The list of routes and controls for searching, filtering, and sorting.
 class SidebarComponent extends StatelessComponent {
   final DiffManifest manifest;
   final List<DiffRoute> filteredRoutes;
@@ -59,8 +59,11 @@ class SidebarComponent extends StatelessComponent {
         .where((r) => r.status == DiffStatus.unchanged)
         .length;
 
+    final sortLabel = sortByChange
+        ? 'Sort routes alphabetically'
+        : 'Sort by status and percentage of changed pixels';
+
     return aside(classes: 'vd-sidebar', [
-      // Search and Filter controls
       div(classes: 'vd-sidebar-search', [
         div(classes: 'vd-search-wrapper', [
           const span(classes: 'vd-search-icon', [.text('🔍')]),
@@ -69,7 +72,8 @@ class SidebarComponent extends StatelessComponent {
             classes: 'vd-search-input',
             type: InputType.text,
             attributes: {
-              'placeholder': 'Search routes (Press /)...',
+              'placeholder': 'Search routes (/)',
+              'aria-label': 'Search routes',
               'value': searchQuery,
             },
             events: {
@@ -84,6 +88,7 @@ class SidebarComponent extends StatelessComponent {
             button(
               classes: 'vd-icon-btn',
               attributes: const {
+                'aria-label': 'Clear search',
                 'style':
                     'position: absolute; right: 34px; '
                     'width: 20px; height: 20px; border: none; font-size: 11px;',
@@ -91,7 +96,6 @@ class SidebarComponent extends StatelessComponent {
               events: {'click': (_) => onSearchChanged('')},
               const [.text('✕')],
             ),
-          // Sort toggle
           div(
             attributes: const {
               'style': 'display: flex; gap: 2px; margin-left: 6px;',
@@ -103,11 +107,8 @@ class SidebarComponent extends StatelessComponent {
                   if (sortByChange) 'active',
                 ].join(' '),
                 attributes: {
-                  'title': sortByChange
-                      ? 'Sorting by diff % (highest first) — '
-                            'click to sort alphabetically'
-                      : 'Sorting alphabetically by route — '
-                            'click to sort by diff %',
+                  'title': sortLabel,
+                  'aria-label': sortLabel,
                   'style': 'font-size: 13px; width: 24px; height: 24px;',
                 },
                 events: {'click': (_) => onToggleSortByChange()},
@@ -117,34 +118,32 @@ class SidebarComponent extends StatelessComponent {
           ),
         ]),
 
-        // Status filter tabs for deduplicated routes
         div(classes: 'vd-status-filters', [
-          for (final filter in [
-            ('all', 'All', totalUniqueRoutes),
-            ('changed', 'Changed', changedRoutes),
-            ('failed', 'Failed', failedRoutes),
-            ('added', 'Added', addedRoutes),
-            ('removed', 'Removed', removedRoutes),
-            ('unchanged', 'Unchanged', unchangedRoutes),
+          for (final (status, count) in [
+            (null, totalUniqueRoutes),
+            (DiffStatus.changed, changedRoutes),
+            (DiffStatus.failed, failedRoutes),
+            (DiffStatus.added, addedRoutes),
+            (DiffStatus.removed, removedRoutes),
+            (DiffStatus.unchanged, unchangedRoutes),
           ])
-            if (filter.$3 > 0 || filter.$1 == 'all')
+            if (count > 0 || status == null)
               button(
                 classes: [
                   'vd-filter-pill',
-                  if (statusFilter == filter.$1) 'active',
+                  if (statusFilter == (status?.name ?? 'all')) 'active',
                 ].join(' '),
                 events: {
-                  'click': (_) => onStatusFilterChanged(filter.$1),
+                  'click': (_) => onStatusFilterChanged(status?.name ?? 'all'),
                 },
                 [
-                  .text(filter.$2),
-                  span(classes: 'vd-count', [.text('(${filter.$3})')]),
+                  .text(status?.label ?? 'All'),
+                  span(classes: 'vd-count', [.text('($count)')]),
                 ],
               ),
         ]),
       ]),
 
-      // Scrollable flat route list
       div(classes: 'vd-route-list', [
         if (filteredRoutes.isEmpty)
           const div(
@@ -153,7 +152,7 @@ class SidebarComponent extends StatelessComponent {
                   'padding: 32px 16px; text-align: center; '
                   'color: var(--vd-text-muted); font-size: 13px;',
             },
-            [.text('No matching routes found.')],
+            [.text('No routes match these filters.')],
           )
         else
           div(classes: 'vd-tree-container', [
@@ -180,11 +179,10 @@ class SidebarComponent extends StatelessComponent {
         'click': (_) => onSelectRoute(route),
       },
       [
-        // Status circle dot icon
         span(
           classes: 'vd-status-dot ${routeStatus.name}',
           attributes: {
-            'title': 'Status: ${routeStatus.name}',
+            'title': 'Status: ${routeStatus.label}',
           },
           [
             .text(
@@ -195,7 +193,6 @@ class SidebarComponent extends StatelessComponent {
           ],
         ),
 
-        // Full route path label
         span(
           classes: 'vd-tree-label',
           attributes: {'title': route.route},
@@ -204,7 +201,6 @@ class SidebarComponent extends StatelessComponent {
           ],
         ),
 
-        // Failed or diff percentage badge
         if (routeStatus == DiffStatus.failed)
           span(
             classes: 'vd-badge vd-badge-failed',
@@ -212,7 +208,7 @@ class SidebarComponent extends StatelessComponent {
               'style': 'font-size: 9px; padding: 1px 5px; margin-left: 4px;',
               if (route.errorMessage != null) 'title': route.errorMessage!,
             },
-            const [.text('FAILED')],
+            [.text(routeStatus.label)],
           )
         else if (route.hasDiff && routeStatus != DiffStatus.unchanged)
           span(
@@ -232,10 +228,9 @@ class SidebarComponent extends StatelessComponent {
               'style':
                   'font-size: 8px; padding: 1px 4px; margin-left: 3px; '
                   'background: rgba(14, 165, 233, 0.15); color: #0284c7;',
-              'title':
-                  'Metadata (title, canonical, or meta tags) has differences',
+              'title': 'The page title, canonical URL, or meta tags changed.',
             },
-            [.text('META')],
+            [.text('Metadata')],
           ),
       ],
     );

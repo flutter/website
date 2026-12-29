@@ -8,7 +8,7 @@ import 'package:glob/glob.dart';
 import 'package:path/path.dart' as path;
 import 'package:yaml/yaml.dart';
 
-/// Specifies sorting order for matched routes before a limit is applied.
+/// The order in which to sample matching route paths.
 enum RouteSortOrder {
   ascending,
   descending,
@@ -25,16 +25,16 @@ enum RouteSortOrder {
 
 /// A rule that applies to a set of routes matching a glob pattern.
 final class RouteRule {
-  /// The glob pattern (e.g. `/blog/*` or `/tools/diagnostics/**`).
+  /// The glob pattern, such as `/blog/*` or `/cookbook/**`.
   final String pattern;
 
-  /// Compiled glob for matching routes.
+  /// The compiled [pattern] for matching routes.
   final Glob glob;
 
-  /// Maximum number of routes to retain from this group when sampling.
+  /// The sample size, or `null` to keep all matches.
   final int? limit;
 
-  /// How to sort the matched routes before selecting the top [limit].
+  /// The order of the matches before applying [limit].
   final RouteSortOrder sort;
 
   RouteRule({
@@ -58,16 +58,15 @@ final class RouteRule {
   }
 }
 
-/// Configuration specifying route pruning and sampling rules
-/// for visual diffing.
+/// Rules for selecting which routes to capture.
 final class VisualDiffConfig {
-  /// The list of pattern-based route sampling rules.
+  /// The sampling rules to apply to matching paths.
   final List<RouteRule> routeRules;
 
   /// Glob patterns for routes to exclude.
   final List<Glob> excludeGlobs;
 
-  /// Routes to unconditionally include.
+  /// Paths that bypass sampling limits and exclusions.
   final Set<String> includeRoutes;
 
   const VisualDiffConfig({
@@ -76,8 +75,9 @@ final class VisualDiffConfig {
     this.includeRoutes = const {},
   });
 
-  /// Finds and loads `visual_diff.yaml` in [searchDirectory] or its parent
-  /// directories.
+  /// Searches [searchDirectory] and its ancestors for a configuration file.
+  ///
+  /// In each directory, checks `visual_diff.yaml` before `.visual_diff.yaml`.
   static VisualDiffConfig? findConfig(Directory searchDirectory) {
     var current = searchDirectory.absolute;
     while (true) {
@@ -96,7 +96,7 @@ final class VisualDiffConfig {
     return null;
   }
 
-  /// Loads configuration from a YAML file.
+  /// Reads [file] or returns `null` if the file is missing or invalid.
   static VisualDiffConfig? loadFromFile(File file) {
     if (!file.existsSync()) return null;
     try {
@@ -144,10 +144,11 @@ final class VisualDiffConfig {
     );
   }
 
-  /// Filters and samples [allRoutes] based on rules.
+  /// Selects routes from [allRoutes] and sorts them by path.
   ///
-  /// CRITICAL GUARANTEE: Any route present in [changedHtmlRoutes] is ALWAYS
-  /// preserved and snapshotted, bypassing any route rule limits or exclusions.
+  /// Paths in [changedHtmlRoutes] or [includeRoutes] bypass exclusions
+  /// and sampling limits.
+  /// Setting [disableLimits] skips sampling but still applies exclusions.
   List<String> filterRoutes({
     required Iterable<String> allRoutes,
     Set<String> changedHtmlRoutes = const {},
@@ -157,7 +158,6 @@ final class VisualDiffConfig {
     final normalizedChanged = changedHtmlRoutes.map(_normalizeRoute).toSet();
     final normalizedInclude = includeRoutes.map(_normalizeRoute).toSet();
 
-    // 1. Exclude routes matching exclude globs, UNLESS their HTML changed.
     final candidateRoutes = <String>{};
     for (final r in normalizedAll) {
       if (normalizedChanged.contains(r) || normalizedInclude.contains(r)) {
@@ -180,16 +180,14 @@ final class VisualDiffConfig {
       return candidateRoutes.toList()..sort();
     }
 
-    // 2. Apply route sampling rules.
     final remainingRoutes = Set<String>.from(candidateRoutes);
     final retainedRoutes = <String>{};
 
     for (final rule in routeRules) {
-      // Find all routes matching this rule's pattern.
       final matches = candidateRoutes.where(rule.glob.matches).toList();
       if (matches.isEmpty) continue;
 
-      // Remove from unassigned remaining pool so rules don't collide.
+      // Track unmatched paths separately because rules can overlap.
       remainingRoutes.removeAll(matches);
 
       if (rule.limit == null ||
@@ -199,7 +197,6 @@ final class VisualDiffConfig {
         continue;
       }
 
-      // Sort matched routes according to rule specification.
       switch (rule.sort) {
         case RouteSortOrder.ascending:
           matches.sort();
@@ -209,12 +206,10 @@ final class VisualDiffConfig {
           break;
       }
 
-      // Pick top N routes.
       final sampled = matches.sublist(0, rule.limit!);
       retainedRoutes.addAll(sampled);
 
-      // CRITICAL: Any matched route outside the sampled top N that has changed
-      // HTML (or is explicitly included) MUST STILL BE KEPT!
+      // Keep changed and explicitly included paths outside the sample.
       for (final r in matches.sublist(rule.limit!)) {
         if (normalizedChanged.contains(r) || normalizedInclude.contains(r)) {
           retainedRoutes.add(r);
@@ -222,10 +217,9 @@ final class VisualDiffConfig {
       }
     }
 
-    // All routes that did not match any specific sampling rule are kept as-is.
+    // Sampling limits apply only to matching paths.
     retainedRoutes.addAll(remainingRoutes);
 
-    // Unconditionally ensure all changed and included routes are present.
     for (final r in normalizedChanged) {
       if (normalizedAll.contains(r)) {
         retainedRoutes.add(r);

@@ -20,7 +20,6 @@ String _unescapeHtml(String input) {
 
 /// Extracts [HeaderMetadata] from raw HTML content.
 HeaderMetadata extractHeaderMetadataFromHtml(String html) {
-  // 1. Extract <title>...</title>
   final titleRegex = RegExp(
     r'<title[^>]*>(.*?)</title>',
     caseSensitive: false,
@@ -30,7 +29,6 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
   final rawTitle = titleMatch?.group(1)?.trim() ?? '';
   final title = _unescapeHtml(rawTitle);
 
-  // 2. Extract <link rel="canonical" href="...">
   String? canonical;
   final linkTagRegex = RegExp(
     r'<link\b([^>]+)>',
@@ -60,7 +58,6 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
     }
   }
 
-  // 3. Extract all <meta> tags
   final meta = <String, String>{};
   final metaTagRegex = RegExp(
     r'<meta\b([^>]+)>',
@@ -107,8 +104,7 @@ Future<HeaderMetadata> extractHeaderMetadataFromFile(File file) async {
   return extractHeaderMetadataFromHtml(content);
 }
 
-/// JavaScript snippet for extracting header metadata directly from the live
-/// browser DOM via Puppeteer.
+/// JavaScript that reads page metadata from the browser DOM.
 const String puppeteerHeaderExtractionScript = r'''() => {
   const meta = {};
   for (const el of document.querySelectorAll('meta')) {

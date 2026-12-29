@@ -4,10 +4,10 @@
 
 import 'package:meta/meta.dart';
 
-/// Configuration for a viewport used when capturing screenshot snapshots.
+/// The size and device settings for a screenshot.
 @immutable
 final class SnapshotViewport {
-  /// Identifier, e.g. `desktop` or `mobile`.
+  /// The viewport name, such as `desktop` or `mobile`.
   final String name;
 
   /// Viewport width in CSS pixels.
@@ -16,7 +16,7 @@ final class SnapshotViewport {
   /// Viewport height in CSS pixels.
   final int height;
 
-  /// Device pixel ratio scale factor.
+  /// The ratio of device pixels to CSS pixels.
   final num deviceScaleFactor;
 
   /// Whether this viewport simulates a mobile device.

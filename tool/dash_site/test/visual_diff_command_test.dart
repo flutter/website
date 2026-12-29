@@ -43,7 +43,7 @@ void main() {
       expect(parser.options.containsKey('min-diff-pixels'), isTrue);
       expect(parser.options.containsKey('retry-failed'), isTrue);
 
-      // Verify removed / deprecated flags
+      // The command no longer accepts these flags.
       expect(parser.options.containsKey('base'), isFalse);
       expect(parser.options.containsKey('full'), isFalse);
       expect(parser.options.containsKey('save-baseline'), isFalse);

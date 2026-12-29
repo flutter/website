@@ -22,7 +22,7 @@ void main() {
       }
     });
 
-    test('discovers routes across hierarchy', () {
+    test('finds routes in nested directories', () {
       File(path.join(tempDir.path, 'index.html')).createSync(recursive: true);
       File(path.join(tempDir.path, 'cookbook', 'index.html'))
           .createSync(recursive: true);
@@ -30,7 +30,7 @@ void main() {
           .createSync(recursive: true);
       File(path.join(tempDir.path, '404.html')).createSync(recursive: true);
 
-      // Non-html files should be ignored
+      // Only HTML files define routes.
       File(path.join(tempDir.path, 'styles.css')).createSync(recursive: true);
       File(path.join(tempDir.path, '.hidden', 'index.html'))
           .createSync(recursive: true);
@@ -50,7 +50,7 @@ void main() {
       expect(routes, equals(['/cookbook', '/docs', '/ui/design']));
     });
 
-    test('applies regex filter', () {
+    test('filters routes with a regular expression', () {
       File(path.join(tempDir.path, 'index.html')).createSync(recursive: true);
       File(path.join(tempDir.path, 'cookbook', 'index.html'))
           .createSync(recursive: true);
@@ -64,7 +64,7 @@ void main() {
       expect(routes, equals(['/cookbook', '/ui']));
     });
 
-    test('applies route limit', () {
+    test('limits the number of routes', () {
       File(path.join(tempDir.path, 'a.html')).createSync(recursive: true);
       File(path.join(tempDir.path, 'b.html')).createSync(recursive: true);
       File(path.join(tempDir.path, 'c.html')).createSync(recursive: true);
@@ -75,7 +75,7 @@ void main() {
     });
 
     test(
-      'applies visual_diff config rules while preserving changedHtmlRoutes',
+      'keeps changed routes when sampling paths',
       () {
         File(path.join(tempDir.path, 'blog', 'post-1', 'index.html'))
             .createSync(recursive: true);
@@ -96,11 +96,11 @@ void main() {
           ],
         );
 
-        // Without changed routes: only post-3 (newest/descending) + docs/intro
+        // Only the first blog path in descending order makes the sample.
         final sampled = discoverRoutes(tempDir, config: config);
         expect(sampled, equals(['/blog/post-3', '/docs/intro']));
 
-        // With changed post-1: post-3 (sampled) + post-1 (changed) + docs/intro
+        // A changed post outside the sample still appears in the results.
         final withChanged = discoverRoutes(
           tempDir,
           config: config,
@@ -115,11 +115,11 @@ void main() {
   });
 
   group('snapshotFileName', () {
-    test('formats root route safely', () {
+    test('formats the root route', () {
       expect(snapshotFileName('/', 'desktop'), equals('__root__@desktop.png'));
     });
 
-    test('formats nested routes safely', () {
+    test('formats nested routes', () {
       expect(
         snapshotFileName('/cookbook/effects/drag', 'mobile'),
         equals('cookbook__effects__drag@mobile.png'),

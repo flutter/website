@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jaspr Visual Diff</title>
+  <title>Visual diff report</title>
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📸</text></svg>">
   <style>
@@ -12,7 +12,7 @@
   --vd-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --vd-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Dark Theme (Default Argos-inspired palette) */
+  /* Default dark theme */
   --vd-bg: #0d1117;
   --vd-bg-secondary: #161b22;
   --vd-bg-tertiary: #21262d;
@@ -21,7 +21,7 @@
   --vd-surface-active: #282e36;
   --vd-border: #30363d;
   --vd-border-subtle: #21262d;
-  
+
   --vd-text-primary: #f0f6fc;
   --vd-text-secondary: #8b949e;
   --vd-text-muted: #6e7681;
@@ -41,6 +41,10 @@
   --vd-badge-removed-bg: rgba(248, 81, 73, 0.15);
   --vd-badge-removed-text: #f85149;
   --vd-badge-removed-border: rgba(248, 81, 73, 0.4);
+
+  --vd-badge-failed-bg: rgba(249, 115, 22, 0.15);
+  --vd-badge-failed-text: #fb923c;
+  --vd-badge-failed-border: rgba(249, 115, 22, 0.4);
 
   --vd-badge-unchanged-bg: rgba(110, 118, 129, 0.15);
   --vd-badge-unchanged-text: #8b949e;
@@ -81,6 +85,10 @@
   --vd-badge-removed-text: #cf222e;
   --vd-badge-removed-border: rgba(255, 129, 130, 0.4);
 
+  --vd-badge-failed-bg: #fff1e5;
+  --vd-badge-failed-text: #c2410c;
+  --vd-badge-failed-border: rgba(249, 115, 22, 0.4);
+
   --vd-badge-unchanged-bg: #f3f4f6;
   --vd-badge-unchanged-text: #656d76;
   --vd-badge-unchanged-border: #d0d7de;
@@ -102,7 +110,7 @@ body {
   user-select: none;
 }
 
-/* App Layout */
+/* App layout */
 .vd-app {
   display: flex;
   flex-direction: column;
@@ -219,7 +227,13 @@ body {
   border-color: var(--vd-text-muted);
 }
 
-/* Main Body Layout */
+.vd-icon-btn.active {
+  background: var(--vd-accent-subtle);
+  color: var(--vd-accent);
+  border-color: var(--vd-accent);
+}
+
+/* Main content */
 .vd-body {
   display: flex;
   flex: 1;
@@ -312,7 +326,7 @@ body {
   opacity: 0.8;
 }
 
-/* Sidebar Route List & Tree View */
+/* Route list */
 .vd-route-list {
   flex: 1;
   overflow-y: auto;
@@ -394,6 +408,10 @@ body {
   color: #f85149;
 }
 
+.vd-status-dot.failed {
+  color: #f97316;
+}
+
 .vd-status-dot.unchanged {
   color: var(--vd-text-muted);
   opacity: 0.7;
@@ -458,8 +476,6 @@ body {
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
 }
 
 .vd-badge-changed {
@@ -480,6 +496,12 @@ body {
   border: 1px solid var(--vd-badge-removed-border);
 }
 
+.vd-badge-failed {
+  background: var(--vd-badge-failed-bg);
+  color: var(--vd-badge-failed-text);
+  border: 1px solid var(--vd-badge-failed-border);
+}
+
 .vd-badge-unchanged {
   background: var(--vd-badge-unchanged-bg);
   color: var(--vd-badge-unchanged-text);
@@ -495,7 +517,7 @@ body {
   border-radius: 4px;
 }
 
-/* Main Canvas */
+/* Comparison view */
 .vd-canvas {
   flex: 1;
   display: flex;
@@ -504,7 +526,7 @@ body {
   overflow: hidden;
 }
 
-/* Canvas Toolbar */
+/* Comparison toolbar */
 .vd-canvas-bar {
   height: 48px;
   background-color: var(--vd-bg-secondary);
@@ -569,7 +591,7 @@ body {
   border-color: #2ea043;
 }
 
-/* Viewport Switcher Controls */
+/* Viewport selector */
 .vd-viewport-switcher {
   display: flex;
   gap: 3px;
@@ -624,7 +646,7 @@ body {
   border: 1px solid var(--vd-badge-changed-border);
 }
 
-/* Viewport Containers */
+/* Viewport containers */
 .vd-viewport-container {
   flex: 1;
   overflow: auto;
@@ -636,7 +658,7 @@ body {
   background-size: 20px 20px;
 }
 
-/* 2-Up / Side by Side Viewer */
+/* Side by side */
 .vd-2up-wrapper {
   display: flex;
   gap: 20px;
@@ -673,7 +695,7 @@ body {
   height: auto;
 }
 
-/* Swipe Slider Viewer - Pixel Perfect with clip-path */
+/* Swipe */
 .vd-swipe-wrapper {
   position: relative;
   display: grid;
@@ -823,7 +845,7 @@ body {
   right: 10px;
 }
 
-/* Onion Skin Viewer */
+/* Onion skin */
 .vd-onion-wrapper {
   position: relative;
   display: grid;
@@ -868,7 +890,7 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Diff Mask Viewer */
+/* Diff mask */
 .vd-diff-wrapper {
   position: relative;
   background: var(--vd-surface);
@@ -884,7 +906,7 @@ body {
   height: auto;
 }
 
-/* Toggle / Flicker Viewer */
+/* Toggle */
 .vd-toggle-wrapper {
   position: relative;
   background: var(--vd-surface);
@@ -915,7 +937,7 @@ body {
   backdrop-filter: blur(4px);
 }
 
-/* Modal */
+/* Keyboard shortcuts */
 .vd-modal-backdrop {
   position: fixed;
   inset: 0;

@@ -46,19 +46,20 @@ include:
       expect(filtered, contains('/'));
       expect(filtered, contains('/important'));
       expect(filtered, contains('/docs/get-started'));
-      // Excluded:
       expect(filtered, isNot(contains('/archive/old-post')));
-      // Diagnostics: sorted ascending -> a_rule, b_rule
+
+      // The diagnostics rule samples paths in ascending order.
       expect(filtered, contains('/tools/diagnostics/a_rule'));
       expect(filtered, contains('/tools/diagnostics/b_rule'));
       expect(filtered, isNot(contains('/tools/diagnostics/c_rule')));
-      // Blog: sorted descending -> post-3, post-2
+
+      // The blog rule samples paths in descending order.
       expect(filtered, contains('/blog/post-3'));
       expect(filtered, contains('/blog/post-2'));
       expect(filtered, isNot(contains('/blog/post-1')));
     });
 
-    test('always includes routes whose HTML changed, bypassing limits', () {
+    test('keeps changed routes beyond the sampling limit', () {
       final yaml = loadYaml('''
 routes:
   - pattern: "/tools/diagnostics/*"
@@ -75,8 +76,7 @@ routes:
         '/tools/diagnostics/d_rule',
       ];
 
-      // Even though limit is 2 and c_rule is 3rd, it changed
-      // so it must be included!
+      // The HTML for c_rule changed, so it bypasses the two-route limit.
       final filtered = config.filterRoutes(
         allRoutes: allRoutes,
         changedHtmlRoutes: {'/tools/diagnostics/c_rule'},
@@ -90,7 +90,7 @@ routes:
     });
 
     test(
-      'always includes changed HTML routes even if matching exclude pattern',
+      'keeps changed routes that match an exclusion pattern',
       () {
         final yaml = loadYaml('''
 exclude:
@@ -135,7 +135,7 @@ routes:
       expect(filtered, ['/blog/post-1', '/blog/post-2']);
     });
 
-    test('loads from file', () {
+    test('loads route rules from a YAML file', () {
       final tempDir = Directory.systemTemp.createTempSync('config_test_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
 

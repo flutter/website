@@ -8,12 +8,9 @@ import 'package:universal_web/web.dart' as web;
 
 import '../../models/diff_entry.dart';
 
-/// Interactive Swipe / Split-Slider viewer.
+/// A slider that reveals the baseline beneath the current screenshot.
 ///
-/// Uses CSS `clip-path` to layer the Current snapshot on top of the Baseline
-/// snapshot with 100% pixel-perfect alignment and zero stretching.
-/// Uses a full-surface native range slider input overlay for bulletproof,
-/// zero-latency dragging across all platforms, trackpads, and touch devices.
+/// A native range input controls the CSS `clip-path` of the overlay.
 class SwipeSliderViewer extends StatefulComponent {
   final DiffEntry entry;
 
@@ -85,7 +82,8 @@ class _SwipeSliderViewerState extends State<SwipeSliderViewer> {
         },
         [
           .text(
-            'Swipe slider requires both baseline and current snapshots.',
+            'Swipe requires both screenshots. '
+            'Select "Side by side" to review this route.',
           ),
         ],
       );
@@ -103,17 +101,16 @@ class _SwipeSliderViewerState extends State<SwipeSliderViewer> {
         },
       },
       [
-        // Baseline image (Underneath, establishes container aspect ratio)
+        // The baseline sets the aspect ratio for both screenshots.
         img(
           classes: 'vd-swipe-baseline',
           attributes: const {
             'draggable': 'false',
           },
           src: baselineSrc,
-          alt: 'Baseline snapshot (Before)',
+          alt: 'Baseline screenshot of ${entry.route}',
         ),
 
-        // Current image (Overlay, perfectly aligned via clip-path)
         img(
           classes: 'vd-swipe-current',
           attributes: {
@@ -121,10 +118,9 @@ class _SwipeSliderViewerState extends State<SwipeSliderViewer> {
             'style': 'clip-path: inset(0 0 0 $posStr%);',
           },
           src: currentSrc,
-          alt: 'Current snapshot overlay (After)',
+          alt: 'Current screenshot of ${entry.route}',
         ),
 
-        // Swipe divider line & sticky handle
         div(
           classes: 'vd-swipe-divider',
           attributes: {'style': 'left: $posStr%;'},
@@ -145,7 +141,6 @@ class _SwipeSliderViewerState extends State<SwipeSliderViewer> {
           ],
         ),
 
-        // Full-surface native range slider input
         input(
           classes: 'vd-swipe-range',
           type: InputType.range,
@@ -154,7 +149,7 @@ class _SwipeSliderViewerState extends State<SwipeSliderViewer> {
             'max': '100',
             'step': '0.1',
             'value': posStr,
-            'aria-label': 'Visual comparison swipe slider',
+            'aria-label': 'Percentage of the baseline screenshot to show',
           },
           events: {
             'input': (e) {
@@ -183,14 +178,13 @@ class _SwipeSliderViewerState extends State<SwipeSliderViewer> {
           },
         ),
 
-        // Corner indicator badges
         const div(
           classes: 'vd-swipe-badge before',
-          [.text('BEFORE (BASELINE)')],
+          [.text('Baseline')],
         ),
         const div(
           classes: 'vd-swipe-badge after',
-          [.text('AFTER (CURRENT)')],
+          [.text('Current')],
         ),
       ],
     );
