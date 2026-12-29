@@ -237,11 +237,7 @@ final class VisualDiffCommand extends Command<int> {
       final siteConfigFile = File(
         path.join(repositoryRoot, site.directory, 'visual_diff.yaml'),
       );
-      if (siteConfigFile.existsSync()) {
-        config = VisualDiffConfig.loadFromFile(siteConfigFile);
-      } else {
-        config = VisualDiffConfig.findConfig(Directory(repositoryRoot));
-      }
+      config = VisualDiffConfig.loadFromFile(siteConfigFile);
     }
 
     final RegExp? filterRegex;
@@ -336,7 +332,6 @@ final class VisualDiffCommand extends Command<int> {
       customChromePath: chromePath,
       customObscuraPath: obscuraPath,
       concurrency: concurrency,
-      hideCookieBanner: true,
       maxHeight: maxHeight,
       disableJavaScript: !enableJavaScript,
       fontCacheDirectory: Directory(
@@ -559,7 +554,6 @@ final class VisualDiffCommand extends Command<int> {
           filter: filterRegex,
           limit: limit,
           config: config,
-          baselineHashes: baselineHashes,
           disableLimits: allRoutes,
         );
 
@@ -695,8 +689,6 @@ final class VisualDiffCommand extends Command<int> {
           'Compiled the report viewer in '
           '${_formatDuration(compileStopwatch.elapsed)}.',
         );
-        final legacyJs = File(path.join(webDir.path, 'main.dart.js'));
-        clientJs.copySync(legacyJs.path);
       }
     }
 

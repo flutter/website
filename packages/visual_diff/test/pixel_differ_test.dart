@@ -29,17 +29,15 @@ void main() {
       expect(result.diffPixels, equals(0));
       expect(result.diffPercentage, equals(0.0));
       expect(result.diffImage, isNull);
-      expect(result.boundingBox, isNull);
     });
 
-    test('finds changed pixels and their bounding box', () {
+    test('finds changed pixels', () {
       final img1 = img.Image(width: 100, height: 100);
       final img2 = img.Image(width: 100, height: 100);
 
       img.fill(img1, color: img.ColorRgba8(255, 255, 255, 255));
       img.fill(img2, color: img.ColorRgba8(255, 255, 255, 255));
 
-      // The square should define the bounding box of the differences.
       for (var y = 30; y < 40; y++) {
         for (var x = 20; x < 30; x++) {
           img2.setPixelRgba(x, y, 0, 0, 0, 255);
@@ -54,10 +52,6 @@ void main() {
       expect(result.totalPixels, equals(10000));
       expect(result.diffPercentage, equals(1.0));
       expect(result.diffImage, isNotNull);
-      expect(result.boundingBox?.minX, equals(20));
-      expect(result.boundingBox?.maxX, equals(29));
-      expect(result.boundingBox?.minY, equals(30));
-      expect(result.boundingBox?.maxY, equals(39));
     });
 
     test('counts extra pixels when the image height changes', () {
@@ -94,7 +88,6 @@ void main() {
       expect(result.diffPixels, equals(0));
       expect(result.diffPercentage, equals(0.0));
       expect(result.diffImage, isNull);
-      expect(result.boundingBox, isNull);
     });
 
     test('flags differences of at least 50 pixels as changed by default', () {

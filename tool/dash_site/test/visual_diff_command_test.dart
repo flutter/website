@@ -42,12 +42,6 @@ void main() {
       expect(parser.options.containsKey('javascript'), isTrue);
       expect(parser.options.containsKey('min-diff-pixels'), isTrue);
       expect(parser.options.containsKey('retry-failed'), isTrue);
-
-      // The command no longer accepts these flags.
-      expect(parser.options.containsKey('base'), isFalse);
-      expect(parser.options.containsKey('full'), isFalse);
-      expect(parser.options.containsKey('save-baseline'), isFalse);
-      expect(parser.options.containsKey('hide-cookie-banner'), isFalse);
     });
   });
 }

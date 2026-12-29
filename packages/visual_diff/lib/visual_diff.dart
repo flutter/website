@@ -11,7 +11,6 @@ export 'src/models/diff_entry.dart';
 export 'src/models/diff_manifest.dart';
 export 'src/models/diff_route.dart';
 export 'src/models/header_metadata.dart';
-export 'src/models/route_tree_node.dart';
 export 'src/runner/content_hasher.dart';
 export 'src/runner/font_cache.dart';
 export 'src/runner/git_worktree.dart';

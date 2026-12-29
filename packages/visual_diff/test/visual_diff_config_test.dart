@@ -59,12 +59,14 @@ include:
       expect(filtered, isNot(contains('/blog/post-1')));
     });
 
-    test('keeps changed routes beyond the sampling limit', () {
+    test('keeps included routes beyond the sampling limit', () {
       final yaml = loadYaml('''
 routes:
   - pattern: "/tools/diagnostics/*"
     limit: 2
     sort: ascending
+include:
+  - /tools/diagnostics/c_rule
 ''') as YamlMap;
 
       final config = VisualDiffConfig.fromYaml(yaml);
@@ -76,11 +78,7 @@ routes:
         '/tools/diagnostics/d_rule',
       ];
 
-      // The HTML for c_rule changed, so it bypasses the two-route limit.
-      final filtered = config.filterRoutes(
-        allRoutes: allRoutes,
-        changedHtmlRoutes: {'/tools/diagnostics/c_rule'},
-      );
+      final filtered = config.filterRoutes(allRoutes: allRoutes);
 
       expect(filtered, [
         '/tools/diagnostics/a_rule',
@@ -90,11 +88,13 @@ routes:
     });
 
     test(
-      'keeps changed routes that match an exclusion pattern',
+      'keeps included routes that match an exclusion pattern',
       () {
         final yaml = loadYaml('''
 exclude:
   - "/archive/*"
+include:
+  - /archive/post-1
 ''') as YamlMap;
 
         final config = VisualDiffConfig.fromYaml(yaml);
@@ -104,10 +104,7 @@ exclude:
           '/archive/post-2',
         ];
 
-        final filtered = config.filterRoutes(
-          allRoutes: allRoutes,
-          changedHtmlRoutes: {'/archive/post-1'},
-        );
+        final filtered = config.filterRoutes(allRoutes: allRoutes);
 
         expect(filtered, ['/archive/post-1']);
       },

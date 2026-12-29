@@ -99,17 +99,6 @@ void main() {
         // Only the first blog path in descending order makes the sample.
         final sampled = discoverRoutes(tempDir, config: config);
         expect(sampled, equals(['/blog/post-3', '/docs/intro']));
-
-        // A changed post outside the sample still appears in the results.
-        final withChanged = discoverRoutes(
-          tempDir,
-          config: config,
-          changedHtmlRoutes: {'/blog/post-1'},
-        );
-        expect(
-          withChanged,
-          equals(['/blog/post-1', '/blog/post-3', '/docs/intro']),
-        );
       },
     );
   });

@@ -7,7 +7,6 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
-import 'content_hasher.dart';
 import 'visual_diff_config.dart';
 
 /// Finds routes in [buildDirectory] or uses [explicitRoutes] if provided.
@@ -19,8 +18,6 @@ List<String> discoverRoutes(
   RegExp? filter,
   int? limit,
   VisualDiffConfig? config,
-  Set<String> changedHtmlRoutes = const {},
-  SiteContentHashes? baselineHashes,
   bool disableLimits = false,
 }) {
   if (explicitRoutes != null && explicitRoutes.isNotEmpty) {
@@ -79,7 +76,6 @@ List<String> discoverRoutes(
   if (config != null) {
     sortedRoutes = config.filterRoutes(
       allRoutes: sortedRoutes,
-      changedHtmlRoutes: changedHtmlRoutes,
       disableLimits: disableLimits,
     );
   }
@@ -123,8 +119,6 @@ Stream<String> watchBuildRoutes(
   RegExp? filter,
   int? limit,
   VisualDiffConfig? config,
-  Set<String> changedHtmlRoutes = const {},
-  SiteContentHashes? baselineHashes,
   bool disableLimits = false,
 }) async* {
   final yieldedRoutes = <String>{};
@@ -182,8 +176,6 @@ Stream<String> watchBuildRoutes(
         buildDirectory,
         filter: filter,
         config: config,
-        changedHtmlRoutes: changedHtmlRoutes,
-        baselineHashes: baselineHashes,
         disableLimits: disableLimits,
       );
       for (final r in currentRoutes) {
@@ -204,8 +196,6 @@ Stream<String> watchBuildRoutes(
       buildDirectory,
       filter: filter,
       config: config,
-      changedHtmlRoutes: changedHtmlRoutes,
-      baselineHashes: baselineHashes,
       disableLimits: disableLimits,
     );
     for (final r in finalRoutes) {

@@ -2,14 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
 import 'package:path/path.dart' as path;
-
-import '../differ/batch_differ.dart';
-import '../models/diff_manifest.dart';
 
 /// A local HTTP server for the comparison report and its screenshots.
 final class VisualDiffServer {
@@ -88,84 +84,6 @@ final class VisualDiffServer {
             await manifestFile.openRead().pipe(request.response);
             return;
           }
-        }
-
-        if (request.method == 'POST' && decodedPath == '/api/update-baseline') {
-          final targetRoute = request.uri.queryParameters['route'];
-          if (targetRoute == null || targetRoute.isEmpty) {
-            request.response.statusCode = HttpStatus.badRequest;
-            request.response.headers.contentType = ContentType.json;
-            request.response.write(
-              jsonEncode({'error': 'Specify a route to update.'}),
-            );
-            await request.response.close();
-            return;
-          }
-
-          final manifestFile = File(
-            path.join(visualDiffDirectory.path, 'diff_manifest.json'),
-          );
-          if (!manifestFile.existsSync()) {
-            request.response.statusCode = HttpStatus.notFound;
-            request.response.headers.contentType = ContentType.json;
-            request.response.write(
-              jsonEncode({'error': 'Could not find diff_manifest.json.'}),
-            );
-            await request.response.close();
-            return;
-          }
-
-          final manifest = DiffManifest.loadFromFile(manifestFile);
-          final baselineDir = Directory(
-            path.join(visualDiffDirectory.path, 'baseline'),
-          );
-          final currentDir = Directory(
-            path.join(visualDiffDirectory.path, 'current'),
-          );
-          final diffDir = Directory(
-            path.join(visualDiffDirectory.path, 'diff'),
-          );
-
-          var updatedCount = 0;
-          for (final entry in manifest.entries) {
-            if (entry.route == targetRoute) {
-              final currentFile = File(
-                path.join(currentDir.path, entry.filename),
-              );
-              if (currentFile.existsSync()) {
-                currentFile.copySync(
-                  path.join(baselineDir.path, entry.filename),
-                );
-                updatedCount++;
-              }
-              final diffFile = File(path.join(diffDir.path, entry.filename));
-              if (diffFile.existsSync()) {
-                diffFile.deleteSync();
-              }
-            }
-          }
-
-          const differ = BatchDiffer();
-          final updatedManifest = await differ.run(
-            baselineDir: baselineDir,
-            currentDir: currentDir,
-            diffOutputDir: diffDir,
-            manifestFile: manifestFile,
-            site: manifest.site,
-            baseRef: manifest.baseRef,
-          );
-
-          request.response.headers.contentType = ContentType.json;
-          request.response.headers.set('Cache-Control', 'no-cache');
-          request.response.write(
-            jsonEncode({
-              'success': true,
-              'updated': updatedCount,
-              'hasDiff': updatedManifest.hasDiff,
-            }),
-          );
-          await request.response.close();
-          return;
         }
 
         if (decodedPath.startsWith('/baseline/') ||

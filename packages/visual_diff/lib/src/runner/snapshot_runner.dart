@@ -27,7 +27,6 @@ final class SnapshotRunner {
   final String? customChromePath;
   final String? customObscuraPath;
   final int concurrency;
-  final bool hideCookieBanner;
   final int maxHeight;
   final bool disableJavaScript;
   final FontCache fontCache;
@@ -37,7 +36,6 @@ final class SnapshotRunner {
     this.customChromePath,
     this.customObscuraPath,
     this.concurrency = 6,
-    this.hideCookieBanner = true,
     this.maxHeight = 4500,
     this.disableJavaScript = true,
     FontCache? fontCache,
@@ -62,7 +60,6 @@ final class SnapshotRunner {
     SiteContentHashes? baselineHashes,
     Map<String, HeaderMetadata>? baselineMetadata,
     void Function(String message)? onProgress,
-    void Function(String filename)? onSnapshotSaved,
   }) async {
     final result = await captureEagerSnapshots(
       server: server,
@@ -75,7 +72,6 @@ final class SnapshotRunner {
       baselineHashes: baselineHashes,
       baselineMetadata: baselineMetadata,
       onProgress: onProgress,
-      onSnapshotSaved: onSnapshotSaved,
     );
     return result.capturedCount;
   }
@@ -96,7 +92,6 @@ final class SnapshotRunner {
     SiteContentHashes? baselineHashes,
     Map<String, HeaderMetadata>? baselineMetadata,
     void Function(String message)? onProgress,
-    void Function(String filename)? onSnapshotSaved,
   }) async {
     final log = onProgress ?? print;
 
@@ -116,7 +111,6 @@ final class SnapshotRunner {
         baselineHashes: baselineHashes,
         baselineMetadata: baselineMetadata,
         onProgress: onProgress,
-        onSnapshotSaved: onSnapshotSaved,
       );
     }
 
@@ -209,7 +203,6 @@ final class SnapshotRunner {
 
     final taskQueue = Queue<({String route, SnapshotViewport viewport})>();
     var streamCompleted = false;
-    final completer = Completer<void>();
 
     try {
       final workers = <Future<void>>[];
@@ -253,7 +246,6 @@ final class SnapshotRunner {
                       src.copySync(dest.path);
                       capturedCount++;
                       succeededFilenames.add(filename);
-                      onSnapshotSaved?.call(filename);
                     }
                     if (baselineMetadata?[route] case final meta?) {
                       capturedMetadata[route] = meta;
@@ -288,13 +280,9 @@ final class SnapshotRunner {
         },
         onDone: () {
           streamCompleted = true;
-          if (taskQueue.isEmpty) {
-            if (!completer.isCompleted) completer.complete();
-          }
         },
         onError: (Object e) {
           streamCompleted = true;
-          if (!completer.isCompleted) completer.complete();
         },
       );
 
@@ -530,8 +518,6 @@ final class SnapshotRunner {
                 succeededFilenames.add(filename);
                 failedSnapshots.remove(filename);
 
-                onSnapshotSaved?.call(filename);
-
                 final progressStr = totalExpectedSnapshots != null
                     ? '$capturedCount/$totalExpectedSnapshots'
                     : '$capturedCount';
@@ -583,7 +569,6 @@ final class SnapshotRunner {
     SiteContentHashes? baselineHashes,
     Map<String, HeaderMetadata>? baselineMetadata,
     void Function(String message)? onProgress,
-    void Function(String filename)? onSnapshotSaved,
   }) async {
     final log = onProgress ?? print;
     final obscuraBin = customObscuraPath ?? 'obscura';
@@ -661,7 +646,6 @@ final class SnapshotRunner {
     final currentRouteHashes = <String, String>{};
     final taskQueue = Queue<String>();
     var streamCompleted = false;
-    final completer = Completer<void>();
 
     try {
       final workers = <Future<void>>[];
@@ -705,7 +689,6 @@ final class SnapshotRunner {
                       src.copySync(dest.path);
                       capturedCount++;
                       succeededFilenames.add(filename);
-                      onSnapshotSaved?.call(filename);
                     }
                     if (baselineMetadata?[route] case final meta?) {
                       capturedMetadata[route] = meta;
@@ -738,11 +721,9 @@ final class SnapshotRunner {
         },
         onDone: () {
           streamCompleted = true;
-          if (taskQueue.isEmpty && !completer.isCompleted) completer.complete();
         },
         onError: (Object e) {
           streamCompleted = true;
-          if (!completer.isCompleted) completer.complete();
         },
       );
 
@@ -785,7 +766,6 @@ final class SnapshotRunner {
                   capturedCount++;
                   succeededFilenames.add(filename);
                   failedSnapshots.remove(filename);
-                  onSnapshotSaved?.call(filename);
 
                   final progressStr = totalExpectedSnapshots != null
                       ? '$capturedCount/$totalExpectedSnapshots'

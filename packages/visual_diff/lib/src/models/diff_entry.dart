@@ -42,42 +42,6 @@ enum DiffStatus {
   };
 }
 
-/// The smallest rectangle containing all changed pixels.
-@immutable
-final class DiffBoundingBox {
-  final int minX;
-  final int minY;
-  final int maxX;
-  final int maxY;
-
-  const DiffBoundingBox({
-    required this.minX,
-    required this.minY,
-    required this.maxX,
-    required this.maxY,
-  });
-
-  int get width => maxX - minX + 1;
-  int get height => maxY - minY + 1;
-
-  Map<String, dynamic> toJson() => {
-    'minX': minX,
-    'minY': minY,
-    'maxX': maxX,
-    'maxY': maxY,
-    'width': width,
-    'height': height,
-  };
-
-  factory DiffBoundingBox.fromJson(Map<String, dynamic> json) =>
-      DiffBoundingBox(
-        minX: json['minX'] as int? ?? 0,
-        minY: json['minY'] as int? ?? 0,
-        maxX: json['maxX'] as int? ?? 0,
-        maxY: json['maxY'] as int? ?? 0,
-      );
-}
-
 /// The comparison results for one route and viewport.
 @immutable
 final class DiffEntry {
@@ -120,9 +84,6 @@ final class DiffEntry {
   /// The path to the diff mask relative to the report directory.
   final String? diffRelativePath;
 
-  /// Bounding box of all detected changes.
-  final DiffBoundingBox? boundingBox;
-
   /// The page metadata for the current build.
   final HeaderMetadata? currentMetadata;
 
@@ -149,7 +110,6 @@ final class DiffEntry {
     this.baselineRelativePath,
     this.currentRelativePath,
     this.diffRelativePath,
-    this.boundingBox,
     this.currentMetadata,
     this.baselineMetadata,
     this.headerDiff,
@@ -176,7 +136,6 @@ final class DiffEntry {
     'baselineRelativePath': baselineRelativePath,
     'currentRelativePath': currentRelativePath,
     'diffRelativePath': diffRelativePath,
-    if (boundingBox != null) 'boundingBox': boundingBox!.toJson(),
     if (currentMetadata != null) 'currentMetadata': currentMetadata!.toJson(),
     if (baselineMetadata != null)
       'baselineMetadata': baselineMetadata!.toJson(),
@@ -198,11 +157,6 @@ final class DiffEntry {
     baselineRelativePath: json['baselineRelativePath'] as String?,
     currentRelativePath: json['currentRelativePath'] as String?,
     diffRelativePath: json['diffRelativePath'] as String?,
-    boundingBox: json['boundingBox'] != null
-        ? DiffBoundingBox.fromJson(
-            json['boundingBox'] as Map<String, dynamic>,
-          )
-        : null,
     currentMetadata: json['currentMetadata'] != null
         ? HeaderMetadata.fromJson(
             json['currentMetadata'] as Map<String, dynamic>,

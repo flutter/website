@@ -5,7 +5,6 @@
 import 'dart:io';
 
 import 'package:glob/glob.dart';
-import 'package:path/path.dart' as path;
 import 'package:yaml/yaml.dart';
 
 /// The order in which to sample matching route paths.
@@ -75,27 +74,6 @@ final class VisualDiffConfig {
     this.includeRoutes = const {},
   });
 
-  /// Searches [searchDirectory] and its ancestors for a configuration file.
-  ///
-  /// In each directory, checks `visual_diff.yaml` before `.visual_diff.yaml`.
-  static VisualDiffConfig? findConfig(Directory searchDirectory) {
-    var current = searchDirectory.absolute;
-    while (true) {
-      final file = File(path.join(current.path, 'visual_diff.yaml'));
-      if (file.existsSync()) {
-        return loadFromFile(file);
-      }
-      final dotFile = File(path.join(current.path, '.visual_diff.yaml'));
-      if (dotFile.existsSync()) {
-        return loadFromFile(dotFile);
-      }
-      final parent = current.parent;
-      if (parent.path == current.path) break;
-      current = parent;
-    }
-    return null;
-  }
-
   /// Reads [file] or returns `null` if the file is missing or invalid.
   static VisualDiffConfig? loadFromFile(File file) {
     if (!file.existsSync()) return null;
@@ -146,21 +124,18 @@ final class VisualDiffConfig {
 
   /// Selects routes from [allRoutes] and sorts them by path.
   ///
-  /// Paths in [changedHtmlRoutes] or [includeRoutes] bypass exclusions
-  /// and sampling limits.
+  /// Paths in [includeRoutes] bypass exclusions and sampling limits.
   /// Setting [disableLimits] skips sampling but still applies exclusions.
   List<String> filterRoutes({
     required Iterable<String> allRoutes,
-    Set<String> changedHtmlRoutes = const {},
     bool disableLimits = false,
   }) {
     final normalizedAll = allRoutes.map(_normalizeRoute).toSet();
-    final normalizedChanged = changedHtmlRoutes.map(_normalizeRoute).toSet();
     final normalizedInclude = includeRoutes.map(_normalizeRoute).toSet();
 
     final candidateRoutes = <String>{};
     for (final r in normalizedAll) {
-      if (normalizedChanged.contains(r) || normalizedInclude.contains(r)) {
+      if (normalizedInclude.contains(r)) {
         candidateRoutes.add(r);
         continue;
       }
@@ -209,9 +184,9 @@ final class VisualDiffConfig {
       final sampled = matches.sublist(0, rule.limit!);
       retainedRoutes.addAll(sampled);
 
-      // Keep changed and explicitly included paths outside the sample.
+      // Keep explicitly included paths outside the sample.
       for (final r in matches.sublist(rule.limit!)) {
-        if (normalizedChanged.contains(r) || normalizedInclude.contains(r)) {
+        if (normalizedInclude.contains(r)) {
           retainedRoutes.add(r);
         }
       }
@@ -220,11 +195,6 @@ final class VisualDiffConfig {
     // Sampling limits apply only to matching paths.
     retainedRoutes.addAll(remainingRoutes);
 
-    for (final r in normalizedChanged) {
-      if (normalizedAll.contains(r)) {
-        retainedRoutes.add(r);
-      }
-    }
     for (final r in normalizedInclude) {
       if (normalizedAll.contains(r)) {
         retainedRoutes.add(r);

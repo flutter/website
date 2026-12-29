@@ -7,12 +7,10 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../models/diff_entry.dart';
-import '../models/diff_manifest.dart';
 import '../models/diff_route.dart';
 
 /// The list of routes and controls for searching, filtering, and sorting.
 class SidebarComponent extends StatelessComponent {
-  final DiffManifest manifest;
   final List<DiffRoute> filteredRoutes;
   final DiffRoute? selectedRoute;
   final ValueChanged<DiffRoute> onSelectRoute;
@@ -25,7 +23,6 @@ class SidebarComponent extends StatelessComponent {
   final Map<String, DiffRoute> allRoutes;
 
   const SidebarComponent({
-    required this.manifest,
     required this.filteredRoutes,
     required this.selectedRoute,
     required this.onSelectRoute,

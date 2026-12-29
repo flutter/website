@@ -90,15 +90,6 @@ final class DiffRoute {
     return max;
   }
 
-  /// The number of changed pixels across all viewports.
-  int get totalDiffPixels {
-    var sum = 0;
-    for (final e in viewports.values) {
-      sum += e.diffPixels;
-    }
-    return sum;
-  }
-
   /// Groups [entries] by route and viewport.
   static Map<String, DiffRoute> groupEntries(List<DiffEntry> entries) {
     final map = <String, Map<String, DiffEntry>>{};

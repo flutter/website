@@ -9,7 +9,6 @@ environment:
   sdk: ^3.14.0-0
 
 dependencies:
-  collection: ^1.19.1
   crypto: ^3.0.6
   glob: ^2.2.0
   image: ^4.12.0

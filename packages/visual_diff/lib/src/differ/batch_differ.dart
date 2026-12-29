@@ -121,7 +121,6 @@ final class BatchDiffer {
     Set<String>? targetViewports,
     Map<String, HeaderMetadata>? baselineMetadata,
     Map<String, HeaderMetadata>? currentMetadata,
-    bool verbose = false,
     void Function(String message)? onProgress,
   }) async {
     final log = onProgress ?? print;
@@ -268,7 +267,7 @@ final class BatchDiffer {
               'meta tags: ${headerDiff.metaChanges.length}',
           ];
           log('$progress Metadata changed: $filename (${changes.join(', ')})');
-        } else if (normalizedTargets != null || verbose) {
+        } else if (normalizedTargets != null) {
           log('$progress Unchanged: $filename');
         }
       }
@@ -448,7 +447,6 @@ final class BatchDiffer {
               baselineRelativePath: path.join('baseline', filename),
               currentRelativePath: path.join('current', filename),
               diffRelativePath: path.join('diff', filename),
-              boundingBox: diffResult.boundingBox,
               baselineMetadata: bMeta,
               currentMetadata: cMeta,
               headerDiff: headerDiff,

@@ -9,11 +9,10 @@ import 'package:path/path.dart' as path;
 /// A temporary Git worktree for building a site at a specific revision.
 final class GitWorktree {
   final Directory directory;
-  final String baseRef;
 
-  GitWorktree._(this.directory, this.baseRef);
+  GitWorktree._(this.directory);
 
-  /// Checks out [baseRef] in a temporary worktree and resolves dependencies.
+  /// Checks out [baseRef] in a temporary worktree.
   static Future<GitWorktree> create({
     required String repositoryRoot,
     String baseRef = 'main',
@@ -39,43 +38,7 @@ final class GitWorktree {
       );
     }
 
-    print('Resolving Dart packages in the temporary worktree...');
-    final pubResult = await Process.run(
-      Platform.resolvedExecutable,
-      ['pub', 'get'],
-      workingDirectory: worktreeDir.path,
-    );
-
-    if (pubResult.exitCode != 0) {
-      await _cleanupWorktree(repositoryRoot, worktreeDir);
-      throw StateError(
-        'Could not run "dart pub get" in the temporary worktree.\n'
-        '${pubResult.stderr}',
-      );
-    }
-
-    return GitWorktree._(worktreeDir, baseRef);
-  }
-
-  /// Builds [siteName] in this worktree with `dash_site`.
-  Future<void> buildSiteInWorktree({
-    required String siteName,
-  }) async {
-    print('Building $siteName from "$baseRef"...');
-    final buildProcess = await Process.start(
-      Platform.resolvedExecutable,
-      ['run', 'dash_site', '--site=$siteName', 'build'],
-      workingDirectory: directory.path,
-      mode: ProcessStartMode.inheritStdio,
-    );
-    final buildExitCode = await buildProcess.exitCode;
-
-    if (buildExitCode != 0) {
-      throw StateError(
-        'The build for $siteName at "$baseRef" failed '
-        'with exit code $buildExitCode.',
-      );
-    }
+    return GitWorktree._(worktreeDir);
   }
 
   /// Removes the temporary Git worktree and its directory.

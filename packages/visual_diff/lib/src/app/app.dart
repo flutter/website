@@ -315,7 +315,6 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
 
         div(classes: 'vd-body', [
           SidebarComponent(
-            manifest: currentManifest,
             filteredRoutes: filteredRoutes,
             allRoutes: allRoutesMap,
             selectedRoute: selectedRoute,

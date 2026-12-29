@@ -7,8 +7,6 @@ import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 import 'package:meta/meta.dart';
 
-import '../models/diff_entry.dart';
-
 /// The result of a pixel-by-pixel comparison between two images.
 @immutable
 final class PixelDiffResult {
@@ -24,15 +22,11 @@ final class PixelDiffResult {
   /// The mask that highlights changed pixels, if the images differ.
   final img.Image? diffImage;
 
-  /// The smallest rectangle that contains all changed pixels, if any.
-  final DiffBoundingBox? boundingBox;
-
   const PixelDiffResult({
     required this.diffPixels,
     required this.totalPixels,
     required this.diffPercentage,
     this.diffImage,
-    this.boundingBox,
   });
 
   bool get hasDiff => diffPixels > 0;
@@ -85,10 +79,6 @@ final class PixelDiffer {
     }
 
     var diffPixels = 0;
-    var minX = width;
-    var minY = height;
-    var maxX = -1;
-    var maxY = -1;
 
     // Compare squared distances to avoid a square root for each pixel.
     // Each of the four RGBA channels can differ by up to 255.
@@ -121,18 +111,10 @@ final class PixelDiffer {
 
           if (distSquared > thresholdDistanceSquared) {
             diffPixels++;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
           }
         } else {
           // The images have different dimensions.
           diffPixels++;
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
         }
       }
     }
@@ -205,19 +187,12 @@ final class PixelDiffer {
     }
 
     final diffPercentage = (diffPixels / totalPixels) * 100.0;
-    final boundingBox = DiffBoundingBox(
-      minX: minX,
-      minY: minY,
-      maxX: maxX,
-      maxY: maxY,
-    );
 
     return PixelDiffResult(
       diffPixels: diffPixels,
       totalPixels: totalPixels,
       diffPercentage: diffPercentage,
       diffImage: diffImg,
-      boundingBox: boundingBox,
     );
   }
 }

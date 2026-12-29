@@ -55,27 +55,6 @@ final class SiteContentHashes {
     file.writeAsStringSync(encoder.convert(toJson()));
   }
 
-  /// Finds [routes] with new, changed, or missing HTML files in [buildDir].
-  Set<String> findChangedRoutes({
-    required Directory buildDir,
-    required Iterable<String> routes,
-  }) {
-    final changed = <String>{};
-    for (final route in routes) {
-      final htmlFile = resolveRouteHtmlFile(buildDir, route);
-      if (htmlFile != null && htmlFile.existsSync()) {
-        final currentHash = tryComputeFileHash(htmlFile);
-        final baselineHash = routeHashes[route];
-        if (currentHash != null && currentHash != baselineHash) {
-          changed.add(route);
-        }
-      } else if (routeHashes.containsKey(route)) {
-        changed.add(route);
-      }
-    }
-    return changed;
-  }
-
   /// Computes content hashes for [routes] built into [buildDir].
   static SiteContentHashes compute({
     required Directory buildDir,
@@ -178,12 +157,6 @@ final class SiteContentHashes {
     }
 
     return null;
-  }
-
-  /// The MD5 hash of the contents of [file] as a hexadecimal string.
-  static String computeFileHash(File file) {
-    final bytes = file.readAsBytesSync();
-    return md5.convert(bytes).toString();
   }
 
   /// Returns the MD5 hash of [file] or `null` if the file is unavailable.
