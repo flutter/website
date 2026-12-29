@@ -180,7 +180,7 @@ Set up each iOS device on which you want to test.
     If you're just _testing_ your app on an iOS device,
     a personal Apple Developer account is free and works.
 
-    :::note Apple Developer program
+    :::note Apple Developer Program
     When you want to _deploy_ your app to the App Store,
     you must upgrade your personal Apple Developer account to
     a professional account.

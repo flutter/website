@@ -128,7 +128,7 @@ this fix, check out [this `camera_android_camerax` PR][].
 Landed in version: 3.22<br>
 In stable release: 3.24
 
-:::note
+:::version-note
 This feature landed in Flutter 3.22, but it wasn't functional.
 Plugins that migrate to this API should
 set `3.24` as a minimum version constraint.

@@ -337,7 +337,7 @@ complete the following instructions:
    );
    ```
 
-   :::note
+   :::version-note
    In apps that use `material_ui` or `cupertino_ui`,
    `AppLocalizations.localizationsDelegates` requires Flutter 3.50.2
    or later. If you're using Flutter 3.50.0 or 3.50.1, check out

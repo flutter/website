@@ -79,7 +79,7 @@ class _MyCustomFormState extends State<MyCustomForm> {
 }
 ```
 
-:::tip
+:::recommend
 Using a `GlobalKey` is the recommended way to access a form.
 However, if you have a more complex widget tree,
 you can use the [`Form.of()`][] method to
