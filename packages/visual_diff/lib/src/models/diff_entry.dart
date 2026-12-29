@@ -150,7 +150,7 @@ final class DiffEntry {
     errorMessage: errorMessage,
   );
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
     'id': id,
     'route': route,
     'viewport': viewport,
@@ -170,7 +170,7 @@ final class DiffEntry {
     'errorMessage': ?errorMessage,
   };
 
-  factory DiffEntry.fromJson(Map<String, dynamic> json) => DiffEntry(
+  factory DiffEntry.fromJson(Map<String, Object?> json) => DiffEntry(
     id: json['id'] as String,
     route: json['route'] as String,
     viewport: json['viewport'] as String,
@@ -185,15 +185,15 @@ final class DiffEntry {
     currentRelativePath: json['currentRelativePath'] as String?,
     diffRelativePath: json['diffRelativePath'] as String?,
     currentMetadata: switch (json['currentMetadata']) {
-      final Map<String, dynamic> metadata => HeaderMetadata.fromJson(metadata),
+      final Map<String, Object?> metadata => HeaderMetadata.fromJson(metadata),
       _ => null,
     },
     baselineMetadata: switch (json['baselineMetadata']) {
-      final Map<String, dynamic> metadata => HeaderMetadata.fromJson(metadata),
+      final Map<String, Object?> metadata => HeaderMetadata.fromJson(metadata),
       _ => null,
     },
     headerDiff: switch (json['headerDiff']) {
-      final Map<String, dynamic> diff => HeaderDiff.fromJson(diff),
+      final Map<String, Object?> diff => HeaderDiff.fromJson(diff),
       _ => null,
     },
     errorMessage: json['errorMessage'] as String?,

@@ -283,7 +283,7 @@ final class VisualDiffCommand extends Command<int> {
       if (failedFile.existsSync()) {
         try {
           final json =
-              jsonDecode(failedFile.readAsStringSync()) as Map<String, dynamic>;
+              jsonDecode(failedFile.readAsStringSync()) as Map<String, Object?>;
           for (final filename in json.keys) {
             failedRoutes.add(parseSnapshotName(filename).route);
           }
@@ -400,10 +400,10 @@ final class VisualDiffCommand extends Command<int> {
       try {
         final json = jsonDecode(
           baselineMetaFile.readAsStringSync(),
-        ) as Map<String, dynamic>;
+        ) as Map<String, Object?>;
         for (final MapEntry(:key, :value) in json.entries) {
           baselineMetaMap[key] = HeaderMetadata.fromJson(
-            value as Map<String, dynamic>,
+            value as Map<String, Object?>,
           );
         }
       } catch (_) {}
@@ -1091,10 +1091,10 @@ final class VisualDiffCommand extends Command<int> {
     required Directory from,
     required Directory to,
   }) {
-    Map<String, dynamic> read(File file) {
+    Map<String, Object?> read(File file) {
       if (!file.existsSync()) return {};
       try {
-        return jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+        return jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
       } catch (_) {
         return {};
       }

@@ -12,9 +12,9 @@ Map<String, HeaderMetadata> readMetadataFile(File file) {
   final metadata = <String, HeaderMetadata>{};
   if (!file.existsSync()) return metadata;
   try {
-    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
     for (final MapEntry(:key, :value) in json.entries) {
-      metadata[key] = HeaderMetadata.fromJson(value as Map<String, dynamic>);
+      metadata[key] = HeaderMetadata.fromJson(value as Map<String, Object?>);
     }
   } catch (_) {}
   return metadata;

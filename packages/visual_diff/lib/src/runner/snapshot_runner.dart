@@ -376,7 +376,7 @@ final class SnapshotRunner {
     SnapshotRecorder recorder,
   ) async {
     try {
-      final json = await page.evaluate<Map<String, dynamic>?>(
+      final json = await page.evaluate<Map<String, Object?>?>(
         puppeteerHeaderExtractionScript,
       );
       if (json != null) {

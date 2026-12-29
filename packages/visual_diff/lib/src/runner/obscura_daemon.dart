@@ -14,14 +14,14 @@ import 'snapshot_viewport.dart';
 final class ObscuraSession {
   final WebSocket _ws;
   String? _sessionId;
-  final Map<int, Completer<Map<String, dynamic>>> _pending = {};
+  final Map<int, Completer<Map<String, Object?>>> _pending = {};
   int _nextId = 1;
 
   ObscuraSession._(this._ws) {
     _ws.listen(
-      (data) {
+      (Object? data) {
         try {
-          final json = jsonDecode(data as String) as Map<String, dynamic>;
+          final json = jsonDecode(data as String) as Map<String, Object?>;
           _pending.remove(json['id'])?.complete(json);
         } catch (_) {}
       },
@@ -90,9 +90,9 @@ final class ObscuraSession {
   }
 
   /// Sends a CDP command on this session and awaits its response.
-  Future<Map<String, dynamic>> send(
+  Future<Map<String, Object?>> send(
     String method, [
-    Map<String, dynamic>? params,
+    Map<String, Object?>? params,
     bool attachSession = true,
     Duration timeout = const Duration(seconds: 30),
   ]) async {
@@ -100,7 +100,7 @@ final class ObscuraSession {
     if (_ws.readyState != WebSocket.open) throw _connectionClosedError();
 
     final id = _nextId++;
-    final completer = Completer<Map<String, dynamic>>();
+    final completer = Completer<Map<String, Object?>>();
     _pending[id] = completer;
 
     final payload = jsonEncode({

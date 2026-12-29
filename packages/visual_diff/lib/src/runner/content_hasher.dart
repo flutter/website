@@ -16,10 +16,10 @@ final class SiteContentHashes {
 
   const SiteContentHashes({required this.snapshotHashes});
 
-  Map<String, dynamic> toJson() => {'snapshots': snapshotHashes};
+  Map<String, Object?> toJson() => {'snapshots': snapshotHashes};
 
-  factory SiteContentHashes.fromJson(Map<String, dynamic> json) {
-    final snapshots = json['snapshots'] as Map<String, dynamic>? ?? {};
+  factory SiteContentHashes.fromJson(Map<String, Object?> json) {
+    final snapshots = json['snapshots'] as Map<String, Object?>? ?? {};
     return SiteContentHashes(
       snapshotHashes: snapshots.map((k, v) => MapEntry(k, v.toString())),
     );
@@ -29,7 +29,7 @@ final class SiteContentHashes {
   static SiteContentHashes? loadFromFile(File file) {
     if (!file.existsSync()) return null;
     try {
-      final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
       return SiteContentHashes.fromJson(json);
     } catch (_) {
       return null;

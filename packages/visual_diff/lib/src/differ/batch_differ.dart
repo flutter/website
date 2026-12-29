@@ -75,7 +75,7 @@ img.Image? _tryDecodePng(Uint8List bytes) {
 Map<String, String> _readFailures(File file) {
   if (!file.existsSync()) return const {};
   try {
-    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
     return json.map((key, value) => MapEntry(key, value.toString()));
   } catch (_) {
     return const {};

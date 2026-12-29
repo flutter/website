@@ -115,7 +115,7 @@ final class DiffManifest {
     );
   }
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
     'site': site,
     'timestamp': timestamp.toIso8601String(),
     'baseRef': baseRef,
@@ -129,7 +129,7 @@ final class DiffManifest {
     'entries': [for (final entry in entries) entry.toJson()],
   };
 
-  factory DiffManifest.fromJson(Map<String, dynamic> json) => DiffManifest(
+  factory DiffManifest.fromJson(Map<String, Object?> json) => DiffManifest(
     site: json['site'] as String? ?? 'docs',
     timestamp:
         DateTime.tryParse(json['timestamp'] as String? ?? '') ?? DateTime.now(),
@@ -142,8 +142,8 @@ final class DiffManifest {
     failedCount: json['failedCount'] as int? ?? 0,
     unchangedCount: json['unchangedCount'] as int? ?? 0,
     entries: [
-      for (final entry in json['entries'] as List<dynamic>? ?? const [])
-        DiffEntry.fromJson(entry as Map<String, dynamic>),
+      for (final entry in json['entries'] as List<Object?>? ?? const [])
+        DiffEntry.fromJson(entry as Map<String, Object?>),
     ],
   );
 
@@ -157,7 +157,7 @@ final class DiffManifest {
   /// Loads a [DiffManifest] from [file].
   static DiffManifest loadFromFile(File file) {
     final contents = file.readAsStringSync();
-    final json = jsonDecode(contents) as Map<String, dynamic>;
+    final json = jsonDecode(contents) as Map<String, Object?>;
     return DiffManifest.fromJson(json);
   }
 }

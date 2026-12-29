@@ -201,11 +201,11 @@ final class FontCache {
       if (!metaFile.existsSync() || !binFile.existsSync()) return null;
 
       final metaJson =
-          jsonDecode(metaFile.readAsStringSync()) as Map<String, dynamic>;
+          jsonDecode(metaFile.readAsStringSync()) as Map<String, Object?>;
       final status = metaJson['status'] as int? ?? HttpStatus.ok;
       if (status != HttpStatus.ok) return null;
       final contentType = metaJson['contentType'] as String?;
-      final rawHeaders = metaJson['headers'] as Map<String, dynamic>? ?? {};
+      final rawHeaders = metaJson['headers'] as Map<String, Object?>? ?? {};
       final headers = rawHeaders.map((k, v) => MapEntry(k, v.toString()));
       final bodyBytes = binFile.readAsBytesSync();
 

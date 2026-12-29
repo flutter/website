@@ -213,16 +213,16 @@ final class SnapshotRecorder {
 
   File _outputFile(String name) => File(path.join(outputDirectory.path, name));
 
-  static Map<String, dynamic> _readJson(File file) {
+  static Map<String, Object?> _readJson(File file) {
     if (!file.existsSync()) return {};
     try {
-      return jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      return jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
     } catch (_) {
       return {};
     }
   }
 
-  static void _writeJson(File file, Map<String, dynamic> json) {
+  static void _writeJson(File file, Map<String, Object?> json) {
     const encoder = JsonEncoder.withIndent('  ');
     file.writeAsStringSync(encoder.convert(json));
   }

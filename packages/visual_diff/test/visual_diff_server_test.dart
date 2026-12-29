@@ -62,7 +62,7 @@ void main() {
       expect(res.headers.contentType?.mimeType, equals('application/json'));
 
       final body = await res.transform(utf8.decoder).join();
-      final json = jsonDecode(body) as Map<String, dynamic>;
+      final json = jsonDecode(body) as Map<String, Object?>;
       expect(json['site'], equals('docs'));
     });
 

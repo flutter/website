@@ -145,7 +145,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
       }
 
       final text = (await response.text().toDart).toDart;
-      final json = jsonDecode(text) as Map<String, dynamic>;
+      final json = jsonDecode(text) as Map<String, Object?>;
       final parsed = DiffManifest.fromJson(json);
 
       setState(() {

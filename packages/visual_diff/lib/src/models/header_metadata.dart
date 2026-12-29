@@ -26,17 +26,17 @@ final class HeaderMetadata {
     this.meta = const {},
   });
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
     'title': title,
     'canonical': ?canonical,
     'meta': meta,
   };
 
-  factory HeaderMetadata.fromJson(Map<String, dynamic> json) => HeaderMetadata(
+  factory HeaderMetadata.fromJson(Map<String, Object?> json) => HeaderMetadata(
     title: json['title'] as String? ?? '',
     canonical: json['canonical'] as String?,
     meta:
-        (json['meta'] as Map<String, dynamic>?)?.map(
+        (json['meta'] as Map<String, Object?>?)?.map(
           (k, v) => MapEntry(k, v.toString()),
         ) ??
         const {},
@@ -90,13 +90,13 @@ final class HeaderPropertyDiff {
     this.current,
   });
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
     'type': type.name,
     'baseline': ?baseline,
     'current': ?current,
   };
 
-  factory HeaderPropertyDiff.fromJson(Map<String, dynamic> json) =>
+  factory HeaderPropertyDiff.fromJson(Map<String, Object?> json) =>
       HeaderPropertyDiff(
         type: HeaderPropertyChangeType.values.byName(
           json['type'] as String? ?? 'modified',
@@ -132,7 +132,7 @@ final class HeaderDiff {
   bool get hasDiff =>
       titleChanged || canonicalChanged || metaChanges.isNotEmpty;
 
-  Map<String, dynamic> toJson() => {
+  Map<String, Object?> toJson() => {
     'hasDiff': hasDiff,
     'titleChanged': titleChanged,
     'baselineTitle': ?baselineTitle,
@@ -143,7 +143,7 @@ final class HeaderDiff {
     'metaChanges': metaChanges.map((k, v) => MapEntry(k, v.toJson())),
   };
 
-  factory HeaderDiff.fromJson(Map<String, dynamic> json) => HeaderDiff(
+  factory HeaderDiff.fromJson(Map<String, Object?> json) => HeaderDiff(
     titleChanged: json['titleChanged'] as bool? ?? false,
     baselineTitle: json['baselineTitle'] as String?,
     currentTitle: json['currentTitle'] as String?,
@@ -151,10 +151,10 @@ final class HeaderDiff {
     baselineCanonical: json['baselineCanonical'] as String?,
     currentCanonical: json['currentCanonical'] as String?,
     metaChanges:
-        (json['metaChanges'] as Map<String, dynamic>?)?.map(
+        (json['metaChanges'] as Map<String, Object?>?)?.map(
           (k, v) => MapEntry(
             k,
-            HeaderPropertyDiff.fromJson(v as Map<String, dynamic>),
+            HeaderPropertyDiff.fromJson(v as Map<String, Object?>),
           ),
         ) ??
         const {},
