@@ -1,9 +1,3 @@
-// Copyright 2026 The Flutter Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
-
-/// Styles for the visual comparison report.
-const String visualDiffStyles = r'''
 :root {
   --vd-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --vd-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
@@ -988,4 +982,3 @@ body {
   border-radius: 4px;
   color: var(--vd-text-primary);
 }
-''';
