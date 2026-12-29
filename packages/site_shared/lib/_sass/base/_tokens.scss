@@ -15,6 +15,137 @@ $footer-bg-color: #303c42 !default;
 $footer-bg-color-dark: #27323a !default;
 $diagram-wrap-bg-color-dark: #e1e6ea !default;
 
+// Metric-matched local fallback faces for Google Sans Flex and Google Sans Code.
+// Calibrated against Google Sans Flex at 16px (font-optical-sizing: auto) and
+// Google Sans Code OpenType metrics (ascent 966 / descent 286 / upm 2000) to
+// eliminate text reflow when display=swap web fonts load on cold caches.
+// Split by weight so each local() face matches its corresponding weight rather
+// than binding the first available static face across a broad weight range.
+@font-face {
+  font-family: 'Google Sans Flex Fallback Roboto';
+  src: local('Roboto Regular'), local('Roboto');
+  font-weight: 400;
+  size-adjust: 104.03%;
+  ascent-override: 92.86%;
+  descent-override: 27.49%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback Roboto';
+  src: local('Roboto Medium'), local('Roboto-Medium'), local('Roboto');
+  font-weight: 500;
+  size-adjust: 105.59%;
+  ascent-override: 91.48%;
+  descent-override: 27.09%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  font-weight: 600 700;
+  size-adjust: 107.80%;
+  ascent-override: 89.61%;
+  descent-override: 26.53%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback Arial';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 400;
+  size-adjust: 103.32%;
+  ascent-override: 93.50%;
+  descent-override: 27.68%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback Arial';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 500;
+  size-adjust: 105.91%;
+  ascent-override: 91.21%;
+  descent-override: 27.00%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback Arial';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arial'),
+    local('Liberation Sans');
+  font-weight: 600 700;
+  size-adjust: 101.30%;
+  ascent-override: 95.36%;
+  descent-override: 28.23%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback Noto';
+  src: local('Noto Sans Regular'), local('Noto Sans');
+  font-weight: 400 500;
+  size-adjust: 98.34%;
+  ascent-override: 98.23%;
+  descent-override: 29.08%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback Noto';
+  src: local('Noto Sans Bold'), local('Noto Sans');
+  font-weight: 600 700;
+  size-adjust: 97.61%;
+  ascent-override: 98.97%;
+  descent-override: 29.30%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback DejaVu';
+  src: local('DejaVu Sans');
+  font-weight: 400 500;
+  size-adjust: 91.26%;
+  ascent-override: 105.85%;
+  descent-override: 31.34%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Flex Fallback DejaVu';
+  src: local('DejaVu Sans Bold'), local('DejaVu Sans');
+  font-weight: 600 700;
+  size-adjust: 85.29%;
+  ascent-override: 113.26%;
+  descent-override: 33.53%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Code Fallback';
+  src: local('Roboto Mono'), local('Menlo'), local('Liberation Mono'),
+    local('Courier New'), local('DejaVu Sans Mono');
+  font-weight: 400 500;
+  size-adjust: 100%;
+  ascent-override: 96.60%;
+  descent-override: 28.60%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Google Sans Code Fallback';
+  src: local('Roboto Mono Bold'), local('Menlo Bold'),
+    local('Liberation Mono Bold'), local('Courier New Bold'),
+    local('DejaVu Sans Mono Bold'), local('Roboto Mono'), local('Menlo'),
+    local('Liberation Mono'), local('Courier New'), local('DejaVu Sans Mono');
+  font-weight: 600 700;
+  size-adjust: 100%;
+  ascent-override: 96.60%;
+  descent-override: 28.60%;
+  line-gap-override: 0%;
+}
+
 @layer tokens {
   // Root variables shared by both light and dark mode.
   :root {
@@ -25,9 +156,16 @@ $diagram-wrap-bg-color-dark: #e1e6ea !default;
 
   body {
     // Site typography.
-    --site-ui-fontFamily: 'Google Sans Flex', 'Roboto', ui-sans, sans-serif;
-    --site-body-fontFamily: 'Google Sans Flex', 'Roboto', ui-sans, sans-serif;
-    --site-code-fontFamily: 'Google Sans Code', 'Roboto Mono', ui-monospace, monospace;
+    --site-ui-fontFamily: 'Google Sans Flex',
+      'Google Sans Flex Fallback Roboto', 'Google Sans Flex Fallback Arial',
+      'Google Sans Flex Fallback Noto', 'Google Sans Flex Fallback DejaVu',
+      'Roboto', ui-sans-serif, sans-serif;
+    --site-body-fontFamily: 'Google Sans Flex',
+      'Google Sans Flex Fallback Roboto', 'Google Sans Flex Fallback Arial',
+      'Google Sans Flex Fallback Noto', 'Google Sans Flex Fallback DejaVu',
+      'Roboto', ui-sans-serif, sans-serif;
+    --site-code-fontFamily: 'Google Sans Code', 'Google Sans Code Fallback',
+      'Roboto Mono', ui-monospace, monospace;
     --site-blog-fontFamily: 'Roboto Serif', 'Noto Serif', var(--site-body-fontFamily);
     --site-fontWeight-normal: 400;
     --site-fontWeight-bold: 600;
