@@ -151,5 +151,20 @@ routes:
       expect(loaded.routeRules.first.limit, 5);
       expect(loaded.routeRules.first.sort, RouteSortOrder.descending);
     });
+
+    test('rejects invalid YAML files', () {
+      final tempDir = Directory.systemTemp.createTempSync('config_test_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      final file = File(path.join(tempDir.path, 'visual_diff.yaml'));
+
+      expect(VisualDiffConfig.loadFromFile(file), isNull);
+      for (final invalid in ['routes: [', '- /blog']) {
+        file.writeAsStringSync(invalid);
+        expect(
+          () => VisualDiffConfig.loadFromFile(file),
+          throwsFormatException,
+        );
+      }
+    });
   });
 }

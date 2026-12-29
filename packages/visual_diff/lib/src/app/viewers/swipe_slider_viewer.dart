@@ -7,6 +7,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../models/diff_entry.dart';
+import 'viewer_message.dart';
 
 /// A slider that reveals the baseline beneath the current screenshot.
 ///
@@ -74,12 +75,7 @@ class _SwipeSliderViewerState extends State<SwipeSliderViewer> {
         : null;
 
     if (baselineSrc == null || currentSrc == null) {
-      return const div(
-        attributes: {
-          'style':
-              'padding: 80px 40px; text-align: center; '
-              'color: var(--vd-text-muted); font-size: 13px;',
-        },
+      return const ViewerMessage(
         [
           .text(
             'Swipe requires both screenshots. '

@@ -15,6 +15,7 @@ import '../models/diff_manifest.dart';
 import '../models/diff_route.dart';
 import 'canvas.dart';
 import 'header.dart';
+import 'keyboard.dart';
 import 'shortcuts_dialog.dart';
 import 'sidebar.dart';
 
@@ -38,7 +39,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
   bool sortByChange = true;
   bool isDarkMode = true;
   bool showShortcuts = false;
-  bool isLoading = true;
+  String? loadError;
 
   JSFunction? _keydownListener;
 
@@ -62,7 +63,6 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
     manifest = component.initialManifest;
 
     if (manifest != null) {
-      isLoading = false;
       _selectInitialRoute();
     } else if (kIsWeb) {
       unawaited(_loadManifestFromNetwork());
@@ -75,28 +75,17 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
 
   void _setupKeyboardListeners() {
     _keydownListener = ((web.KeyboardEvent e) {
-      // Leave keyboard input to the focused field.
-      final activeEl = web.document.activeElement;
-      final isInputActive =
-          activeEl != null &&
-          (activeEl.isA<web.HTMLInputElement>() ||
-              activeEl.isA<web.HTMLTextAreaElement>());
-
-      if (e.key == '/' && !isInputActive) {
-        e.preventDefault();
-        (web.document.getElementById('vd-search-input') as web.HTMLElement?)
-            ?.focus();
+      if (e.key == 'Escape' && isTextFieldFocused) {
+        (web.document.activeElement as web.HTMLElement).blur();
         return;
       }
-
-      if (isInputActive) {
-        if (e.key == 'Escape') {
-          (activeEl as web.HTMLElement).blur();
-        }
-        return;
-      }
+      if (isReservedKeyEvent(e)) return;
 
       switch (e.key) {
+        case '/':
+          e.preventDefault();
+          (web.document.getElementById('vd-search-input') as web.HTMLElement?)
+              ?.focus();
         case '1':
           setState(() => currentMode = .sideBySide);
         case '2':
@@ -150,8 +139,8 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
           .toDart;
 
       if (!response.ok) {
-        throw StateError(
-          "Couldn't load the report (HTTP ${response.status}).",
+        throw Exception(
+          'The server returned HTTP status ${response.status}.',
         );
       }
 
@@ -161,17 +150,10 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
 
       setState(() {
         manifest = parsed;
-        isLoading = false;
         _selectInitialRoute();
       });
-    } catch (_) {
-      // Use sample data if the report is unavailable.
-      final fallback = _createMockManifest();
-      setState(() {
-        manifest = fallback;
-        isLoading = false;
-        _selectInitialRoute();
-      });
+    } catch (error) {
+      setState(() => loadError = error.toString());
     }
   }
 
@@ -260,7 +242,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
   Component build(BuildContext context) {
     final currentManifest = manifest;
 
-    if (isLoading || currentManifest == null) {
+    if (currentManifest == null) {
       return div(
         attributes: {
           'data-theme': isDarkMode ? 'dark' : 'light',
@@ -269,18 +251,24 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
               'align-items: center; justify-content: center; '
               'background: var(--vd-bg); color: var(--vd-text-primary);',
         },
-        const [
+        [
           div(
-            attributes: {'style': 'text-align: center; font-size: 14px;'},
+            attributes: const {
+              'style': 'text-align: center; font-size: 14px;',
+            },
             [
               span(
-                attributes: {
+                attributes: const {
                   'style':
                       'font-size: 32px; display: block; margin-bottom: 12px;',
                 },
-                [.text('⌛')],
+                [.text(loadError == null ? '⌛' : '⚠️')],
               ),
-              .text('Loading the report...'),
+              .text(
+                loadError == null
+                    ? 'Loading the report...'
+                    : 'Could not load the report. $loadError',
+              ),
             ],
           ),
         ],
@@ -331,78 +319,6 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
 
         if (showShortcuts)
           ShortcutsDialog(onClose: () => setState(() => showShortcuts = false)),
-      ],
-    );
-  }
-
-  static DiffManifest _createMockManifest() {
-    return DiffManifest(
-      site: 'docs',
-      timestamp: DateTime.now(),
-      baseRef: 'main',
-      totalCount: 4,
-      changedCount: 2,
-      addedCount: 1,
-      removedCount: 0,
-      unchangedCount: 1,
-      entries: const [
-        DiffEntry(
-          id: 'reference__flutter-cli@desktop',
-          route: '/reference/flutter-cli',
-          viewport: 'desktop',
-          filename: 'reference__flutter-cli@desktop.png',
-          status: .changed,
-          diffPercentage: 1.54,
-          diffPixels: 59720,
-          totalPixels: 3878400,
-          width: 1280,
-          height: 3030,
-          baselineRelativePath: 'baseline/reference__flutter-cli@desktop.png',
-          currentRelativePath: 'current/reference__flutter-cli@desktop.png',
-          diffRelativePath: 'diff/reference__flutter-cli@desktop.png',
-        ),
-        DiffEntry(
-          id: 'reference__flutter-cli@mobile',
-          route: '/reference/flutter-cli',
-          viewport: 'mobile',
-          filename: 'reference__flutter-cli@mobile.png',
-          status: .changed,
-          diffPercentage: 0.82,
-          diffPixels: 15420,
-          totalPixels: 1878400,
-          width: 375,
-          height: 2500,
-          baselineRelativePath: 'baseline/reference__flutter-cli@mobile.png',
-          currentRelativePath: 'current/reference__flutter-cli@mobile.png',
-          diffRelativePath: 'diff/reference__flutter-cli@mobile.png',
-        ),
-        DiffEntry(
-          id: 'ui__new-feature@desktop',
-          route: '/ui/new-feature',
-          viewport: 'desktop',
-          filename: 'ui__new-feature@desktop.png',
-          status: .added,
-          diffPercentage: 100.0,
-          diffPixels: 1024000,
-          totalPixels: 1024000,
-          width: 1280,
-          height: 800,
-          currentRelativePath: 'current/ui__new-feature@desktop.png',
-        ),
-        DiffEntry(
-          id: '404@desktop',
-          route: '/404',
-          viewport: 'desktop',
-          filename: '404@desktop.png',
-          status: .unchanged,
-          diffPercentage: 0.0,
-          diffPixels: 0,
-          totalPixels: 1342720,
-          width: 1280,
-          height: 1049,
-          baselineRelativePath: 'baseline/404@desktop.png',
-          currentRelativePath: 'current/404@desktop.png',
-        ),
       ],
     );
   }

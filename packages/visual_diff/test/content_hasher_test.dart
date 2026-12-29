@@ -72,27 +72,63 @@ void main() {
       expect(nonexistent, isNull);
     });
 
-    test('saves and loads site hashes as JSON', () {
-      final hashes = SiteContentHashes.compute(
-        buildDir: buildDir,
-        routes: ['/', '/cookbook'],
+    test('hashes the HTML of a page with the CSS', () {
+      String? hashPage(String route) => SiteContentHashes.computePageHash(
+        buildDir,
+        route,
+        globalAssetsHash: SiteContentHashes.computeGlobalAssetsHash(buildDir),
       );
 
-      expect(hashes.globalAssetsHash, isNotEmpty);
-      expect(hashes.routeHashes.containsKey('/'), isTrue);
-      expect(hashes.routeHashes.containsKey('/cookbook'), isTrue);
+      final home = hashPage('/');
+      final cookbook = hashPage('/cookbook');
+      expect(home, isNotNull);
+      expect(cookbook, isNot(home));
+      expect(hashPage('/nonexistent'), isNull);
 
+      File(path.join(buildDir.path, 'index.html')).writeAsStringSync('New');
+      expect(hashPage('/'), isNot(home));
+      expect(hashPage('/cookbook'), cookbook);
+
+      File(path.join(buildDir.path, 'styles.css')).writeAsStringSync('p {}');
+      expect(hashPage('/cookbook'), isNot(cookbook));
+    });
+
+    test('saves and loads hashes as JSON', () {
+      const hashes = SiteContentHashes(
+        snapshotHashes: {'cookbook@desktop.png': 'abc'},
+      );
       final file = File(path.join(tempDir.path, 'hashes.json'));
       hashes.saveToFile(file);
-      expect(file.existsSync(), isTrue);
-
-      final loaded = SiteContentHashes.loadFromFile(file);
-      expect(loaded, isNotNull);
-      expect(loaded!.globalAssetsHash, equals(hashes.globalAssetsHash));
-      expect(loaded.routeHashes['/'], equals(hashes.routeHashes['/']));
       expect(
-        loaded.routeHashes['/cookbook'],
-        equals(hashes.routeHashes['/cookbook']),
+        SiteContentHashes.loadFromFile(file)?.snapshotHashes,
+        hashes.snapshotHashes,
+      );
+    });
+
+    test('copies hashes only for the specified screenshots', () {
+      final from = Directory(path.join(tempDir.path, 'from'));
+      final to = Directory(path.join(tempDir.path, 'to'));
+      const SiteContentHashes(
+        snapshotHashes: {'a@desktop.png': 'new', 'b@desktop.png': 'new'},
+      ).saveToFile(SiteContentHashes.fileIn(from));
+      const SiteContentHashes(
+        snapshotHashes: {
+          'a@desktop.png': 'old',
+          'a@mobile.png': 'old',
+          'c@desktop.png': 'old',
+        },
+      ).saveToFile(SiteContentHashes.fileIn(to));
+
+      SiteContentHashes.copyHashes(
+        ['a@desktop.png', 'c@desktop.png'],
+        from: from,
+        to: to,
+      );
+      expect(
+        SiteContentHashes.loadFromFile(
+          SiteContentHashes.fileIn(to),
+        )?.snapshotHashes,
+        {'a@desktop.png': 'new', 'a@mobile.png': 'old'},
       );
     });
   });

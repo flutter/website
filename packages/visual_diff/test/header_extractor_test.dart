@@ -40,6 +40,17 @@ void main() {
       expect(meta.meta['robots'], equals('index, follow'));
     });
 
+    test('decodes each entity once', () {
+      final meta = extractHeaderMetadataFromHtml(
+        '<title>&amp;lt;b&amp;gt; &#x27;A&#39;</title>'
+        '<link rel="canonical" href="https://flutter.dev/?a=1&amp;b=2">'
+        '<meta name="description" content="a > b">',
+      );
+      expect(meta.title, "&lt;b&gt; 'A'");
+      expect(meta.canonical, 'https://flutter.dev/?a=1&b=2');
+      expect(meta.meta['description'], 'a > b');
+    });
+
     test('handles missing or malformed tags', () {
       const html = '<html><head></head><body>No meta</body></html>';
       final meta = extractHeaderMetadataFromHtml(html);

@@ -35,11 +35,10 @@ void main() {
 
     try {
       daemon = await ObscuraDaemon.start(fontDirectory: fontDir);
-      final sessionId = await daemon.createSession(disableJavaScript: true);
+      final session = await daemon.createWorkerSession();
+      await session.navigate('${server.baseUrl}/');
 
-      final pngBytes = await daemon.captureSnapshot(
-        sessionId: sessionId,
-        url: '${server.baseUrl}/',
+      final pngBytes = await session.captureViewportSnapshot(
         viewport: SnapshotViewport.desktop,
         maxHeight: 1000,
       );
@@ -47,7 +46,7 @@ void main() {
       expect(pngBytes.isNotEmpty, isTrue);
       expect(pngBytes.length, greaterThan(1000));
     } finally {
-      await daemon?.close();
+      daemon?.close();
       await server.close();
       fontCache.close();
       tempDir.deleteSync(recursive: true);
@@ -110,7 +109,7 @@ void main() {
           session2.close(),
         ].wait;
       } finally {
-        await daemon?.close();
+        daemon?.close();
         await server.close();
         tempDir.deleteSync(recursive: true);
       }

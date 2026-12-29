@@ -9,6 +9,7 @@ environment:
   sdk: ^3.14.0-0
 
 dependencies:
+  async: ^2.13.0
   crypto: ^3.0.6
   glob: ^2.2.0
   image: ^4.12.0

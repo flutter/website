@@ -7,8 +7,14 @@ import 'dart:isolate';
 
 import 'package:path/path.dart' as path;
 
+import 'content_types.dart';
+
 /// A local HTTP server for the comparison report and its screenshots.
 final class VisualDiffServer {
+  static final RegExp _reportPathPattern = RegExp(
+    r'^/(?:diff_manifest\.json$|(?:baseline|current|diff)/)',
+  );
+
   final HttpServer _server;
   final Directory visualDiffDirectory;
   final Directory? webAppDirectory;
@@ -41,7 +47,7 @@ final class VisualDiffServer {
       visualDiffDirectory: visualDiffDirectory,
       webAppDirectory: webAppDirectory,
     );
-    diffServer._listen();
+    server.listen(diffServer._handleRequest);
     return diffServer;
   }
 
@@ -62,86 +68,54 @@ final class VisualDiffServer {
     return null;
   }
 
-  void _listen() {
-    _server.listen((HttpRequest request) async {
-      try {
-        final decodedPath = Uri.decodeComponent(request.uri.path);
-
-        if (decodedPath == '/diff_manifest.json') {
-          final manifestFile = File(
-            path.join(visualDiffDirectory.path, 'diff_manifest.json'),
-          );
-          if (manifestFile.existsSync()) {
-            request.response.headers.contentType = ContentType.json;
-            request.response.headers.set(
-              HttpHeaders.cacheControlHeader,
-              'no-store, no-cache, must-revalidate, max-age=0',
-            );
-            await manifestFile.openRead().pipe(request.response);
-            return;
-          }
-        }
-
-        if (decodedPath.startsWith('/baseline/') ||
-            decodedPath.startsWith('/current/') ||
-            decodedPath.startsWith('/diff/')) {
-          final relPath = decodedPath.substring(1);
-          final artifactFile = File(
-            path.join(visualDiffDirectory.path, relPath),
-          );
-          if (path.isWithin(visualDiffDirectory.path, artifactFile.path) &&
-              artifactFile.existsSync()) {
-            request.response.headers.contentType = _resolveContentType(
-              artifactFile.path,
-            );
-            request.response.headers.add(
-              HttpHeaders.cacheControlHeader,
-              'no-cache',
-            );
-            await artifactFile.openRead().pipe(request.response);
-            return;
-          }
-        }
-
-        final webDir = webAppDirectory;
-        if (webDir != null && webDir.existsSync()) {
-          final appFile = _resolveWebAppFile(webDir, decodedPath);
-          if (appFile != null && appFile.existsSync()) {
-            request.response.headers.contentType = _resolveContentType(
-              appFile.path,
-            );
-            request.response.headers.set(
-              HttpHeaders.cacheControlHeader,
-              'no-store, no-cache, must-revalidate, max-age=0',
-            );
-            request.response.headers.set(HttpHeaders.pragmaHeader, 'no-cache');
-            await appFile.openRead().pipe(request.response);
-            return;
-          }
-
-          // Let the client handle paths that don't refer to assets.
-          final ext = path.extension(decodedPath);
-          if (ext.isEmpty) {
-            final indexFile = File(path.join(webDir.path, 'index.html'));
-            if (indexFile.existsSync()) {
-              request.response.headers.contentType = ContentType.html;
-              await indexFile.openRead().pipe(request.response);
-              return;
-            }
-          }
-        }
-
-        request.response.statusCode = HttpStatus.notFound;
-        request.response.write('File not found: $decodedPath');
-        await request.response.close();
-      } catch (error) {
-        try {
-          request.response.statusCode = HttpStatus.internalServerError;
-          request.response.write('Server error: $error');
-          await request.response.close();
-        } catch (_) {}
+  Future<void> _handleRequest(HttpRequest request) async {
+    final response = request.response;
+    try {
+      final requestPath = Uri.decodeComponent(request.uri.path);
+      if (_resolveFile(requestPath) case final file?) {
+        response.headers
+          ..contentType = contentTypeForPath(file.path)
+          // Show the latest results after another comparison.
+          ..set(HttpHeaders.cacheControlHeader, 'no-store');
+        await file.openRead().pipe(response);
+        return;
       }
-    });
+
+      response.statusCode = HttpStatus.notFound;
+      response.write('File not found: $requestPath');
+      await response.close();
+    } catch (error) {
+      try {
+        response.statusCode = HttpStatus.internalServerError;
+        response.write('Server error: $error');
+        await response.close();
+      } catch (_) {}
+    }
+  }
+
+  /// Finds the report file or viewer asset at [requestPath].
+  File? _resolveFile(String requestPath) {
+    if (_reportPathPattern.hasMatch(requestPath)) {
+      final file = File(
+        path.join(visualDiffDirectory.path, requestPath.substring(1)),
+      );
+      // Encoded separators can hide `..` segments from URI normalization.
+      return path.isWithin(visualDiffDirectory.path, file.path) &&
+              file.existsSync()
+          ? file
+          : null;
+    }
+
+    final webDir = webAppDirectory;
+    if (webDir == null) return null;
+    final appFile = _resolveWebAppFile(webDir, requestPath);
+    if (appFile != null) return appFile;
+
+    // Let the client handle paths that don't refer to assets.
+    final indexFile = File(path.join(webDir.path, 'index.html'));
+    return path.extension(requestPath).isEmpty && indexFile.existsSync()
+        ? indexFile
+        : null;
   }
 
   File? _resolveWebAppFile(Directory webDir, String requestPath) {
@@ -170,27 +144,6 @@ final class VisualDiffServer {
 
     return null;
   }
-
-  static ContentType _resolveContentType(String filePath) {
-    final ext = path.extension(filePath).toLowerCase();
-    return _mimeTypes[ext] ?? ContentType.binary;
-  }
-
-  static final Map<String, ContentType> _mimeTypes = {
-    '.html': ContentType.html,
-    '.css': ContentType('text', 'css', charset: 'utf-8'),
-    '.js': ContentType('application', 'javascript', charset: 'utf-8'),
-    '.json': ContentType.json,
-    '.png': ContentType('image', 'png'),
-    '.jpg': ContentType('image', 'jpeg'),
-    '.jpeg': ContentType('image', 'jpeg'),
-    '.svg': ContentType('image', 'svg+xml'),
-    '.webp': ContentType('image', 'webp'),
-    '.ico': ContentType('image', 'x-icon'),
-    '.woff': ContentType('font', 'woff'),
-    '.woff2': ContentType('font', 'woff2'),
-    '.ttf': ContentType('font', 'ttf'),
-  };
 
   /// Opens the report in the default browser.
   static Future<void> openInBrowser(String url) async {

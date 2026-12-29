@@ -9,6 +9,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../models/diff_entry.dart';
+import '../keyboard.dart';
 
 /// A view that switches between the baseline and current screenshots.
 class ToggleViewer extends StatefulComponent {
@@ -36,7 +37,7 @@ class _ToggleViewerState extends State<ToggleViewer> {
 
     if (kIsWeb) {
       _spaceListener = ((web.KeyboardEvent e) {
-        if (e.key == ' ') {
+        if (e.key == ' ' && !isReservedKeyEvent(e)) {
           e.preventDefault();
           toggle();
         }

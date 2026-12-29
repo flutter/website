@@ -122,6 +122,34 @@ final class DiffEntry {
   /// Whether the page title, canonical URL, or meta tags changed.
   bool get hasHeaderDiff => headerDiff?.hasDiff ?? false;
 
+  /// Whether this entry only lists a baseline screenshot
+  /// that hasn't been compared with a current one.
+  bool get isBaselineOnly => currentRelativePath == 'baseline/$filename';
+
+  /// Copies this entry with the specified page metadata and its changes.
+  DiffEntry withMetadata({
+    required HeaderMetadata? baseline,
+    required HeaderMetadata? current,
+  }) => DiffEntry(
+    id: id,
+    route: route,
+    viewport: viewport,
+    filename: filename,
+    status: status,
+    diffPercentage: diffPercentage,
+    diffPixels: diffPixels,
+    totalPixels: totalPixels,
+    width: width,
+    height: height,
+    baselineRelativePath: baselineRelativePath,
+    currentRelativePath: currentRelativePath,
+    diffRelativePath: diffRelativePath,
+    baselineMetadata: baseline,
+    currentMetadata: current,
+    headerDiff: HeaderDiff.compare(baseline, current),
+    errorMessage: errorMessage,
+  );
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'route': route,

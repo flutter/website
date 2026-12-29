@@ -4,6 +4,10 @@ Use `dart run dash_site visual-diff` to review visual changes to a site.
 The command compares new screenshots with a saved set called the _baseline_.
 It also checks for changes to page titles, canonical URLs, and `<meta>` tags.
 
+To keep screenshots consistent between runs,
+the command stops animations, shows the first frame of animated images,
+and leaves a blank space in place of each video.
+
 ## Compare your changes with main
 
 Run these commands from the repository root.
@@ -107,6 +111,9 @@ including uncommitted changes.
 ```bash
 dart run dash_site --site=docs visual-diff --current
 ```
+
+Both options also delete earlier comparison results
+for the screenshots they replace.
 
 To accept the screenshots you reviewed without capturing them again,
 use `--update-baseline`.

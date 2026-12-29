@@ -6,6 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../models/diff_entry.dart';
+import 'viewer_message.dart';
 
 /// A mask that highlights the pixels that changed.
 class DiffMaskViewer extends StatelessComponent {
@@ -16,12 +17,7 @@ class DiffMaskViewer extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     if (entry.diffRelativePath == null) {
-      return div(
-        attributes: const {
-          'style':
-              'padding: 80px 40px; text-align: center; '
-              'color: var(--vd-text-muted); font-size: 13px;',
-        },
+      return ViewerMessage(
         [
           .text(
             switch (entry.status) {

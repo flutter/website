@@ -213,6 +213,11 @@ final class VisualDiffCommand extends Command<int> {
       argResults.option(_rendererOption)!,
     );
     final rendererPath = argResults.option(_rendererPathOption);
+    if (backend == .chrome &&
+        rendererPath != null &&
+        !File(rendererPath).existsSync()) {
+      usageException('Chrome executable not found: $rendererPath');
+    }
     final configPath = argResults.option(_configOption);
     final allRoutes = argResults.flag(_allRoutesFlag);
     final retryFailed = argResults.flag(_retryFailedFlag);
@@ -222,18 +227,18 @@ final class VisualDiffCommand extends Command<int> {
     final minDiffPixels =
         int.tryParse(argResults.option(_minDiffPixelsOption)!) ?? 50;
 
+    final configFile = File(
+      configPath ??
+          path.join(repositoryRoot, site.directory, 'visual_diff.yaml'),
+    );
+    if (configPath != null && !configFile.existsSync()) {
+      usageException('Configuration file not found: $configPath');
+    }
     final VisualDiffConfig? config;
-    if (configPath != null) {
-      final configFile = File(configPath);
-      if (!configFile.existsSync()) {
-        usageException('Configuration file not found: $configPath');
-      }
+    try {
       config = VisualDiffConfig.loadFromFile(configFile);
-    } else {
-      final siteConfigFile = File(
-        path.join(repositoryRoot, site.directory, 'visual_diff.yaml'),
-      );
-      config = VisualDiffConfig.loadFromFile(siteConfigFile);
+    } on FormatException catch (e) {
+      usageException('Invalid configuration in ${configFile.path}:\n$e');
     }
 
     final RegExp? filterRegex;
@@ -329,6 +334,7 @@ final class VisualDiffCommand extends Command<int> {
         return await _createBaselineFromBranch(
           site: site,
           fromBranch: fromBranch,
+          visualDiffDir: visualDiffDir,
           baselineDir: baselineDir,
           isTargeted: isTargeted,
           explicitRoutes: effectiveExplicitRoutes,
@@ -342,6 +348,7 @@ final class VisualDiffCommand extends Command<int> {
       } else if (useCurrentForBaseline) {
         return await _createBaselineFromCurrent(
           site: site,
+          visualDiffDir: visualDiffDir,
           baselineDir: baselineDir,
           isTargeted: isTargeted,
           explicitRoutes: effectiveExplicitRoutes,
@@ -401,10 +408,6 @@ final class VisualDiffCommand extends Command<int> {
         }
       } catch (_) {}
     }
-
-    final baselineHashes = SiteContentHashes.loadFromFile(
-      File(path.join(baselineDir.path, 'content_hashes.json')),
-    );
 
     GitWorktree? branchWorktree;
     final Directory currentBuildDir;
@@ -543,7 +546,6 @@ final class VisualDiffCommand extends Command<int> {
           viewports: viewports,
           buildDirectory: currentBuildDir,
           baselineDirectory: baselineDir,
-          baselineHashes: baselineHashes,
           baselineMetadata: baselineMetaMap,
           onProgress: print,
         );
@@ -693,6 +695,7 @@ final class VisualDiffCommand extends Command<int> {
   Future<int> _createBaselineFromBranch({
     required Site site,
     required String fromBranch,
+    required Directory visualDiffDir,
     required Directory baselineDir,
     required bool isTargeted,
     required List<String> explicitRoutes,
@@ -772,14 +775,18 @@ final class VisualDiffCommand extends Command<int> {
         return 1;
       }
 
-      if (!isTargeted && baselineDir.existsSync()) {
-        baselineDir.deleteSync(recursive: true);
+      if (!isTargeted) {
+        if (baselineDir.existsSync()) {
+          baselineDir.deleteSync(recursive: true);
+        }
+        discardComparisonResults(visualDiffDir);
       }
       baselineDir.createSync(recursive: true);
 
       print('Starting the local server to capture baseline screenshots...');
       final server = await SnapshotServer.start(baselineBuildDir);
       final snapshotStopwatch = Stopwatch()..start();
+      final savedFilenames = <String>{};
       try {
         await runner.captureSnapshots(
           server: server,
@@ -788,11 +795,22 @@ final class VisualDiffCommand extends Command<int> {
           viewports: viewports,
           buildDirectory: baselineBuildDir,
           onProgress: print,
+          onSaved: savedFilenames.add,
         );
       } finally {
+        if (isTargeted) {
+          discardComparisonResults(visualDiffDir, filenames: savedFilenames);
+        }
         await server.close();
       }
       final snapshotElapsed = snapshotStopwatch.elapsed;
+
+      if (!_isBaselineComplete(
+        capturedCount: savedFilenames.length,
+        expectedCount: baselineRoutes.length * viewports.length,
+      )) {
+        return 1;
+      }
 
       totalStopwatch.stop();
 
@@ -814,6 +832,7 @@ final class VisualDiffCommand extends Command<int> {
 
   Future<int> _createBaselineFromCurrent({
     required Site site,
+    required Directory visualDiffDir,
     required Directory baselineDir,
     required bool isTargeted,
     required List<String> explicitRoutes,
@@ -874,14 +893,19 @@ final class VisualDiffCommand extends Command<int> {
       }
     }
 
-    if (!isTargeted && baselineDir.existsSync()) {
-      baselineDir.deleteSync(recursive: true);
+    if (!isTargeted) {
+      if (baselineDir.existsSync()) {
+        baselineDir.deleteSync(recursive: true);
+      }
+      discardComparisonResults(visualDiffDir);
     }
     baselineDir.createSync(recursive: true);
 
     print('Starting the local server to capture baseline screenshots...');
     final server = await SnapshotServer.start(currentBuildDir);
     final snapshotStopwatch = Stopwatch()..start();
+    final capturedRoutes = <String>{};
+    final savedFilenames = <String>{};
     try {
       final routeStream = watchBuildRoutes(
         currentBuildDir,
@@ -895,13 +919,20 @@ final class VisualDiffCommand extends Command<int> {
 
       await runner.captureEagerSnapshots(
         server: server,
-        routeStream: routeStream,
+        routeStream: routeStream.map((route) {
+          capturedRoutes.add(route);
+          return route;
+        }),
         outputDirectory: baselineDir,
         viewports: viewports,
         buildDirectory: currentBuildDir,
         onProgress: print,
+        onSaved: savedFilenames.add,
       );
     } finally {
+      if (isTargeted) {
+        discardComparisonResults(visualDiffDir, filenames: savedFilenames);
+      }
       await server.close();
     }
     final snapshotElapsed = snapshotStopwatch.elapsed;
@@ -910,6 +941,13 @@ final class VisualDiffCommand extends Command<int> {
     if (buildExitCode != 0) {
       stderr.writeln('Error: Site build failed with exit code $buildExitCode.');
       return buildExitCode;
+    }
+
+    if (!_isBaselineComplete(
+      capturedCount: savedFilenames.length,
+      expectedCount: capturedRoutes.length * viewports.length,
+    )) {
+      return 1;
     }
 
     totalStopwatch.stop();
@@ -929,6 +967,24 @@ final class VisualDiffCommand extends Command<int> {
     print('  Screenshots:      ${_formatDuration(snapshotElapsed)}');
     print('');
     return 0;
+  }
+
+  /// Whether a new baseline has all of its expected screenshots.
+  ///
+  /// Reports an error if screenshots are missing.
+  static bool _isBaselineComplete({
+    required int capturedCount,
+    required int expectedCount,
+  }) {
+    // If the renderer can't start, it doesn't process any routes.
+    if (capturedCount > 0 && capturedCount >= expectedCount) return true;
+    stderr.writeln(
+      capturedCount == 0
+          ? 'Error: No baseline screenshots were captured.'
+          : 'Error: The baseline is incomplete. '
+                'Captured $capturedCount of $expectedCount screenshots.',
+    );
+    return false;
   }
 
   Future<int> _updateBaselineFromExistingSnapshots({
@@ -954,6 +1010,7 @@ final class VisualDiffCommand extends Command<int> {
 
     baselineDir.createSync(recursive: true);
 
+    final updatedFilenames = <String>{};
     if (isTargeted && explicitRoutes.isNotEmpty) {
       print('Updating the baseline for the selected routes...');
       for (final route in explicitRoutes) {
@@ -962,6 +1019,7 @@ final class VisualDiffCommand extends Command<int> {
           final currentFile = File(path.join(currentDir.path, filename));
           if (currentFile.existsSync()) {
             currentFile.copySync(path.join(baselineDir.path, filename));
+            updatedFilenames.add(filename);
           }
           final diffFile = File(path.join(diffOutputDir.path, filename));
           if (diffFile.existsSync()) {
@@ -969,28 +1027,31 @@ final class VisualDiffCommand extends Command<int> {
           }
         }
       }
+      SiteContentHashes.copyHashes(
+        updatedFilenames,
+        from: currentDir,
+        to: baselineDir,
+      );
       print('Updated the baseline for the selected routes.');
     } else {
       print('Copying all current screenshots to the baseline...');
       for (final entity in currentDir.listSync()) {
         if (entity is File && entity.path.endsWith('.png')) {
-          entity.copySync(
-            path.join(baselineDir.path, path.basename(entity.path)),
-          );
+          final filename = path.basename(entity.path);
+          entity.copySync(path.join(baselineDir.path, filename));
+          updatedFilenames.add(filename);
         }
       }
-      final currentMeta = File(path.join(currentDir.path, 'metadata.json'));
-      if (currentMeta.existsSync()) {
-        currentMeta.copySync(path.join(baselineDir.path, 'metadata.json'));
-      }
-      final currentHashes = File(
-        path.join(currentDir.path, 'content_hashes.json'),
+      _copyMetadata(
+        {for (final name in updatedFilenames) parseSnapshotName(name).route},
+        from: currentDir,
+        to: baselineDir,
       );
-      if (currentHashes.existsSync()) {
-        currentHashes.copySync(
-          path.join(baselineDir.path, 'content_hashes.json'),
-        );
-      }
+      SiteContentHashes.copyHashes(
+        updatedFilenames,
+        from: currentDir,
+        to: baselineDir,
+      );
       if (diffOutputDir.existsSync()) {
         for (final entity in diffOutputDir.listSync()) {
           if (entity is File && entity.path.endsWith('.png')) {
@@ -1015,11 +1076,38 @@ final class VisualDiffCommand extends Command<int> {
         manifestFile: manifestFile,
         site: site.name,
         baseRef: 'baseline',
-        targetRoutes: isTargeted ? explicitRoutes.toSet() : null,
+        // Other screenshots might be missing only because
+        // the last comparison didn't include them.
+        targetFilenames: updatedFilenames,
       );
     }
 
     return 0;
+  }
+
+  /// Copies the page metadata for [routes], keeping the metadata of others.
+  static void _copyMetadata(
+    Set<String> routes, {
+    required Directory from,
+    required Directory to,
+  }) {
+    Map<String, dynamic> read(File file) {
+      if (!file.existsSync()) return {};
+      try {
+        return jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      } catch (_) {
+        return {};
+      }
+    }
+
+    final source = read(File(path.join(from.path, 'metadata.json')));
+    final targetFile = File(path.join(to.path, 'metadata.json'));
+    final metadata = {
+      ...read(targetFile),
+      for (final route in routes) route: ?source[route],
+    };
+    const encoder = JsonEncoder.withIndent('  ');
+    targetFile.writeAsStringSync(encoder.convert(metadata));
   }
 
   bool _needsClientJsCompilation(File clientJs, Directory webDir) {

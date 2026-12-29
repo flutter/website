@@ -21,7 +21,10 @@ void main() {
       server.listen((HttpRequest request) async {
         serverRequestCount++;
         final path = request.uri.path;
-        if (path == '/font.css') {
+        if (path == '/unavailable') {
+          request.response.statusCode = HttpStatus.serviceUnavailable;
+          await request.response.close();
+        } else if (path == '/font.css') {
           request.response.headers.contentType = ContentType('text', 'css');
           request.response.write(
             '@font-face { src: url(https://fonts.gstatic.com/test.woff2); }',
@@ -122,6 +125,18 @@ void main() {
       }
       expect(serverRequestCount, equals(1));
       cache.close();
+    });
+
+    test('retries fonts that failed to load', () async {
+      final cache = FontCache(cacheDirectory: tempDir);
+      addTearDown(cache.close);
+      final url = 'http://localhost:${server.port}/unavailable';
+      for (var i = 1; i <= 2; i++) {
+        final response = await cache.getOrFetch(url);
+        expect(response?.status, HttpStatus.serviceUnavailable);
+        expect(serverRequestCount, i);
+      }
+      expect(tempDir.listSync(), isEmpty);
     });
   });
 }

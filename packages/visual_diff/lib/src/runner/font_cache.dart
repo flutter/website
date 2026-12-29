@@ -118,7 +118,8 @@ final class FontCache {
   ) async {
     try {
       final fetched = await _fetchFromNetwork(url, requestHeaders);
-      if (fetched != null) {
+      // Retry failed responses instead of saving them for later runs.
+      if (fetched != null && fetched.status == HttpStatus.ok) {
         _memoryCache[url] = fetched;
         _writeToDisk(url, fetched);
       }
@@ -201,7 +202,8 @@ final class FontCache {
 
       final metaJson =
           jsonDecode(metaFile.readAsStringSync()) as Map<String, dynamic>;
-      final status = metaJson['status'] as int? ?? 200;
+      final status = metaJson['status'] as int? ?? HttpStatus.ok;
+      if (status != HttpStatus.ok) return null;
       final contentType = metaJson['contentType'] as String?;
       final rawHeaders = metaJson['headers'] as Map<String, dynamic>? ?? {};
       final headers = rawHeaders.map((k, v) => MapEntry(k, v.toString()));

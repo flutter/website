@@ -6,6 +6,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import '../../models/diff_entry.dart';
+import 'viewer_message.dart';
 
 /// A side-by-side comparison of the baseline and current screenshots.
 class SideBySideViewer extends StatelessComponent {
@@ -31,12 +32,7 @@ class SideBySideViewer extends StatelessComponent {
             alt: 'Baseline screenshot of ${entry.route}',
           )
         else
-          const div(
-            attributes: {
-              'style':
-                  'padding: 80px 40px; text-align: center; '
-                  'color: var(--vd-text-muted); font-size: 13px;',
-            },
+          const ViewerMessage(
             [.text('No baseline screenshot for this route and viewport.')],
           ),
       ]),
@@ -57,12 +53,7 @@ class SideBySideViewer extends StatelessComponent {
             alt: 'Current screenshot of ${entry.route}',
           )
         else
-          div(
-            attributes: const {
-              'style':
-                  'padding: 80px 40px; text-align: center; '
-                  'color: var(--vd-text-muted); font-size: 13px;',
-            },
+          ViewerMessage(
             [
               if (entry.status == .failed) ...[
                 const div(
@@ -76,7 +67,7 @@ class SideBySideViewer extends StatelessComponent {
                   div(
                     attributes: const {
                       'style':
-                          'font-family: var(--vd-mono); font-size: 11px; '
+                          'font-family: var(--vd-font-mono); font-size: 11px; '
                           'word-break: break-word;',
                     },
                     [.text(errorMessage)],

@@ -7,6 +7,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
+import '../routes.dart';
+import 'content_hasher.dart';
 import 'visual_diff_config.dart';
 
 /// Finds routes in [buildDirectory] or uses [explicitRoutes] if provided.
@@ -20,21 +22,29 @@ List<String> discoverRoutes(
   VisualDiffConfig? config,
   bool disableLimits = false,
 }) {
-  if (explicitRoutes != null && explicitRoutes.isNotEmpty) {
-    var routes = explicitRoutes.map(_normalizeRoute).toSet().toList()..sort();
-    if (filter != null) {
-      routes = routes.where(filter.hasMatch).toList();
-    }
-    if (limit != null && limit > 0 && routes.length > limit) {
-      routes = routes.sublist(0, limit);
-    }
-    return routes;
-  }
+  final isExplicit = explicitRoutes != null && explicitRoutes.isNotEmpty;
+  final routes = isExplicit
+      ? explicitRoutes.map(normalizeRoute).toSet()
+      : _findBuiltRoutes(buildDirectory);
 
-  if (!buildDirectory.existsSync()) {
-    return const [];
+  var selectedRoutes = routes.toList()..sort();
+  if (filter != null) {
+    selectedRoutes = selectedRoutes.where(filter.hasMatch).toList();
   }
+  if (config != null && !isExplicit) {
+    selectedRoutes = config.filterRoutes(
+      allRoutes: selectedRoutes,
+      disableLimits: disableLimits,
+    );
+  }
+  if (limit != null && limit > 0 && selectedRoutes.length > limit) {
+    selectedRoutes = selectedRoutes.sublist(0, limit);
+  }
+  return selectedRoutes;
+}
 
+/// Finds the route of each HTML file in [buildDirectory].
+Set<String> _findBuiltRoutes(Directory buildDirectory) {
   final routes = <String>{};
   final normalizedBuildPath = path.normalize(buildDirectory.path);
 
@@ -67,24 +77,7 @@ List<String> discoverRoutes(
     }
   });
 
-  var sortedRoutes = routes.toList()..sort();
-
-  if (filter != null) {
-    sortedRoutes = sortedRoutes.where(filter.hasMatch).toList();
-  }
-
-  if (config != null) {
-    sortedRoutes = config.filterRoutes(
-      allRoutes: sortedRoutes,
-      disableLimits: disableLimits,
-    );
-  }
-
-  if (limit != null && limit > 0 && sortedRoutes.length > limit) {
-    sortedRoutes = sortedRoutes.sublist(0, limit);
-  }
-
-  return sortedRoutes;
+  return routes;
 }
 
 void _safeScanHtmlFiles(Directory dir, void Function(File file) onFile) {
@@ -112,6 +105,7 @@ void _safeScanHtmlFiles(Directory dir, void Function(File file) onFile) {
 /// Emits routes as the build writes HTML files to [buildDirectory].
 ///
 /// When [buildFuture] completes, the stream emits any remaining targets.
+/// The emitted routes match the result of [discoverRoutes] for the full build.
 Stream<String> watchBuildRoutes(
   Directory buildDirectory, {
   required Future<int> buildFuture,
@@ -121,9 +115,8 @@ Stream<String> watchBuildRoutes(
   VisualDiffConfig? config,
   bool disableLimits = false,
 }) async* {
-  final yieldedRoutes = <String>{};
   var buildDone = false;
-  unawaited(buildFuture.whenComplete(() => buildDone = true));
+  buildFuture.whenComplete(() => buildDone = true).ignore();
 
   // The first index.html indicates that the build has started writing pages.
   final indexFile = File(path.join(buildDirectory.path, 'index.html'));
@@ -131,99 +124,45 @@ Stream<String> watchBuildRoutes(
     await Future.pause(const Duration(milliseconds: 100));
   }
 
-  if (explicitRoutes != null && explicitRoutes.isNotEmpty) {
-    var targets = explicitRoutes.map(_normalizeRoute).toSet().toList()..sort();
-    if (filter != null) {
-      targets = targets.where(filter.hasMatch).toList();
-    }
+  List<String> findRoutes() => discoverRoutes(
+    buildDirectory,
+    explicitRoutes: explicitRoutes,
+    filter: filter,
+    limit: limit,
+    config: config,
+    disableLimits: disableLimits,
+  );
 
-    while (!buildDone && yieldedRoutes.length < targets.length) {
-      for (final r in targets) {
-        if (!yieldedRoutes.contains(r)) {
-          final rel = r == '/' ? 'index.html' : '${r.substring(1)}/index.html';
-          final alt = r == '/' ? 'index.html' : '${r.substring(1)}.html';
-          final f1 = File(path.join(buildDirectory.path, rel));
-          final f2 = File(path.join(buildDirectory.path, alt));
-          if (f1.existsSync() || f2.existsSync()) {
-            yieldedRoutes.add(r);
-            yield r;
-            if (limit != null && limit > 0 && yieldedRoutes.length >= limit) {
-              return;
-            }
-          }
-        }
-      }
-      await Future.pause(const Duration(milliseconds: 100));
-    }
+  final hasExplicitRoutes = explicitRoutes != null && explicitRoutes.isNotEmpty;
+  final hasLimit = limit != null && limit > 0;
 
-    // Include explicit paths even if the build produced no HTML for them.
-    for (final r in targets) {
-      if (yieldedRoutes.add(r)) {
-        yield r;
-        if (limit != null && limit > 0 && yieldedRoutes.length >= limit) {
-          return;
-        }
-      }
+  // Limits select from all pages, so defer the routes they apply to
+  // until the build finishes writing pages.
+  bool isReady(String route) {
+    if (hasExplicitRoutes) {
+      return SiteContentHashes.resolveRouteHtmlFile(buildDirectory, route) !=
+          null;
     }
-    return;
+    return !hasLimit &&
+        (disableLimits || config == null || !config.isSampled(route));
   }
 
   // Start captures while the build continues to write pages.
+  final emittedRoutes = <String>{};
   while (!buildDone) {
-    if (buildDirectory.existsSync()) {
-      final currentRoutes = discoverRoutes(
-        buildDirectory,
-        filter: filter,
-        config: config,
-        disableLimits: disableLimits,
-      );
-      for (final r in currentRoutes) {
-        if (yieldedRoutes.add(r)) {
-          yield r;
-          if (limit != null && limit > 0 && yieldedRoutes.length >= limit) {
-            return;
-          }
-        }
+    for (final route in findRoutes()) {
+      if (!emittedRoutes.contains(route) && isReady(route)) {
+        emittedRoutes.add(route);
+        yield route;
       }
     }
     await Future.pause(const Duration(milliseconds: 100));
   }
 
-  // Include pages written between the last scan and the end of the build.
-  if (buildDirectory.existsSync()) {
-    final finalRoutes = discoverRoutes(
-      buildDirectory,
-      filter: filter,
-      config: config,
-      disableLimits: disableLimits,
-    );
-    for (final r in finalRoutes) {
-      if (yieldedRoutes.add(r)) {
-        yield r;
-        if (limit != null && limit > 0 && yieldedRoutes.length >= limit) {
-          return;
-        }
-      }
+  // Include explicit paths even if the build produced no HTML for them.
+  for (final route in findRoutes()) {
+    if (emittedRoutes.add(route)) {
+      yield route;
     }
   }
-}
-
-String _normalizeRoute(String rawRoute) {
-  var route = rawRoute.trim();
-  if (!route.startsWith('/')) {
-    route = '/$route';
-  }
-  if (route.length > 1 && route.endsWith('/')) {
-    route = route.substring(0, route.length - 1);
-  }
-  return route;
-}
-
-/// The PNG filename for [route] at [viewportName].
-String snapshotFileName(String route, String viewportName) {
-  final cleanRoute = route == '/'
-      ? '__root__'
-      : route.replaceAll(RegExp(r'^/|/$'), '');
-  final safeName = cleanRoute.replaceAll('/', '__');
-  return '$safeName@$viewportName.png';
 }

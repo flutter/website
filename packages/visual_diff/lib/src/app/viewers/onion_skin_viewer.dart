@@ -7,6 +7,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../models/diff_entry.dart';
+import 'viewer_message.dart';
 
 /// An overlay with a slider that adjusts the current screenshot's opacity.
 class OnionSkinViewer extends StatefulComponent {
@@ -32,12 +33,7 @@ class _OnionSkinViewerState extends State<OnionSkinViewer> {
         : null;
 
     if (baselineSrc == null || currentSrc == null) {
-      return const div(
-        attributes: {
-          'style':
-              'padding: 80px 40px; text-align: center; '
-              'color: var(--vd-text-muted); font-size: 13px;',
-        },
+      return const ViewerMessage(
         [
           .text(
             'Onion skin requires both screenshots. '

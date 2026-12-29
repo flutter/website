@@ -108,5 +108,25 @@ void main() {
       expect(res.statusCode, equals(HttpStatus.notFound));
       expect(res.headers.contentType?.mimeType, equals('text/html'));
     });
+
+    test('hides videos and blocks external frames in pages', () async {
+      File(path.join(tempDir.path, 'media.html')).writeAsStringSync(
+        '<html><head></head><body><video autoplay src="/a.mp4"></video>'
+        '<iframe src="https://www.youtube.com/embed/a"></iframe>'
+        '</body></html>',
+      );
+      final req = await client.getUrl(Uri.parse('${server.baseUrl}/media'));
+      final res = await req.close();
+      final html = await res.transform(utf8.decoder).join();
+      expect(html, contains('video{visibility:hidden!important}'));
+      expect(html, contains('<iframe src="about:blank">'));
+    });
+
+    test('serves the custom page with a 404 status', () async {
+      final req = await client.getUrl(Uri.parse('${server.baseUrl}/missing'));
+      final res = await req.close();
+      expect(res.statusCode, HttpStatus.notFound);
+      expect(await res.transform(utf8.decoder).join(), contains('Custom 404'));
+    });
   });
 }

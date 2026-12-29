@@ -3,12 +3,10 @@
 // found in the LICENSE file.
 
 import 'dart:async';
-import 'dart:collection';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:path/path.dart' as path;
+import 'package:async/async.dart';
 import 'package:puppeteer/puppeteer.dart';
 
 import '../models/header_metadata.dart';
@@ -16,8 +14,8 @@ import 'content_hasher.dart';
 import 'font_cache.dart';
 import 'header_extractor.dart';
 import 'obscura_daemon.dart';
-import 'route_discovery.dart';
 import 'snapshot_backend.dart';
+import 'snapshot_recorder.dart';
 import 'snapshot_server.dart';
 import 'snapshot_viewport.dart';
 
@@ -60,6 +58,7 @@ final class SnapshotRunner {
     SiteContentHashes? baselineHashes,
     Map<String, HeaderMetadata>? baselineMetadata,
     void Function(String message)? onProgress,
+    void Function(String filename)? onSaved,
   }) async {
     final result = await captureEagerSnapshots(
       server: server,
@@ -72,6 +71,7 @@ final class SnapshotRunner {
       baselineHashes: baselineHashes,
       baselineMetadata: baselineMetadata,
       onProgress: onProgress,
+      onSaved: onSaved,
     );
     return result.capturedCount;
   }
@@ -80,6 +80,7 @@ final class SnapshotRunner {
   ///
   /// If the page HTML and site CSS match [baselineHashes],
   /// the runner can reuse screenshots from [baselineDirectory].
+  /// Calls [onSaved] with the filename of each new or reused screenshot.
   Future<({int capturedCount, Map<String, HeaderMetadata> metadata})>
   captureEagerSnapshots({
     required SnapshotServer server,
@@ -92,471 +93,304 @@ final class SnapshotRunner {
     SiteContentHashes? baselineHashes,
     Map<String, HeaderMetadata>? baselineMetadata,
     void Function(String message)? onProgress,
+    void Function(String filename)? onSaved,
   }) async {
-    final log = onProgress ?? print;
-
-    if (!outputDirectory.existsSync()) {
-      outputDirectory.createSync(recursive: true);
-    }
-
-    if (backend == .obscura) {
-      return await _captureEagerSnapshotsWithObscura(
-        server: server,
-        routeStream: routeStream,
-        expectedTotalRoutes: expectedTotalRoutes,
-        outputDirectory: outputDirectory,
-        viewports: viewports,
-        buildDirectory: buildDirectory,
-        baselineDirectory: baselineDirectory,
-        baselineHashes: baselineHashes,
-        baselineMetadata: baselineMetadata,
-        onProgress: onProgress,
-      );
-    }
-
-    final chromePath = _findChromeExecutable(customChromePath);
-    if (chromePath != null) {
-      log('Chrome executable: $chromePath');
-    } else {
-      log('Looking for Chromium or downloading it with Puppeteer...');
-    }
-
-    final workerCount = concurrency.clamp(1, 16);
-    // Use separate browser processes to render and encode PNGs in parallel.
-    final browserPoolSize = (workerCount ~/ 2).clamp(1, 4);
-
-    // Fetch fonts while the browsers start.
-    final prewarmFuture = fontCache.prewarm();
-    final browsers = await List.generate(
-      browserPoolSize,
-      (_) => puppeteer.launch(
-        executablePath: chromePath,
-        headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-gpu',
-          '--disable-extensions',
-          '--disable-background-timer-throttling',
-          '--disable-backgrounding-occluded-windows',
-          '--disable-renderer-backgrounding',
-          '--disable-ipc-flooding-protection',
-          '--hide-scrollbars',
-          '--mute-audio',
-          '--no-first-run',
-          '--no-default-browser-check',
-          '--force-color-profile=srgb',
-          '--font-render-hinting=none',
-          '--disable-features=Translate,BackForwardCache,MediaRouter',
-          if (disableJavaScript) '--disable-javascript',
-        ],
-      ),
-    ).wait;
-    await prewarmFuture;
-
-    var capturedCount = 0;
-    final totalExpectedSnapshots = expectedTotalRoutes != null
-        ? expectedTotalRoutes * viewports.length
-        : null;
-
-    final capturedMetadata = <String, HeaderMetadata>{};
-    final failedSnapshots = <String, String>{};
-    final succeededFilenames = <String>{};
-
-    final effectiveBaselineHashes =
-        baselineHashes ??
-        (baselineDirectory != null
-            ? SiteContentHashes.loadFromFile(
-                File(path.join(baselineDirectory.path, 'content_hashes.json')),
-              )
-            : null);
-
-    final currentGlobalAssetsHash = buildDirectory != null
-        ? SiteContentHashes.computeGlobalAssetsHash(buildDirectory)
-        : '';
-
-    final canSkipUnchanged =
-        effectiveBaselineHashes != null &&
-        effectiveBaselineHashes.globalAssetsHash == currentGlobalAssetsHash &&
-        baselineDirectory != null &&
-        baselineDirectory.existsSync();
-
-    if (effectiveBaselineHashes != null &&
-        effectiveBaselineHashes.globalAssetsHash != currentGlobalAssetsHash) {
-      log(
-        'The CSS changed. '
-        'Capturing new screenshots for all selected routes.',
-      );
-    } else if (canSkipUnchanged) {
-      log(
-        'The CSS matches the baseline. '
-        'Reusing screenshots for pages with unchanged HTML...',
-      );
-    }
-
-    final currentRouteHashes = <String, String>{};
-
-    final taskQueue = Queue<({String route, SnapshotViewport viewport})>();
-    var streamCompleted = false;
+    final recorder = SnapshotRecorder(
+      outputDirectory: outputDirectory,
+      viewports: viewports,
+      buildDirectory: buildDirectory,
+      baselineDirectory: baselineDirectory,
+      baselineHashes: baselineHashes,
+      baselineMetadata: baselineMetadata,
+      expectedTotalRoutes: expectedTotalRoutes,
+      log: onProgress ?? print,
+      onSaved: onSaved,
+    );
 
     try {
-      final workers = <Future<void>>[];
-
-      final streamSub = routeStream.listen(
-        (route) {
-          var routeSkipped = false;
-          if (canSkipUnchanged && buildDirectory != null) {
-            final htmlFile = SiteContentHashes.resolveRouteHtmlFile(
-              buildDirectory,
-              route,
-            );
-            if (htmlFile != null && htmlFile.existsSync()) {
-              final hash = SiteContentHashes.tryComputeFileHash(htmlFile);
-              if (hash != null) {
-                currentRouteHashes[route] = hash;
-
-                if (effectiveBaselineHashes.routeHashes[route] == hash) {
-                  final allBaselineSnapshotsExist = viewports.every(
-                    (vp) => File(
-                      path.join(
-                        baselineDirectory.path,
-                        snapshotFileName(route, vp.name),
-                      ),
-                    ).existsSync(),
-                  );
-
-                  if (allBaselineSnapshotsExist) {
-                    for (final vp in viewports) {
-                      final filename = snapshotFileName(route, vp.name);
-                      final src = File(
-                        path.join(baselineDirectory.path, filename),
-                      );
-                      final dest = File(
-                        path.join(outputDirectory.path, filename),
-                      );
-                      src.copySync(dest.path);
-                      capturedCount++;
-                      succeededFilenames.add(filename);
-                    }
-                    if (baselineMetadata?[route] case final meta?) {
-                      capturedMetadata[route] = meta;
-                    }
-                    routeSkipped = true;
-                    final progressStr = totalExpectedSnapshots != null
-                        ? '$capturedCount/$totalExpectedSnapshots'
-                        : '$capturedCount';
-                    log('  [$progressStr] Reused baseline for $route');
-                  }
-                }
-              }
-            }
-          } else if (buildDirectory != null) {
-            final htmlFile = SiteContentHashes.resolveRouteHtmlFile(
-              buildDirectory,
-              route,
-            );
-            if (htmlFile != null && htmlFile.existsSync()) {
-              final hash = SiteContentHashes.tryComputeFileHash(htmlFile);
-              if (hash != null) {
-                currentRouteHashes[route] = hash;
-              }
-            }
-          }
-
-          if (!routeSkipped) {
-            for (final vp in viewports) {
-              taskQueue.add((route: route, viewport: vp));
-            }
-          }
-        },
-        onDone: () {
-          streamCompleted = true;
-        },
-        onError: (_) {
-          streamCompleted = true;
-        },
-      );
-
-      for (var workerIndex = 0; workerIndex < workerCount; workerIndex++) {
-        final browser = browsers[workerIndex % browsers.length];
-        workers.add(() async {
-          final page = await browser.newPage();
-          try {
-            page.defaultNavigationTimeout = const Duration(seconds: 30);
-            page.defaultTimeout = const Duration(seconds: 30);
-
-            if (disableJavaScript) {
-              await page.setJavaScriptEnabled(false);
-            }
-
-            // Keep production redirects on the local server.
-            // Serve fonts from the cache and block other external requests.
-            var inFlightRequests = 0;
-            await page.setRequestInterception(true);
-            page.onRequest.listen((request) async {
-              try {
-                final uri = Uri.tryParse(request.url);
-                if (uri
-                    case Uri(host: 'localhost' || '127.0.0.1') ||
-                        Uri(scheme: 'data')) {
-                  await request.continueRequest();
-                } else if (uri case Uri(
-                  host: 'dart.dev' ||
-                      'www.dart.dev' ||
-                      'flutter.dev' ||
-                      'docs.flutter.dev',
-                )) {
-                  final query = uri.hasQuery ? '?${uri.query}' : '';
-                  await request.continueRequest(
-                    url: '${server.baseUrl}${uri.path}$query',
-                  );
-                } else if (FontCache.isFontUrl(request.url)) {
-                  inFlightRequests++;
-                  try {
-                    final cached = await fontCache.getOrFetch(
-                      request.url,
-                      requestHeaders: request.headers,
-                    );
-                    if (cached != null) {
-                      await request.respond(
-                        status: cached.status,
-                        contentType: cached.contentType,
-                        headers: cached.headers,
-                        body: cached.bodyBytes,
-                      );
-                    } else {
-                      await request.continueRequest();
-                    }
-                  } catch (_) {
-                    try {
-                      await request.abort();
-                    } catch (_) {}
-                  } finally {
-                    if (inFlightRequests > 0) inFlightRequests--;
-                  }
-                } else if (request.frame != null &&
-                    request.frame != page.mainFrame) {
-                  // Send an empty document so Chrome receives the frame's
-                  // load event even when the external content is blocked.
-                  await request.respond(
-                    status: HttpStatus.ok,
-                    contentType: 'text/html',
-                    body: '<!DOCTYPE html><html><body></body></html>',
-                  );
-                } else {
-                  await request.abort();
-                }
-              } catch (_) {
-                try {
-                  await request.abort();
-                } catch (_) {}
-              }
-            });
-
-            page.onRequestFinished.listen((_) {
-              if (inFlightRequests > 0) inFlightRequests--;
-            });
-
-            page.onRequestFailed.listen((_) {
-              if (inFlightRequests > 0) inFlightRequests--;
-            });
-
-            // Hide the cookie banner and stop animations during capture.
-            if (!disableJavaScript) {
-              await page.evaluateOnNewDocument(r'''() => {
-                const style = document.createElement('style');
-                style.id = '__visual_diff_injected__';
-                style.textContent = `
-                  .glue-cookie-notification-bar,
-                  [class*="glue-cookie-notification-bar"],
-                  #glue-cookie-notification-bar-1 {
-                    display: none !important;
-                    visibility: hidden !important;
-                    opacity: 0 !important;
-                    pointer-events: none !important;
-                  }
-                  *, *::before, *::after {
-                    transition-duration: 0s !important;
-                    animation-duration: 0s !important;
-                    transition-delay: 0s !important;
-                    animation-delay: 0s !important;
-                  }
-                `;
-                (document.head || document.documentElement).appendChild(style);
-              }''');
-            }
-
-            SnapshotViewport? currentViewport;
-
-            while (!streamCompleted || taskQueue.isNotEmpty) {
-              if (taskQueue.isEmpty) {
-                if (streamCompleted) break;
-                await Future.pause(const Duration(milliseconds: 25));
-                continue;
-              }
-
-              final (:route, :viewport) = taskQueue.removeFirst();
-
-              try {
-                if (currentViewport?.name != viewport.name) {
-                  await page.setViewport(
-                    DeviceViewport(
-                      width: viewport.width,
-                      height: viewport.height,
-                      deviceScaleFactor: viewport.deviceScaleFactor,
-                      isMobile: viewport.isMobile,
-                      hasTouch: viewport.hasTouch,
-                    ),
-                  );
-                  currentViewport = viewport;
-                }
-
-                final filename = snapshotFileName(route, viewport.name);
-                final outputPath = path.join(outputDirectory.path, filename);
-                final url = '${server.baseUrl}$route';
-
-                // Wait for the page and its assets to load.
-                // If loading fails or times out, capture what has rendered.
-                try {
-                  await page.goto(
-                    url,
-                    wait: Until.load,
-                    timeout: const Duration(seconds: 30),
-                  );
-                } catch (_) {}
-
-                // Give uncached fonts time to load.
-                if (inFlightRequests > 0) {
-                  final fontDeadline = DateTime.now().add(
-                    const Duration(milliseconds: 500),
-                  );
-                  while (inFlightRequests > 0 &&
-                      DateTime.now().isBefore(fontDeadline)) {
-                    await Future.pause(const Duration(milliseconds: 10));
-                  }
-                }
-
-                if (!disableJavaScript) {
-                  try {
-                    await page.evaluate<Object?>(
-                      '() => document.fonts ? document.fonts.ready : null',
-                    );
-                  } catch (_) {}
-                }
-
-                // Prefer the built HTML and fall back to the browser DOM.
-                if (!capturedMetadata.containsKey(route)) {
-                  if (buildDirectory != null) {
-                    final htmlFile = SiteContentHashes.resolveRouteHtmlFile(
-                      buildDirectory,
-                      route,
-                    );
-                    if (htmlFile != null && htmlFile.existsSync()) {
-                      try {
-                        capturedMetadata[route] =
-                            await extractHeaderMetadataFromFile(htmlFile);
-                      } catch (_) {}
-                    }
-                  }
-                  if (!capturedMetadata.containsKey(route) &&
-                      !disableJavaScript) {
-                    try {
-                      final rawMeta = await page
-                          .evaluate<Map<String, dynamic>?>(
-                            puppeteerHeaderExtractionScript,
-                          );
-                      if (rawMeta != null) {
-                        capturedMetadata[route] = HeaderMetadata.fromJson(
-                          rawMeta,
-                        );
-                      }
-                    } catch (_) {}
-                  }
-                }
-
-                if (!disableJavaScript) {
-                  try {
-                    await page.evaluate<void>(
-                      '() => new Promise(requestAnimationFrame)',
-                    );
-                  } catch (_) {}
-                }
-
-                final int captureHeight;
-                if (maxHeight > 0) {
-                  final metrics = await page.devTools.page.getLayoutMetrics();
-                  final scrollHeight = metrics.cssContentSize.height.round();
-                  captureHeight = min(scrollHeight, maxHeight);
-                } else {
-                  captureHeight = 0;
-                }
-
-                final bytes = await page.screenshot(
-                  format: ScreenshotFormat.png,
-                  fullPage: captureHeight <= 0,
-                  clip: captureHeight > 0
-                      ? Rectangle(0, 0, viewport.width, captureHeight)
-                      : null,
-                );
-                await File(outputPath).writeAsBytes(bytes);
-                capturedCount++;
-                succeededFilenames.add(filename);
-                failedSnapshots.remove(filename);
-
-                final progressStr = totalExpectedSnapshots != null
-                    ? '$capturedCount/$totalExpectedSnapshots'
-                    : '$capturedCount';
-                log('  [$progressStr] Captured $filename');
-              } catch (error) {
-                failedSnapshots[snapshotFileName(route, viewport.name)] = error
-                    .toString();
-                stderr.writeln(
-                  'Error: Could not capture $route (${viewport.name}).\n$error',
-                );
-              }
-            }
-          } finally {
-            await page.close();
-          }
-        }());
-      }
-
-      await workers.wait;
-      await streamSub.cancel();
+      await switch (backend) {
+        .chrome => _captureWithChrome(server, routeStream, recorder),
+        .obscura => _captureWithObscura(server, routeStream, recorder),
+      };
     } finally {
-      await browsers.map((b) => b.close()).wait;
       fontCache.close();
     }
 
-    _persistHashesAndMetadata(
-      outputDirectory: outputDirectory,
-      buildDirectory: buildDirectory,
-      currentRouteHashes: currentRouteHashes,
-      currentGlobalAssetsHash: currentGlobalAssetsHash,
-      capturedMetadata: capturedMetadata,
-      succeededFilenames: succeededFilenames,
-      failedSnapshots: failedSnapshots,
+    recorder.save();
+    return (
+      capturedCount: recorder.capturedCount,
+      metadata: recorder.metadata,
     );
+  }
 
-    return (capturedCount: capturedCount, metadata: capturedMetadata);
+  int get _workerCount => concurrency.clamp(1, 16);
+
+  /// Runs [process] on each of the [tasks], one at a time.
+  ///
+  /// Multiple workers can share the same queue of tasks.
+  static Future<void> _processTasks<T>(
+    StreamQueue<T> tasks,
+    Future<void> Function(T task) process,
+  ) async {
+    var next = await tasks.take(1);
+    while (next.isNotEmpty) {
+      await process(next.single);
+      next = await tasks.take(1);
+    }
+  }
+
+  /// Captures screenshots in parallel with headless Chrome.
+  Future<void> _captureWithChrome(
+    SnapshotServer server,
+    Stream<String> routeStream,
+    SnapshotRecorder recorder,
+  ) async {
+    final chromePath = _findChromeExecutable(customChromePath);
+    if (chromePath != null) {
+      recorder.log('Chrome executable: $chromePath');
+    } else {
+      recorder.log(
+        'Looking for Chromium or downloading it with Puppeteer...',
+      );
+    }
+
+    // Use separate browser processes to render and encode PNGs in parallel.
+    final browserPoolSize = (_workerCount ~/ 2).clamp(1, 4);
+    final browsers = <Browser>[];
+    try {
+      // Fetch fonts while the browsers start.
+      final prewarmFuture = fontCache.prewarm();
+      await [
+        for (var i = 0; i < browserPoolSize; i++)
+          _launchChrome(chromePath).then(browsers.add),
+      ].wait;
+      await prewarmFuture;
+
+      final tasks = StreamQueue(
+        routeStream
+            .where((route) => !recorder.tryReuseBaseline(route))
+            .expand(
+              (route) => [
+                for (final viewport in recorder.viewports)
+                  (route: route, viewport: viewport),
+              ],
+            ),
+      );
+
+      await [
+        for (var i = 0; i < _workerCount; i++)
+          _runChromeWorker(
+            browsers[i % browsers.length],
+            server,
+            tasks,
+            recorder,
+          ),
+      ].wait;
+    } finally {
+      await browsers.map((browser) => browser.close()).wait;
+    }
+  }
+
+  Future<Browser> _launchChrome(String? executablePath) => puppeteer.launch(
+    executablePath: executablePath,
+    headless: true,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+      '--disable-extensions',
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+      '--disable-ipc-flooding-protection',
+      // Decode images before painting so screenshots don't omit them.
+      '--disable-checker-imaging',
+      '--hide-scrollbars',
+      '--mute-audio',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--force-color-profile=srgb',
+      '--font-render-hinting=none',
+      '--disable-features=Translate,BackForwardCache,MediaRouter',
+      if (disableJavaScript) '--disable-javascript',
+    ],
+  );
+
+  /// Captures [tasks] in a new page of [browser] until none remain.
+  Future<void> _runChromeWorker(
+    Browser browser,
+    SnapshotServer server,
+    StreamQueue<({String route, SnapshotViewport viewport})> tasks,
+    SnapshotRecorder recorder,
+  ) async {
+    final page = await browser.newPage();
+    try {
+      page.defaultNavigationTimeout = const Duration(seconds: 30);
+      page.defaultTimeout = const Duration(seconds: 30);
+      if (disableJavaScript) {
+        await page.setJavaScriptEnabled(false);
+      }
+      await page.setRequestInterception(true);
+      page.onRequest.listen((request) => _handleRequest(request, page, server));
+
+      SnapshotViewport? currentViewport;
+      await _processTasks(tasks, (task) async {
+        final (:route, :viewport) = task;
+        try {
+          if (currentViewport != viewport) {
+            await page.setViewport(
+              DeviceViewport(
+                width: viewport.width,
+                height: viewport.height,
+                deviceScaleFactor: viewport.deviceScaleFactor,
+                isMobile: viewport.isMobile,
+                hasTouch: viewport.hasTouch,
+              ),
+            );
+            currentViewport = viewport;
+          }
+          await recorder.saveSnapshot(
+            route,
+            viewport,
+            await _captureChromePage(page, '${server.baseUrl}$route', viewport),
+          );
+          if (!recorder.readMetadata(route) && !disableJavaScript) {
+            await _readMetadataFromPage(page, route, recorder);
+          }
+        } catch (error) {
+          recorder.recordFailure(route, viewport, error);
+        }
+      });
+    } finally {
+      await page.close();
+    }
+  }
+
+  /// Keeps requests on the local server and serves fonts from the cache.
+  Future<void> _handleRequest(
+    Request request,
+    Page page,
+    SnapshotServer server,
+  ) async {
+    try {
+      final uri = Uri.tryParse(request.url);
+      if (uri
+          case Uri(host: 'localhost' || '127.0.0.1') || Uri(scheme: 'data')) {
+        await request.continueRequest();
+      } else if (uri case Uri(
+        host: 'dart.dev' ||
+            'www.dart.dev' ||
+            'flutter.dev' ||
+            'docs.flutter.dev',
+      )) {
+        // Keep production redirects on the local server.
+        final query = uri.hasQuery ? '?${uri.query}' : '';
+        await request.continueRequest(
+          url: '${server.baseUrl}${uri.path}$query',
+        );
+      } else if (FontCache.isFontUrl(request.url)) {
+        final cached = await fontCache.getOrFetch(
+          request.url,
+          requestHeaders: request.headers,
+        );
+        if (cached != null) {
+          await request.respond(
+            status: cached.status,
+            contentType: cached.contentType,
+            headers: cached.headers,
+            body: cached.bodyBytes,
+          );
+        } else {
+          await request.continueRequest();
+        }
+      } else if (request.frame != null && request.frame != page.mainFrame) {
+        // Send an empty document so Chrome receives the frame's
+        // load event even when the external content is blocked.
+        await request.respond(
+          status: HttpStatus.ok,
+          contentType: 'text/html',
+          body: '<!DOCTYPE html><html><body></body></html>',
+        );
+      } else {
+        await request.abort();
+      }
+    } catch (_) {
+      try {
+        await request.abort();
+      } catch (_) {}
+    }
+  }
+
+  Future<List<int>> _captureChromePage(
+    Page page,
+    String url,
+    SnapshotViewport viewport,
+  ) async {
+    try {
+      await page.goto(url, wait: Until.load);
+    } on TimeoutException {
+      // Capture what has rendered.
+    }
+
+    // This script runs even if the page's own scripts are disabled.
+    try {
+      await page
+          .evaluate<void>(_waitForContentScript, args: [maxHeight])
+          .timeout(const Duration(seconds: 10));
+    } catch (_) {}
+
+    if (!disableJavaScript) {
+      try {
+        await page.evaluate<void>('() => new Promise(requestAnimationFrame)');
+      } catch (_) {}
+    }
+
+    if (maxHeight <= 0) {
+      return await page.screenshot(format: .png, fullPage: true);
+    }
+
+    final metrics = await page.devTools.page.getLayoutMetrics();
+    final pageHeight = metrics.cssContentSize.height.round();
+    return await page.screenshot(
+      format: .png,
+      clip: Rectangle(0, 0, viewport.width, min(pageHeight, maxHeight)),
+    );
+  }
+
+  /// JavaScript that waits for fonts and images that can be in the screenshot.
+  static const String _waitForContentScript = r'''async (maxHeight) => {
+    const images = [...document.images].filter((image) =>
+      maxHeight <= 0 || image.getBoundingClientRect().top < maxHeight);
+    for (const image of images) image.loading = 'eager';
+    await Promise.all([
+      document.fonts.ready,
+      ...images.map((image) => image.decode().catch(() => {})),
+    ]);
+  }''';
+
+  /// Reads the metadata for [route] from the DOM of [page].
+  static Future<void> _readMetadataFromPage(
+    Page page,
+    String route,
+    SnapshotRecorder recorder,
+  ) async {
+    try {
+      final json = await page.evaluate<Map<String, dynamic>?>(
+        puppeteerHeaderExtractionScript,
+      );
+      if (json != null) {
+        recorder.metadata[route] = HeaderMetadata.fromJson(json);
+      }
+    } catch (_) {}
   }
 
   /// Captures screenshots in parallel with Obscura.
-  Future<({int capturedCount, Map<String, HeaderMetadata> metadata})>
-  _captureEagerSnapshotsWithObscura({
-    required SnapshotServer server,
-    required Stream<String> routeStream,
-    int? expectedTotalRoutes,
-    required Directory outputDirectory,
-    List<SnapshotViewport> viewports = SnapshotViewport.all,
-    Directory? buildDirectory,
-    Directory? baselineDirectory,
-    SiteContentHashes? baselineHashes,
-    Map<String, HeaderMetadata>? baselineMetadata,
-    void Function(String message)? onProgress,
-  }) async {
-    final log = onProgress ?? print;
+  Future<void> _captureWithObscura(
+    SnapshotServer server,
+    Stream<String> routeStream,
+    SnapshotRecorder recorder,
+  ) async {
     final obscuraBin = customObscuraPath ?? 'obscura';
 
     Directory? fontDir;
@@ -564,18 +398,12 @@ final class SnapshotRunner {
       fontDir = await fontCache.ensureTtfFonts();
     } catch (_) {}
 
-    final workerCount = concurrency.clamp(1, 16);
     final ObscuraDaemon daemon;
     try {
       daemon = await ObscuraDaemon.start(
         obscuraBin: obscuraBin,
         fontDirectory: fontDir,
-        workers: workerCount,
-      );
-      final fontInfo = fontDir != null ? ' (fonts: ${fontDir.path})' : '';
-      log(
-        'Connected to Obscura on port '
-        '${daemon.port}$fontInfo',
+        workers: _workerCount,
       );
     } catch (e) {
       stderr.writeln(
@@ -586,311 +414,80 @@ final class SnapshotRunner {
         'https://github.com/h4ckf0r0day/obscura/releases.\n'
         '$e',
       );
-      return (capturedCount: 0, metadata: <String, HeaderMetadata>{});
+      return;
     }
-
-    var capturedCount = 0;
-    final totalExpectedSnapshots = expectedTotalRoutes != null
-        ? expectedTotalRoutes * viewports.length
-        : null;
-
-    final capturedMetadata = <String, HeaderMetadata>{};
-    final failedSnapshots = <String, String>{};
-    final succeededFilenames = <String>{};
-
-    final effectiveBaselineHashes =
-        baselineHashes ??
-        (baselineDirectory != null
-            ? SiteContentHashes.loadFromFile(
-                File(path.join(baselineDirectory.path, 'content_hashes.json')),
-              )
-            : null);
-
-    final currentGlobalAssetsHash = buildDirectory != null
-        ? SiteContentHashes.computeGlobalAssetsHash(buildDirectory)
-        : '';
-
-    final canSkipUnchanged =
-        effectiveBaselineHashes != null &&
-        effectiveBaselineHashes.globalAssetsHash == currentGlobalAssetsHash &&
-        baselineDirectory != null &&
-        baselineDirectory.existsSync();
-
-    if (effectiveBaselineHashes != null &&
-        effectiveBaselineHashes.globalAssetsHash != currentGlobalAssetsHash) {
-      log(
-        'The CSS changed. '
-        'Capturing new screenshots for all selected routes.',
-      );
-    } else if (canSkipUnchanged) {
-      log(
-        'The CSS matches the baseline. '
-        'Reusing screenshots for pages with unchanged HTML...',
-      );
-    }
-
-    final currentRouteHashes = <String, String>{};
-    final taskQueue = Queue<String>();
-    var streamCompleted = false;
 
     try {
-      final workers = <Future<void>>[];
+      final fontInfo = fontDir != null ? ' (fonts: ${fontDir.path})' : '';
+      recorder.log('Connected to Obscura on port ${daemon.port}$fontInfo');
 
-      final streamSub = routeStream.listen(
-        (route) {
-          var routeSkipped = false;
-          if (canSkipUnchanged && buildDirectory != null) {
-            final htmlFile = SiteContentHashes.resolveRouteHtmlFile(
-              buildDirectory,
-              route,
-            );
-            if (htmlFile != null && htmlFile.existsSync()) {
-              final hash = SiteContentHashes.tryComputeFileHash(htmlFile);
-              if (hash != null) {
-                currentRouteHashes[route] = hash;
-
-                if (effectiveBaselineHashes.routeHashes[route] == hash) {
-                  final allBaselineSnapshotsExist = viewports.every(
-                    (vp) => File(
-                      path.join(
-                        baselineDirectory.path,
-                        snapshotFileName(route, vp.name),
-                      ),
-                    ).existsSync(),
-                  );
-
-                  if (allBaselineSnapshotsExist) {
-                    for (final vp in viewports) {
-                      final filename = snapshotFileName(route, vp.name);
-                      final src = File(
-                        path.join(baselineDirectory.path, filename),
-                      );
-                      final dest = File(
-                        path.join(outputDirectory.path, filename),
-                      );
-                      src.copySync(dest.path);
-                      capturedCount++;
-                      succeededFilenames.add(filename);
-                    }
-                    if (baselineMetadata?[route] case final meta?) {
-                      capturedMetadata[route] = meta;
-                    }
-                    routeSkipped = true;
-                    final progressStr = totalExpectedSnapshots != null
-                        ? '$capturedCount/$totalExpectedSnapshots'
-                        : '$capturedCount';
-                    log('  [$progressStr] Reused baseline for $route');
-                  }
-                }
-              }
-            }
-          } else if (buildDirectory != null) {
-            final htmlFile = SiteContentHashes.resolveRouteHtmlFile(
-              buildDirectory,
-              route,
-            );
-            if (htmlFile != null && htmlFile.existsSync()) {
-              final hash = SiteContentHashes.tryComputeFileHash(htmlFile);
-              if (hash != null) {
-                currentRouteHashes[route] = hash;
-              }
-            }
-          }
-
-          if (!routeSkipped) {
-            taskQueue.add(route);
-          }
-        },
-        onDone: () {
-          streamCompleted = true;
-        },
-        onError: (_) {
-          streamCompleted = true;
-        },
+      final routes = StreamQueue(
+        routeStream.where((route) => !recorder.tryReuseBaseline(route)),
       );
+      await [
+        for (var i = 0; i < _workerCount; i++)
+          Future.pause(
+            Duration(milliseconds: 50 * i),
+          ).then((_) => _runObscuraWorker(daemon, server, routes, recorder)),
+      ].wait;
+    } finally {
+      daemon.close();
+    }
+  }
 
-      for (var workerIndex = 0; workerIndex < workerCount; workerIndex++) {
-        workers.add(() async {
-          if (workerIndex > 0) {
-            await Future.pause(Duration(milliseconds: 50 * workerIndex));
-          }
-          var session = await daemon.createWorkerSession(
+  /// Captures [routes] in a session of [daemon] until none remain.
+  Future<void> _runObscuraWorker(
+    ObscuraDaemon daemon,
+    SnapshotServer server,
+    StreamQueue<String> routes,
+    SnapshotRecorder recorder,
+  ) async {
+    ObscuraSession? session;
+    try {
+      await _processTasks(routes, (route) async {
+        final remainingViewports = [...recorder.viewports];
+        try {
+          final activeSession = session ??= await daemon.createWorkerSession(
             disableJavaScript: disableJavaScript,
           );
 
-          try {
-            while (!streamCompleted || taskQueue.isNotEmpty) {
-              if (taskQueue.isEmpty) {
-                if (streamCompleted) break;
-                await Future.pause(const Duration(milliseconds: 25));
-                continue;
-              }
-
-              final route = taskQueue.removeFirst();
-              final url = '${server.baseUrl}$route';
-
-              try {
-                // Reuse the loaded page across viewports.
-                await session.navigate(url);
-
-                for (final viewport in viewports) {
-                  final filename = snapshotFileName(route, viewport.name);
-                  final outputPath = path.join(outputDirectory.path, filename);
-
-                  final pngBytes = await session.captureViewportSnapshot(
-                    viewport: viewport,
-                    maxHeight: maxHeight,
-                  );
-                  await File(outputPath).writeAsBytes(pngBytes);
-
-                  capturedCount++;
-                  succeededFilenames.add(filename);
-                  failedSnapshots.remove(filename);
-
-                  final progressStr = totalExpectedSnapshots != null
-                      ? '$capturedCount/$totalExpectedSnapshots'
-                      : '$capturedCount';
-                  log('  [$progressStr] Captured $filename');
-                }
-
-                if (!capturedMetadata.containsKey(route) &&
-                    buildDirectory != null) {
-                  final htmlFile = SiteContentHashes.resolveRouteHtmlFile(
-                    buildDirectory,
-                    route,
-                  );
-                  if (htmlFile != null && htmlFile.existsSync()) {
-                    try {
-                      capturedMetadata[route] =
-                          await extractHeaderMetadataFromFile(htmlFile);
-                    } catch (_) {}
-                  }
-                }
-              } catch (error) {
-                for (final vp in viewports) {
-                  final fn = snapshotFileName(route, vp.name);
-                  if (!succeededFilenames.contains(fn)) {
-                    failedSnapshots[fn] = error.toString();
-                  }
-                }
-                stderr.writeln('Error: Could not capture $route.\n$error');
-                try {
-                  await session.close();
-                } catch (_) {}
-                try {
-                  session = await daemon.createWorkerSession(
-                    disableJavaScript: disableJavaScript,
-                  );
-                } catch (_) {}
-              }
-            }
-          } finally {
-            await session.close();
+          // Reuse the loaded page across viewports.
+          await activeSession.navigate('${server.baseUrl}$route');
+          while (remainingViewports.isNotEmpty) {
+            final viewport = remainingViewports.first;
+            await recorder.saveSnapshot(
+              route,
+              viewport,
+              await activeSession.captureViewportSnapshot(
+                viewport: viewport,
+                maxHeight: maxHeight,
+              ),
+            );
+            remainingViewports.removeAt(0);
           }
-        }());
-      }
-
-      await workers.wait;
-      await streamSub.cancel();
+          recorder.readMetadata(route);
+        } catch (error) {
+          for (final viewport in remainingViewports) {
+            recorder.recordFailure(route, viewport, error);
+          }
+          // Start the next route in a new session.
+          await session?.close();
+          session = null;
+        }
+      });
     } finally {
-      await daemon.close();
+      await session?.close();
     }
-
-    _persistHashesAndMetadata(
-      outputDirectory: outputDirectory,
-      buildDirectory: buildDirectory,
-      currentRouteHashes: currentRouteHashes,
-      currentGlobalAssetsHash: currentGlobalAssetsHash,
-      capturedMetadata: capturedMetadata,
-      succeededFilenames: succeededFilenames,
-      failedSnapshots: failedSnapshots,
-    );
-
-    return (capturedCount: capturedCount, metadata: capturedMetadata);
-  }
-
-  static void _persistHashesAndMetadata({
-    required Directory outputDirectory,
-    required Directory? buildDirectory,
-    required Map<String, String> currentRouteHashes,
-    required String currentGlobalAssetsHash,
-    required Map<String, HeaderMetadata> capturedMetadata,
-    Set<String> succeededFilenames = const {},
-    Map<String, String> failedSnapshots = const {},
-  }) {
-    // Keep hashes for routes outside this run so later runs can reuse them.
-    if (buildDirectory != null && currentRouteHashes.isNotEmpty) {
-      try {
-        final hashesFile = File(
-          path.join(outputDirectory.path, 'content_hashes.json'),
-        );
-        final existing = SiteContentHashes.loadFromFile(hashesFile);
-        final mergedRouteHashes = <String, String>{
-          ...?existing?.routeHashes,
-          ...currentRouteHashes,
-        };
-        final siteHashes = SiteContentHashes(
-          globalAssetsHash: currentGlobalAssetsHash,
-          routeHashes: mergedRouteHashes,
-        );
-        siteHashes.saveToFile(hashesFile);
-      } catch (_) {}
-    }
-
-    if (capturedMetadata.isNotEmpty) {
-      try {
-        final metaFile = File(path.join(outputDirectory.path, 'metadata.json'));
-        final mergedMeta = <String, dynamic>{};
-        if (metaFile.existsSync()) {
-          try {
-            final existingJson = jsonDecode(
-              metaFile.readAsStringSync(),
-            ) as Map<String, dynamic>;
-            mergedMeta.addAll(existingJson);
-          } catch (_) {}
-        }
-        for (final MapEntry(:key, :value) in capturedMetadata.entries) {
-          mergedMeta[key] = value.toJson();
-        }
-        const encoder = JsonEncoder.withIndent('  ');
-        metaFile.writeAsStringSync(encoder.convert(mergedMeta));
-      } catch (_) {}
-    }
-
-    // Keep failures available for --retry-failed until a capture succeeds.
-    try {
-      final failedFile = File(path.join(outputDirectory.path, 'failed.json'));
-      final mergedFailed = <String, String>{};
-      if (failedFile.existsSync()) {
-        try {
-          final existingJson = jsonDecode(
-            failedFile.readAsStringSync(),
-          ) as Map<String, dynamic>;
-          for (final MapEntry(:key, :value) in existingJson.entries) {
-            mergedFailed[key] = value.toString();
-          }
-        } catch (_) {}
-      }
-      for (final fn in succeededFilenames) {
-        mergedFailed.remove(fn);
-      }
-      mergedFailed.addAll(failedSnapshots);
-
-      if (mergedFailed.isEmpty) {
-        if (failedFile.existsSync()) {
-          failedFile.deleteSync();
-        }
-      } else {
-        const encoder = JsonEncoder.withIndent('  ');
-        failedFile.writeAsStringSync(encoder.convert(mergedFailed));
-      }
-    } catch (_) {}
   }
 
   /// Finds a usable Chrome or Chromium executable on the current platform.
   static String? _findChromeExecutable(String? customPath) {
+    if (customPath != null) {
+      if (File(customPath).existsSync()) return customPath;
+      throw FileSystemException('Could not find Chrome', customPath);
+    }
+
     final candidatePaths = [
-      ?customPath,
       ?Platform.environment['CHROME_EXECUTABLE'],
       ?Platform.environment['PUPPETEER_EXECUTABLE_PATH'],
       if (Platform.isMacOS) ...const [

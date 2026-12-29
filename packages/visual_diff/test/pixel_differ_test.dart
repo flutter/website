@@ -344,6 +344,190 @@ void main() {
       expect(manifest.hasDiff, isTrue);
     });
 
+    test('keeps results for other viewports of a selected route', () async {
+      final tempDir = Directory.systemTemp.createTempSync('batch_viewport_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      final png = img.encodePng(img.Image(width: 10, height: 10));
+      final [baselineDir, currentDir] = [
+        for (final name in ['baseline', 'current'])
+          Directory('${tempDir.path}/$name')..createSync(),
+      ];
+      for (final directory in [baselineDir, currentDir]) {
+        for (final viewport in ['desktop', 'mobile']) {
+          File('${directory.path}/ui@$viewport.png').writeAsBytesSync(png);
+        }
+      }
+
+      Future<DiffManifest> compare({
+        Set<String>? routes,
+        Set<String>? viewports,
+      }) => const BatchDiffer().run(
+        baselineDir: baselineDir,
+        currentDir: currentDir,
+        diffOutputDir: Directory('${tempDir.path}/diff'),
+        manifestFile: File('${tempDir.path}/manifest.json'),
+        site: 'docs',
+        baseRef: 'baseline',
+        targetRoutes: routes,
+        targetViewports: viewports,
+        onProgress: (_) {},
+      );
+
+      await compare();
+      final manifest = await compare(routes: {'/ui'}, viewports: {'desktop'});
+      expect(
+        manifest.entries.map((entry) => entry.viewport),
+        unorderedEquals(['desktop', 'mobile']),
+      );
+    });
+
+    test('updates metadata for other viewports of a selected route', () async {
+      final tempDir = Directory.systemTemp.createTempSync('batch_metadata_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      final png = img.encodePng(img.Image(width: 10, height: 10));
+      for (final directory in ['baseline', 'current']) {
+        for (final viewport in ['desktop', 'mobile']) {
+          File('${tempDir.path}/$directory/ui@$viewport.png')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(png);
+        }
+      }
+
+      Future<DiffManifest> compare(String title, {Set<String>? viewports}) =>
+          const BatchDiffer().run(
+            baselineDir: Directory('${tempDir.path}/baseline'),
+            currentDir: Directory('${tempDir.path}/current'),
+            diffOutputDir: Directory('${tempDir.path}/diff'),
+            manifestFile: File('${tempDir.path}/manifest.json'),
+            site: 'docs',
+            baseRef: 'baseline',
+            targetRoutes: {'/ui'},
+            targetViewports: viewports,
+            baselineMetadata: {'/ui': const HeaderMetadata(title: 'Original')},
+            currentMetadata: {'/ui': HeaderMetadata(title: title)},
+            onProgress: (_) {},
+          );
+
+      expect((await compare('Edited')).metadataChangedCount, 2);
+      final manifest = await compare('Original', viewports: {'desktop'});
+      expect(manifest.totalCount, 2);
+      expect(manifest.hasDiff, isFalse);
+    });
+
+    test(
+      'omits viewports of a selected route that were not captured',
+      () async {
+        final tempDir = Directory.systemTemp.createTempSync(
+          'batch_uncaptured_',
+        );
+        addTearDown(() => tempDir.deleteSync(recursive: true));
+        final png = img.encodePng(img.Image(width: 10, height: 10));
+        for (final name in [
+          for (final page in ['ui', 'other'])
+            for (final viewport in ['desktop', 'mobile'])
+              'baseline/$page@$viewport',
+          'current/ui@desktop',
+          'current/other@desktop',
+        ]) {
+          File('${tempDir.path}/$name.png')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(png);
+        }
+
+        // The first report lists `ui` as a page outside the comparison.
+        for (final route in ['/other', '/ui']) {
+          final manifest = await const BatchDiffer().run(
+            baselineDir: Directory('${tempDir.path}/baseline'),
+            currentDir: Directory('${tempDir.path}/current'),
+            diffOutputDir: Directory('${tempDir.path}/diff'),
+            manifestFile: File('${tempDir.path}/manifest.json'),
+            site: 'docs',
+            baseRef: 'baseline',
+            targetRoutes: {route},
+            targetViewports: {'desktop'},
+            onProgress: (_) {},
+          );
+          expect(
+            manifest.entries
+                .where((entry) => entry.route == route)
+                .map((entry) => entry.viewport),
+            ['desktop'],
+          );
+        }
+      },
+    );
+
+    test('compares only the specified screenshots', () async {
+      final tempDir = Directory.systemTemp.createTempSync('batch_filenames_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      void write(String name, int red) => File('${tempDir.path}/$name.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(
+          img.encodePng(
+            img.Image(width: 10, height: 10)..clear(img.ColorRgb8(red, 0, 0)),
+          ),
+        );
+      Future<Map<String, DiffStatus>> compare([Set<String>? filenames]) async {
+        final manifest = await const BatchDiffer().run(
+          baselineDir: Directory('${tempDir.path}/baseline'),
+          currentDir: Directory('${tempDir.path}/current'),
+          diffOutputDir: Directory('${tempDir.path}/diff'),
+          manifestFile: File('${tempDir.path}/manifest.json'),
+          site: 'docs',
+          baseRef: 'baseline',
+          targetFilenames: filenames,
+          onProgress: (_) {},
+        );
+        return {for (final entry in manifest.entries) entry.id: entry.status};
+      }
+
+      for (final name in ['ui@desktop', 'ui@mobile', 'old@desktop']) {
+        write('baseline/$name', 0);
+      }
+      write('current/ui@desktop', 255);
+      write('current/ui@mobile', 255);
+      expect(await compare(), {
+        'ui@desktop': DiffStatus.changed,
+        'ui@mobile': DiffStatus.changed,
+        'old@desktop': DiffStatus.removed,
+      });
+
+      // This page wasn't part of the last comparison.
+      write('baseline/other@desktop', 0);
+      write('baseline/ui@desktop', 255);
+      const updated = {
+        'ui@desktop': DiffStatus.unchanged,
+        'ui@mobile': DiffStatus.changed,
+        'old@desktop': DiffStatus.removed,
+        'other@desktop': DiffStatus.unchanged,
+      };
+      expect(await compare({'ui@desktop.png'}), updated);
+      expect(await compare({}), updated);
+    });
+
+    test('reports screenshots that it cannot decode as failed', () async {
+      final tempDir = Directory.systemTemp.createTempSync('batch_corrupt_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      File('${tempDir.path}/baseline/ui@desktop.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(img.encodePng(img.Image(width: 10, height: 10)));
+      File('${tempDir.path}/current/ui@desktop.png')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('Not a PNG');
+
+      final manifest = await const BatchDiffer().run(
+        baselineDir: Directory('${tempDir.path}/baseline'),
+        currentDir: Directory('${tempDir.path}/current'),
+        diffOutputDir: Directory('${tempDir.path}/diff'),
+        manifestFile: File('${tempDir.path}/manifest.json'),
+        site: 'docs',
+        baseRef: 'baseline',
+        onProgress: (_) {},
+      );
+      expect(manifest.entries.single.status, DiffStatus.failed);
+      expect(manifest.entries.single.errorMessage, contains('current'));
+    });
+
     test('identifies a change to the canonical URL in the log', () async {
       final tempDir = Directory.systemTemp.createTempSync('batch_canonical_');
       addTearDown(() => tempDir.deleteSync(recursive: true));

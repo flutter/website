@@ -176,7 +176,7 @@ class MetadataViewer extends StatelessComponent {
             attributes: const {
               'style':
                   'font-family: monospace; font-size: 13px; '
-                  'color: var(--vd-text); background: var(--vd-bg); '
+                  'color: var(--vd-text-primary); background: var(--vd-bg); '
                   'padding: 8px 12px; border-radius: 6px;',
             },
             [
@@ -310,7 +310,7 @@ class MetadataViewer extends StatelessComponent {
               attributes: const {
                 'style':
                     'font-family: monospace; font-size: 12px; '
-                    'font-weight: 600; color: var(--vd-text);',
+                    'font-weight: 600; color: var(--vd-text-primary);',
               },
               [.text(key)],
             ),

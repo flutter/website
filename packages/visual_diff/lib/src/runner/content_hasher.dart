@@ -9,29 +9,19 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as path;
 
-/// Hashes of site CSS and page HTML used to identify reusable screenshots.
+/// Hashes of page HTML and site CSS used to identify reusable screenshots.
 final class SiteContentHashes {
-  /// The combined hash of the paths and contents of the CSS files.
-  final String globalAssetsHash;
+  /// The hash of the content in each screenshot, keyed by filename.
+  final Map<String, String> snapshotHashes;
 
-  /// The hash of each HTML file, keyed by route path.
-  final Map<String, String> routeHashes;
+  const SiteContentHashes({required this.snapshotHashes});
 
-  const SiteContentHashes({
-    required this.globalAssetsHash,
-    required this.routeHashes,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'globalAssetsHash': globalAssetsHash,
-    'routes': routeHashes,
-  };
+  Map<String, dynamic> toJson() => {'snapshots': snapshotHashes};
 
   factory SiteContentHashes.fromJson(Map<String, dynamic> json) {
-    final routesMap = json['routes'] as Map<String, dynamic>? ?? {};
+    final snapshots = json['snapshots'] as Map<String, dynamic>? ?? {};
     return SiteContentHashes(
-      globalAssetsHash: json['globalAssetsHash'] as String? ?? '',
-      routeHashes: routesMap.map((k, v) => MapEntry(k, v.toString())),
+      snapshotHashes: snapshots.map((k, v) => MapEntry(k, v.toString())),
     );
   }
 
@@ -53,26 +43,45 @@ final class SiteContentHashes {
     file.writeAsStringSync(encoder.convert(toJson()));
   }
 
-  /// Computes content hashes for [routes] built into [buildDir].
-  static SiteContentHashes compute({
-    required Directory buildDir,
-    required Iterable<String> routes,
-  }) {
-    final globalHash = computeGlobalAssetsHash(buildDir);
-    final routeMap = <String, String>{};
+  /// The file in [directory] that stores the hashes of its screenshots.
+  static File fileIn(Directory directory) =>
+      File(path.join(directory.path, 'content_hashes.json'));
 
-    for (final route in routes) {
-      final htmlFile = resolveRouteHtmlFile(buildDir, route);
-      if (htmlFile == null) continue;
-      if (tryComputeFileHash(htmlFile) case final hash?) {
-        routeMap[route] = hash;
+  /// Copies the hashes of the screenshots named [filenames].
+  ///
+  /// Removes hashes from [to] that are unavailable in [from].
+  static void copyHashes(
+    Iterable<String> filenames, {
+    required Directory from,
+    required Directory to,
+  }) {
+    final source = loadFromFile(fileIn(from))?.snapshotHashes ?? const {};
+    final hashes = {...?loadFromFile(fileIn(to))?.snapshotHashes};
+    for (final filename in filenames) {
+      if (source[filename] case final hash?) {
+        hashes[filename] = hash;
+      } else {
+        hashes.remove(filename);
       }
     }
+    SiteContentHashes(snapshotHashes: hashes).saveToFile(fileIn(to));
+  }
 
-    return SiteContentHashes(
-      globalAssetsHash: globalHash,
-      routeHashes: routeMap,
-    );
+  /// Computes a hash of the HTML for [route] in [buildDir] and the site's CSS.
+  ///
+  /// To avoid reading the CSS for every page,
+  /// pass the result of [computeGlobalAssetsHash] as [globalAssetsHash].
+  /// Returns `null` if the build doesn't include an HTML file for [route].
+  static String? computePageHash(
+    Directory buildDir,
+    String route, {
+    required String globalAssetsHash,
+  }) {
+    final htmlFile = resolveRouteHtmlFile(buildDir, route);
+    if (htmlFile == null) return null;
+    final htmlHash = tryComputeFileHash(htmlFile);
+    if (htmlHash == null) return null;
+    return md5.convert(utf8.encode('$globalAssetsHash:$htmlHash')).toString();
   }
 
   /// Computes a single MD5 hash of the CSS paths and contents in [buildDir].

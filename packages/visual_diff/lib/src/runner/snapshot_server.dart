@@ -6,8 +6,45 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
+import '../server/content_types.dart';
+import '../server/still_image.dart';
+
 /// A local HTTP server for capturing screenshots of a site build.
+///
+/// To keep screenshots consistent between runs,
+/// the server stops animations, hides videos, and removes external frames.
 final class SnapshotServer {
+  static final RegExp _noscriptFramePattern = RegExp(
+    r'<noscript[^>]*>[\s\S]*?<iframe[\s\S]*?</iframe>[\s\S]*?</noscript>',
+    caseSensitive: false,
+  );
+
+  static final RegExp _externalFramePattern = RegExp(
+    r'''(<iframe\b[^>]*?\bsrc\s*=\s*)(["'])(?:https?:)?//[^"']*\2''',
+    caseSensitive: false,
+  );
+
+  /// Styles that hide the cookie banner and videos and stop animations.
+  static const String _injectedStyle =
+      '<style id="__visual_diff_injected__">'
+      '.glue-cookie-notification-bar,'
+      '[class*="glue-cookie-notification-bar"],'
+      '#glue-cookie-notification-bar-1{'
+      'display:none!important;'
+      'visibility:hidden!important;'
+      'opacity:0!important;'
+      'pointer-events:none!important'
+      '}'
+      // Loading progress and playback vary, so keep only the space for videos.
+      'video{visibility:hidden!important}'
+      '*,*::before,*::after{'
+      'transition-duration:0s!important;'
+      'animation-duration:0s!important;'
+      'transition-delay:0s!important;'
+      'animation-delay:0s!important'
+      '}'
+      '</style>';
+
   final HttpServer _server;
   final Directory rootDirectory;
 
@@ -27,105 +64,73 @@ final class SnapshotServer {
       shared: true,
     );
     final snapshotServer = SnapshotServer._(server, rootDirectory);
-    snapshotServer._listen();
+    server.listen(snapshotServer._handleRequest);
     return snapshotServer;
   }
 
-  void _listen() {
-    _server.listen((HttpRequest request) async {
-      try {
-        final decodedPath = Uri.decodeComponent(request.uri.path);
-        final file = _resolveFile(decodedPath);
-
-        if (file != null && file.existsSync()) {
-          final mimeType = _resolveContentType(file.path);
-          request.response.headers.contentType = mimeType;
-          final isHtml =
-              file.path.endsWith('.html') || file.path.endsWith('.htm');
-          if (isHtml) {
-            request.response.headers.set(
-              HttpHeaders.cacheControlHeader,
-              'no-cache',
-            );
-            request.response.headers.add(
-              HttpHeaders.accessControlAllowOriginHeader,
-              '*',
-            );
-            final content = file.readAsStringSync();
-            // Prevent external frames from delaying page loads in Chrome.
-            var sanitized = content.replaceAll(
-              RegExp(
-                r'<noscript[^>]*>[\s\S]*?<iframe[\s\S]*?</iframe>[\s\S]*?</noscript>',
-                caseSensitive: false,
-              ),
-              '',
-            );
-            sanitized = sanitized.replaceAllMapped(
-              RegExp(
-                r'''(<iframe\b[^>]*?\bsrc\s*=\s*)(["'])(?:https?:)?//[^"']*\2''',
-                caseSensitive: false,
-              ),
-              (m) => '${m[1]}${m[2]}about:blank${m[2]}',
-            );
-
-            const injectedStyle =
-                '<style id="__visual_diff_injected__">'
-                '.glue-cookie-notification-bar,'
-                '[class*="glue-cookie-notification-bar"],'
-                '#glue-cookie-notification-bar-1{'
-                'display:none!important;'
-                'visibility:hidden!important;'
-                'opacity:0!important;'
-                'pointer-events:none!important'
-                '}'
-                '*,*::before,*::after{'
-                'transition-duration:0s!important;'
-                'animation-duration:0s!important;'
-                'transition-delay:0s!important;'
-                'animation-delay:0s!important'
-                '}'
-                '</style>';
-
-            final modified = sanitized.contains('</head>')
-                ? sanitized.replaceFirst('</head>', '$injectedStyle</head>')
-                : '$sanitized$injectedStyle';
-            request.response.write(modified);
-            await request.response.close();
-            return;
-          } else {
-            // Let the browser reuse static assets across routes.
-            request.response.headers.set(
-              HttpHeaders.cacheControlHeader,
-              'public, max-age=3600, immutable',
-            );
-            request.response.headers.add(
-              HttpHeaders.accessControlAllowOriginHeader,
-              '*',
-            );
-            await file.openRead().pipe(request.response);
-            return;
-          }
-        }
-
-        final notFoundFile = File(path.join(rootDirectory.path, '404.html'));
-        if (notFoundFile.existsSync()) {
-          request.response.statusCode = HttpStatus.notFound;
-          request.response.headers.contentType = ContentType.html;
-          await notFoundFile.openRead().pipe(request.response);
-          return;
-        }
-
-        request.response.statusCode = HttpStatus.notFound;
-        request.response.write('Page not found: $decodedPath');
-        await request.response.close();
-      } catch (error) {
-        try {
-          request.response.statusCode = HttpStatus.internalServerError;
-          request.response.write('Server error: $error');
-          await request.response.close();
-        } catch (_) {}
+  Future<void> _handleRequest(HttpRequest request) async {
+    final response = request.response;
+    try {
+      final decodedPath = Uri.decodeComponent(request.uri.path);
+      if (_resolveFile(decodedPath) case final file?) {
+        await _serveFile(response, file);
+        return;
       }
-    });
+
+      response.statusCode = HttpStatus.notFound;
+      final notFoundFile = File(path.join(rootDirectory.path, '404.html'));
+      if (notFoundFile.existsSync()) {
+        await _serveFile(response, notFoundFile);
+        return;
+      }
+
+      response.write('Page not found: $decodedPath');
+      await response.close();
+    } catch (error) {
+      try {
+        response.statusCode = HttpStatus.internalServerError;
+        response.write('Server error: $error');
+        await response.close();
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _serveFile(HttpResponse response, File file) async {
+    final contentType = contentTypeForPath(file.path);
+    final isHtml = contentType == ContentType.html;
+    response.headers
+      ..contentType = contentType
+      ..set(HttpHeaders.accessControlAllowOriginHeader, '*')
+      ..set(
+        HttpHeaders.cacheControlHeader,
+        // Let the browser reuse static assets across routes.
+        isHtml ? 'no-cache' : 'public, max-age=3600, immutable',
+      );
+
+    if (isHtml) {
+      response.write(_prepareHtml(file.readAsStringSync()));
+      await response.close();
+    } else if (contentType.mimeType
+        case 'image/gif' || 'image/png' || 'image/webp') {
+      response.add(keepFirstFrame(file.readAsBytesSync()));
+      await response.close();
+    } else {
+      await file.openRead().pipe(response);
+    }
+  }
+
+  static String _prepareHtml(String html) {
+    final prepared = html
+        // Prevent external frames from delaying page loads in Chrome.
+        .replaceAll(_noscriptFramePattern, '')
+        .replaceAllMapped(
+          _externalFramePattern,
+          (match) => '${match[1]}${match[2]}about:blank${match[2]}',
+        );
+
+    return prepared.contains('</head>')
+        ? prepared.replaceFirst('</head>', '$_injectedStyle</head>')
+        : '$prepared$_injectedStyle';
   }
 
   File? _resolveFile(String requestPath) {
@@ -143,46 +148,13 @@ final class SnapshotServer {
       return null;
     }
 
-    if (candidate.existsSync()) {
-      return candidate;
-    }
-
     // A route can map to either a directory index or an HTML file.
-    final indexCandidate = File(
-      path.join(rootDirectory.path, relative, 'index.html'),
-    );
-    if (indexCandidate.existsSync()) {
-      return indexCandidate;
-    }
-
-    final htmlCandidate = File('${candidate.path}.html');
-    if (htmlCandidate.existsSync()) {
-      return htmlCandidate;
-    }
-
-    return null;
+    return [
+      candidate,
+      File(path.join(candidate.path, 'index.html')),
+      File('${candidate.path}.html'),
+    ].where((file) => file.existsSync()).firstOrNull;
   }
-
-  ContentType _resolveContentType(String filePath) {
-    final extension = path.extension(filePath).toLowerCase();
-    return _mimeTypes[extension] ?? ContentType.binary;
-  }
-
-  static final Map<String, ContentType> _mimeTypes = {
-    '.html': ContentType.html,
-    '.css': ContentType('text', 'css', charset: 'utf-8'),
-    '.js': ContentType('application', 'javascript', charset: 'utf-8'),
-    '.json': ContentType.json,
-    '.png': ContentType('image', 'png'),
-    '.jpg': ContentType('image', 'jpeg'),
-    '.jpeg': ContentType('image', 'jpeg'),
-    '.svg': ContentType('image', 'svg+xml'),
-    '.webp': ContentType('image', 'webp'),
-    '.ico': ContentType('image', 'x-icon'),
-    '.woff': ContentType('font', 'woff'),
-    '.woff2': ContentType('font', 'woff2'),
-    '.ttf': ContentType('font', 'ttf'),
-  };
 
   /// Closes the static server.
   Future<void> close({bool force = false}) => _server.close(force: force);

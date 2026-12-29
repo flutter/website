@@ -6,16 +6,30 @@ import 'dart:io';
 
 import '../models/header_metadata.dart';
 
+final RegExp _entityPattern = RegExp(
+  '&(?:#([0-9]+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos|nbsp));',
+  caseSensitive: false,
+);
+
 /// Decodes common HTML entities into plain text.
 String _unescapeHtml(String input) {
-  return input
-      .replaceAll('&amp;', '&')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#39;', "'")
-      .replaceAll('&apos;', "'")
-      .replaceAll('&nbsp;', ' ');
+  // Decode in one pass so escaped entities, such as `&amp;lt;`, stay escaped.
+  return input.replaceAllMapped(_entityPattern, (match) {
+    final codePoint =
+        int.tryParse(match[1] ?? '') ?? int.tryParse(match[2] ?? '', radix: 16);
+    if (codePoint != null && codePoint <= 0x10FFFF) {
+      return String.fromCharCode(codePoint);
+    }
+    return switch (match[3]?.toLowerCase()) {
+      'amp' => '&',
+      'lt' => '<',
+      'gt' => '>',
+      'quot' => '"',
+      'apos' => "'",
+      'nbsp' => ' ',
+      _ => match[0]!,
+    };
+  });
 }
 
 /// Extracts [HeaderMetadata] from raw HTML content.
@@ -31,7 +45,7 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
 
   String? canonical;
   final linkTagRegex = RegExp(
-    r'<link\b([^>]+)>',
+    r'''<link\b((?:[^>"']|"[^"]*"|'[^']*')+)>''',
     caseSensitive: false,
     dotAll: true,
   );
@@ -52,7 +66,7 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
       final hrefMatch = hrefRegex.firstMatch(attributes);
       if (hrefMatch != null) {
         final href = hrefMatch[1] ?? hrefMatch[2] ?? '';
-        canonical = href.trim();
+        canonical = _unescapeHtml(href.trim());
         break;
       }
     }
@@ -60,7 +74,7 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
 
   final meta = <String, String>{};
   final metaTagRegex = RegExp(
-    r'<meta\b([^>]+)>',
+    r'''<meta\b((?:[^>"']|"[^"]*"|'[^']*')+)>''',
     caseSensitive: false,
     dotAll: true,
   );

@@ -7,6 +7,8 @@ import 'dart:io';
 import 'package:glob/glob.dart';
 import 'package:yaml/yaml.dart';
 
+import '../routes.dart';
+
 /// The order in which to sample matching route paths.
 enum RouteSortOrder {
   ascending,
@@ -42,6 +44,9 @@ final class RouteRule {
     this.sort = .none,
   }) : glob = Glob(pattern);
 
+  /// Whether this rule samples its matches instead of keeping them all.
+  bool get hasLimit => (limit ?? 0) > 0;
+
   factory RouteRule.fromYaml(YamlMap map) {
     final pattern = map['pattern']?.toString() ?? '';
     final limit = switch (map['limit']) {
@@ -75,16 +80,16 @@ final class VisualDiffConfig {
     this.includeRoutes = const {},
   });
 
-  /// Reads [file] or returns `null` if the file is missing or invalid.
+  /// Reads [file] or returns `null` if the file is missing or empty.
+  ///
+  /// Throws a [FormatException] if the file isn't a valid configuration.
   static VisualDiffConfig? loadFromFile(File file) {
     if (!file.existsSync()) return null;
-    try {
-      final yaml = loadYaml(file.readAsStringSync());
-      if (yaml is! YamlMap) return null;
-      return VisualDiffConfig.fromYaml(yaml);
-    } catch (_) {
-      return null;
-    }
+    return switch (loadYaml(file.readAsStringSync(), sourceUrl: file.uri)) {
+      null => null,
+      final YamlMap yaml => VisualDiffConfig.fromYaml(yaml),
+      _ => throw FormatException('Expected a YAML map in ${file.path}.'),
+    };
   }
 
   /// Parses configuration from a YAML map.
@@ -101,10 +106,15 @@ final class VisualDiffConfig {
       ],
       includeRoutes: {
         if (yaml['include'] case final YamlList list)
-          for (final item in list.nonNulls) _normalizeRoute(item.toString()),
+          for (final item in list.nonNulls) normalizeRoute(item.toString()),
       },
     );
   }
+
+  /// Whether a sampling limit can leave out [route].
+  bool isSampled(String route) =>
+      !includeRoutes.contains(route) &&
+      routeRules.any((rule) => rule.hasLimit && rule.glob.matches(route));
 
   /// Selects routes from [allRoutes] and sorts them by path.
   ///
@@ -114,8 +124,8 @@ final class VisualDiffConfig {
     required Iterable<String> allRoutes,
     bool disableLimits = false,
   }) {
-    final normalizedAll = allRoutes.map(_normalizeRoute).toSet();
-    final normalizedInclude = includeRoutes.map(_normalizeRoute).toSet();
+    final normalizedAll = allRoutes.map(normalizeRoute).toSet();
+    final normalizedInclude = includeRoutes.map(normalizeRoute).toSet();
 
     final candidateRoutes = {
       for (final r in normalizedAll)
@@ -163,16 +173,5 @@ final class VisualDiffConfig {
     retainedRoutes.addAll(normalizedInclude.intersection(normalizedAll));
 
     return retainedRoutes.toList()..sort();
-  }
-
-  static String _normalizeRoute(String rawRoute) {
-    var route = rawRoute.trim();
-    if (!route.startsWith('/')) {
-      route = '/$route';
-    }
-    if (route.length > 1 && route.endsWith('/')) {
-      route = route.substring(0, route.length - 1);
-    }
-    return route;
   }
 }

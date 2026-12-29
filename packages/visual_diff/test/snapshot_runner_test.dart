@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 import 'package:visual_diff/visual_diff.dart';
@@ -114,5 +115,66 @@ void main() {
         }
       },
     );
+
+    test('replaces only the hashes of screenshots it captures', () async {
+      final cssFile = File(path.join(buildDir.path, 'styles.css'))
+        ..writeAsStringSync('p {}');
+      File(path.join(buildDir.path, 'about.html')).writeAsStringSync('About');
+
+      Future<Map<String, String>> capture(
+        List<String> routes, [
+        List<SnapshotViewport> viewports = SnapshotViewport.all,
+      ]) async {
+        await SnapshotRunner(concurrency: 1).captureSnapshots(
+          server: server,
+          routes: routes,
+          outputDirectory: outputDir,
+          viewports: viewports,
+          buildDirectory: buildDir,
+          onProgress: (_) {},
+        );
+        return SiteContentHashes.loadFromFile(
+          SiteContentHashes.fileIn(outputDir),
+        )!.snapshotHashes;
+      }
+
+      final before = await capture(['/', '/about']);
+      cssFile.writeAsStringSync('p { color: red; }');
+      final after = await capture(['/'], [.desktop]);
+
+      const updated = '__root__@desktop.png';
+      expect(after[updated], isNot(before[updated]));
+      expect(
+        {...after}..remove(updated),
+        {...before}..remove(updated),
+      );
+    });
+
+    test('loads lazy images before capturing the page', () async {
+      File(path.join(buildDir.path, 'red.svg')).writeAsStringSync(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">'
+        '<rect width="100" height="100" fill="red"/></svg>',
+      );
+      File(path.join(buildDir.path, 'index.html')).writeAsStringSync(
+        '<!DOCTYPE html><html><body style="margin: 0">'
+        '<div style="height: 4000px"></div>'
+        '<img src="/red.svg" loading="lazy" width="100" height="100">'
+        '</body></html>',
+      );
+
+      await SnapshotRunner(concurrency: 1).captureSnapshots(
+        server: server,
+        routes: ['/'],
+        outputDirectory: outputDir,
+        viewports: [.desktop],
+        onProgress: (_) {},
+      );
+      final screenshot = img.decodePng(
+        File(path.join(outputDir.path, '__root__@desktop.png'))
+            .readAsBytesSync(),
+      )!;
+      final pixel = screenshot.getPixel(50, 4050);
+      expect((pixel.r, pixel.g, pixel.b), (255, 0, 0));
+    });
   });
 }

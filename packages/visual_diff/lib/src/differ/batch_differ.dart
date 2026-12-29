@@ -13,46 +13,9 @@ import 'package:path/path.dart' as path;
 import '../models/diff_entry.dart';
 import '../models/diff_manifest.dart';
 import '../models/header_metadata.dart';
+import '../routes.dart';
+import 'metadata_file.dart';
 import 'pixel_differ.dart';
-
-/// Extracts the route and viewport from a screenshot [filename].
-///
-/// For example, `reference__flutter-cli@desktop.png` represents
-/// the `/reference/flutter-cli` route at the `desktop` viewport.
-({String route, String viewport}) parseSnapshotName(String filename) {
-  final base = path.basenameWithoutExtension(filename);
-  final atIndex = base.indexOf('@');
-
-  final String routeKey;
-  final String viewport;
-
-  if (atIndex != -1) {
-    routeKey = base.substring(0, atIndex);
-    viewport = base.substring(atIndex + 1);
-  } else {
-    routeKey = base;
-    viewport = 'desktop';
-  }
-
-  final route = switch (routeKey) {
-    '__root__' => '/',
-    _ when routeKey.startsWith('/') => routeKey,
-    _ => '/${routeKey.replaceAll('__', '/')}',
-  };
-
-  return (route: route, viewport: viewport);
-}
-
-String _normalizeTargetRoute(String raw) {
-  var route = raw.trim();
-  if (!route.startsWith('/')) {
-    route = '/$route';
-  }
-  if (route.length > 1 && route.endsWith('/')) {
-    route = route.substring(0, route.length - 1);
-  }
-  return route;
-}
 
 /// Whether [a] and [b] contain the same bytes.
 bool _bytesEqual(Uint8List a, Uint8List b) {
@@ -95,8 +58,28 @@ bool bytesEqualForTesting(Uint8List a, Uint8List b) => _bytesEqual(a, b);
   final dimensions = _readPngDimensions(bytes);
   if (dimensions.width > 0 && dimensions.height > 0) return dimensions;
 
-  final image = img.decodePng(bytes);
+  final image = _tryDecodePng(bytes);
   return (width: image?.width ?? 0, height: image?.height ?? 0);
+}
+
+/// Decodes a PNG or returns `null` if [bytes] are invalid.
+img.Image? _tryDecodePng(Uint8List bytes) {
+  try {
+    return img.decodePng(bytes);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Reads the error message of each failed capture, keyed by filename.
+Map<String, String> _readFailures(File file) {
+  if (!file.existsSync()) return const {};
+  try {
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    return json.map((key, value) => MapEntry(key, value.toString()));
+  } catch (_) {
+    return const {};
+  }
 }
 
 /// Finds the PNG files in [directory], keyed by filename.
@@ -107,19 +90,6 @@ Map<String, File> _findPngFiles(Directory directory) {
       if (entity is File && entity.path.endsWith('.png'))
         path.basename(entity.path): entity,
   };
-}
-
-/// Reads the page metadata in [file], keyed by route.
-Map<String, HeaderMetadata> _readMetadata(File file) {
-  final metadata = <String, HeaderMetadata>{};
-  if (!file.existsSync()) return metadata;
-  try {
-    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
-    for (final MapEntry(:key, :value) in json.entries) {
-      metadata[key] = HeaderMetadata.fromJson(value as Map<String, dynamic>);
-    }
-  } catch (_) {}
-  return metadata;
 }
 
 /// A tool for comparing two sets of screenshots and page metadata.
@@ -133,6 +103,8 @@ final class BatchDiffer {
   /// Writes diff masks to [diffOutputDir] and the report to [manifestFile].
   /// If [targetRoutes] is nonempty,
   /// the report retains previous results for other routes.
+  /// To compare only specific screenshots and retain all other results,
+  /// pass their names as [targetFilenames] instead.
   Future<DiffManifest> run({
     required Directory baselineDir,
     required Directory currentDir,
@@ -142,6 +114,7 @@ final class BatchDiffer {
     required String baseRef,
     Set<String>? targetRoutes,
     Set<String>? targetViewports,
+    Set<String>? targetFilenames,
     Map<String, HeaderMetadata>? baselineMetadata,
     Map<String, HeaderMetadata>? currentMetadata,
     void Function(String message)? onProgress,
@@ -154,13 +127,13 @@ final class BatchDiffer {
     final currentFiles = _findPngFiles(currentDir);
 
     final baselineMetaMap = {
-      ..._readMetadata(File(path.join(baselineDir.path, 'metadata.json'))),
+      ...readMetadataFile(File(path.join(baselineDir.path, 'metadata.json'))),
       ...?baselineMetadata,
     };
 
     final currentMetaFile = File(path.join(currentDir.path, 'metadata.json'));
     final currentMetaMap = {
-      ..._readMetadata(currentMetaFile),
+      ...readMetadataFile(currentMetaFile),
       ...?currentMetadata,
     };
     if (currentMetadata != null) {
@@ -172,343 +145,90 @@ final class BatchDiffer {
     }
 
     // Distinguish failed captures from screenshots for removed pages.
-    final failedMap = <String, String>{};
-    final failedFile = File(path.join(currentDir.path, 'failed.json'));
-    if (failedFile.existsSync()) {
-      try {
-        final json = jsonDecode(
-          failedFile.readAsStringSync(),
-        ) as Map<String, dynamic>;
-        for (final MapEntry(:key, :value) in json.entries) {
-          failedMap[key] = value.toString();
-        }
-      } catch (_) {}
-    }
+    final failures = _readFailures(
+      File(path.join(currentDir.path, 'failed.json')),
+    );
 
     final allFilenames = <String>{
       ...baselineFiles.keys,
       ...currentFiles.keys,
-      ...failedMap.keys,
+      ...failures.keys,
     }.toList()..sort();
 
-    final normalizedTargets = targetRoutes?.map(_normalizeTargetRoute).toSet();
-
-    final List<String> filenamesToDiff;
-    final String scope;
-    if (normalizedTargets != null && normalizedTargets.isNotEmpty) {
-      filenamesToDiff = allFilenames.where((f) {
-        final parsed = parseSnapshotName(f);
-        if (!normalizedTargets.contains(parsed.route)) {
-          return false;
-        }
-        if (targetViewports != null &&
-            targetViewports.isNotEmpty &&
-            !targetViewports.contains(parsed.viewport)) {
-          return false;
-        }
-        return true;
-      }).toList();
-      final count = normalizedTargets.length;
-      scope = count == 1 ? ' for 1 route' : ' for $count routes';
-    } else if (targetViewports != null && targetViewports.isNotEmpty) {
-      filenamesToDiff = allFilenames.where((f) {
-        final parsed = parseSnapshotName(f);
-        return targetViewports.contains(parsed.viewport);
-      }).toList();
-      scope = ' (${targetViewports.join(', ')})';
-    } else {
-      filenamesToDiff = allFilenames;
-      scope = '';
+    final targets = targetFilenames != null
+        ? {for (final name in targetFilenames) parseSnapshotName(name).route}
+        : targetRoutes?.map(normalizeRoute).toSet() ?? const <String>{};
+    final viewports = targetViewports ?? const {};
+    bool isSelected(String filename) {
+      if (targetFilenames != null) return targetFilenames.contains(filename);
+      final (:route, :viewport) = parseSnapshotName(filename);
+      return (targets.isEmpty || targets.contains(route)) &&
+          (viewports.isEmpty || viewports.contains(viewport));
     }
 
-    final count = filenamesToDiff.length;
+    final selectedFilenames = allFilenames.where(isSelected).toList();
+
+    final count = selectedFilenames.length;
     final screenshots = count == 1 ? '1 screenshot' : '$count screenshots';
+    final scope = [
+      if (targets.length == 1)
+        ' for 1 route'
+      else if (targets.isNotEmpty)
+        ' for ${targets.length} routes',
+      if (viewports.isNotEmpty) ' (${viewports.join(', ')})',
+    ].join();
     log('Comparing $screenshots$scope...');
 
     final entries = <DiffEntry>[];
     final stopwatch = Stopwatch()..start();
 
-    for (final (i, filename) in filenamesToDiff.indexed) {
-      final progress = '  [${i + 1}/$count]';
-      final parsed = parseSnapshotName(filename);
-      final id = path.basenameWithoutExtension(filename);
+    for (final (i, filename) in selectedFilenames.indexed) {
+      final (:route, viewport: _) = parseSnapshotName(filename);
+      final entry = _compareScreenshot(
+        filename,
+        baselineFile: baselineFiles[filename],
+        currentFile: currentFiles[filename],
+        diffFile: File(path.join(diffOutputDir.path, filename)),
+        baselineMetadata: baselineMetaMap[route],
+        currentMetadata: currentMetaMap[route],
+        captureError: failures[filename],
+      );
+      entries.add(entry);
 
-      final baselineFile = baselineFiles[filename];
-      final currentFile = currentFiles[filename];
-
-      final bMeta = baselineMetaMap[parsed.route];
-      final cMeta = currentMetaMap[parsed.route];
-      final headerDiff = HeaderDiff.compare(bMeta, cMeta);
-
-      void logUnchangedScreenshot() {
-        if (headerDiff.hasDiff) {
-          final changes = [
-            if (headerDiff.titleChanged) 'title',
-            if (headerDiff.canonicalChanged) 'canonical URL',
-            if (headerDiff.metaChanges.isNotEmpty)
-              'meta tags: ${headerDiff.metaChanges.length}',
-          ];
-          log('$progress Metadata changed: $filename (${changes.join(', ')})');
-        } else if (normalizedTargets != null) {
-          log('$progress Unchanged: $filename');
-        }
-      }
-
-      // A failed capture can leave behind a screenshot from an earlier run.
-      if (failedMap[filename] case final errorMessage?) {
-        final (:width, :height) = baselineFile != null
-            ? _readImageDimensions(baselineFile)
-            : (width: 0, height: 0);
-
-        entries.add(
-          DiffEntry(
-            id: id,
-            route: parsed.route,
-            viewport: parsed.viewport,
-            filename: filename,
-            status: .failed,
-            diffPercentage: 100.0,
-            diffPixels: width * height,
-            totalPixels: width * height,
-            width: width,
-            height: height,
-            baselineRelativePath: baselineFile != null
-                ? path.join('baseline', filename)
-                : null,
-            baselineMetadata: bMeta,
-            currentMetadata: cMeta,
-            headerDiff: headerDiff,
-            errorMessage: errorMessage,
-          ),
-        );
-        log('$progress Capture failed: $filename');
-      } else if (baselineFile == null && currentFile != null) {
-        final (:width, :height) = _readImageDimensions(currentFile);
-
-        entries.add(
-          DiffEntry(
-            id: id,
-            route: parsed.route,
-            viewport: parsed.viewport,
-            filename: filename,
-            status: .added,
-            diffPercentage: 100.0,
-            diffPixels: width * height,
-            totalPixels: width * height,
-            width: width,
-            height: height,
-            currentRelativePath: path.join('current', filename),
-            baselineMetadata: bMeta,
-            currentMetadata: cMeta,
-            headerDiff: headerDiff,
-          ),
-        );
-        log('$progress Added: $filename');
-      } else if (baselineFile != null && currentFile == null) {
-        final (:width, :height) = _readImageDimensions(baselineFile);
-
-        entries.add(
-          DiffEntry(
-            id: id,
-            route: parsed.route,
-            viewport: parsed.viewport,
-            filename: filename,
-            status: .removed,
-            diffPercentage: 100.0,
-            diffPixels: width * height,
-            totalPixels: width * height,
-            width: width,
-            height: height,
-            baselineRelativePath: path.join('baseline', filename),
-            baselineMetadata: bMeta,
-            currentMetadata: cMeta,
-            headerDiff: headerDiff,
-          ),
-        );
-        log('$progress Removed: $filename');
-      } else if (baselineFile != null && currentFile != null) {
-        final baselineBytes = baselineFile.readAsBytesSync();
-        final currentBytes = currentFile.readAsBytesSync();
-
-        // Skip decoding when the PNG files match byte for byte.
-        if (_bytesEqual(baselineBytes, currentBytes)) {
-          final dims = _readPngDimensions(currentBytes);
-          final oldDiff = File(path.join(diffOutputDir.path, filename));
-          if (oldDiff.existsSync()) {
-            oldDiff.deleteSync();
-          }
-
-          entries.add(
-            DiffEntry(
-              id: id,
-              route: parsed.route,
-              viewport: parsed.viewport,
-              filename: filename,
-              status: .unchanged,
-              diffPercentage: 0.0,
-              diffPixels: 0,
-              totalPixels: dims.width * dims.height,
-              width: dims.width,
-              height: dims.height,
-              baselineRelativePath: path.join('baseline', filename),
-              currentRelativePath: path.join('current', filename),
-              baselineMetadata: bMeta,
-              currentMetadata: cMeta,
-              headerDiff: headerDiff,
-            ),
-          );
-
-          logUnchangedScreenshot();
-          continue;
-        }
-
-        // Different PNG encodings can still produce identical pixels.
-        final baselineImg = img.decodePng(baselineBytes);
-        final currentImg = img.decodePng(currentBytes);
-
-        if (baselineImg == null || currentImg == null) {
-          stderr.writeln(
-            'Warning: Skipping $filename because PNG decoding failed.',
-          );
-          continue;
-        }
-
-        final diffResult = pixelDiffer.compare(baselineImg, currentImg);
-
-        if (diffResult case PixelDiffResult(
-          hasDiff: true,
-          :final diffImage?,
-        )) {
-          final diffPngBytes = img.encodePng(diffImage);
-          final diffFile = File(path.join(diffOutputDir.path, filename));
-          diffFile.writeAsBytesSync(diffPngBytes);
-
-          entries.add(
-            DiffEntry(
-              id: id,
-              route: parsed.route,
-              viewport: parsed.viewport,
-              filename: filename,
-              status: .changed,
-              diffPercentage: diffResult.diffPercentage,
-              diffPixels: diffResult.diffPixels,
-              totalPixels: diffResult.totalPixels,
-              width: diffImage.width,
-              height: diffImage.height,
-              baselineRelativePath: path.join('baseline', filename),
-              currentRelativePath: path.join('current', filename),
-              diffRelativePath: path.join('diff', filename),
-              baselineMetadata: bMeta,
-              currentMetadata: cMeta,
-              headerDiff: headerDiff,
-            ),
-          );
-          final pctStr = diffResult.diffPercentage.toStringAsFixed(2);
-          log(
-            '$progress Changed: $filename '
-            '($pctStr%, ${diffResult.diffPixels} px)',
-          );
-        } else {
-          final oldDiff = File(path.join(diffOutputDir.path, filename));
-          if (oldDiff.existsSync()) {
-            oldDiff.deleteSync();
-          }
-
-          entries.add(
-            DiffEntry(
-              id: id,
-              route: parsed.route,
-              viewport: parsed.viewport,
-              filename: filename,
-              status: .unchanged,
-              diffPercentage: 0.0,
-              diffPixels: 0,
-              totalPixels: diffResult.totalPixels,
-              width: baselineImg.width,
-              height: baselineImg.height,
-              baselineRelativePath: path.join('baseline', filename),
-              currentRelativePath: path.join('current', filename),
-              baselineMetadata: bMeta,
-              currentMetadata: cMeta,
-              headerDiff: headerDiff,
-            ),
-          );
-
-          logUnchangedScreenshot();
-        }
-      }
+      final message = switch (entry.status) {
+        .failed => 'Capture failed: $filename',
+        .added => 'Added: $filename',
+        .removed => 'Removed: $filename',
+        .changed =>
+          'Changed: $filename '
+              '(${entry.diffPercentage.toStringAsFixed(2)}%, '
+              '${entry.diffPixels} px)',
+        .unchanged when entry.hasHeaderDiff =>
+          'Metadata changed: $filename '
+              '(${_describeChanges(entry.headerDiff!)})',
+        .unchanged when targetRoutes?.isNotEmpty ?? false =>
+          'Unchanged: $filename',
+        .unchanged => null,
+      };
+      if (message != null) log('  [${i + 1}/$count] $message');
     }
 
-    stopwatch.stop();
     final elapsed = (stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(1);
 
-    var allEntries = entries;
-    if (normalizedTargets != null && normalizedTargets.isNotEmpty) {
-      final existingEntriesMap = <String, DiffEntry>{};
-      if (manifestFile.existsSync()) {
-        try {
-          final existingManifest = DiffManifest.loadFromFile(manifestFile);
-          for (final e in existingManifest.entries) {
-            existingEntriesMap[e.id] = e;
-          }
-        } catch (_) {}
-      }
-
-      // Retain baseline entries for routes outside this comparison.
-      for (final filename in allFilenames) {
-        final id = path.basenameWithoutExtension(filename);
-        final parsed = parseSnapshotName(filename);
-        if (normalizedTargets.contains(parsed.route)) continue;
-
-        if (!existingEntriesMap.containsKey(id)) {
-          final bFile = baselineFiles[filename];
-          final cFile = currentFiles[filename];
-          if (bFile != null && cFile != null) {
-            final dims = _readPngDimensions(bFile.readAsBytesSync());
-            existingEntriesMap[id] = DiffEntry(
-              id: id,
-              route: parsed.route,
-              viewport: parsed.viewport,
-              filename: filename,
-              status: .unchanged,
-              diffPercentage: 0.0,
-              diffPixels: 0,
-              totalPixels: dims.width * dims.height,
-              width: dims.width,
-              height: dims.height,
-              baselineRelativePath: path.join('baseline', filename),
-              currentRelativePath: path.join('current', filename),
-            );
-          } else if (bFile != null) {
-            final dims = _readPngDimensions(bFile.readAsBytesSync());
-            existingEntriesMap[id] = DiffEntry(
-              id: id,
-              route: parsed.route,
-              viewport: parsed.viewport,
-              filename: filename,
-              status: .unchanged,
-              diffPercentage: 0.0,
-              diffPixels: 0,
-              totalPixels: dims.width * dims.height,
-              width: dims.width,
-              height: dims.height,
-              baselineRelativePath: path.join('baseline', filename),
-              currentRelativePath: path.join('baseline', filename),
-            );
-          }
-        }
-      }
-
-      final targetedIds = entries.map((e) => e.id).toSet();
-      final remainingExisting = existingEntriesMap.values
-          .where(
-            (e) =>
-                !targetedIds.contains(e.id) &&
-                !normalizedTargets.contains(e.route),
-          )
-          .toList();
-      allEntries = [...remainingExisting, ...entries];
-    }
+    final allEntries = [
+      if (targetFilenames != null || targets.isNotEmpty)
+        ..._retainEntries(
+          manifestFile: manifestFile,
+          filenames: allFilenames,
+          baselineFiles: baselineFiles,
+          currentFiles: currentFiles,
+          baselineMetadata: baselineMetaMap,
+          currentMetadata: currentMetaMap,
+          targets: targets,
+          isSelected: isSelected,
+        ),
+      ...entries,
+    ];
 
     // List the largest visual changes first within each status.
     const order = <DiffStatus>[
@@ -542,4 +262,175 @@ final class BatchDiffer {
 
     return manifest;
   }
+
+  /// Compares the screenshots named [filename] and the metadata of their page.
+  DiffEntry _compareScreenshot(
+    String filename, {
+    required File? baselineFile,
+    required File? currentFile,
+    required File diffFile,
+    required HeaderMetadata? baselineMetadata,
+    required HeaderMetadata? currentMetadata,
+    required String? captureError,
+  }) {
+    // Discard the mask from an earlier comparison.
+    if (diffFile.existsSync()) {
+      diffFile.deleteSync();
+    }
+
+    final (:route, :viewport) = parseSnapshotName(filename);
+    DiffEntry createEntry(
+      DiffStatus status, {
+      required ({int width, int height}) size,
+      PixelDiffResult? diff,
+      String? errorMessage,
+    }) {
+      final totalPixels = size.width * size.height;
+      final isUnchanged = status == .unchanged;
+      return DiffEntry(
+        id: path.basenameWithoutExtension(filename),
+        route: route,
+        viewport: viewport,
+        filename: filename,
+        status: status,
+        diffPercentage: isUnchanged ? 0 : diff?.diffPercentage ?? 100,
+        diffPixels: isUnchanged ? 0 : diff?.diffPixels ?? totalPixels,
+        totalPixels: diff?.totalPixels ?? totalPixels,
+        width: size.width,
+        height: size.height,
+        baselineRelativePath: baselineFile != null
+            ? 'baseline/$filename'
+            : null,
+        // A failed capture can leave behind a screenshot from an earlier run.
+        currentRelativePath: currentFile != null && status != .failed
+            ? 'current/$filename'
+            : null,
+        diffRelativePath: status == .changed ? 'diff/$filename' : null,
+        baselineMetadata: baselineMetadata,
+        currentMetadata: currentMetadata,
+        headerDiff: HeaderDiff.compare(baselineMetadata, currentMetadata),
+        errorMessage: errorMessage,
+      );
+    }
+
+    if (captureError != null) {
+      return createEntry(
+        .failed,
+        size: baselineFile != null
+            ? _readImageDimensions(baselineFile)
+            : (width: 0, height: 0),
+        errorMessage: captureError,
+      );
+    }
+    if (baselineFile == null) {
+      return createEntry(.added, size: _readImageDimensions(currentFile!));
+    }
+    if (currentFile == null) {
+      return createEntry(.removed, size: _readImageDimensions(baselineFile));
+    }
+
+    // Skip decoding when the PNG files match byte for byte.
+    final baselineBytes = baselineFile.readAsBytesSync();
+    final currentBytes = currentFile.readAsBytesSync();
+    if (_bytesEqual(baselineBytes, currentBytes)) {
+      return createEntry(.unchanged, size: _readPngDimensions(currentBytes));
+    }
+
+    final baselineImage = _tryDecodePng(baselineBytes);
+    final currentImage = _tryDecodePng(currentBytes);
+    if (baselineImage == null || currentImage == null) {
+      final source = baselineImage == null ? 'baseline' : 'current';
+      return createEntry(
+        .failed,
+        size: _readPngDimensions(baselineBytes),
+        errorMessage: 'Could not decode the $source screenshot.',
+      );
+    }
+
+    // Different PNG encodings can still produce identical pixels.
+    final diff = pixelDiffer.compare(baselineImage, currentImage);
+    if (diff case PixelDiffResult(hasDiff: true, :final diffImage?)) {
+      diffFile.writeAsBytesSync(img.encodePng(diffImage));
+      return createEntry(
+        .changed,
+        size: (width: diffImage.width, height: diffImage.height),
+        diff: diff,
+      );
+    }
+    return createEntry(
+      .unchanged,
+      size: (width: baselineImage.width, height: baselineImage.height),
+      diff: diff,
+    );
+  }
+
+  /// Finds the entries to keep for screenshots outside the current comparison.
+  ///
+  /// These can include other viewports of the routes in [targets].
+  static List<DiffEntry> _retainEntries({
+    required File manifestFile,
+    required List<String> filenames,
+    required Map<String, File> baselineFiles,
+    required Map<String, File> currentFiles,
+    required Map<String, HeaderMetadata> baselineMetadata,
+    required Map<String, HeaderMetadata> currentMetadata,
+    required Set<String> targets,
+    required bool Function(String filename) isSelected,
+  }) {
+    final retained = <String, DiffEntry>{};
+    if (manifestFile.existsSync()) {
+      try {
+        for (final entry in DiffManifest.loadFromFile(manifestFile).entries) {
+          final route = entry.route;
+          if (isSelected(entry.filename)) continue;
+          if (!targets.contains(route)) {
+            retained[entry.filename] = entry;
+          } else if (!entry.isBaselineOnly) {
+            // Viewports share the metadata from the latest capture.
+            retained[entry.filename] = entry.withMetadata(
+              baseline: baselineMetadata[route],
+              current: currentMetadata[route],
+            );
+          }
+        }
+      } catch (_) {}
+    }
+
+    // List baseline screenshots of other routes
+    // that the previous report doesn't include.
+    for (final filename in filenames) {
+      final (:route, :viewport) = parseSnapshotName(filename);
+      final baselineFile = baselineFiles[filename];
+      if (baselineFile == null ||
+          retained.containsKey(filename) ||
+          targets.contains(route)) {
+        continue;
+      }
+      final (:width, :height) = _readImageDimensions(baselineFile);
+      final currentSource = currentFiles.containsKey(filename)
+          ? 'current'
+          : 'baseline';
+      retained[filename] = DiffEntry(
+        id: path.basenameWithoutExtension(filename),
+        route: route,
+        viewport: viewport,
+        filename: filename,
+        status: .unchanged,
+        diffPercentage: 0,
+        diffPixels: 0,
+        totalPixels: width * height,
+        width: width,
+        height: height,
+        baselineRelativePath: 'baseline/$filename',
+        currentRelativePath: '$currentSource/$filename',
+      );
+    }
+    return retained.values.toList();
+  }
+
+  static String _describeChanges(HeaderDiff diff) => [
+    if (diff.titleChanged) 'title',
+    if (diff.canonicalChanged) 'canonical URL',
+    if (diff.metaChanges.isNotEmpty) 'meta tags: ${diff.metaChanges.length}',
+  ].join(', ');
 }
