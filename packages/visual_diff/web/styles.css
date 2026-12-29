@@ -106,24 +106,27 @@ body {
   flex-direction: column;
   height: 100vh;
   width: 100vw;
+  color: var(--vd-text-primary);
 }
 
 /* Header */
 .vd-header {
-  height: var(--vd-header-height);
+  min-height: var(--vd-header-height);
   background-color: var(--vd-bg-secondary);
   border-bottom: 1px solid var(--vd-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 8px 16px;
   flex-shrink: 0;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   z-index: 100;
 }
 
 .vd-brand {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   font-weight: 600;
@@ -150,6 +153,8 @@ body {
 
 .vd-mode-pills {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   background-color: var(--vd-bg-tertiary);
   padding: 3px;
   border-radius: 8px;
@@ -223,6 +228,18 @@ body {
   border-color: var(--vd-accent);
 }
 
+@media (max-width: 1080px) {
+  .vd-brand {
+    flex: 1;
+  }
+
+  .vd-header-center {
+    order: 1;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 /* Main content */
 .vd-body {
   display: flex;
@@ -239,6 +256,20 @@ body {
   flex-direction: column;
   flex-shrink: 0;
   overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .vd-body {
+    flex-direction: column;
+  }
+
+  .vd-sidebar {
+    display: block;
+    width: 100%;
+    height: 32%;
+    overflow: auto;
+    border-bottom: 1px solid var(--vd-border);
+  }
 }
 
 .vd-sidebar-search {
@@ -282,7 +313,7 @@ body {
 .vd-status-filters {
   display: flex;
   gap: 6px;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding-bottom: 2px;
 }
 
@@ -462,6 +493,7 @@ body {
 }
 
 .vd-badge {
+  white-space: nowrap;
   font-size: 10px;
   font-weight: 600;
   padding: 1px 6px;
@@ -518,24 +550,27 @@ body {
 
 /* Comparison toolbar */
 .vd-canvas-bar {
-  height: 48px;
+  min-height: 48px;
   background-color: var(--vd-bg-secondary);
   border-bottom: 1px solid var(--vd-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 8px 16px;
   flex-shrink: 0;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .vd-canvas-info {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
 .vd-canvas-route {
+  overflow-wrap: anywhere;
   font-family: var(--vd-font-mono);
   font-size: 13px;
   font-weight: 600;
@@ -648,6 +683,11 @@ body {
   background-size: 20px 20px;
 }
 
+.vd-metadata-viewer {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Side by side */
 .vd-2up-wrapper {
   display: flex;
@@ -697,7 +737,7 @@ body {
   border: 1px solid var(--vd-border);
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  overflow: hidden;
+  overflow: clip;
   user-select: none;
   -webkit-user-select: none;
   cursor: ew-resize;
@@ -744,7 +784,6 @@ body {
 .vd-swipe-handle {
   position: sticky;
   top: 50%;
-  left: 50%;
   transform: translate(-50%, -50%);
   width: 36px;
   height: 36px;
@@ -838,6 +877,7 @@ body {
 /* Onion skin */
 .vd-onion-wrapper {
   position: relative;
+  max-width: 100%;
   display: grid;
   grid-template-areas: "stack";
   align-items: start;
@@ -869,6 +909,12 @@ body {
 }
 
 .vd-onion-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 3;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
   margin-top: 12px;
   display: flex;
   align-items: center;
@@ -946,7 +992,8 @@ body {
   width: 440px;
   max-width: 90vw;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  overflow: hidden;
+  max-height: 90vh;
+  overflow: auto;
 }
 
 .vd-modal-header {
