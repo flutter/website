@@ -26,7 +26,7 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
     dotAll: true,
   );
   final titleMatch = titleRegex.firstMatch(html);
-  final rawTitle = titleMatch?.group(1)?.trim() ?? '';
+  final rawTitle = titleMatch?[1]?.trim() ?? '';
   final title = _unescapeHtml(rawTitle);
 
   String? canonical;
@@ -47,11 +47,11 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
   );
 
   for (final match in linkTagRegex.allMatches(html)) {
-    final attributes = match.group(1) ?? '';
+    final attributes = match[1] ?? '';
     if (relCanonicalRegex.hasMatch(attributes)) {
       final hrefMatch = hrefRegex.firstMatch(attributes);
       if (hrefMatch != null) {
-        final href = hrefMatch.group(1) ?? hrefMatch.group(2) ?? '';
+        final href = hrefMatch[1] ?? hrefMatch[2] ?? '';
         canonical = href.trim();
         break;
       }
@@ -76,13 +76,13 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
   );
 
   for (final match in metaTagRegex.allMatches(html)) {
-    final attributes = match.group(1) ?? '';
+    final attributes = match[1] ?? '';
     final nameMatch = nameAttrRegex.firstMatch(attributes);
     final contentMatch = contentAttrRegex.firstMatch(attributes);
 
     if (nameMatch != null && contentMatch != null) {
-      final name = (nameMatch.group(2) ?? nameMatch.group(3) ?? '').trim();
-      final rawContent = contentMatch.group(1) ?? contentMatch.group(2) ?? '';
+      final name = (nameMatch[2] ?? nameMatch[3] ?? '').trim();
+      final rawContent = contentMatch[1] ?? contentMatch[2] ?? '';
       final content = _unescapeHtml(rawContent.trim());
       meta[name] = content;
     }

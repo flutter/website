@@ -43,8 +43,14 @@ final class SnapshotServer {
           final isHtml =
               file.path.endsWith('.html') || file.path.endsWith('.htm');
           if (isHtml) {
-            request.response.headers.set('Cache-Control', 'no-cache');
-            request.response.headers.add('Access-Control-Allow-Origin', '*');
+            request.response.headers.set(
+              HttpHeaders.cacheControlHeader,
+              'no-cache',
+            );
+            request.response.headers.add(
+              HttpHeaders.accessControlAllowOriginHeader,
+              '*',
+            );
             final content = file.readAsStringSync();
             // Prevent external frames from delaying page loads in Chrome.
             var sanitized = content.replaceAll(
@@ -89,10 +95,13 @@ final class SnapshotServer {
           } else {
             // Let the browser reuse static assets across routes.
             request.response.headers.set(
-              'Cache-Control',
+              HttpHeaders.cacheControlHeader,
               'public, max-age=3600, immutable',
             );
-            request.response.headers.add('Access-Control-Allow-Origin', '*');
+            request.response.headers.add(
+              HttpHeaders.accessControlAllowOriginHeader,
+              '*',
+            );
             await file.openRead().pipe(request.response);
             return;
           }
@@ -101,11 +110,7 @@ final class SnapshotServer {
         final notFoundFile = File(path.join(rootDirectory.path, '404.html'));
         if (notFoundFile.existsSync()) {
           request.response.statusCode = HttpStatus.notFound;
-          request.response.headers.contentType = ContentType(
-            'text',
-            'html',
-            charset: 'utf-8',
-          );
+          request.response.headers.contentType = ContentType.html;
           await notFoundFile.openRead().pipe(request.response);
           return;
         }
@@ -164,10 +169,10 @@ final class SnapshotServer {
   }
 
   static final Map<String, ContentType> _mimeTypes = {
-    '.html': ContentType('text', 'html', charset: 'utf-8'),
+    '.html': ContentType.html,
     '.css': ContentType('text', 'css', charset: 'utf-8'),
     '.js': ContentType('application', 'javascript', charset: 'utf-8'),
-    '.json': ContentType('application', 'json', charset: 'utf-8'),
+    '.json': ContentType.json,
     '.png': ContentType('image', 'png'),
     '.jpg': ContentType('image', 'jpeg'),
     '.jpeg': ContentType('image', 'jpeg'),

@@ -15,9 +15,9 @@ enum RouteSortOrder {
 
   static RouteSortOrder fromString(String? value) {
     return switch (value?.toLowerCase().trim()) {
-      'asc' || 'ascending' => RouteSortOrder.ascending,
-      'desc' || 'descending' => RouteSortOrder.descending,
-      _ => RouteSortOrder.none,
+      'asc' || 'ascending' => .ascending,
+      'desc' || 'descending' => .descending,
+      _ => .none,
     };
   }
 }
@@ -39,14 +39,15 @@ final class RouteRule {
   RouteRule({
     required this.pattern,
     this.limit,
-    this.sort = RouteSortOrder.none,
+    this.sort = .none,
   }) : glob = Glob(pattern);
 
   factory RouteRule.fromYaml(YamlMap map) {
     final pattern = map['pattern']?.toString() ?? '';
-    final limit = map['limit'] is int
-        ? map['limit'] as int
-        : int.tryParse(map['limit']?.toString() ?? '');
+    final limit = switch (map['limit']) {
+      final int limit => limit,
+      final value => int.tryParse('$value'),
+    };
     final sort = RouteSortOrder.fromString(map['sort']?.toString());
 
     return RouteRule(
@@ -88,37 +89,20 @@ final class VisualDiffConfig {
 
   /// Parses configuration from a YAML map.
   factory VisualDiffConfig.fromYaml(YamlMap yaml) {
-    final rules = <RouteRule>[];
-    if (yaml['routes'] case final YamlList list) {
-      for (final item in list) {
-        if (item is YamlMap) {
-          rules.add(RouteRule.fromYaml(item));
-        }
-      }
-    }
-
-    final excludeGlobs = <Glob>[];
-    if (yaml['exclude'] case final YamlList list) {
-      for (final item in list) {
-        if (item != null) {
-          excludeGlobs.add(Glob(item.toString()));
-        }
-      }
-    }
-
-    final includeRoutes = <String>{};
-    if (yaml['include'] case final YamlList list) {
-      for (final item in list) {
-        if (item != null) {
-          includeRoutes.add(_normalizeRoute(item.toString()));
-        }
-      }
-    }
-
     return VisualDiffConfig(
-      routeRules: rules,
-      excludeGlobs: excludeGlobs,
-      includeRoutes: includeRoutes,
+      routeRules: [
+        if (yaml['routes'] case final YamlList list)
+          for (final item in list)
+            if (item is YamlMap) RouteRule.fromYaml(item),
+      ],
+      excludeGlobs: [
+        if (yaml['exclude'] case final YamlList list)
+          for (final item in list.nonNulls) Glob(item.toString()),
+      ],
+      includeRoutes: {
+        if (yaml['include'] case final YamlList list)
+          for (final item in list.nonNulls) _normalizeRoute(item.toString()),
+      },
     );
   }
 
@@ -133,29 +117,18 @@ final class VisualDiffConfig {
     final normalizedAll = allRoutes.map(_normalizeRoute).toSet();
     final normalizedInclude = includeRoutes.map(_normalizeRoute).toSet();
 
-    final candidateRoutes = <String>{};
-    for (final r in normalizedAll) {
-      if (normalizedInclude.contains(r)) {
-        candidateRoutes.add(r);
-        continue;
-      }
-      var isExcluded = false;
-      for (final glob in excludeGlobs) {
-        if (glob.matches(r)) {
-          isExcluded = true;
-          break;
-        }
-      }
-      if (!isExcluded) {
-        candidateRoutes.add(r);
-      }
-    }
+    final candidateRoutes = {
+      for (final r in normalizedAll)
+        if (normalizedInclude.contains(r) ||
+            !excludeGlobs.any((glob) => glob.matches(r)))
+          r,
+    };
 
     if (disableLimits) {
       return candidateRoutes.toList()..sort();
     }
 
-    final remainingRoutes = Set<String>.from(candidateRoutes);
+    final remainingRoutes = {...candidateRoutes};
     final retainedRoutes = <String>{};
 
     for (final rule in routeRules) {
@@ -165,41 +138,29 @@ final class VisualDiffConfig {
       // Track unmatched paths separately because rules can overlap.
       remainingRoutes.removeAll(matches);
 
-      if (rule.limit == null ||
-          rule.limit! <= 0 ||
-          matches.length <= rule.limit!) {
+      final limit = rule.limit;
+      if (limit == null || limit <= 0 || matches.length <= limit) {
         retainedRoutes.addAll(matches);
         continue;
       }
 
       switch (rule.sort) {
-        case RouteSortOrder.ascending:
+        case .ascending:
           matches.sort();
-        case RouteSortOrder.descending:
+        case .descending:
           matches.sort((a, b) => b.compareTo(a));
-        case RouteSortOrder.none:
+        case .none:
           break;
       }
 
-      final sampled = matches.sublist(0, rule.limit!);
-      retainedRoutes.addAll(sampled);
-
-      // Keep explicitly included paths outside the sample.
-      for (final r in matches.sublist(rule.limit!)) {
-        if (normalizedInclude.contains(r)) {
-          retainedRoutes.add(r);
-        }
-      }
+      retainedRoutes.addAll(matches.take(limit));
     }
 
     // Sampling limits apply only to matching paths.
     retainedRoutes.addAll(remainingRoutes);
 
-    for (final r in normalizedInclude) {
-      if (normalizedAll.contains(r)) {
-        retainedRoutes.add(r);
-      }
-    }
+    // Keep explicitly included paths outside the samples.
+    retainedRoutes.addAll(normalizedInclude.intersection(normalizedAll));
 
     return retainedRoutes.toList()..sort();
   }

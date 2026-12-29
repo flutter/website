@@ -88,11 +88,11 @@ List<String> discoverRoutes(
 }
 
 void _safeScanHtmlFiles(Directory dir, void Function(File file) onFile) {
-  List<FileSystemEntity> entities;
+  final List<FileSystemEntity> entities;
   try {
     if (!dir.existsSync()) return;
     entities = dir.listSync(followLinks: false);
-  } on FileSystemException catch (_) {
+  } on FileSystemException {
     return;
   }
   for (final entity in entities) {
@@ -128,7 +128,7 @@ Stream<String> watchBuildRoutes(
   // The first index.html indicates that the build has started writing pages.
   final indexFile = File(path.join(buildDirectory.path, 'index.html'));
   while (!buildDone && !indexFile.existsSync()) {
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future.pause(const Duration(milliseconds: 100));
   }
 
   if (explicitRoutes != null && explicitRoutes.isNotEmpty) {
@@ -153,13 +153,12 @@ Stream<String> watchBuildRoutes(
           }
         }
       }
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future.pause(const Duration(milliseconds: 100));
     }
 
     // Include explicit paths even if the build produced no HTML for them.
     for (final r in targets) {
-      if (!yieldedRoutes.contains(r)) {
-        yieldedRoutes.add(r);
+      if (yieldedRoutes.add(r)) {
         yield r;
         if (limit != null && limit > 0 && yieldedRoutes.length >= limit) {
           return;
@@ -187,7 +186,7 @@ Stream<String> watchBuildRoutes(
         }
       }
     }
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await Future.pause(const Duration(milliseconds: 100));
   }
 
   // Include pages written between the last scan and the end of the build.

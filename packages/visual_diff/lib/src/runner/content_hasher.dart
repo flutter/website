@@ -48,9 +48,7 @@ final class SiteContentHashes {
 
   /// Writes the hashes to [file] as indented JSON.
   void saveToFile(File file) {
-    if (!file.parent.existsSync()) {
-      file.parent.createSync(recursive: true);
-    }
+    file.parent.createSync(recursive: true);
     const encoder = JsonEncoder.withIndent('  ');
     file.writeAsStringSync(encoder.convert(toJson()));
   }
@@ -65,11 +63,9 @@ final class SiteContentHashes {
 
     for (final route in routes) {
       final htmlFile = resolveRouteHtmlFile(buildDir, route);
-      if (htmlFile != null && htmlFile.existsSync()) {
-        final hash = tryComputeFileHash(htmlFile);
-        if (hash != null) {
-          routeMap[route] = hash;
-        }
+      if (htmlFile == null) continue;
+      if (tryComputeFileHash(htmlFile) case final hash?) {
+        routeMap[route] = hash;
       }
     }
 
@@ -88,11 +84,11 @@ final class SiteContentHashes {
 
     final assetFiles = <String, File>{};
     void scanCss(Directory dir) {
-      List<FileSystemEntity> entities;
+      final List<FileSystemEntity> entities;
       try {
         if (!dir.existsSync()) return;
         entities = dir.listSync(followLinks: false);
-      } on FileSystemException catch (_) {
+      } on FileSystemException {
         return;
       }
       for (final entity in entities) {
@@ -124,7 +120,9 @@ final class SiteContentHashes {
       try {
         final bytes = assetFiles[key]!.readAsBytesSync();
         builder.add(bytes);
-      } on FileSystemException catch (_) {}
+      } on FileSystemException {
+        // Leave out the contents of files that can't be read.
+      }
       builder.add(utf8.encode(';'));
     }
 
@@ -168,7 +166,7 @@ final class SiteContentHashes {
         if (!file.existsSync()) return null;
         final bytes = file.readAsBytesSync();
         return md5.convert(bytes).toString();
-      } on FileSystemException catch (_) {
+      } on FileSystemException {
         sleep(const Duration(milliseconds: 15));
       }
     }

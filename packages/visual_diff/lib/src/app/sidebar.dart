@@ -41,19 +41,15 @@ class SidebarComponent extends StatelessComponent {
     final allRoutesList = allRoutes.values.toList();
     final totalUniqueRoutes = allRoutesList.length;
     final changedRoutes = allRoutesList
-        .where((r) => r.status == DiffStatus.changed)
+        .where((r) => r.status == .changed)
         .length;
-    final addedRoutes = allRoutesList
-        .where((r) => r.status == DiffStatus.added)
-        .length;
+    final addedRoutes = allRoutesList.where((r) => r.status == .added).length;
     final removedRoutes = allRoutesList
-        .where((r) => r.status == DiffStatus.removed)
+        .where((r) => r.status == .removed)
         .length;
-    final failedRoutes = allRoutesList
-        .where((r) => r.status == DiffStatus.failed)
-        .length;
+    final failedRoutes = allRoutesList.where((r) => r.status == .failed).length;
     final unchangedRoutes = allRoutesList
-        .where((r) => r.status == DiffStatus.unchanged)
+        .where((r) => r.status == .unchanged)
         .length;
 
     final sortLabel = sortByChange
@@ -160,8 +156,7 @@ class SidebarComponent extends StatelessComponent {
   }
 
   Component _buildRouteRow(DiffRoute route) {
-    final isSelected =
-        selectedRoute != null && selectedRoute!.route == route.route;
+    final isSelected = selectedRoute?.route == route.route;
     final routeStatus = route.status;
 
     return div(
@@ -183,9 +178,9 @@ class SidebarComponent extends StatelessComponent {
           },
           [
             .text(
-              routeStatus == DiffStatus.failed
+              routeStatus == .failed
                   ? '⚠'
-                  : (routeStatus == DiffStatus.unchanged ? '○' : '●'),
+                  : (routeStatus == .unchanged ? '○' : '●'),
             ),
           ],
         ),
@@ -198,16 +193,16 @@ class SidebarComponent extends StatelessComponent {
           ],
         ),
 
-        if (routeStatus == DiffStatus.failed)
+        if (routeStatus == .failed)
           span(
             classes: 'vd-badge vd-badge-failed',
             attributes: {
               'style': 'font-size: 9px; padding: 1px 5px; margin-left: 4px;',
-              if (route.errorMessage != null) 'title': route.errorMessage!,
+              'title': ?route.errorMessage,
             },
             [.text(routeStatus.label)],
           )
-        else if (route.hasDiff && routeStatus != DiffStatus.unchanged)
+        else if (route.hasDiff && routeStatus != .unchanged)
           span(
             classes: 'vd-badge vd-badge-${routeStatus.name}',
             attributes: const {

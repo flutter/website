@@ -181,9 +181,10 @@ class MetadataViewer extends StatelessComponent {
             },
             [
               .text(
-                currentValue?.isNotEmpty == true
-                    ? currentValue!
-                    : (baselineValue ?? '(empty)'),
+                switch (currentValue) {
+                  final value? when value.isNotEmpty => value,
+                  _ => baselineValue ?? '(empty)',
+                },
               ),
             ],
           ),
@@ -279,28 +280,16 @@ class MetadataViewer extends StatelessComponent {
     required String? baselineVal,
     required String? currentVal,
   }) {
-    final isChanged = change != null;
+    final (badgeClass, badgeLabel) = switch (change?.type) {
+      null => ('vd-badge-unchanged', 'Unchanged'),
+      .added => ('vd-badge-added', 'Added'),
+      .removed => ('vd-badge-removed', 'Removed'),
+      .modified => ('vd-badge-changed', 'Changed'),
+    };
 
-    final String badgeClass;
-    final String badgeLabel;
-    if (change == null) {
-      badgeClass = 'vd-badge-unchanged';
-      badgeLabel = 'Unchanged';
-    } else {
-      switch (change.type) {
-        case HeaderPropertyChangeType.added:
-          badgeClass = 'vd-badge-added';
-          badgeLabel = 'Added';
-        case HeaderPropertyChangeType.removed:
-          badgeClass = 'vd-badge-removed';
-          badgeLabel = 'Removed';
-        case HeaderPropertyChangeType.modified:
-          badgeClass = 'vd-badge-changed';
-          badgeLabel = 'Changed';
-      }
-    }
-
-    final accentColor = isChanged ? 'var(--vd-accent, #0284c7)' : 'transparent';
+    final accentColor = change != null
+        ? 'var(--vd-accent, #0284c7)'
+        : 'transparent';
 
     return div(
       attributes: {
@@ -334,7 +323,7 @@ class MetadataViewer extends StatelessComponent {
         ),
 
         if (change != null) ...[
-          if (change.baseline != null)
+          if (change.baseline case final baseline?)
             div(
               attributes: const {
                 'style':
@@ -349,10 +338,10 @@ class MetadataViewer extends StatelessComponent {
                   },
                   [.text('−')],
                 ),
-                span([.text(change.baseline!)]),
+                span([.text(baseline)]),
               ],
             ),
-          if (change.current != null)
+          if (change.current case final current?)
             div(
               attributes: const {
                 'style':
@@ -367,7 +356,7 @@ class MetadataViewer extends StatelessComponent {
                   },
                   [.text('+')],
                 ),
-                span([.text(change.current!)]),
+                span([.text(current)]),
               ],
             ),
         ] else ...[

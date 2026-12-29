@@ -82,10 +82,10 @@ void main() {
         final session1 = await daemon.createWorkerSession();
         final session2 = await daemon.createWorkerSession();
 
-        await Future.wait([
+        await [
           session1.navigate('${server.baseUrl}/'),
           session2.navigate('${server.baseUrl}/'),
-        ]);
+        ].wait;
 
         final bytesDesktop = await session1.captureViewportSnapshot(
           viewport: SnapshotViewport.desktop,
@@ -105,10 +105,10 @@ void main() {
         expect(imgMobile!.width, equals(SnapshotViewport.mobile.width));
         expect(imgMobile.height, equals(1200));
 
-        await Future.wait([
+        await [
           session1.close(),
           session2.close(),
-        ]);
+        ].wait;
       } finally {
         await daemon?.close();
         await server.close();

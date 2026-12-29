@@ -87,15 +87,15 @@ final class DiffManifest {
         metadataChanged++;
       }
       switch (entry.status) {
-        case DiffStatus.changed:
+        case .changed:
           changed++;
-        case DiffStatus.added:
+        case .added:
           added++;
-        case DiffStatus.removed:
+        case .removed:
           removed++;
-        case DiffStatus.failed:
+        case .failed:
           failed++;
-        case DiffStatus.unchanged:
+        case .unchanged:
           unchanged++;
       }
     }
@@ -126,14 +126,13 @@ final class DiffManifest {
     'removedCount': removedCount,
     'failedCount': failedCount,
     'unchangedCount': unchangedCount,
-    'entries': entries.map((e) => e.toJson()).toList(),
+    'entries': [for (final entry in entries) entry.toJson()],
   };
 
   factory DiffManifest.fromJson(Map<String, dynamic> json) => DiffManifest(
     site: json['site'] as String? ?? 'docs',
-    timestamp: json['timestamp'] != null
-        ? DateTime.tryParse(json['timestamp'] as String) ?? DateTime.now()
-        : DateTime.now(),
+    timestamp:
+        DateTime.tryParse(json['timestamp'] as String? ?? '') ?? DateTime.now(),
     baseRef: json['baseRef'] as String? ?? 'main',
     totalCount: json['totalCount'] as int? ?? 0,
     changedCount: json['changedCount'] as int? ?? 0,
@@ -142,18 +141,15 @@ final class DiffManifest {
     removedCount: json['removedCount'] as int? ?? 0,
     failedCount: json['failedCount'] as int? ?? 0,
     unchangedCount: json['unchangedCount'] as int? ?? 0,
-    entries:
-        (json['entries'] as List<dynamic>?)
-            ?.map((e) => DiffEntry.fromJson(e as Map<String, dynamic>))
-            .toList() ??
-        const [],
+    entries: [
+      for (final entry in json['entries'] as List<dynamic>? ?? const [])
+        DiffEntry.fromJson(entry as Map<String, dynamic>),
+    ],
   );
 
   /// Saves this manifest as JSON to [file].
   void saveToFile(File file) {
-    if (!file.parent.existsSync()) {
-      file.parent.createSync(recursive: true);
-    }
+    file.parent.createSync(recursive: true);
     const encoder = JsonEncoder.withIndent('  ');
     file.writeAsStringSync(encoder.convert(toJson()));
   }

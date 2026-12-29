@@ -140,7 +140,7 @@ class CanvasComponent extends StatelessComponent {
         ]),
 
         div(classes: 'vd-canvas-metrics', [
-          if (activeEntry.status == DiffStatus.changed) ...[
+          if (activeEntry.status == .changed) ...[
             span(
               attributes: const {
                 'style':
@@ -153,7 +153,7 @@ class CanvasComponent extends StatelessComponent {
                 ),
               ],
             ),
-          ] else if (activeEntry.status == DiffStatus.unchanged) ...[
+          ] else if (activeEntry.status == .unchanged) ...[
             const span(
               attributes: {
                 'style':
@@ -167,12 +167,12 @@ class CanvasComponent extends StatelessComponent {
 
       div(classes: 'vd-viewport-container', [
         switch (mode) {
-          ReviewMode.sideBySide => SideBySideViewer(entry: activeEntry),
-          ReviewMode.swipe => SwipeSliderViewer(entry: activeEntry),
-          ReviewMode.onionSkin => OnionSkinViewer(entry: activeEntry),
-          ReviewMode.diffMask => DiffMaskViewer(entry: activeEntry),
-          ReviewMode.toggle => ToggleViewer(entry: activeEntry),
-          ReviewMode.metadata => MetadataViewer(entry: activeEntry),
+          .sideBySide => SideBySideViewer(entry: activeEntry),
+          .swipe => SwipeSliderViewer(entry: activeEntry),
+          .onionSkin => OnionSkinViewer(entry: activeEntry),
+          .diffMask => DiffMaskViewer(entry: activeEntry),
+          .toggle => ToggleViewer(entry: activeEntry),
+          .metadata => MetadataViewer(entry: activeEntry),
         },
       ]),
     ]);

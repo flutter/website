@@ -72,13 +72,9 @@ final class VisualDiffServer {
             path.join(visualDiffDirectory.path, 'diff_manifest.json'),
           );
           if (manifestFile.existsSync()) {
-            request.response.headers.contentType = ContentType(
-              'application',
-              'json',
-              charset: 'utf-8',
-            );
+            request.response.headers.contentType = ContentType.json;
             request.response.headers.set(
-              'Cache-Control',
+              HttpHeaders.cacheControlHeader,
               'no-store, no-cache, must-revalidate, max-age=0',
             );
             await manifestFile.openRead().pipe(request.response);
@@ -98,7 +94,10 @@ final class VisualDiffServer {
             request.response.headers.contentType = _resolveContentType(
               artifactFile.path,
             );
-            request.response.headers.add('Cache-Control', 'no-cache');
+            request.response.headers.add(
+              HttpHeaders.cacheControlHeader,
+              'no-cache',
+            );
             await artifactFile.openRead().pipe(request.response);
             return;
           }
@@ -112,10 +111,10 @@ final class VisualDiffServer {
               appFile.path,
             );
             request.response.headers.set(
-              'Cache-Control',
+              HttpHeaders.cacheControlHeader,
               'no-store, no-cache, must-revalidate, max-age=0',
             );
-            request.response.headers.set('Pragma', 'no-cache');
+            request.response.headers.set(HttpHeaders.pragmaHeader, 'no-cache');
             await appFile.openRead().pipe(request.response);
             return;
           }
@@ -125,11 +124,7 @@ final class VisualDiffServer {
           if (ext.isEmpty) {
             final indexFile = File(path.join(webDir.path, 'index.html'));
             if (indexFile.existsSync()) {
-              request.response.headers.contentType = ContentType(
-                'text',
-                'html',
-                charset: 'utf-8',
-              );
+              request.response.headers.contentType = ContentType.html;
               await indexFile.openRead().pipe(request.response);
               return;
             }
@@ -182,10 +177,10 @@ final class VisualDiffServer {
   }
 
   static final Map<String, ContentType> _mimeTypes = {
-    '.html': ContentType('text', 'html', charset: 'utf-8'),
+    '.html': ContentType.html,
     '.css': ContentType('text', 'css', charset: 'utf-8'),
     '.js': ContentType('application', 'javascript', charset: 'utf-8'),
-    '.json': ContentType('application', 'json', charset: 'utf-8'),
+    '.json': ContentType.json,
     '.png': ContentType('image', 'png'),
     '.jpg': ContentType('image', 'jpeg'),
     '.jpeg': ContentType('image', 'jpeg'),

@@ -34,7 +34,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
   String searchQuery = '';
   String statusFilter = 'all';
   String activeViewport = 'desktop';
-  ReviewMode currentMode = ReviewMode.swipe;
+  ReviewMode currentMode = .swipe;
   bool sortByChange = true;
   bool isDarkMode = true;
   bool showShortcuts = false;
@@ -49,9 +49,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
   }
 
   DiffRoute? get selectedRoute {
-    final groups = routeGroups;
-    if (selectedRoutePath == null) return null;
-    return groups[selectedRoutePath];
+    return routeGroups[selectedRoutePath];
   }
 
   DiffEntry? get selectedEntry {
@@ -100,32 +98,28 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
 
       switch (e.key) {
         case '1':
-          setState(() => currentMode = ReviewMode.sideBySide);
+          setState(() => currentMode = .sideBySide);
         case '2':
-          setState(() => currentMode = ReviewMode.swipe);
+          setState(() => currentMode = .swipe);
         case '3':
-          setState(() => currentMode = ReviewMode.onionSkin);
+          setState(() => currentMode = .onionSkin);
         case '4':
-          setState(() => currentMode = ReviewMode.diffMask);
+          setState(() => currentMode = .diffMask);
         case '5':
-          setState(() => currentMode = ReviewMode.toggle);
+          setState(() => currentMode = .toggle);
         case '6':
-          setState(() => currentMode = ReviewMode.metadata);
-        case 'v':
-        case 'V':
+          setState(() => currentMode = .metadata);
+        case 'v' || 'V':
           setState(() {
             activeViewport = activeViewport == 'desktop' ? 'mobile' : 'desktop';
           });
-        case 'k':
-        case 'ArrowUp':
+        case 'k' || 'ArrowUp':
           e.preventDefault();
           _navigateRelative(-1);
-        case 'j':
-        case 'ArrowDown':
+        case 'j' || 'ArrowDown':
           e.preventDefault();
           _navigateRelative(1);
-        case 't':
-        case 'T':
+        case 't' || 'T':
           setState(() => isDarkMode = !isDarkMode);
         case '?':
           setState(() => showShortcuts = !showShortcuts);
@@ -184,10 +178,9 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
   void _selectInitialRoute() {
     final routes = filteredRoutes;
     if (routes.isNotEmpty) {
-      final changed = routes.where((r) => r.hasDiff);
-      selectedRoutePath = changed.isNotEmpty
-          ? changed.first.route
-          : routes.first.route;
+      final initialRoute =
+          routes.where((r) => r.hasDiff).firstOrNull ?? routes.first;
+      selectedRoutePath = initialRoute.route;
     }
   }
 
@@ -230,16 +223,16 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
     routes.sort((routeA, routeB) {
       if (sortByChange) {
         if (routeA.status != routeB.status) {
-          const order = {
-            DiffStatus.failed: 0,
-            DiffStatus.changed: 1,
-            DiffStatus.added: 2,
-            DiffStatus.removed: 3,
-            DiffStatus.unchanged: 4,
-          };
-          return (order[routeA.status] ?? 4).compareTo(
-            order[routeB.status] ?? 4,
-          );
+          const order = <DiffStatus>[
+            .failed,
+            .changed,
+            .added,
+            .removed,
+            .unchanged,
+          ];
+          return order
+              .indexOf(routeA.status)
+              .compareTo(order.indexOf(routeB.status));
         }
         final diffCmp = routeB.maxDiffPercentage.compareTo(
           routeA.maxDiffPercentage,
@@ -296,7 +289,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
 
     final allRoutesMap = routeGroups;
     final changedRoutesCount = allRoutesMap.values
-        .where((r) => r.status == DiffStatus.changed)
+        .where((r) => r.status == .changed)
         .length;
 
     return div(
@@ -358,7 +351,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
           route: '/reference/flutter-cli',
           viewport: 'desktop',
           filename: 'reference__flutter-cli@desktop.png',
-          status: DiffStatus.changed,
+          status: .changed,
           diffPercentage: 1.54,
           diffPixels: 59720,
           totalPixels: 3878400,
@@ -373,7 +366,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
           route: '/reference/flutter-cli',
           viewport: 'mobile',
           filename: 'reference__flutter-cli@mobile.png',
-          status: DiffStatus.changed,
+          status: .changed,
           diffPercentage: 0.82,
           diffPixels: 15420,
           totalPixels: 1878400,
@@ -388,7 +381,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
           route: '/ui/new-feature',
           viewport: 'desktop',
           filename: 'ui__new-feature@desktop.png',
-          status: DiffStatus.added,
+          status: .added,
           diffPercentage: 100.0,
           diffPixels: 1024000,
           totalPixels: 1024000,
@@ -401,7 +394,7 @@ class _VisualDiffAppState extends State<VisualDiffApp> {
           route: '/404',
           viewport: 'desktop',
           filename: '404@desktop.png',
-          status: DiffStatus.unchanged,
+          status: .unchanged,
           diffPercentage: 0.0,
           diffPixels: 0,
           totalPixels: 1342720,

@@ -12,8 +12,8 @@ enum SnapshotBackend {
 
   static SnapshotBackend fromString(String? value) {
     return switch (value?.toLowerCase().trim()) {
-      'obscura' => SnapshotBackend.obscura,
-      _ => SnapshotBackend.chrome,
+      'obscura' => .obscura,
+      _ => .chrome,
     };
   }
 }

@@ -32,7 +32,7 @@ final class SnapshotRunner {
   final FontCache fontCache;
 
   SnapshotRunner({
-    this.backend = SnapshotBackend.chrome,
+    this.backend = .chrome,
     this.customChromePath,
     this.customObscuraPath,
     this.concurrency = 6,
@@ -99,7 +99,7 @@ final class SnapshotRunner {
       outputDirectory.createSync(recursive: true);
     }
 
-    if (backend == SnapshotBackend.obscura) {
+    if (backend == .obscura) {
       return await _captureEagerSnapshotsWithObscura(
         server: server,
         routeStream: routeStream,
@@ -123,40 +123,36 @@ final class SnapshotRunner {
 
     final workerCount = concurrency.clamp(1, 16);
     // Use separate browser processes to render and encode PNGs in parallel.
-    final browserPoolSize = (workerCount / 2).clamp(1, 4).toInt();
+    final browserPoolSize = (workerCount ~/ 2).clamp(1, 4);
 
     // Fetch fonts while the browsers start.
     final prewarmFuture = fontCache.prewarm();
-    final browsersFuture = Future.wait(
-      List.generate(
-        browserPoolSize,
-        (_) => puppeteer.launch(
-          executablePath: chromePath,
-          headless: true,
-          args: [
-            '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-            '--disable-gpu',
-            '--disable-extensions',
-            '--disable-background-timer-throttling',
-            '--disable-backgrounding-occluded-windows',
-            '--disable-renderer-backgrounding',
-            '--disable-ipc-flooding-protection',
-            '--hide-scrollbars',
-            '--mute-audio',
-            '--no-first-run',
-            '--no-default-browser-check',
-            '--force-color-profile=srgb',
-            '--font-render-hinting=none',
-            '--disable-features=Translate,BackForwardCache,MediaRouter',
-            if (disableJavaScript) '--disable-javascript',
-          ],
-        ),
+    final browsers = await List.generate(
+      browserPoolSize,
+      (_) => puppeteer.launch(
+        executablePath: chromePath,
+        headless: true,
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu',
+          '--disable-extensions',
+          '--disable-background-timer-throttling',
+          '--disable-backgrounding-occluded-windows',
+          '--disable-renderer-backgrounding',
+          '--disable-ipc-flooding-protection',
+          '--hide-scrollbars',
+          '--mute-audio',
+          '--no-first-run',
+          '--no-default-browser-check',
+          '--force-color-profile=srgb',
+          '--font-render-hinting=none',
+          '--disable-features=Translate,BackForwardCache,MediaRouter',
+          if (disableJavaScript) '--disable-javascript',
+        ],
       ),
-    );
-
-    final browsers = await browsersFuture;
+    ).wait;
     await prewarmFuture;
 
     var capturedCount = 0;
@@ -207,8 +203,7 @@ final class SnapshotRunner {
     try {
       final workers = <Future<void>>[];
 
-      late final StreamSubscription<String> streamSub;
-      streamSub = routeStream.listen(
+      final streamSub = routeStream.listen(
         (route) {
           var routeSkipped = false;
           if (canSkipUnchanged && buildDirectory != null) {
@@ -222,17 +217,14 @@ final class SnapshotRunner {
                 currentRouteHashes[route] = hash;
 
                 if (effectiveBaselineHashes.routeHashes[route] == hash) {
-                  var allBaselineSnapshotsExist = true;
-                  for (final vp in viewports) {
-                    final filename = snapshotFileName(route, vp.name);
-                    final src = File(
-                      path.join(baselineDirectory.path, filename),
-                    );
-                    if (!src.existsSync()) {
-                      allBaselineSnapshotsExist = false;
-                      break;
-                    }
-                  }
+                  final allBaselineSnapshotsExist = viewports.every(
+                    (vp) => File(
+                      path.join(
+                        baselineDirectory.path,
+                        snapshotFileName(route, vp.name),
+                      ),
+                    ).existsSync(),
+                  );
 
                   if (allBaselineSnapshotsExist) {
                     for (final vp in viewports) {
@@ -281,7 +273,7 @@ final class SnapshotRunner {
         onDone: () {
           streamCompleted = true;
         },
-        onError: (Object e) {
+        onError: (_) {
           streamCompleted = true;
         },
       );
@@ -305,22 +297,20 @@ final class SnapshotRunner {
             page.onRequest.listen((request) async {
               try {
                 final uri = Uri.tryParse(request.url);
-                final host = uri?.host.toLowerCase() ?? '';
-                if (uri != null &&
-                    (host == 'localhost' ||
-                        host == '127.0.0.1' ||
-                        uri.scheme == 'data')) {
+                if (uri
+                    case Uri(host: 'localhost' || '127.0.0.1') ||
+                        Uri(scheme: 'data')) {
                   await request.continueRequest();
-                } else if (host == 'dart.dev' ||
-                    host == 'www.dart.dev' ||
-                    host == 'flutter.dev' ||
-                    host == 'docs.flutter.dev') {
-                  final queryStr = uri != null && uri.hasQuery
-                      ? '?${uri.query}'
-                      : '';
-                  final localUrl =
-                      '${server.baseUrl}${uri?.path ?? ''}$queryStr';
-                  await request.continueRequest(url: localUrl);
+                } else if (uri case Uri(
+                  host: 'dart.dev' ||
+                      'www.dart.dev' ||
+                      'flutter.dev' ||
+                      'docs.flutter.dev',
+                )) {
+                  final query = uri.hasQuery ? '?${uri.query}' : '';
+                  await request.continueRequest(
+                    url: '${server.baseUrl}${uri.path}$query',
+                  );
                 } else if (FontCache.isFontUrl(request.url)) {
                   inFlightRequests++;
                   try {
@@ -402,13 +392,11 @@ final class SnapshotRunner {
             while (!streamCompleted || taskQueue.isNotEmpty) {
               if (taskQueue.isEmpty) {
                 if (streamCompleted) break;
-                await Future<void>.delayed(const Duration(milliseconds: 25));
+                await Future.pause(const Duration(milliseconds: 25));
                 continue;
               }
 
-              final task = taskQueue.removeFirst();
-              final route = task.route;
-              final viewport = task.viewport;
+              final (:route, :viewport) = taskQueue.removeFirst();
 
               try {
                 if (currentViewport?.name != viewport.name) {
@@ -445,9 +433,7 @@ final class SnapshotRunner {
                   );
                   while (inFlightRequests > 0 &&
                       DateTime.now().isBefore(fontDeadline)) {
-                    await Future<void>.delayed(
-                      const Duration(milliseconds: 10),
-                    );
+                    await Future.pause(const Duration(milliseconds: 10));
                   }
                 }
 
@@ -536,10 +522,10 @@ final class SnapshotRunner {
         }());
       }
 
-      await Future.wait(workers);
+      await workers.wait;
       await streamSub.cancel();
     } finally {
-      await Future.wait(browsers.map((b) => b.close()));
+      await browsers.map((b) => b.close()).wait;
       fontCache.close();
     }
 
@@ -650,8 +636,7 @@ final class SnapshotRunner {
     try {
       final workers = <Future<void>>[];
 
-      late final StreamSubscription<String> streamSub;
-      streamSub = routeStream.listen(
+      final streamSub = routeStream.listen(
         (route) {
           var routeSkipped = false;
           if (canSkipUnchanged && buildDirectory != null) {
@@ -665,17 +650,14 @@ final class SnapshotRunner {
                 currentRouteHashes[route] = hash;
 
                 if (effectiveBaselineHashes.routeHashes[route] == hash) {
-                  var allBaselineSnapshotsExist = true;
-                  for (final vp in viewports) {
-                    final filename = snapshotFileName(route, vp.name);
-                    final src = File(
-                      path.join(baselineDirectory.path, filename),
-                    );
-                    if (!src.existsSync()) {
-                      allBaselineSnapshotsExist = false;
-                      break;
-                    }
-                  }
+                  final allBaselineSnapshotsExist = viewports.every(
+                    (vp) => File(
+                      path.join(
+                        baselineDirectory.path,
+                        snapshotFileName(route, vp.name),
+                      ),
+                    ).existsSync(),
+                  );
 
                   if (allBaselineSnapshotsExist) {
                     for (final vp in viewports) {
@@ -722,7 +704,7 @@ final class SnapshotRunner {
         onDone: () {
           streamCompleted = true;
         },
-        onError: (Object e) {
+        onError: (_) {
           streamCompleted = true;
         },
       );
@@ -730,9 +712,7 @@ final class SnapshotRunner {
       for (var workerIndex = 0; workerIndex < workerCount; workerIndex++) {
         workers.add(() async {
           if (workerIndex > 0) {
-            await Future<void>.delayed(
-              Duration(milliseconds: 50 * workerIndex),
-            );
+            await Future.pause(Duration(milliseconds: 50 * workerIndex));
           }
           var session = await daemon.createWorkerSession(
             disableJavaScript: disableJavaScript,
@@ -742,7 +722,7 @@ final class SnapshotRunner {
             while (!streamCompleted || taskQueue.isNotEmpty) {
               if (taskQueue.isEmpty) {
                 if (streamCompleted) break;
-                await Future<void>.delayed(const Duration(milliseconds: 25));
+                await Future.pause(const Duration(milliseconds: 25));
                 continue;
               }
 
@@ -810,7 +790,7 @@ final class SnapshotRunner {
         }());
       }
 
-      await Future.wait(workers);
+      await workers.wait;
       await streamSub.cancel();
     } finally {
       await daemon.close();
@@ -846,7 +826,7 @@ final class SnapshotRunner {
         );
         final existing = SiteContentHashes.loadFromFile(hashesFile);
         final mergedRouteHashes = <String, String>{
-          if (existing != null) ...existing.routeHashes,
+          ...?existing?.routeHashes,
           ...currentRouteHashes,
         };
         final siteHashes = SiteContentHashes(
@@ -869,8 +849,8 @@ final class SnapshotRunner {
             mergedMeta.addAll(existingJson);
           } catch (_) {}
         }
-        for (final entry in capturedMetadata.entries) {
-          mergedMeta[entry.key] = entry.value.toJson();
+        for (final MapEntry(:key, :value) in capturedMetadata.entries) {
+          mergedMeta[key] = value.toJson();
         }
         const encoder = JsonEncoder.withIndent('  ');
         metaFile.writeAsStringSync(encoder.convert(mergedMeta));
@@ -886,8 +866,8 @@ final class SnapshotRunner {
           final existingJson = jsonDecode(
             failedFile.readAsStringSync(),
           ) as Map<String, dynamic>;
-          for (final entry in existingJson.entries) {
-            mergedFailed[entry.key] = entry.value.toString();
+          for (final MapEntry(:key, :value) in existingJson.entries) {
+            mergedFailed[key] = value.toString();
           }
         } catch (_) {}
       }
@@ -909,21 +889,10 @@ final class SnapshotRunner {
 
   /// Finds a usable Chrome or Chromium executable on the current platform.
   static String? _findChromeExecutable(String? customPath) {
-    if (customPath != null && File(customPath).existsSync()) {
-      return customPath;
-    }
-
-    if (Platform.environment['CHROME_EXECUTABLE'] case final envPath?
-        when File(envPath).existsSync()) {
-      return envPath;
-    }
-
-    if (Platform.environment['PUPPETEER_EXECUTABLE_PATH'] case final envPath?
-        when File(envPath).existsSync()) {
-      return envPath;
-    }
-
-    final candidatePaths = <String>[
+    final candidatePaths = [
+      ?customPath,
+      ?Platform.environment['CHROME_EXECUTABLE'],
+      ?Platform.environment['PUPPETEER_EXECUTABLE_PATH'],
       if (Platform.isMacOS) ...const [
         '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
         '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -944,12 +913,8 @@ final class SnapshotRunner {
       ],
     ];
 
-    for (final candidate in candidatePaths) {
-      if (File(candidate).existsSync()) {
-        return candidate;
-      }
-    }
-
-    return null;
+    return candidatePaths
+        .where((candidate) => File(candidate).existsSync())
+        .firstOrNull;
   }
 }

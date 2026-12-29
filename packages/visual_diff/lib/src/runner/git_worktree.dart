@@ -17,10 +17,9 @@ final class GitWorktree {
     required String repositoryRoot,
     String baseRef = 'main',
   }) async {
-    final systemTemp = Directory.systemTemp;
     final worktreeDir = Directory(
       path.join(
-        systemTemp.path,
+        Directory.systemTemp.path,
         'flutter_website_baseline_${DateTime.now().millisecondsSinceEpoch}',
       ),
     );
@@ -43,25 +42,18 @@ final class GitWorktree {
 
   /// Removes the temporary Git worktree and its directory.
   Future<void> cleanup({required String repositoryRoot}) async {
-    await _cleanupWorktree(repositoryRoot, directory);
-  }
-
-  static Future<void> _cleanupWorktree(
-    String repositoryRoot,
-    Directory worktreeDir,
-  ) async {
     print('Removing the temporary Git worktree...');
     try {
       await Process.run(
         'git',
-        ['worktree', 'remove', '--force', worktreeDir.path],
+        ['worktree', 'remove', '--force', directory.path],
         workingDirectory: repositoryRoot,
       );
     } catch (_) {}
 
-    if (worktreeDir.existsSync()) {
+    if (directory.existsSync()) {
       try {
-        worktreeDir.deleteSync(recursive: true);
+        directory.deleteSync(recursive: true);
       } catch (_) {}
     }
   }

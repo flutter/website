@@ -109,11 +109,11 @@ void main() {
       final cache = FontCache(cacheDirectory: tempDir);
       final testUrl = 'http://localhost:${server.port}/font.css';
 
-      final results = await Future.wait([
+      final results = await [
         cache.getOrFetch(testUrl),
         cache.getOrFetch(testUrl),
         cache.getOrFetch(testUrl),
-      ]);
+      ].wait;
 
       expect(results.length, equals(3));
       for (final res in results) {

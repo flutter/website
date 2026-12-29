@@ -28,7 +28,7 @@ final class HeaderMetadata {
 
   Map<String, dynamic> toJson() => {
     'title': title,
-    if (canonical != null) 'canonical': canonical,
+    'canonical': ?canonical,
     'meta': meta,
   };
 
@@ -92,8 +92,8 @@ final class HeaderPropertyDiff {
 
   Map<String, dynamic> toJson() => {
     'type': type.name,
-    if (baseline != null) 'baseline': baseline,
-    if (current != null) 'current': current,
+    'baseline': ?baseline,
+    'current': ?current,
   };
 
   factory HeaderPropertyDiff.fromJson(Map<String, dynamic> json) =>
@@ -135,11 +135,11 @@ final class HeaderDiff {
   Map<String, dynamic> toJson() => {
     'hasDiff': hasDiff,
     'titleChanged': titleChanged,
-    if (baselineTitle != null) 'baselineTitle': baselineTitle,
-    if (currentTitle != null) 'currentTitle': currentTitle,
+    'baselineTitle': ?baselineTitle,
+    'currentTitle': ?currentTitle,
     'canonicalChanged': canonicalChanged,
-    if (baselineCanonical != null) 'baselineCanonical': baselineCanonical,
-    if (currentCanonical != null) 'currentCanonical': currentCanonical,
+    'baselineCanonical': ?baselineCanonical,
+    'currentCanonical': ?currentCanonical,
     'metaChanges': metaChanges.map((k, v) => MapEntry(k, v.toJson())),
   };
 
@@ -168,8 +168,7 @@ final class HeaderDiff {
 
     final bTitle = baseline?.title ?? '';
     final cTitle = current?.title ?? '';
-    final titleChanged =
-        (baseline != null || current != null) && bTitle != cTitle;
+    final titleChanged = bTitle != cTitle;
 
     final bCanonical = baseline?.canonical;
     final cCanonical = current?.canonical;
@@ -179,29 +178,22 @@ final class HeaderDiff {
     final allMetaKeys = <String>{
       ...?baseline?.meta.keys,
       ...?current?.meta.keys,
-    }..toList().sort();
+    }.toList()..sort();
 
     for (final key in allMetaKeys) {
       final bVal = baseline?.meta[key];
       final cVal = current?.meta[key];
+      if (bVal == cVal) continue;
 
-      if (bVal == null && cVal != null) {
-        metaChanges[key] = HeaderPropertyDiff(
-          type: HeaderPropertyChangeType.added,
-          current: cVal,
-        );
-      } else if (bVal != null && cVal == null) {
-        metaChanges[key] = HeaderPropertyDiff(
-          type: HeaderPropertyChangeType.removed,
-          baseline: bVal,
-        );
-      } else if (bVal != cVal) {
-        metaChanges[key] = HeaderPropertyDiff(
-          type: HeaderPropertyChangeType.modified,
-          baseline: bVal,
-          current: cVal,
-        );
-      }
+      metaChanges[key] = HeaderPropertyDiff(
+        type: switch ((bVal, cVal)) {
+          (null, _) => .added,
+          (_, null) => .removed,
+          _ => .modified,
+        },
+        baseline: bVal,
+        current: cVal,
+      );
     }
 
     return HeaderDiff(

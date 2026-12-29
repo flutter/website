@@ -25,20 +25,20 @@ enum DiffStatus {
 
   /// The status label in the comparison report.
   String get label => switch (this) {
-    DiffStatus.changed => 'Changed',
-    DiffStatus.added => 'Added',
-    DiffStatus.removed => 'Removed',
-    DiffStatus.failed => 'Failed',
-    DiffStatus.unchanged => 'Unchanged',
+    .changed => 'Changed',
+    .added => 'Added',
+    .removed => 'Removed',
+    .failed => 'Failed',
+    .unchanged => 'Unchanged',
   };
 
   /// The status with the given name, or [unchanged] for an unknown name.
   static DiffStatus fromString(String value) => switch (value) {
-    'changed' => DiffStatus.changed,
-    'added' => DiffStatus.added,
-    'removed' => DiffStatus.removed,
-    'failed' => DiffStatus.failed,
-    _ => DiffStatus.unchanged,
+    'changed' => .changed,
+    'added' => .added,
+    'removed' => .removed,
+    'failed' => .failed,
+    _ => .unchanged,
   };
 }
 
@@ -117,7 +117,7 @@ final class DiffEntry {
   });
 
   /// Whether the screenshots or page metadata differ.
-  bool get hasDiff => status == DiffStatus.changed || hasHeaderDiff;
+  bool get hasDiff => status == .changed || hasHeaderDiff;
 
   /// Whether the page title, canonical URL, or meta tags changed.
   bool get hasHeaderDiff => headerDiff?.hasDiff ?? false;
@@ -136,11 +136,10 @@ final class DiffEntry {
     'baselineRelativePath': baselineRelativePath,
     'currentRelativePath': currentRelativePath,
     'diffRelativePath': diffRelativePath,
-    if (currentMetadata != null) 'currentMetadata': currentMetadata!.toJson(),
-    if (baselineMetadata != null)
-      'baselineMetadata': baselineMetadata!.toJson(),
-    if (headerDiff != null) 'headerDiff': headerDiff!.toJson(),
-    if (errorMessage != null) 'errorMessage': errorMessage,
+    'currentMetadata': ?currentMetadata?.toJson(),
+    'baselineMetadata': ?baselineMetadata?.toJson(),
+    'headerDiff': ?headerDiff?.toJson(),
+    'errorMessage': ?errorMessage,
   };
 
   factory DiffEntry.fromJson(Map<String, dynamic> json) => DiffEntry(
@@ -157,19 +156,18 @@ final class DiffEntry {
     baselineRelativePath: json['baselineRelativePath'] as String?,
     currentRelativePath: json['currentRelativePath'] as String?,
     diffRelativePath: json['diffRelativePath'] as String?,
-    currentMetadata: json['currentMetadata'] != null
-        ? HeaderMetadata.fromJson(
-            json['currentMetadata'] as Map<String, dynamic>,
-          )
-        : null,
-    baselineMetadata: json['baselineMetadata'] != null
-        ? HeaderMetadata.fromJson(
-            json['baselineMetadata'] as Map<String, dynamic>,
-          )
-        : null,
-    headerDiff: json['headerDiff'] != null
-        ? HeaderDiff.fromJson(json['headerDiff'] as Map<String, dynamic>)
-        : null,
+    currentMetadata: switch (json['currentMetadata']) {
+      final Map<String, dynamic> metadata => HeaderMetadata.fromJson(metadata),
+      _ => null,
+    },
+    baselineMetadata: switch (json['baselineMetadata']) {
+      final Map<String, dynamic> metadata => HeaderMetadata.fromJson(metadata),
+      _ => null,
+    },
+    headerDiff: switch (json['headerDiff']) {
+      final Map<String, dynamic> diff => HeaderDiff.fromJson(diff),
+      _ => null,
+    },
     errorMessage: json['errorMessage'] as String?,
   );
 }

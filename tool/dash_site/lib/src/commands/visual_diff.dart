@@ -167,14 +167,11 @@ final class VisualDiffCommand extends Command<int> {
   @override
   Future<int> run() async {
     final site = selectedSite;
-    final results = argResults;
+    final argResults = this.argResults!;
 
-    final updateBaselineRequested = results.get<bool>(
-      _updateBaselineFlag,
-      false,
-    );
-    final fromBranch = results?.option(_fromOption);
-    final useCurrentForBaseline = results.get<bool>(_currentFlag, false);
+    final updateBaselineRequested = argResults.flag(_updateBaselineFlag);
+    final fromBranch = argResults.option(_fromOption);
+    final useCurrentForBaseline = argResults.flag(_currentFlag);
 
     if (fromBranch != null && useCurrentForBaseline) {
       usageException('Specify either --$_fromOption or --$_currentFlag.');
@@ -183,8 +180,8 @@ final class VisualDiffCommand extends Command<int> {
     final isBaselineOperation =
         updateBaselineRequested || fromBranch != null || useCurrentForBaseline;
 
-    final shouldBuild = results.get<bool>(_buildFlag, true);
-    final branchRef = results?.option(_branchOption);
+    final shouldBuild = argResults.flag(_buildFlag);
+    final branchRef = argResults.option(_branchOption);
     if (!shouldBuild && (fromBranch != null || branchRef != null)) {
       final refOption = fromBranch != null ? _fromOption : _branchOption;
       final alternative = fromBranch != null
@@ -199,28 +196,31 @@ final class VisualDiffCommand extends Command<int> {
       );
     }
 
-    final shouldOpen = results.get<bool>(_openFlag, true);
-    final serveOnly = results.get<bool>(_serveFlag, false);
-    final explicitRoutes = results?.multiOption(_routeOption);
-    final filterPattern = results?.option(_routeFilterOption);
-    final limitStr = results?.option(_limitOption);
+    final shouldOpen = argResults.flag(_openFlag);
+    final serveOnly = argResults.flag(_serveFlag);
+    final explicitRoutes = argResults.multiOption(_routeOption);
+    final filterPattern = argResults.option(_routeFilterOption);
+    final limitStr = argResults.option(_limitOption);
     final limit = limitStr != null ? int.tryParse(limitStr) : null;
-    final viewportChoice = results?.option(_viewportOption) ?? 'all';
+    final viewports = switch (argResults.option(_viewportOption)) {
+      'desktop' => const <SnapshotViewport>[.desktop],
+      'mobile' => const <SnapshotViewport>[.mobile],
+      _ => SnapshotViewport.all,
+    };
     final concurrency =
-        int.tryParse(results?.option(_concurrencyOption) ?? '4') ?? 4;
-    final rendererName = results?.option(_rendererOption) ?? 'chrome';
-    final backend = rendererName == 'obscura'
-        ? SnapshotBackend.obscura
-        : SnapshotBackend.chrome;
-    final rendererPath = results?.option(_rendererPathOption);
-    final configPath = results?.option(_configOption);
-    final allRoutes = results.get<bool>(_allRoutesFlag, false);
-    final retryFailed = results.get<bool>(_retryFailedFlag, false);
+        int.tryParse(argResults.option(_concurrencyOption)!) ?? 4;
+    final backend = SnapshotBackend.values.byName(
+      argResults.option(_rendererOption)!,
+    );
+    final rendererPath = argResults.option(_rendererPathOption);
+    final configPath = argResults.option(_configOption);
+    final allRoutes = argResults.flag(_allRoutesFlag);
+    final retryFailed = argResults.flag(_retryFailedFlag);
     final maxHeight =
-        int.tryParse(results?.option(_maxHeightOption) ?? '4500') ?? 4500;
-    final enableJavaScript = results.get<bool>(_javascriptFlag, false);
+        int.tryParse(argResults.option(_maxHeightOption)!) ?? 4500;
+    final enableJavaScript = argResults.flag(_javascriptFlag);
     final minDiffPixels =
-        int.tryParse(results?.option(_minDiffPixelsOption) ?? '50') ?? 50;
+        int.tryParse(argResults.option(_minDiffPixelsOption)!) ?? 50;
 
     final VisualDiffConfig? config;
     if (configPath != null) {
@@ -249,18 +249,7 @@ final class VisualDiffCommand extends Command<int> {
       filterRegex = null;
     }
 
-    final List<SnapshotViewport> viewports;
-    switch (viewportChoice) {
-      case 'desktop':
-        viewports = [SnapshotViewport.desktop];
-      case 'mobile':
-        viewports = [SnapshotViewport.mobile];
-      case 'all':
-      default:
-        viewports = SnapshotViewport.all;
-    }
-
-    final customOutputDir = results?.option(_outputDirOption);
+    final customOutputDir = argResults.option(_outputDirOption);
     final visualDiffDir = Directory(
       customOutputDir ?? path.join(repositoryRoot, '.visual-diff', site.name),
     );
@@ -280,7 +269,7 @@ final class VisualDiffCommand extends Command<int> {
         try {
           final prevManifest = DiffManifest.loadFromFile(manifestFile);
           for (final entry in prevManifest.entries) {
-            if (entry.status == DiffStatus.failed) {
+            if (entry.status == .failed) {
               failedRoutes.add(entry.route);
             }
           }
@@ -307,14 +296,11 @@ final class VisualDiffCommand extends Command<int> {
     }
 
     final isTargeted =
-        (effectiveExplicitRoutes != null &&
-            effectiveExplicitRoutes.isNotEmpty) ||
+        effectiveExplicitRoutes.isNotEmpty ||
         filterPattern != null ||
         limit != null;
 
-    if (!visualDiffDir.existsSync()) {
-      visualDiffDir.createSync(recursive: true);
-    }
+    visualDiffDir.createSync(recursive: true);
 
     if (serveOnly) {
       return await _startReviewServer(
@@ -325,10 +311,8 @@ final class VisualDiffCommand extends Command<int> {
 
     final runner = SnapshotRunner(
       backend: backend,
-      customChromePath: backend == SnapshotBackend.chrome ? rendererPath : null,
-      customObscuraPath: backend == SnapshotBackend.obscura
-          ? rendererPath
-          : null,
+      customChromePath: backend == .chrome ? rendererPath : null,
+      customObscuraPath: backend == .obscura ? rendererPath : null,
       concurrency: concurrency,
       maxHeight: maxHeight,
       disableJavaScript: !enableJavaScript,
@@ -410,9 +394,9 @@ final class VisualDiffCommand extends Command<int> {
         final json = jsonDecode(
           baselineMetaFile.readAsStringSync(),
         ) as Map<String, dynamic>;
-        for (final entry in json.entries) {
-          baselineMetaMap[entry.key] = HeaderMetadata.fromJson(
-            entry.value as Map<String, dynamic>,
+        for (final MapEntry(:key, :value) in json.entries) {
+          baselineMetaMap[key] = HeaderMetadata.fromJson(
+            value as Map<String, dynamic>,
           );
         }
       } catch (_) {}
@@ -439,9 +423,7 @@ final class VisualDiffCommand extends Command<int> {
         path.join(repositoryRoot, site.buildOutputDirectory),
       );
     }
-    if (!currentBuildDir.existsSync()) {
-      currentBuildDir.createSync(recursive: true);
-    }
+    currentBuildDir.createSync(recursive: true);
 
     // Keep results for other routes when comparing a subset.
     if (!isTargeted && currentDir.existsSync()) {
@@ -473,7 +455,6 @@ final class VisualDiffCommand extends Command<int> {
               'Error: Could not resolve dependencies for "$branchRef".\n'
               '${pubGetResult.stderr}',
             );
-            await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
             return pubGetResult.exitCode;
           }
 
@@ -491,7 +472,6 @@ final class VisualDiffCommand extends Command<int> {
               'Error: Could not build ${site.name} from "$branchRef".\n'
               '${buildResult.stderr}',
             );
-            await branchWorktree.cleanup(repositoryRoot: repositoryRoot);
             return buildResult.exitCode;
           }
           buildFuture = Future.value(0);
@@ -523,7 +503,7 @@ final class VisualDiffCommand extends Command<int> {
 
       // Start capturing pages as soon as the build produces index.html.
       while (!buildDone && !indexFile.existsSync()) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await Future.pause(const Duration(milliseconds: 100));
       }
       if (shouldBuild) {
         indexReadyElapsed = buildStopwatch.elapsed;
@@ -617,7 +597,7 @@ final class VisualDiffCommand extends Command<int> {
         baseRef: 'baseline',
         targetRoutes: isTargeted ? capturedRoutes : null,
         targetViewports: viewports.length < SnapshotViewport.all.length
-            ? viewports.map((v) => v.name).toSet()
+            ? {for (final viewport in viewports) viewport.name}
             : null,
         onProgress: print,
       );
@@ -702,7 +682,7 @@ final class VisualDiffCommand extends Command<int> {
       print('Press Ctrl+C to stop the review server.');
       final sigint = ProcessSignal.sigint.watch();
       final sigterm = Platform.isWindows ? null : ProcessSignal.sigterm.watch();
-      await Future.any([sigint.first, if (sigterm != null) sigterm.first]);
+      await Future.any([sigint.first, ?sigterm?.first]);
       await reviewServer.close();
       print('\nReview server stopped.');
     }
@@ -715,7 +695,7 @@ final class VisualDiffCommand extends Command<int> {
     required String fromBranch,
     required Directory baselineDir,
     required bool isTargeted,
-    required List<String>? explicitRoutes,
+    required List<String> explicitRoutes,
     required RegExp? filterRegex,
     required int? limit,
     VisualDiffConfig? config,
@@ -836,7 +816,7 @@ final class VisualDiffCommand extends Command<int> {
     required Site site,
     required Directory baselineDir,
     required bool isTargeted,
-    required List<String>? explicitRoutes,
+    required List<String> explicitRoutes,
     required RegExp? filterRegex,
     required int? limit,
     VisualDiffConfig? config,
@@ -855,9 +835,7 @@ final class VisualDiffCommand extends Command<int> {
     final currentBuildDir = Directory(
       path.join(repositoryRoot, site.buildOutputDirectory),
     );
-    if (!currentBuildDir.existsSync()) {
-      currentBuildDir.createSync(recursive: true);
-    }
+    currentBuildDir.createSync(recursive: true);
 
     final indexFile = File(path.join(currentBuildDir.path, 'index.html'));
     final Future<int> buildFuture;
@@ -882,7 +860,7 @@ final class VisualDiffCommand extends Command<int> {
 
     // Start capturing pages as soon as the build produces index.html.
     while (!buildDone && !indexFile.existsSync()) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future.pause(const Duration(milliseconds: 100));
     }
     if (shouldBuild) {
       indexReadyElapsed = buildStopwatch.elapsed;
@@ -960,7 +938,7 @@ final class VisualDiffCommand extends Command<int> {
     required Directory diffOutputDir,
     required Directory visualDiffDir,
     required bool isTargeted,
-    required List<String>? explicitRoutes,
+    required List<String> explicitRoutes,
     required List<SnapshotViewport> viewports,
     int minDiffPixels = 50,
   }) async {
@@ -974,11 +952,9 @@ final class VisualDiffCommand extends Command<int> {
       return 1;
     }
 
-    if (!baselineDir.existsSync()) {
-      baselineDir.createSync(recursive: true);
-    }
+    baselineDir.createSync(recursive: true);
 
-    if (isTargeted && explicitRoutes != null && explicitRoutes.isNotEmpty) {
+    if (isTargeted && explicitRoutes.isNotEmpty) {
       print('Updating the baseline for the selected routes...');
       for (final route in explicitRoutes) {
         for (final vp in viewports) {
@@ -1039,7 +1015,7 @@ final class VisualDiffCommand extends Command<int> {
         manifestFile: manifestFile,
         site: site.name,
         baseRef: 'baseline',
-        targetRoutes: isTargeted ? explicitRoutes?.toSet() : null,
+        targetRoutes: isTargeted ? explicitRoutes.toSet() : null,
       );
     }
 
@@ -1067,13 +1043,10 @@ final class VisualDiffCommand extends Command<int> {
 
   static int _countPngSnapshots(Directory directory) {
     if (!directory.existsSync()) return 0;
-    var count = 0;
-    for (final entity in directory.listSync()) {
-      if (entity is File && entity.path.endsWith('.png')) {
-        count++;
-      }
-    }
-    return count;
+    return directory
+        .listSync()
+        .where((entity) => entity is File && entity.path.endsWith('.png'))
+        .length;
   }
 
   static String _formatDuration(Duration d) {

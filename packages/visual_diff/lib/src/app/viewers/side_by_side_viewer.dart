@@ -43,7 +43,7 @@ class SideBySideViewer extends StatelessComponent {
       div(classes: 'vd-2up-pane', [
         div(classes: 'vd-pane-header', [
           const span([.text('Current')]),
-          if (entry.status == DiffStatus.failed)
+          if (entry.status == .failed)
             const span([.text('Failed')])
           else if (entry.currentRelativePath == null)
             const span([.text('Removed')])
@@ -64,7 +64,7 @@ class SideBySideViewer extends StatelessComponent {
                   'color: var(--vd-text-muted); font-size: 13px;',
             },
             [
-              if (entry.status == DiffStatus.failed) ...[
+              if (entry.status == .failed) ...[
                 const div(
                   attributes: {
                     'style':
@@ -72,14 +72,14 @@ class SideBySideViewer extends StatelessComponent {
                   },
                   [.text('Could not capture the current screenshot.')],
                 ),
-                if (entry.errorMessage != null)
+                if (entry.errorMessage case final errorMessage?)
                   div(
                     attributes: const {
                       'style':
                           'font-family: var(--vd-mono); font-size: 11px; '
                           'word-break: break-word;',
                     },
-                    [.text(entry.errorMessage!)],
+                    [.text(errorMessage)],
                   ),
               ] else
                 const .text(

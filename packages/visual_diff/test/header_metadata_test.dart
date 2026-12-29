@@ -88,7 +88,10 @@ void main() {
 
       final diff = HeaderDiff.compare(baseline, current);
       expect(diff.hasDiff, isTrue);
-      expect(diff.metaChanges.containsKey('kept'), isFalse);
+      expect(
+        diff.metaChanges.keys,
+        orderedEquals(['added', 'modified', 'removed']),
+      );
 
       expect(
         diff.metaChanges['added']?.type,

@@ -67,23 +67,22 @@ final class ObscuraSession {
       {'url': 'about:blank'},
       false,
     );
-    final createResult = createRes['result'] as Map<String, dynamic>?;
-    final targetId = createResult?['targetId'] as String?;
-    if (targetId == null) {
-      throw StateError('Could not create an Obscura page: $createRes');
-    }
+    final targetId = switch (createRes) {
+      {'result': {'targetId': final String targetId}} => targetId,
+      _ => throw StateError('Could not create an Obscura page: $createRes'),
+    };
 
     final attachRes = await send(
       'Target.attachToTarget',
       {'targetId': targetId, 'flatten': true},
       false,
     );
-    final attachResult = attachRes['result'] as Map<String, dynamic>?;
-    final sid = attachResult?['sessionId'] as String?;
-    if (sid == null) {
-      throw StateError('Could not attach to target $targetId: $attachRes');
-    }
-    _sessionId = sid;
+    _sessionId = switch (attachRes) {
+      {'result': {'sessionId': final String sessionId}} => sessionId,
+      _ => throw StateError(
+        'Could not attach to target $targetId: $attachRes',
+      ),
+    };
 
     if (disableJavaScript) {
       await send(
@@ -108,7 +107,7 @@ final class ObscuraSession {
       'id': id,
       'method': method,
       'params': ?params,
-      if (attachSession && _sessionId != null) 'sessionId': _sessionId,
+      if (attachSession) 'sessionId': ?_sessionId,
     });
     _ws.add(payload);
 
@@ -161,12 +160,12 @@ final class ObscuraSession {
           true,
           timeout,
         );
-        final result = metricsRes['result'] as Map<String, dynamic>?;
-        final cssContentSize =
-            result?['cssContentSize'] as Map<String, dynamic>?;
-        final contentHeight = (cssContentSize?['height'] as num?)?.round();
-        if (contentHeight != null && contentHeight > 0) {
-          captureHeight = min(contentHeight, maxHeight);
+        if (metricsRes
+            case {
+              'result': {'cssContentSize': {'height': final num height}},
+            }
+            when height.round() > 0) {
+          captureHeight = min(height.round(), maxHeight);
         }
       } catch (_) {}
     }
@@ -189,13 +188,13 @@ final class ObscuraSession {
       timeout,
     );
 
-    final shotResult = shotRes['result'] as Map<String, dynamic>?;
-    final base64Data = shotResult?['data'] as String?;
-    if (base64Data == null || base64Data.isEmpty) {
-      throw StateError('Page.captureScreenshot returned no data: $shotRes');
-    }
-
-    return base64Decode(base64Data);
+    return switch (shotRes) {
+      {'result': {'data': final String data}} when data.isNotEmpty =>
+        base64Decode(data),
+      _ => throw StateError(
+        'Page.captureScreenshot returned no data: $shotRes',
+      ),
+    };
   }
 
   /// Closes this session and its dedicated WebSocket.
@@ -287,8 +286,8 @@ final class ObscuraDaemon {
     );
 
     // Drain both pipes so full buffers don't block the Obscura process.
-    process.stdout.listen((_) {});
-    process.stderr.listen((_) {});
+    unawaited(process.stdout.drain<void>());
+    unawaited(process.stderr.drain<void>());
 
     // Wait until the CDP server is listening.
     final client = HttpClient();
@@ -306,7 +305,7 @@ final class ObscuraDaemon {
           break;
         }
       } catch (_) {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await Future.pause(const Duration(milliseconds: 50));
       }
     }
     client.close();
@@ -367,21 +366,21 @@ final class ObscuraDaemon {
   /// Creates a new target page and attaches to it, returning its `sessionId`.
   Future<String> createSession({bool disableJavaScript = true}) async {
     final createRes = await send('Target.createTarget', {'url': 'about:blank'});
-    final createResult = createRes['result'] as Map<String, dynamic>?;
-    final targetId = createResult?['targetId'] as String?;
-    if (targetId == null) {
-      throw StateError('Could not create an Obscura page: $createRes');
-    }
+    final targetId = switch (createRes) {
+      {'result': {'targetId': final String targetId}} => targetId,
+      _ => throw StateError('Could not create an Obscura page: $createRes'),
+    };
 
     final attachRes = await send('Target.attachToTarget', {
       'targetId': targetId,
       'flatten': true,
     });
-    final attachResult = attachRes['result'] as Map<String, dynamic>?;
-    final sessionId = attachResult?['sessionId'] as String?;
-    if (sessionId == null) {
-      throw StateError('Could not attach to target $targetId: $attachRes');
-    }
+    final sessionId = switch (attachRes) {
+      {'result': {'sessionId': final String sessionId}} => sessionId,
+      _ => throw StateError(
+        'Could not attach to target $targetId: $attachRes',
+      ),
+    };
 
     if (disableJavaScript) {
       await send('Emulation.setScriptExecutionDisabled', {
@@ -425,12 +424,12 @@ final class ObscuraDaemon {
           sessionId,
           timeout,
         );
-        final result = metricsRes['result'] as Map<String, dynamic>?;
-        final cssContentSize =
-            result?['cssContentSize'] as Map<String, dynamic>?;
-        final contentHeight = (cssContentSize?['height'] as num?)?.round();
-        if (contentHeight != null && contentHeight > 0) {
-          captureHeight = min(contentHeight, maxHeight);
+        if (metricsRes
+            case {
+              'result': {'cssContentSize': {'height': final num height}},
+            }
+            when height.round() > 0) {
+          captureHeight = min(height.round(), maxHeight);
         }
       } catch (_) {}
     }
@@ -453,13 +452,13 @@ final class ObscuraDaemon {
       timeout,
     );
 
-    final shotResult = shotRes['result'] as Map<String, dynamic>?;
-    final base64Data = shotResult?['data'] as String?;
-    if (base64Data == null || base64Data.isEmpty) {
-      throw StateError('Page.captureScreenshot returned no data: $shotRes');
-    }
-
-    return base64Decode(base64Data);
+    return switch (shotRes) {
+      {'result': {'data': final String data}} when data.isNotEmpty =>
+        base64Decode(data),
+      _ => throw StateError(
+        'Page.captureScreenshot returned no data: $shotRes',
+      ),
+    };
   }
 
   /// Shuts down the CDP WebSocket and terminates the `obscura serve` process.

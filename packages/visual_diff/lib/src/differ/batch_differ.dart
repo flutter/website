@@ -34,15 +34,11 @@ import 'pixel_differ.dart';
     viewport = 'desktop';
   }
 
-  final String route;
-  if (routeKey == '__root__') {
-    route = '/';
-  } else if (routeKey.startsWith('/')) {
-    route = routeKey;
-  } else {
-    final segments = routeKey.split('__');
-    route = '/${segments.join('/')}';
-  }
+  final route = switch (routeKey) {
+    '__root__' => '/',
+    _ when routeKey.startsWith('/') => routeKey,
+    _ => '/${routeKey.replaceAll('__', '/')}',
+  };
 
   return (route: route, viewport: viewport);
 }
@@ -85,18 +81,45 @@ bool bytesEqualForTesting(Uint8List a, Uint8List b) => _bytesEqual(a, b);
 
 /// Reads the dimensions from the PNG header without decoding the image.
 ({int width, int height}) _readPngDimensions(Uint8List bytes) {
-  if (bytes.length >= 24 &&
-      bytes[0] == 0x89 &&
-      bytes[1] == 0x50 &&
-      bytes[2] == 0x4E &&
-      bytes[3] == 0x47) {
-    final width =
-        (bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19];
-    final height =
-        (bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23];
-    return (width: width, height: height);
+  if (bytes case [0x89, 0x50, 0x4E, 0x47, ...] when bytes.length >= 24) {
+    final data = ByteData.sublistView(bytes);
+    return (width: data.getUint32(16), height: data.getUint32(20));
   }
   return (width: 0, height: 0);
+}
+
+/// Reads the dimensions of the PNG in [file],
+/// decoding the image only if its header is invalid.
+({int width, int height}) _readImageDimensions(File file) {
+  final bytes = file.readAsBytesSync();
+  final dimensions = _readPngDimensions(bytes);
+  if (dimensions.width > 0 && dimensions.height > 0) return dimensions;
+
+  final image = img.decodePng(bytes);
+  return (width: image?.width ?? 0, height: image?.height ?? 0);
+}
+
+/// Finds the PNG files in [directory], keyed by filename.
+Map<String, File> _findPngFiles(Directory directory) {
+  if (!directory.existsSync()) return const {};
+  return {
+    for (final entity in directory.listSync())
+      if (entity is File && entity.path.endsWith('.png'))
+        path.basename(entity.path): entity,
+  };
+}
+
+/// Reads the page metadata in [file], keyed by route.
+Map<String, HeaderMetadata> _readMetadata(File file) {
+  final metadata = <String, HeaderMetadata>{};
+  if (!file.existsSync()) return metadata;
+  try {
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    for (final MapEntry(:key, :value) in json.entries) {
+      metadata[key] = HeaderMetadata.fromJson(value as Map<String, dynamic>);
+    }
+  } catch (_) {}
+  return metadata;
 }
 
 /// A tool for comparing two sets of screenshots and page metadata.
@@ -125,62 +148,22 @@ final class BatchDiffer {
   }) async {
     final log = onProgress ?? print;
 
-    if (!diffOutputDir.existsSync()) {
-      diffOutputDir.createSync(recursive: true);
-    }
+    diffOutputDir.createSync(recursive: true);
 
-    final baselineFiles = <String, File>{};
-    if (baselineDir.existsSync()) {
-      for (final entity in baselineDir.listSync()) {
-        if (entity is File && entity.path.endsWith('.png')) {
-          baselineFiles[path.basename(entity.path)] = entity;
-        }
-      }
-    }
+    final baselineFiles = _findPngFiles(baselineDir);
+    final currentFiles = _findPngFiles(currentDir);
 
-    final currentFiles = <String, File>{};
-    if (currentDir.existsSync()) {
-      for (final entity in currentDir.listSync()) {
-        if (entity is File && entity.path.endsWith('.png')) {
-          currentFiles[path.basename(entity.path)] = entity;
-        }
-      }
-    }
+    final baselineMetaMap = {
+      ..._readMetadata(File(path.join(baselineDir.path, 'metadata.json'))),
+      ...?baselineMetadata,
+    };
 
-    final baselineMetaMap = <String, HeaderMetadata>{};
-    final baselineMetaFile = File(path.join(baselineDir.path, 'metadata.json'));
-    if (baselineMetaFile.existsSync()) {
-      try {
-        final json = jsonDecode(
-          baselineMetaFile.readAsStringSync(),
-        ) as Map<String, dynamic>;
-        for (final entry in json.entries) {
-          baselineMetaMap[entry.key] = HeaderMetadata.fromJson(
-            entry.value as Map<String, dynamic>,
-          );
-        }
-      } catch (_) {}
-    }
-    if (baselineMetadata != null) {
-      baselineMetaMap.addAll(baselineMetadata);
-    }
-
-    final currentMetaMap = <String, HeaderMetadata>{};
     final currentMetaFile = File(path.join(currentDir.path, 'metadata.json'));
-    if (currentMetaFile.existsSync()) {
-      try {
-        final json = jsonDecode(
-          currentMetaFile.readAsStringSync(),
-        ) as Map<String, dynamic>;
-        for (final entry in json.entries) {
-          currentMetaMap[entry.key] = HeaderMetadata.fromJson(
-            entry.value as Map<String, dynamic>,
-          );
-        }
-      } catch (_) {}
-    }
+    final currentMetaMap = {
+      ..._readMetadata(currentMetaFile),
+      ...?currentMetadata,
+    };
     if (currentMetadata != null) {
-      currentMetaMap.addAll(currentMetadata);
       try {
         const encoder = JsonEncoder.withIndent('  ');
         final json = currentMetaMap.map((k, v) => MapEntry(k, v.toJson()));
@@ -196,8 +179,8 @@ final class BatchDiffer {
         final json = jsonDecode(
           failedFile.readAsStringSync(),
         ) as Map<String, dynamic>;
-        for (final entry in json.entries) {
-          failedMap[entry.key] = entry.value.toString();
+        for (final MapEntry(:key, :value) in json.entries) {
+          failedMap[key] = value.toString();
         }
       } catch (_) {}
     }
@@ -245,8 +228,7 @@ final class BatchDiffer {
     final entries = <DiffEntry>[];
     final stopwatch = Stopwatch()..start();
 
-    for (var i = 0; i < filenamesToDiff.length; i++) {
-      final filename = filenamesToDiff[i];
+    for (final (i, filename) in filenamesToDiff.indexed) {
       final progress = '  [${i + 1}/$count]';
       final parsed = parseSnapshotName(filename);
       final id = path.basenameWithoutExtension(filename);
@@ -273,21 +255,10 @@ final class BatchDiffer {
       }
 
       // A failed capture can leave behind a screenshot from an earlier run.
-      if (failedMap.containsKey(filename)) {
-        var w = 0;
-        var h = 0;
-        if (baselineFile != null) {
-          final bytes = baselineFile.readAsBytesSync();
-          final dims = _readPngDimensions(bytes);
-          if (dims.width > 0 && dims.height > 0) {
-            w = dims.width;
-            h = dims.height;
-          } else {
-            final baselineImg = img.decodePng(bytes);
-            w = baselineImg?.width ?? 0;
-            h = baselineImg?.height ?? 0;
-          }
-        }
+      if (failedMap[filename] case final errorMessage?) {
+        final (:width, :height) = baselineFile != null
+            ? _readImageDimensions(baselineFile)
+            : (width: 0, height: 0);
 
         entries.add(
           DiffEntry(
@@ -295,35 +266,24 @@ final class BatchDiffer {
             route: parsed.route,
             viewport: parsed.viewport,
             filename: filename,
-            status: DiffStatus.failed,
+            status: .failed,
             diffPercentage: 100.0,
-            diffPixels: w * h,
-            totalPixels: w * h,
-            width: w,
-            height: h,
+            diffPixels: width * height,
+            totalPixels: width * height,
+            width: width,
+            height: height,
             baselineRelativePath: baselineFile != null
                 ? path.join('baseline', filename)
                 : null,
             baselineMetadata: bMeta,
             currentMetadata: cMeta,
             headerDiff: headerDiff,
-            errorMessage: failedMap[filename],
+            errorMessage: errorMessage,
           ),
         );
         log('$progress Capture failed: $filename');
       } else if (baselineFile == null && currentFile != null) {
-        final bytes = currentFile.readAsBytesSync();
-        final dims = _readPngDimensions(bytes);
-        final int w;
-        final int h;
-        if (dims.width > 0 && dims.height > 0) {
-          w = dims.width;
-          h = dims.height;
-        } else {
-          final currentImg = img.decodePng(bytes);
-          w = currentImg?.width ?? 0;
-          h = currentImg?.height ?? 0;
-        }
+        final (:width, :height) = _readImageDimensions(currentFile);
 
         entries.add(
           DiffEntry(
@@ -331,12 +291,12 @@ final class BatchDiffer {
             route: parsed.route,
             viewport: parsed.viewport,
             filename: filename,
-            status: DiffStatus.added,
+            status: .added,
             diffPercentage: 100.0,
-            diffPixels: w * h,
-            totalPixels: w * h,
-            width: w,
-            height: h,
+            diffPixels: width * height,
+            totalPixels: width * height,
+            width: width,
+            height: height,
             currentRelativePath: path.join('current', filename),
             baselineMetadata: bMeta,
             currentMetadata: cMeta,
@@ -345,18 +305,7 @@ final class BatchDiffer {
         );
         log('$progress Added: $filename');
       } else if (baselineFile != null && currentFile == null) {
-        final bytes = baselineFile.readAsBytesSync();
-        final dims = _readPngDimensions(bytes);
-        final int w;
-        final int h;
-        if (dims.width > 0 && dims.height > 0) {
-          w = dims.width;
-          h = dims.height;
-        } else {
-          final baselineImg = img.decodePng(bytes);
-          w = baselineImg?.width ?? 0;
-          h = baselineImg?.height ?? 0;
-        }
+        final (:width, :height) = _readImageDimensions(baselineFile);
 
         entries.add(
           DiffEntry(
@@ -364,12 +313,12 @@ final class BatchDiffer {
             route: parsed.route,
             viewport: parsed.viewport,
             filename: filename,
-            status: DiffStatus.removed,
+            status: .removed,
             diffPercentage: 100.0,
-            diffPixels: w * h,
-            totalPixels: w * h,
-            width: w,
-            height: h,
+            diffPixels: width * height,
+            totalPixels: width * height,
+            width: width,
+            height: height,
             baselineRelativePath: path.join('baseline', filename),
             baselineMetadata: bMeta,
             currentMetadata: cMeta,
@@ -382,8 +331,7 @@ final class BatchDiffer {
         final currentBytes = currentFile.readAsBytesSync();
 
         // Skip decoding when the PNG files match byte for byte.
-        if (baselineBytes.length == currentBytes.length &&
-            _bytesEqual(baselineBytes, currentBytes)) {
+        if (_bytesEqual(baselineBytes, currentBytes)) {
           final dims = _readPngDimensions(currentBytes);
           final oldDiff = File(path.join(diffOutputDir.path, filename));
           if (oldDiff.existsSync()) {
@@ -396,7 +344,7 @@ final class BatchDiffer {
               route: parsed.route,
               viewport: parsed.viewport,
               filename: filename,
-              status: DiffStatus.unchanged,
+              status: .unchanged,
               diffPercentage: 0.0,
               diffPixels: 0,
               totalPixels: dims.width * dims.height,
@@ -427,8 +375,11 @@ final class BatchDiffer {
 
         final diffResult = pixelDiffer.compare(baselineImg, currentImg);
 
-        if (diffResult.hasDiff) {
-          final diffPngBytes = img.encodePng(diffResult.diffImage!);
+        if (diffResult case PixelDiffResult(
+          hasDiff: true,
+          :final diffImage?,
+        )) {
+          final diffPngBytes = img.encodePng(diffImage);
           final diffFile = File(path.join(diffOutputDir.path, filename));
           diffFile.writeAsBytesSync(diffPngBytes);
 
@@ -438,12 +389,12 @@ final class BatchDiffer {
               route: parsed.route,
               viewport: parsed.viewport,
               filename: filename,
-              status: DiffStatus.changed,
+              status: .changed,
               diffPercentage: diffResult.diffPercentage,
               diffPixels: diffResult.diffPixels,
               totalPixels: diffResult.totalPixels,
-              width: diffResult.diffImage!.width,
-              height: diffResult.diffImage!.height,
+              width: diffImage.width,
+              height: diffImage.height,
               baselineRelativePath: path.join('baseline', filename),
               currentRelativePath: path.join('current', filename),
               diffRelativePath: path.join('diff', filename),
@@ -469,7 +420,7 @@ final class BatchDiffer {
               route: parsed.route,
               viewport: parsed.viewport,
               filename: filename,
-              status: DiffStatus.unchanged,
+              status: .unchanged,
               diffPercentage: 0.0,
               diffPixels: 0,
               totalPixels: diffResult.totalPixels,
@@ -519,7 +470,7 @@ final class BatchDiffer {
               route: parsed.route,
               viewport: parsed.viewport,
               filename: filename,
-              status: DiffStatus.unchanged,
+              status: .unchanged,
               diffPercentage: 0.0,
               diffPixels: 0,
               totalPixels: dims.width * dims.height,
@@ -535,7 +486,7 @@ final class BatchDiffer {
               route: parsed.route,
               viewport: parsed.viewport,
               filename: filename,
-              status: DiffStatus.unchanged,
+              status: .unchanged,
               diffPercentage: 0.0,
               diffPixels: 0,
               totalPixels: dims.width * dims.height,
@@ -560,15 +511,16 @@ final class BatchDiffer {
     }
 
     // List the largest visual changes first within each status.
+    const order = <DiffStatus>[
+      .changed,
+      .added,
+      .removed,
+      .unchanged,
+      .failed,
+    ];
     allEntries.sort((a, b) {
       if (a.status != b.status) {
-        final order = {
-          DiffStatus.changed: 0,
-          DiffStatus.added: 1,
-          DiffStatus.removed: 2,
-          DiffStatus.unchanged: 3,
-        };
-        return (order[a.status] ?? 4).compareTo(order[b.status] ?? 4);
+        return order.indexOf(a.status).compareTo(order.indexOf(b.status));
       }
       return b.diffPercentage.compareTo(a.diffPercentage);
     });

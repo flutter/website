@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:math' as math;
+
 import 'diff_entry.dart';
 import 'header_metadata.dart';
 
@@ -16,79 +18,44 @@ final class DiffRoute {
   });
 
   /// The entry for [viewport] or the first available entry as a fallback.
-  DiffEntry? entryForViewport(String viewport) {
-    if (viewports.containsKey(viewport)) {
-      return viewports[viewport];
-    }
-    return viewports.isNotEmpty ? viewports.values.first : null;
-  }
+  DiffEntry? entryForViewport(String viewport) =>
+      viewports[viewport] ?? viewports.values.firstOrNull;
 
   /// The overall status of this route across viewports.
   ///
   /// A failed capture takes precedence over a visual change,
   /// followed by an added screenshot, then a removed screenshot.
   DiffStatus get status {
-    if (viewports.values.any((e) => e.status == DiffStatus.failed)) {
-      return DiffStatus.failed;
-    }
-    if (viewports.values.any((e) => e.status == DiffStatus.changed)) {
-      return DiffStatus.changed;
-    }
-    if (viewports.values.any((e) => e.status == DiffStatus.added)) {
-      return DiffStatus.added;
-    }
-    if (viewports.values.any((e) => e.status == DiffStatus.removed)) {
-      return DiffStatus.removed;
-    }
-    return DiffStatus.unchanged;
+    final statuses = {for (final entry in viewports.values) entry.status};
+    const precedence = <DiffStatus>[.failed, .changed, .added, .removed];
+    return precedence.where(statuses.contains).firstOrNull ?? .unchanged;
   }
 
   /// The first captured error message across viewports, if any.
-  String? get errorMessage {
-    for (final e in viewports.values) {
-      if (e.errorMessage != null) return e.errorMessage;
-    }
-    return null;
-  }
+  String? get errorMessage =>
+      viewports.values.map((e) => e.errorMessage).nonNulls.firstOrNull;
 
   /// Whether this route has any changes or failed captures.
-  bool get hasDiff => status != DiffStatus.unchanged || hasHeaderDiff;
+  bool get hasDiff => status != .unchanged || hasHeaderDiff;
 
   /// Whether the page title, canonical URL, or meta tags changed.
   bool get hasHeaderDiff => headerDiff?.hasDiff ?? false;
 
   /// The first available page metadata for the current build.
-  HeaderMetadata? get currentMetadata {
-    for (final e in viewports.values) {
-      if (e.currentMetadata != null) return e.currentMetadata;
-    }
-    return null;
-  }
+  HeaderMetadata? get currentMetadata =>
+      viewports.values.map((e) => e.currentMetadata).nonNulls.firstOrNull;
 
   /// The first available page metadata for the baseline.
-  HeaderMetadata? get baselineMetadata {
-    for (final e in viewports.values) {
-      if (e.baselineMetadata != null) return e.baselineMetadata;
-    }
-    return null;
-  }
+  HeaderMetadata? get baselineMetadata =>
+      viewports.values.map((e) => e.baselineMetadata).nonNulls.firstOrNull;
 
   /// The first available metadata comparison for this route.
-  HeaderDiff? get headerDiff {
-    for (final e in viewports.values) {
-      if (e.headerDiff != null) return e.headerDiff;
-    }
-    return null;
-  }
+  HeaderDiff? get headerDiff =>
+      viewports.values.map((e) => e.headerDiff).nonNulls.firstOrNull;
 
   /// The largest percentage of changed pixels across viewports.
-  double get maxDiffPercentage {
-    var max = 0.0;
-    for (final e in viewports.values) {
-      if (e.diffPercentage > max) max = e.diffPercentage;
-    }
-    return max;
-  }
+  double get maxDiffPercentage =>
+      viewports.values.map((e) => e.diffPercentage).fold(0.0, math.max);
 
   /// Groups [entries] by route and viewport.
   static Map<String, DiffRoute> groupEntries(List<DiffEntry> entries) {
@@ -98,14 +65,9 @@ final class DiffRoute {
       map.putIfAbsent(entry.route, () => {})[entry.viewport] = entry;
     }
 
-    final routes = <String, DiffRoute>{};
-    for (final entry in map.entries) {
-      routes[entry.key] = DiffRoute(
-        route: entry.key,
-        viewports: entry.value,
-      );
-    }
-
-    return routes;
+    return {
+      for (final MapEntry(key: route, value: viewports) in map.entries)
+        route: DiffRoute(route: route, viewports: viewports),
+    };
   }
 }

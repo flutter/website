@@ -25,15 +25,14 @@ class DiffMaskViewer extends StatelessComponent {
         [
           .text(
             switch (entry.status) {
-              DiffStatus.unchanged =>
-                'No visual changes met the comparison threshold.',
-              DiffStatus.failed =>
+              .unchanged => 'No visual changes met the comparison threshold.',
+              .failed =>
                 'Capture failed. '
                     'Select "Side by side" to review the error.',
-              DiffStatus.added || DiffStatus.removed =>
+              .added || .removed =>
                 'A diff mask requires both screenshots. '
                     'Select "Side by side" to review this route.',
-              DiffStatus.changed => 'No diff mask is available for this page.',
+              .changed => 'No diff mask is available for this page.',
             },
           ),
         ],

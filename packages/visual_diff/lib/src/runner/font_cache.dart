@@ -53,11 +53,9 @@ final class FontCache {
 
   FontCache({this.cacheDirectory}) {
     if (cacheDirectory case final dir?) {
-      if (!dir.existsSync()) {
-        try {
-          dir.createSync(recursive: true);
-        } catch (_) {}
-      }
+      try {
+        dir.createSync(recursive: true);
+      } catch (_) {}
     }
   }
 
@@ -81,24 +79,19 @@ final class FontCache {
 
   /// Caches the stylesheets at [cssUrls] and the fonts they reference.
   Future<void> prewarm([List<String> cssUrls = defaultKnownFontUrls]) async {
-    final cssResponses = await Future.wait(
-      cssUrls.map(getOrFetch),
-    );
+    final cssResponses = await cssUrls.map(getOrFetch).wait;
 
     final fontBinaryUrls = <String>{};
-    for (final response in cssResponses) {
-      if (response == null) continue;
+    for (final response in cssResponses.nonNulls) {
       final cssText = utf8.decode(response.bodyBytes, allowMalformed: true);
       for (final match in _fontUrlPattern.allMatches(cssText)) {
-        if (match.group(1) case final fontUrl?) {
+        if (match[1] case final fontUrl?) {
           fontBinaryUrls.add(fontUrl);
         }
       }
     }
 
-    if (fontBinaryUrls.isNotEmpty) {
-      await Future.wait(fontBinaryUrls.map(getOrFetch));
-    }
+    await fontBinaryUrls.map(getOrFetch).wait;
   }
 
   /// Retrieves a cached response or fetches and caches it if absent.
@@ -110,35 +103,26 @@ final class FontCache {
       return cached;
     }
 
-    if (cacheDirectory != null) {
-      final diskCached = _readFromDisk(url);
-      if (diskCached != null) {
-        _memoryCache[url] = diskCached;
-        return diskCached;
-      }
+    if (_readFromDisk(url) case final diskCached?) {
+      _memoryCache[url] = diskCached;
+      return diskCached;
     }
 
     // Share a pending request across pages that use the same font.
-    if (_inFlight[url] case final inFlightFuture?) {
-      return await inFlightFuture;
-    }
+    return await (_inFlight[url] ??= _fetchAndCache(url, requestHeaders));
+  }
 
-    final completer = Completer<CachedFontResponse?>();
-    _inFlight[url] = completer.future;
-
+  Future<CachedFontResponse?> _fetchAndCache(
+    String url,
+    Map<String, String>? requestHeaders,
+  ) async {
     try {
       final fetched = await _fetchFromNetwork(url, requestHeaders);
       if (fetched != null) {
         _memoryCache[url] = fetched;
-        if (cacheDirectory != null) {
-          _writeToDisk(url, fetched);
-        }
+        _writeToDisk(url, fetched);
       }
-      completer.complete(fetched);
       return fetched;
-    } catch (_) {
-      completer.complete(null);
-      return null;
     } finally {
       unawaited(_inFlight.remove(url));
     }
@@ -160,20 +144,20 @@ final class FontCache {
       request.headers.set(HttpHeaders.userAgentHeader, userAgent);
 
       if (requestHeaders != null) {
-        for (final entry in requestHeaders.entries) {
-          final key = entry.key.toLowerCase();
-          if (key != 'host' && key != 'user-agent' && key != 'content-length') {
-            request.headers.add(entry.key, entry.value);
+        const excludedHeaders = {
+          HttpHeaders.hostHeader,
+          HttpHeaders.userAgentHeader,
+          HttpHeaders.contentLengthHeader,
+        };
+        for (final MapEntry(:key, :value) in requestHeaders.entries) {
+          if (!excludedHeaders.contains(key.toLowerCase())) {
+            request.headers.add(key, value);
           }
         }
       }
 
       final response = await request.close();
-      final bytesBuilder = BytesBuilder(copy: false);
-      await for (final chunk in response) {
-        bytesBuilder.add(chunk);
-      }
-      final bodyBytes = bytesBuilder.takeBytes();
+      final bodyBytes = await _readBytes(response);
 
       final headers = <String, String>{};
       response.headers.forEach((name, values) {
@@ -181,7 +165,7 @@ final class FontCache {
       });
 
       // Allow pages on the local server to load the cached font.
-      headers['access-control-allow-origin'] = '*';
+      headers[HttpHeaders.accessControlAllowOriginHeader] = '*';
 
       return CachedFontResponse(
         status: response.statusCode,
@@ -192,6 +176,12 @@ final class FontCache {
     } catch (_) {
       return null;
     }
+  }
+
+  static Future<Uint8List> _readBytes(HttpClientResponse response) async {
+    final builder = BytesBuilder(copy: false);
+    await response.forEach(builder.add);
+    return builder.takeBytes();
   }
 
   String _cacheKey(String url) {
@@ -232,7 +222,7 @@ final class FontCache {
     try {
       final dir = cacheDirectory;
       if (dir == null) return;
-      if (!dir.existsSync()) dir.createSync(recursive: true);
+      dir.createSync(recursive: true);
 
       final key = _cacheKey(url);
       final metaFile = File(path.join(dir.path, '$key.json'));
@@ -260,13 +250,11 @@ final class FontCache {
   Future<Directory?> ensureTtfFonts() async {
     final baseDir = cacheDirectory ?? defaultCacheDirectory();
     final ttfDir = Directory(path.join(baseDir.path, 'ttf'));
-    if (!ttfDir.existsSync()) {
-      try {
-        ttfDir.createSync(recursive: true);
-      } catch (_) {}
-    }
+    try {
+      ttfDir.createSync(recursive: true);
+    } catch (_) {}
 
-    final ttfSources = <String, String>{
+    const ttfSources = {
       'MaterialSymbolsOutlined.ttf':
           'https://raw.githubusercontent.com/google/material-design-icons/'
           'master/variablefont/'
@@ -277,33 +265,28 @@ final class FontCache {
           'MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf',
     };
 
-    final futures = <Future<void>>[];
-    for (final entry in ttfSources.entries) {
-      final file = File(path.join(ttfDir.path, entry.key));
-      if (!file.existsSync() || file.lengthSync() < 1000) {
-        futures.add(() async {
-          try {
-            final uri = Uri.parse(entry.value);
-            final request = await _client.getUrl(uri);
-            final response = await request.close();
-            if (response.statusCode == 200) {
-              final bytes = await response.fold<List<int>>(
-                <int>[],
-                (prev, elem) => prev..addAll(elem),
-              );
-              if (bytes.length > 1000) {
-                await file.writeAsBytes(bytes);
-              }
-            }
-          } catch (_) {}
-        }());
-      }
-    }
-
-    if (futures.isNotEmpty) {
-      await Future.wait(futures);
-    }
+    await [
+      for (final MapEntry(key: fileName, value: url) in ttfSources.entries)
+        _downloadTtfFont(url, File(path.join(ttfDir.path, fileName))),
+    ].wait;
 
     return ttfDir.existsSync() ? ttfDir : null;
+  }
+
+  /// Downloads the font at [url] to [file] unless it already exists.
+  Future<void> _downloadTtfFont(String url, File file) async {
+    // Replace files that are too small to be complete fonts.
+    if (file.existsSync() && file.lengthSync() >= 1000) return;
+
+    try {
+      final request = await _client.getUrl(Uri.parse(url));
+      final response = await request.close();
+      if (response.statusCode == HttpStatus.ok) {
+        final bytes = await _readBytes(response);
+        if (bytes.length > 1000) {
+          await file.writeAsBytes(bytes);
+        }
+      }
+    } catch (_) {}
   }
 }
