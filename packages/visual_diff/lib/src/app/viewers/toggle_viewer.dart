@@ -13,9 +13,13 @@ import '../keyboard.dart';
 
 /// A view that switches between the baseline and current screenshots.
 class ToggleViewer extends StatefulComponent {
+  /// The comparison to show.
   final DiffEntry entry;
+
+  /// Whether to show the current screenshot first instead of the baseline.
   final bool initialShowCurrent;
 
+  /// Creates a toggle viewer for [entry].
   const ToggleViewer({
     required this.entry,
     this.initialShowCurrent = false,

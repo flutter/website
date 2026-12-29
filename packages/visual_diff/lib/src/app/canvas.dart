@@ -17,12 +17,22 @@ import 'viewers/toggle_viewer.dart';
 
 /// The comparison and viewport controls for the selected route.
 class CanvasComponent extends StatelessComponent {
+  /// The selected route, or `null` if none is selected.
   final DiffRoute? route;
+
+  /// The comparison to show for [route], if available.
   final DiffEntry? entry;
+
+  /// The name of the selected viewport.
   final String activeViewport;
+
+  /// Called with the name of the viewport that the user selects.
   final ValueChanged<String> onViewportChanged;
+
+  /// The way to compare the screenshots or metadata.
   final ReviewMode mode;
 
+  /// Creates a canvas that shows [entry] in the specified [mode].
   const CanvasComponent({
     required this.route,
     required this.entry,

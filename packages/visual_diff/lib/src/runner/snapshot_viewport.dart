@@ -10,10 +10,10 @@ final class SnapshotViewport {
   /// The viewport name, such as `desktop` or `mobile`.
   final String name;
 
-  /// Viewport width in CSS pixels.
+  /// The viewport width in CSS pixels.
   final int width;
 
-  /// Viewport height in CSS pixels.
+  /// The viewport height in CSS pixels.
   final int height;
 
   /// The ratio of device pixels to CSS pixels.
@@ -22,9 +22,10 @@ final class SnapshotViewport {
   /// Whether this viewport simulates a mobile device.
   final bool isMobile;
 
-  /// Whether touch events are enabled.
+  /// Whether this viewport supports touch events.
   final bool hasTouch;
 
+  /// Creates a viewport with the specified size and device settings.
   const SnapshotViewport({
     required this.name,
     required this.width,
@@ -34,12 +35,14 @@ final class SnapshotViewport {
     this.hasTouch = false,
   });
 
+  /// A desktop-sized viewport.
   static const SnapshotViewport desktop = SnapshotViewport(
     name: 'desktop',
     width: 1280,
     height: 800,
   );
 
+  /// A phone-sized viewport with touch support.
   static const SnapshotViewport mobile = SnapshotViewport(
     name: 'mobile',
     width: 375,
@@ -48,5 +51,6 @@ final class SnapshotViewport {
     hasTouch: true,
   );
 
+  /// All of the predefined viewports.
   static const List<SnapshotViewport> all = [desktop, mobile];
 }

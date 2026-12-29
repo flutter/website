@@ -15,11 +15,22 @@ import 'snapshot_viewport.dart';
 
 /// Saves the screenshots, page metadata, and failures from a capture run.
 final class SnapshotRecorder {
+  /// The directory to save the screenshots and other results in.
   final Directory outputDirectory;
+
+  /// The viewports to capture for each route.
   final List<SnapshotViewport> viewports;
+
+  /// The directory of the site build, if available.
   final Directory? buildDirectory;
+
+  /// The directory of baseline screenshots to reuse, if available.
   final Directory? baselineDirectory;
+
+  /// The fallback page metadata for reused screenshots, keyed by route.
   final Map<String, HeaderMetadata> baselineMetadata;
+
+  /// Called with each progress message.
   final void Function(String message) log;
 
   /// Called with the filename of each screenshot after saving it.
@@ -31,7 +42,7 @@ final class SnapshotRecorder {
   /// The combined hash of the site's CSS.
   final String _globalAssetsHash;
 
-  /// The page metadata read during this run, keyed by route.
+  /// The page metadata collected during this run, keyed by route.
   final Map<String, HeaderMetadata> metadata = {};
 
   /// The hash of each page's content before capture, keyed by route.
@@ -43,6 +54,9 @@ final class SnapshotRecorder {
   /// The error message for each failed capture, keyed by filename.
   final Map<String, String> _failures = {};
 
+  /// Creates a recorder that saves results in [outputDirectory].
+  ///
+  /// If [baselineHashes] is omitted, loads the hashes from [baselineDirectory].
   SnapshotRecorder({
     required this.outputDirectory,
     required this.viewports,
@@ -137,6 +151,8 @@ final class SnapshotRecorder {
   }
 
   /// Reports that capturing [route] at [viewport] failed with [error].
+  ///
+  /// Does nothing if the screenshot is already saved.
   void recordFailure(String route, SnapshotViewport viewport, Object error) {
     final filename = snapshotFileName(route, viewport.name);
     if (_savedHashes.containsKey(filename)) return;
@@ -169,7 +185,8 @@ final class SnapshotRecorder {
     }
   }
 
-  /// Merges the results into the files from earlier runs.
+  /// Saves the content hashes, page metadata, and failures,
+  /// merging them with the results of earlier runs.
   void save() {
     // Keep hashes for screenshots outside this run so later runs can use them.
     final hashesFile = SiteContentHashes.fileIn(outputDirectory);

@@ -10,8 +10,10 @@ import 'viewer_message.dart';
 
 /// A side-by-side comparison of the baseline and current screenshots.
 class SideBySideViewer extends StatelessComponent {
+  /// The comparison to show.
   final DiffEntry entry;
 
+  /// Creates a side-by-side viewer for [entry].
   const SideBySideViewer({required this.entry, super.key});
 
   @override

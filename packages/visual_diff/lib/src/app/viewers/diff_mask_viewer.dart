@@ -10,8 +10,10 @@ import 'viewer_message.dart';
 
 /// A mask that highlights the pixels that changed.
 class DiffMaskViewer extends StatelessComponent {
+  /// The comparison to show.
   final DiffEntry entry;
 
+  /// Creates a diff mask viewer for [entry].
   const DiffMaskViewer({required this.entry, super.key});
 
   @override

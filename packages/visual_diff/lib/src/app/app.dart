@@ -21,8 +21,10 @@ import 'sidebar.dart';
 
 /// An interactive report for reviewing screenshots and page metadata.
 class VisualDiffApp extends StatefulComponent {
+  /// The report to show, or `null` to load it from the review server.
   final DiffManifest? initialManifest;
 
+  /// Creates a report viewer, optionally with an [initialManifest].
   const VisualDiffApp({this.initialManifest, super.key});
 
   @override

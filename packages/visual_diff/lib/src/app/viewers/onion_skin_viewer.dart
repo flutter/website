@@ -11,8 +11,10 @@ import 'viewer_message.dart';
 
 /// An overlay with a slider that adjusts the current screenshot's opacity.
 class OnionSkinViewer extends StatefulComponent {
+  /// The comparison to show.
   final DiffEntry entry;
 
+  /// Creates an onion skin viewer for [entry].
   const OnionSkinViewer({required this.entry, super.key});
 
   @override

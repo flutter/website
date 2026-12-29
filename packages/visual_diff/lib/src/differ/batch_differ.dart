@@ -39,6 +39,7 @@ bool _bytesEqual(Uint8List a, Uint8List b) {
   return true;
 }
 
+/// Whether [a] and [b] contain the same bytes, exposed for testing.
 @visibleForTesting
 bool bytesEqualForTesting(Uint8List a, Uint8List b) => _bytesEqual(a, b);
 
@@ -94,17 +95,20 @@ Map<String, File> _findPngFiles(Directory directory) {
 
 /// A tool for comparing two sets of screenshots and page metadata.
 final class BatchDiffer {
+  /// The comparator for each pair of screenshots.
   final PixelDiffer pixelDiffer;
 
+  /// Creates a differ that compares screenshots with [pixelDiffer].
   const BatchDiffer({this.pixelDiffer = const PixelDiffer()});
 
   /// Compares the screenshots in [baselineDir] and [currentDir].
   ///
   /// Writes diff masks to [diffOutputDir] and the report to [manifestFile].
-  /// If [targetRoutes] is nonempty,
-  /// the report retains previous results for other routes.
+  /// If [targetRoutes] is nonempty, compares only those routes
+  /// and retains previous results for other routes.
+  /// To compare only specific viewports, pass their names as [targetViewports].
   /// To compare only specific screenshots and retain all other results,
-  /// pass their names as [targetFilenames] instead.
+  /// pass their filenames as [targetFilenames] instead.
   Future<DiffManifest> run({
     required Directory baselineDir,
     required Directory currentDir,

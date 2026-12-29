@@ -10,18 +10,20 @@ import 'package:meta/meta.dart';
 /// The result of a pixel-by-pixel comparison between two images.
 @immutable
 final class PixelDiffResult {
-  /// The total number of differing pixels detected.
+  /// The number of differing pixels,
+  /// or 0 if there are fewer than [PixelDiffer.minDiffPixels].
   final int diffPixels;
 
-  /// The total number of pixels evaluated (`max(width) * max(height)`).
+  /// The total number of pixels in the smallest area that fits both images.
   final int totalPixels;
 
-  /// The percentage of differing pixels (0.0 to 100.0).
+  /// The percentage of differing pixels, from 0 to 100.
   final double diffPercentage;
 
   /// The mask that highlights changed pixels, if the images differ.
   final img.Image? diffImage;
 
+  /// Creates a result with the specified pixel counts and mask.
   const PixelDiffResult({
     required this.diffPixels,
     required this.totalPixels,
@@ -29,6 +31,7 @@ final class PixelDiffResult {
     this.diffImage,
   });
 
+  /// Whether enough pixels differ for the images to count as changed.
   bool get hasDiff => diffPixels > 0;
 }
 
@@ -37,10 +40,10 @@ final class PixelDiffResult {
 /// The comparison uses the distance between RGBA values.
 /// Pixels outside either image's bounds count as differences.
 final class PixelDiffer {
-  /// The largest normalized color distance that counts as a match (0 to 1).
+  /// The largest normalized color distance that counts as a match, from 0 to 1.
   final double threshold;
 
-  /// The minimum number of differing pixels for an image to count as changed.
+  /// The minimum number of differing pixels for images to count as changed.
   final int minDiffPixels;
 
   /// The red component of the highlight color.
@@ -55,6 +58,7 @@ final class PixelDiffer {
   /// The alpha component of the highlight color.
   final int highlightA;
 
+  /// Creates a comparator with the specified thresholds and highlight color.
   const PixelDiffer({
     this.threshold = 0.08,
     this.minDiffPixels = 50,

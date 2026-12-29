@@ -14,10 +14,13 @@ final class SiteContentHashes {
   /// The hash of the content in each screenshot, keyed by filename.
   final Map<String, String> snapshotHashes;
 
+  /// Creates a set of hashes for the specified screenshots.
   const SiteContentHashes({required this.snapshotHashes});
 
+  /// Converts these hashes to a JSON-encodable map.
   Map<String, Object?> toJson() => {'snapshots': snapshotHashes};
 
+  /// Creates a set of hashes from [json] in the format produced by [toJson].
   factory SiteContentHashes.fromJson(Map<String, Object?> json) {
     final snapshots = json['snapshots'] as Map<String, Object?>? ?? {};
     return SiteContentHashes(
@@ -25,7 +28,7 @@ final class SiteContentHashes {
     );
   }
 
-  /// Loads hashes from [file] or returns `null` if it is missing or invalid.
+  /// Loads hashes from [file], or returns `null` if it's missing or invalid.
   static SiteContentHashes? loadFromFile(File file) {
     if (!file.existsSync()) return null;
     try {
@@ -36,7 +39,7 @@ final class SiteContentHashes {
     }
   }
 
-  /// Writes the hashes to [file] as indented JSON.
+  /// Saves these hashes as JSON to [file].
   void saveToFile(File file) {
     file.parent.createSync(recursive: true);
     const encoder = JsonEncoder.withIndent('  ');
@@ -47,9 +50,11 @@ final class SiteContentHashes {
   static File fileIn(Directory directory) =>
       File(path.join(directory.path, 'content_hashes.json'));
 
-  /// Copies the hashes of the screenshots named [filenames].
+  /// Copies the hashes of the screenshots named [filenames]
+  /// from one directory to another.
   ///
-  /// Removes hashes from [to] that are unavailable in [from].
+  /// If [from] doesn't have a hash for a screenshot,
+  /// removes the existing hash from [to].
   static void copyHashes(
     Iterable<String> filenames, {
     required Directory from,
@@ -71,7 +76,7 @@ final class SiteContentHashes {
   ///
   /// To avoid reading the CSS for every page,
   /// pass the result of [computeGlobalAssetsHash] as [globalAssetsHash].
-  /// Returns `null` if the build doesn't include an HTML file for [route].
+  /// Returns `null` if the build has no readable HTML file for [route].
   static String? computePageHash(
     Directory buildDir,
     String route, {
@@ -88,6 +93,7 @@ final class SiteContentHashes {
   ///
   /// The hash excludes JavaScript bundles because their generated contents
   /// can vary between builds of the same source.
+  /// Returns an empty string if [buildDir] has no CSS files.
   static String computeGlobalAssetsHash(Directory buildDir) {
     if (!buildDir.existsSync()) return '';
 
@@ -138,7 +144,8 @@ final class SiteContentHashes {
     return md5.convert(builder.toBytes()).toString();
   }
 
-  /// Locates the HTML file in [buildDir] corresponding to [route].
+  /// Finds the HTML file for [route] in [buildDir],
+  /// or returns `null` if it doesn't exist.
   static File? resolveRouteHtmlFile(Directory buildDir, String route) {
     var rel = route.trim();
     if (rel.startsWith('/')) {
@@ -166,9 +173,9 @@ final class SiteContentHashes {
     return null;
   }
 
-  /// Returns the MD5 hash of [file] or `null` if the file is unavailable.
+  /// Computes the MD5 hash of [file], or returns `null` if it's unavailable.
   ///
-  /// Retries read errors up to twice while the build writes the file.
+  /// Retries read errors up to twice in case the build is writing the file.
   static String? tryComputeFileHash(File file) {
     for (var attempt = 0; attempt < 3; attempt++) {
       try {

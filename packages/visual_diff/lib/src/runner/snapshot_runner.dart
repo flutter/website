@@ -21,14 +21,31 @@ import 'snapshot_viewport.dart';
 
 /// A screenshot runner for headless Chrome and Obscura.
 final class SnapshotRunner {
+  /// The browser to capture screenshots with.
   final SnapshotBackend backend;
+
+  /// The path to the Chrome executable, or `null` to find one automatically.
   final String? customChromePath;
+
+  /// The path to the Obscura executable, or `null` to find it on the `PATH`.
   final String? customObscuraPath;
+
+  /// The number of parallel capture workers, limited to between 1 and 16.
   final int concurrency;
+
+  /// The maximum screenshot height in pixels, or 0 for no limit.
   final int maxHeight;
+
+  /// Whether to disable JavaScript on the captured pages.
   final bool disableJavaScript;
+
+  /// The cache of fonts for the captured pages.
   final FontCache fontCache;
 
+  /// Creates a runner with the specified capture settings.
+  ///
+  /// If [fontCache] is omitted, creates one that uses [fontCacheDirectory]
+  /// or the default cache directory.
   SnapshotRunner({
     this.backend = .chrome,
     this.customChromePath,
@@ -81,6 +98,7 @@ final class SnapshotRunner {
   /// If the page HTML and site CSS match [baselineHashes],
   /// the runner can reuse screenshots from [baselineDirectory].
   /// Calls [onSaved] with the filename of each new or reused screenshot.
+  /// Closes [fontCache] when the capture ends.
   Future<({int capturedCount, Map<String, HeaderMetadata> metadata})>
   captureEagerSnapshots({
     required SnapshotServer server,

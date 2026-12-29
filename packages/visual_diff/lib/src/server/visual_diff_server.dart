@@ -16,7 +16,11 @@ final class VisualDiffServer {
   );
 
   final HttpServer _server;
+
+  /// The directory that contains the report and its screenshots.
   final Directory visualDiffDirectory;
+
+  /// The directory that contains the report viewer, if available.
   final Directory? webAppDirectory;
 
   VisualDiffServer._(
@@ -25,10 +29,16 @@ final class VisualDiffServer {
     this.webAppDirectory,
   });
 
+  /// The port that the server listens on.
   int get port => _server.port;
+
+  /// The URL of the report.
   String get url => 'http://127.0.0.1:$port';
 
-  /// Starts the review server on [port] or an available port by default.
+  /// Starts a server for the report in [visualDiffDirectory].
+  ///
+  /// If [webAppDirectory] is omitted, uses [defaultWebAppDirectory].
+  /// If [port] is 0, uses an available port.
   static Future<VisualDiffServer> start({
     required Directory visualDiffDirectory,
     Directory? webAppDirectory,
@@ -51,7 +61,8 @@ final class VisualDiffServer {
     return diffServer;
   }
 
-  /// Locates the report viewer's web directory.
+  /// Finds the web directory of the report viewer,
+  /// or returns `null` if it's unavailable.
   static Future<Directory?> defaultWebAppDirectory() async {
     try {
       final packageUri = await Isolate.resolvePackageUri(
@@ -145,7 +156,7 @@ final class VisualDiffServer {
     return null;
   }
 
-  /// Opens the report in the default browser.
+  /// Opens the report at [url] in the default browser.
   static Future<void> openInBrowser(String url) async {
     print('Opening the report in your browser...');
     if (Platform.isMacOS) {
@@ -157,6 +168,6 @@ final class VisualDiffServer {
     }
   }
 
-  /// Closes the server.
+  /// Stops the server, closing active connections if [force] is `true`.
   Future<void> close({bool force = false}) => _server.close(force: force);
 }

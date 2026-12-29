@@ -7,7 +7,7 @@ import 'package:meta/meta.dart';
 /// The page title, canonical URL, and meta tags for one route.
 @immutable
 final class HeaderMetadata {
-  /// The `<title>` content of the page.
+  /// The text of the page's `<title>` element.
   final String title;
 
   /// The `<link rel="canonical" href="...">` value, if present.
@@ -20,18 +20,21 @@ final class HeaderMetadata {
   /// maps `og:title` to `Flutter`.
   final Map<String, String> meta;
 
+  /// Creates page metadata with the specified values.
   const HeaderMetadata({
     this.title = '',
     this.canonical,
     this.meta = const {},
   });
 
+  /// Converts this metadata to a JSON-encodable map.
   Map<String, Object?> toJson() => {
     'title': title,
     'canonical': ?canonical,
     'meta': meta,
   };
 
+  /// Creates page metadata from [json] in the format produced by [toJson].
   factory HeaderMetadata.fromJson(Map<String, Object?> json) => HeaderMetadata(
     title: json['title'] as String? ?? '',
     canonical: json['canonical'] as String?,
@@ -72,30 +75,43 @@ final class HeaderMetadata {
 
 /// The kind of change to a metadata field.
 enum HeaderPropertyChangeType {
+  /// Only the current build has the field.
   added,
+
+  /// Only the baseline has the field.
   removed,
+
+  /// The baseline and current build have different values for the field.
   modified,
 }
 
-/// The previous and current values of a metadata field.
+/// A change to the value of a metadata field.
 @immutable
 final class HeaderPropertyDiff {
+  /// The kind of change.
   final HeaderPropertyChangeType type;
+
+  /// The baseline value, or `null` if the field was added.
   final String? baseline;
+
+  /// The current value, or `null` if the field was removed.
   final String? current;
 
+  /// Creates a change with the specified values.
   const HeaderPropertyDiff({
     required this.type,
     this.baseline,
     this.current,
   });
 
+  /// Converts this change to a JSON-encodable map.
   Map<String, Object?> toJson() => {
     'type': type.name,
     'baseline': ?baseline,
     'current': ?current,
   };
 
+  /// Creates a change from [json] in the format produced by [toJson].
   factory HeaderPropertyDiff.fromJson(Map<String, Object?> json) =>
       HeaderPropertyDiff(
         type: HeaderPropertyChangeType.values.byName(
@@ -109,16 +125,30 @@ final class HeaderPropertyDiff {
 /// Changes to a page's title, canonical URL, and meta tags.
 @immutable
 final class HeaderDiff {
+  /// Whether the page title changed.
   final bool titleChanged;
+
+  /// The page title in the baseline, if available.
   final String? baselineTitle;
+
+  /// The page title in the current build, if available.
   final String? currentTitle;
 
+  /// Whether the canonical URL changed.
   final bool canonicalChanged;
+
+  /// The canonical URL in the baseline, if available.
   final String? baselineCanonical;
+
+  /// The canonical URL in the current build, if available.
   final String? currentCanonical;
 
+  /// The changes to `<meta>` tags, with the same keys as [HeaderMetadata.meta].
   final Map<String, HeaderPropertyDiff> metaChanges;
 
+  /// Creates a set of metadata changes.
+  ///
+  /// To find the changes between two pages, use [compare] instead.
   const HeaderDiff({
     this.titleChanged = false,
     this.baselineTitle,
@@ -129,9 +159,11 @@ final class HeaderDiff {
     this.metaChanges = const {},
   });
 
+  /// Whether the page title, canonical URL, or meta tags changed.
   bool get hasDiff =>
       titleChanged || canonicalChanged || metaChanges.isNotEmpty;
 
+  /// Converts these changes to a JSON-encodable map.
   Map<String, Object?> toJson() => {
     'hasDiff': hasDiff,
     'titleChanged': titleChanged,
@@ -143,6 +175,7 @@ final class HeaderDiff {
     'metaChanges': metaChanges.map((k, v) => MapEntry(k, v.toJson())),
   };
 
+  /// Creates a set of changes from [json] in the format produced by [toJson].
   factory HeaderDiff.fromJson(Map<String, Object?> json) => HeaderDiff(
     titleChanged: json['titleChanged'] as bool? ?? false,
     baselineTitle: json['baselineTitle'] as String?,
@@ -160,7 +193,9 @@ final class HeaderDiff {
         const {},
   );
 
-  /// Compares the page metadata in [baseline] and [current].
+  /// Finds the changes from [baseline] to [current].
+  ///
+  /// Treats `null` as empty metadata.
   static HeaderDiff compare(HeaderMetadata? baseline, HeaderMetadata? current) {
     if (baseline == null && current == null) {
       return const HeaderDiff();

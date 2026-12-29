@@ -9,21 +9,25 @@ import 'header_metadata.dart';
 
 /// The comparison results for one route across all its viewports.
 final class DiffRoute {
+  /// The route path, such as `/reference/flutter-cli`.
   final String route;
+
+  /// The comparison results for each viewport, keyed by viewport name.
   final Map<String, DiffEntry> viewports;
 
+  /// Creates a route with the comparison results for its [viewports].
   DiffRoute({
     required this.route,
     required this.viewports,
   });
 
-  /// The entry for [viewport] or the first available entry as a fallback.
+  /// The entry for [viewport], or the first available entry as a fallback.
   DiffEntry? entryForViewport(String viewport) =>
       viewports[viewport] ?? viewports.values.firstOrNull;
 
   /// The overall status of this route across viewports.
   ///
-  /// A failed capture takes precedence over a visual change,
+  /// A failure takes precedence over a visual change,
   /// followed by an added screenshot, then a removed screenshot.
   DiffStatus get status {
     final statuses = {for (final entry in viewports.values) entry.status};
@@ -31,11 +35,11 @@ final class DiffRoute {
     return precedence.where(statuses.contains).firstOrNull ?? .unchanged;
   }
 
-  /// The first captured error message across viewports, if any.
+  /// The first available error message across viewports.
   String? get errorMessage =>
       viewports.values.map((e) => e.errorMessage).nonNulls.firstOrNull;
 
-  /// Whether this route has any changes or failed captures.
+  /// Whether this route has any changes or failures.
   bool get hasDiff => status != .unchanged || hasHeaderDiff;
 
   /// Whether the page title, canonical URL, or meta tags changed.
@@ -57,7 +61,7 @@ final class DiffRoute {
   double get maxDiffPercentage =>
       viewports.values.map((e) => e.diffPercentage).fold(0.0, math.max);
 
-  /// Groups [entries] by route and viewport.
+  /// Groups [entries] by route, keyed by route path.
   static Map<String, DiffRoute> groupEntries(List<DiffEntry> entries) {
     final map = <String, Map<String, DiffEntry>>{};
 

@@ -11,17 +11,38 @@ import '../models/diff_route.dart';
 
 /// The list of routes and controls for searching, filtering, and sorting.
 class SidebarComponent extends StatelessComponent {
+  /// The routes to list, in display order.
   final List<DiffRoute> filteredRoutes;
+
+  /// The selected route, or `null` if none is selected.
   final DiffRoute? selectedRoute;
+
+  /// Called with the route that the user selects.
   final ValueChanged<DiffRoute> onSelectRoute;
+
+  /// The text to search for in route paths.
   final String searchQuery;
+
+  /// Called with the new search text when it changes.
   final ValueChanged<String> onSearchChanged;
+
+  /// The name of the status to filter by, or `all` to include every status.
   final String statusFilter;
+
+  /// Called with the status filter that the user selects.
   final ValueChanged<String> onStatusFilterChanged;
+
+  /// Whether to sort routes by status and percentage of changed pixels
+  /// instead of alphabetically.
   final bool sortByChange;
+
+  /// Called when the user switches the sort order.
   final VoidCallback onToggleSortByChange;
+
+  /// All routes in the report, keyed by path.
   final Map<String, DiffRoute> allRoutes;
 
+  /// Creates a sidebar that lists [filteredRoutes].
   const SidebarComponent({
     required this.filteredRoutes,
     required this.selectedRoute,

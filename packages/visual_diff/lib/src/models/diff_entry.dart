@@ -17,7 +17,8 @@ enum DiffStatus {
   /// Only the baseline has a screenshot.
   removed,
 
-  /// The runner couldn't capture the current screenshot.
+  /// The current screenshot couldn't be captured,
+  /// or one of the screenshots couldn't be decoded.
   failed,
 
   /// The screenshots match or differ by less than the threshold.
@@ -32,7 +33,7 @@ enum DiffStatus {
     .unchanged => 'Unchanged',
   };
 
-  /// The status with the given name, or [unchanged] for an unknown name.
+  /// The status named [value], or [unchanged] if the name is unknown.
   static DiffStatus fromString(String value) => switch (value) {
     'changed' => .changed,
     'added' => .added,
@@ -57,10 +58,10 @@ final class DiffEntry {
   /// The PNG filename, such as `reference__flutter-cli@desktop.png`.
   final String filename;
 
-  /// The visual regression status.
+  /// The result of comparing the screenshots.
   final DiffStatus status;
 
-  /// The percentage of differing pixels (0.0 to 100.0).
+  /// The percentage of differing pixels, from 0 to 100.
   final double diffPercentage;
 
   /// The total number of differing pixels.
@@ -69,10 +70,10 @@ final class DiffEntry {
   /// The total number of pixels in the comparison area.
   final int totalPixels;
 
-  /// The width in pixels.
+  /// The width of the comparison area in pixels.
   final int width;
 
-  /// The height in pixels.
+  /// The height of the comparison area in pixels.
   final int height;
 
   /// The path to the baseline screenshot relative to the report directory.
@@ -93,9 +94,10 @@ final class DiffEntry {
   /// The changes to the page metadata.
   final HeaderDiff? headerDiff;
 
-  /// The error message if the runner couldn't capture this screenshot.
+  /// The error message if [status] is [DiffStatus.failed].
   final String? errorMessage;
 
+  /// Creates an entry with the specified comparison results.
   const DiffEntry({
     required this.id,
     required this.route,
@@ -116,7 +118,7 @@ final class DiffEntry {
     this.errorMessage,
   });
 
-  /// Whether the screenshots or page metadata differ.
+  /// Whether [status] is [DiffStatus.changed] or the page metadata changed.
   bool get hasDiff => status == .changed || hasHeaderDiff;
 
   /// Whether the page title, canonical URL, or meta tags changed.
@@ -126,7 +128,8 @@ final class DiffEntry {
   /// that hasn't been compared with a current one.
   bool get isBaselineOnly => currentRelativePath == 'baseline/$filename';
 
-  /// Copies this entry with the specified page metadata and its changes.
+  /// Creates a copy of this entry with the specified page metadata
+  /// and an updated [headerDiff].
   DiffEntry withMetadata({
     required HeaderMetadata? baseline,
     required HeaderMetadata? current,
@@ -150,6 +153,7 @@ final class DiffEntry {
     errorMessage: errorMessage,
   );
 
+  /// Converts this entry to a JSON-encodable map.
   Map<String, Object?> toJson() => {
     'id': id,
     'route': route,
@@ -170,6 +174,7 @@ final class DiffEntry {
     'errorMessage': ?errorMessage,
   };
 
+  /// Creates an entry from [json] in the format produced by [toJson].
   factory DiffEntry.fromJson(Map<String, Object?> json) => DiffEntry(
     id: json['id'] as String,
     route: json['route'] as String,

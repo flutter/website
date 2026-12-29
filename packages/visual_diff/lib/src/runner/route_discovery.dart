@@ -11,9 +11,10 @@ import '../routes.dart';
 import 'content_hasher.dart';
 import 'visual_diff_config.dart';
 
-/// Finds routes in [buildDirectory] or uses [explicitRoutes] if provided.
+/// Finds routes in [buildDirectory], or uses [explicitRoutes] if provided.
 ///
 /// Explicit routes bypass [config] but still respect [filter] and [limit].
+/// Setting [disableLimits] skips only the sampling limits in [config].
 List<String> discoverRoutes(
   Directory buildDirectory, {
   List<String>? explicitRoutes,
@@ -104,7 +105,7 @@ void _safeScanHtmlFiles(Directory dir, void Function(File file) onFile) {
 
 /// Emits routes as the build writes HTML files to [buildDirectory].
 ///
-/// When [buildFuture] completes, the stream emits any remaining targets.
+/// When [buildFuture] completes, the stream emits any remaining routes.
 /// The emitted routes match the result of [discoverRoutes] for the full build.
 Stream<String> watchBuildRoutes(
   Directory buildDirectory, {

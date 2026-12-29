@@ -21,7 +21,7 @@ final class DiffManifest {
   /// The baseline identifier, such as a Git ref.
   final String baseRef;
 
-  /// The number of entries, including missing screenshots and failed captures.
+  /// The total number of entries, regardless of status.
   final int totalCount;
 
   /// The number of screenshots with visual changes.
@@ -32,13 +32,13 @@ final class DiffManifest {
   /// This count includes entries with unchanged screenshots.
   final int metadataChangedCount;
 
-  /// The number of screenshots added.
+  /// The number of added screenshots.
   final int addedCount;
 
-  /// The number of screenshots removed.
+  /// The number of removed screenshots.
   final int removedCount;
 
-  /// The number of failed captures.
+  /// The number of screenshots that couldn't be captured or decoded.
   final int failedCount;
 
   /// The number of screenshots classified as visually unchanged.
@@ -47,7 +47,7 @@ final class DiffManifest {
   /// The results for each route and viewport.
   final List<DiffEntry> entries;
 
-  /// Whether the report contains any changes or failed captures.
+  /// Whether the report contains any changes or failures.
   bool get hasDiff =>
       changedCount > 0 ||
       addedCount > 0 ||
@@ -55,6 +55,9 @@ final class DiffManifest {
       failedCount > 0 ||
       metadataChangedCount > 0;
 
+  /// Creates a manifest with the specified entries and precomputed counts.
+  ///
+  /// To calculate the counts, use [DiffManifest.fromEntries] instead.
   const DiffManifest({
     required this.site,
     required this.timestamp,
@@ -69,6 +72,9 @@ final class DiffManifest {
     required this.entries,
   });
 
+  /// Creates a manifest and counts its [entries] by status.
+  ///
+  /// If [timestamp] is omitted, uses the current time.
   factory DiffManifest.fromEntries({
     required String site,
     required String baseRef,
@@ -115,6 +121,7 @@ final class DiffManifest {
     );
   }
 
+  /// Converts this manifest to a JSON-encodable map.
   Map<String, Object?> toJson() => {
     'site': site,
     'timestamp': timestamp.toIso8601String(),
@@ -129,6 +136,7 @@ final class DiffManifest {
     'entries': [for (final entry in entries) entry.toJson()],
   };
 
+  /// Creates a manifest from [json] in the format produced by [toJson].
   factory DiffManifest.fromJson(Map<String, Object?> json) => DiffManifest(
     site: json['site'] as String? ?? 'docs',
     timestamp:
@@ -154,7 +162,7 @@ final class DiffManifest {
     file.writeAsStringSync(encoder.convert(toJson()));
   }
 
-  /// Loads a [DiffManifest] from [file].
+  /// Loads a manifest from the JSON in [file].
   static DiffManifest loadFromFile(File file) {
     final contents = file.readAsStringSync();
     final json = jsonDecode(contents) as Map<String, Object?>;

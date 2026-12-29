@@ -8,11 +8,14 @@ import 'package:path/path.dart' as path;
 
 /// A temporary Git worktree for building a site at a specific revision.
 final class GitWorktree {
+  /// The root directory of the worktree.
   final Directory directory;
 
   GitWorktree._(this.directory);
 
   /// Checks out [baseRef] in a temporary worktree.
+  ///
+  /// Throws a [StateError] if Git can't create the worktree.
   static Future<GitWorktree> create({
     required String repositoryRoot,
     String baseRef = 'main',
@@ -40,7 +43,7 @@ final class GitWorktree {
     return GitWorktree._(worktreeDir);
   }
 
-  /// Removes the temporary Git worktree and its directory.
+  /// Removes this worktree and its directory.
   Future<void> cleanup({required String repositoryRoot}) async {
     print('Removing the temporary Git worktree...');
     try {

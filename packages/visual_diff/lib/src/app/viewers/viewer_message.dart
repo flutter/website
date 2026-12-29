@@ -7,8 +7,10 @@ import 'package:jaspr/jaspr.dart';
 
 /// A message to show when a screenshot or comparison is unavailable.
 class ViewerMessage extends StatelessComponent {
+  /// The contents of the message.
   final List<Component> children;
 
+  /// Creates a message that contains [children].
   const ViewerMessage(this.children, {super.key});
 
   @override

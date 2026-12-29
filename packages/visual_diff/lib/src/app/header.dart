@@ -9,14 +9,28 @@ import '../models/diff_manifest.dart';
 
 /// A way to compare the baseline with the current build.
 enum ReviewMode {
+  /// Shows the baseline and current screenshots next to each other.
   sideBySide('Side by side', '1'),
+
+  /// Reveals each screenshot with a draggable divider.
   swipe('Swipe', '2'),
+
+  /// Overlays the screenshots with adjustable opacity.
   onionSkin('Onion skin', '3'),
+
+  /// Highlights the pixels that changed.
   diffMask('Diff mask', '4'),
+
+  /// Switches between the screenshots in place.
   toggle('Toggle', '5'),
+
+  /// Compares the page titles, canonical URLs, and `<meta>` tags.
   metadata('Metadata', '6');
 
+  /// The name of this mode in the report.
   final String label;
+
+  /// The key that selects this mode.
   final String keyHint;
 
   const ReviewMode(this.label, this.keyHint);
@@ -24,14 +38,28 @@ enum ReviewMode {
 
 /// The report summary and controls for selecting a comparison mode.
 class HeaderComponent extends StatelessComponent {
+  /// The report to summarize.
   final DiffManifest manifest;
+
+  /// The number of routes with visual changes.
   final int changedRoutesCount;
+
+  /// The selected comparison mode.
   final ReviewMode currentMode;
+
+  /// Called with the comparison mode that the user selects.
   final ValueChanged<ReviewMode> onModeChanged;
+
+  /// Whether the report uses the dark theme.
   final bool isDarkMode;
+
+  /// Called when the user switches between the light and dark themes.
   final VoidCallback onToggleTheme;
+
+  /// Called when the user opens the keyboard shortcuts.
   final VoidCallback onOpenShortcuts;
 
+  /// Creates a header that summarizes [manifest].
   const HeaderComponent({
     required this.manifest,
     required this.changedRoutesCount,

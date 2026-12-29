@@ -12,11 +12,19 @@ import 'package:path/path.dart' as path;
 
 /// A cached HTTP response for a font file or stylesheet.
 final class CachedFontResponse {
+  /// The HTTP status code.
   final int status;
+
+  /// The value of the `Content-Type` header, if present.
   final String? contentType;
+
+  /// The response headers, keyed by name.
   final Map<String, String> headers;
+
+  /// The contents of the response body.
   final Uint8List bodyBytes;
 
+  /// Creates a cached response with the specified contents.
   const CachedFontResponse({
     required this.status,
     required this.contentType,
@@ -30,11 +38,13 @@ final class CachedFontResponse {
 /// The cache shares responses across pages in memory.
 /// Set [cacheDirectory] to reuse fonts across runs.
 final class FontCache {
+  /// The Chrome user agent to send if a request doesn't specify one.
   static const String defaultChromeUserAgent =
       'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
       'AppleWebKit/537.36 (KHTML, like Gecko) '
       'Chrome/130.0.0.0 Safari/537.36';
 
+  /// The URLs of the stylesheets that [prewarm] caches by default.
   static const List<String> defaultKnownFontUrls = [
     'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0',
     'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block',
@@ -46,11 +56,15 @@ final class FontCache {
     r'url\((https://fonts\.gstatic\.com/[^)]+)\)',
   );
 
+  /// The directory that stores responses,
+  /// or `null` to keep them only in memory.
   final Directory? cacheDirectory;
+
   final HttpClient _client = HttpClient();
   final Map<String, CachedFontResponse> _memoryCache = {};
   final Map<String, Future<CachedFontResponse?>> _inFlight = {};
 
+  /// Creates a cache that stores responses in [cacheDirectory], if specified.
   FontCache({this.cacheDirectory}) {
     if (cacheDirectory case final dir?) {
       try {
@@ -94,7 +108,9 @@ final class FontCache {
     await fontBinaryUrls.map(getOrFetch).wait;
   }
 
-  /// Retrieves a cached response or fetches and caches it if absent.
+  /// Gets the response for [url] from the cache or the network.
+  ///
+  /// Caches only successful responses and returns `null` if the request fails.
   Future<CachedFontResponse?> getOrFetch(
     String url, {
     Map<String, String>? requestHeaders,
@@ -246,9 +262,10 @@ final class FontCache {
     _client.close();
   }
 
-  /// Caches TrueType files for Material Symbols in the `ttf` subdirectory.
+  /// Downloads any missing TrueType fonts for Material Symbols.
   ///
-  /// Obscura loads these fonts from the directory passed to `--font-dir`.
+  /// Returns the directory to pass to Obscura's `--font-dir` option,
+  /// or `null` if the directory couldn't be created.
   Future<Directory?> ensureTtfFonts() async {
     final baseDir = cacheDirectory ?? defaultCacheDirectory();
     final ttfDir = Directory(path.join(baseDir.path, 'ttf'));

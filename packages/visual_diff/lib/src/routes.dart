@@ -4,7 +4,8 @@
 
 import 'package:path/path.dart' as path;
 
-/// Adds a leading slash to [rawRoute] and removes any trailing slash.
+/// Trims [rawRoute], adds a missing leading slash,
+/// and removes a trailing slash.
 String normalizeRoute(String rawRoute) {
   var route = rawRoute.trim();
   if (!route.startsWith('/')) {

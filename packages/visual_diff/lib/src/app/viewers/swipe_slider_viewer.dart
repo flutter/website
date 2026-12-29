@@ -13,8 +13,10 @@ import 'viewer_message.dart';
 ///
 /// A native range input controls the CSS `clip-path` of the overlay.
 class SwipeSliderViewer extends StatefulComponent {
+  /// The comparison to show.
   final DiffEntry entry;
 
+  /// Creates a swipe viewer for [entry].
   const SwipeSliderViewer({required this.entry, super.key});
 
   @override

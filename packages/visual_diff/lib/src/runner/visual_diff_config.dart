@@ -11,10 +11,17 @@ import '../routes.dart';
 
 /// The order in which to sample matching route paths.
 enum RouteSortOrder {
+  /// Alphabetical order.
   ascending,
+
+  /// Reverse alphabetical order.
   descending,
+
+  /// The original order of the routes.
   none;
 
+  /// The order named [value], such as `asc` or `descending`,
+  /// or [none] if the name is missing or unknown.
   static RouteSortOrder fromString(String? value) {
     return switch (value?.toLowerCase().trim()) {
       'asc' || 'ascending' => .ascending,
@@ -24,7 +31,7 @@ enum RouteSortOrder {
   }
 }
 
-/// A rule that applies to a set of routes matching a glob pattern.
+/// A sampling rule for routes that match a glob pattern.
 final class RouteRule {
   /// The glob pattern, such as `/blog/*` or `/cookbook/**`.
   final String pattern;
@@ -38,6 +45,7 @@ final class RouteRule {
   /// The order of the matches before applying [limit].
   final RouteSortOrder sort;
 
+  /// Creates a rule for routes that match [pattern].
   RouteRule({
     required this.pattern,
     this.limit,
@@ -47,6 +55,7 @@ final class RouteRule {
   /// Whether this rule samples its matches instead of keeping them all.
   bool get hasLimit => (limit ?? 0) > 0;
 
+  /// Creates a rule from an item in the `routes` list of a configuration file.
   factory RouteRule.fromYaml(YamlMap map) {
     final pattern = map['pattern']?.toString() ?? '';
     final limit = switch (map['limit']) {
@@ -74,13 +83,15 @@ final class VisualDiffConfig {
   /// Paths that bypass sampling limits and exclusions.
   final Set<String> includeRoutes;
 
+  /// Creates a configuration with the specified rules.
   const VisualDiffConfig({
     this.routeRules = const [],
     this.excludeGlobs = const [],
     this.includeRoutes = const {},
   });
 
-  /// Reads [file] or returns `null` if the file is missing or empty.
+  /// Loads a configuration from [file],
+  /// or returns `null` if it's missing or empty.
   ///
   /// Throws a [FormatException] if the file isn't a valid configuration.
   static VisualDiffConfig? loadFromFile(File file) {
@@ -92,7 +103,7 @@ final class VisualDiffConfig {
     };
   }
 
-  /// Parses configuration from a YAML map.
+  /// Creates a configuration from the parsed contents of a YAML file.
   factory VisualDiffConfig.fromYaml(YamlMap yaml) {
     return VisualDiffConfig(
       routeRules: [

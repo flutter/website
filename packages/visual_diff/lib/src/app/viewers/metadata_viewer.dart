@@ -10,8 +10,10 @@ import '../../models/header_metadata.dart';
 
 /// A comparison of page titles, canonical URLs, and `<meta>` tags.
 class MetadataViewer extends StatelessComponent {
+  /// The comparison to show.
   final DiffEntry entry;
 
+  /// Creates a metadata viewer for [entry].
   const MetadataViewer({required this.entry, super.key});
 
   @override

@@ -46,14 +46,21 @@ final class SnapshotServer {
       '</style>';
 
   final HttpServer _server;
+
+  /// The directory of the site build to serve.
   final Directory rootDirectory;
 
   SnapshotServer._(this._server, this.rootDirectory);
 
+  /// The port that the server listens on.
   int get port => _server.port;
+
+  /// The URL of the site root, without a trailing slash.
   String get baseUrl => 'http://127.0.0.1:$port';
 
-  /// Starts serving files from [rootDirectory].
+  /// Starts a server for the site build in [rootDirectory].
+  ///
+  /// If [port] is 0, uses an available port.
   static Future<SnapshotServer> start(
     Directory rootDirectory, {
     int port = 0,
@@ -156,6 +163,6 @@ final class SnapshotServer {
     ].where((file) => file.existsSync()).firstOrNull;
   }
 
-  /// Closes the static server.
+  /// Stops the server, closing active connections if [force] is `true`.
   Future<void> close({bool force = false}) => _server.close(force: force);
 }

@@ -9,8 +9,10 @@ import 'header.dart';
 
 /// Keyboard shortcuts for navigating and comparing routes.
 class ShortcutsDialog extends StatelessComponent {
+  /// Called when the user closes the dialog.
   final VoidCallback onClose;
 
+  /// Creates a dialog that lists the keyboard shortcuts.
   const ShortcutsDialog({required this.onClose, super.key});
 
   @override

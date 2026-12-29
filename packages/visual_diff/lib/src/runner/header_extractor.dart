@@ -32,7 +32,7 @@ String _unescapeHtml(String input) {
   });
 }
 
-/// Extracts [HeaderMetadata] from raw HTML content.
+/// Extracts the page metadata from [html].
 HeaderMetadata extractHeaderMetadataFromHtml(String html) {
   final titleRegex = RegExp(
     r'<title[^>]*>(.*?)</title>',
@@ -109,7 +109,9 @@ HeaderMetadata extractHeaderMetadataFromHtml(String html) {
   );
 }
 
-/// Reads [file] and extracts [HeaderMetadata].
+/// Extracts the page metadata from the HTML in [file].
+///
+/// Returns empty metadata if [file] doesn't exist.
 Future<HeaderMetadata> extractHeaderMetadataFromFile(File file) async {
   if (!file.existsSync()) {
     return const HeaderMetadata();

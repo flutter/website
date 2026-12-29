@@ -10,6 +10,7 @@ enum SnapshotBackend {
   /// A local Obscura server.
   obscura;
 
+  /// The backend named [value], or [chrome] if the name is missing or unknown.
   static SnapshotBackend fromString(String? value) {
     return switch (value?.toLowerCase().trim()) {
       'obscura' => .obscura,

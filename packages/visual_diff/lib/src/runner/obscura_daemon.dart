@@ -40,7 +40,7 @@ final class ObscuraSession {
     _pending.clear();
   }
 
-  /// The CDP session ID associated with this target page.
+  /// The CDP session ID for the attached page.
   String? get sessionId => _sessionId;
 
   /// Opens a session for a new page over [ws].
@@ -89,7 +89,11 @@ final class ObscuraSession {
     }
   }
 
-  /// Sends a CDP command on this session and awaits its response.
+  /// Sends the CDP command [method] and returns its response.
+  ///
+  /// To send a command to the browser instead of the attached page,
+  /// set [attachSession] to `false`.
+  /// Throws a [TimeoutException] if no response arrives within [timeout].
   Future<Map<String, Object?>> send(
     String method, [
     Map<String, Object?>? params,
@@ -123,7 +127,7 @@ final class ObscuraSession {
     );
   }
 
-  /// Navigates to [url].
+  /// Navigates the attached page to [url].
   Future<void> navigate(
     String url, {
     Duration timeout = const Duration(seconds: 30),
@@ -197,7 +201,7 @@ final class ObscuraSession {
     };
   }
 
-  /// Closes this session and its dedicated WebSocket.
+  /// Closes this session's WebSocket.
   Future<void> close() async {
     try {
       await _ws.close();
@@ -208,6 +212,8 @@ final class ObscuraSession {
 /// An `obscura serve` process that accepts CDP commands over WebSockets.
 final class ObscuraDaemon {
   final Process _process;
+
+  /// The port that the server listens on.
   final int port;
 
   ObscuraDaemon._(this._process, this.port);
@@ -291,7 +297,7 @@ final class ObscuraDaemon {
     );
   }
 
-  /// Opens a separate WebSocket so this worker can run independently.
+  /// Opens a session with its own WebSocket so workers can run independently.
   Future<ObscuraSession> createWorkerSession({
     bool disableJavaScript = true,
   }) async {
