@@ -454,7 +454,7 @@ val filePath = settingsDir.parentFile.toString() + "/flutter_module/.android/inc
 apply(from = File(filePath))
 ```
 
-:::warning
+:::version-note
 The ability to invoke `include_flutter.groovy` from Kotlin code
 requires Flutter 3.27.
 To determine your current Flutter version,

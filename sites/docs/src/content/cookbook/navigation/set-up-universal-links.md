@@ -90,7 +90,7 @@ To opt out of Flutter's default deep link handler, add
 
 ### Add associated domains
 
-:::warning
+:::important
 Personal development teams don't support the Associated Domains capability.
 To add associated domains, use a paid Apple Developer account and follow the
 steps for your editor below.

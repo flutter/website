@@ -6,7 +6,7 @@ description: >-
 
 This guide outlines the migration steps specifically for plugin authors.
 
-:::warning
+:::important
 Migrating to built-in Kotlin requires a minimum Flutter version of 3.44.
 
 This migration uses `kotlin.compilerOptions {}`,
@@ -204,7 +204,7 @@ require a minimum Flutter version of 3.44 for the plugin version.
 This allows apps using your plugin to build on AGP 9 with
 built-in Kotlin disabled (`android.builtInKotlin=false`).
 
-:::note
+:::version-note
 Enabling built-in Kotlin (`android.builtInKotlin=true`)
 in the plugin's example app requires Flutter 3.47 or later.
 :::

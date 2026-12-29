@@ -376,20 +376,6 @@ Then follow these steps:
     is the desired parent directory for your new app.
     Don't create the project folder, the `flutter` tool will do so.
 
- 1. <h3>Configure project creation</h3>
-
-    In your terminal, type out the `flutter create` command and
-    pass in any desired flags and options to configure your project.
-    For example, to create an app with a minimal `main.dart` file,
-    you can add the `--empty` option:
-
-    ```console
-    $ flutter create --empty
-    ```
-
-    To learn about the available creation options,
-    run `flutter create --help` in another terminal window.
-
  1. <h3>Enter a project name</h3>
 
     As the only non-option argument to `flutter create`,
@@ -402,6 +388,20 @@ Then follow these steps:
     ```console
     $ flutter create my_app
     ```
+
+ 1. <h3>Configure project creation</h3>
+
+    In your terminal, type out the `flutter create <project-name>` command and
+    pass in any desired flags and options to configure your project.
+    For example, to create an app with a minimal `main.dart` file,
+    you can add the `--empty` option:
+
+    ```console
+    $ flutter create my_app --empty
+    ```
+
+    To learn about the available creation options,
+    run `flutter create --help` in another terminal window.
 
  1. <h3>Execute the configured command</h3>
 

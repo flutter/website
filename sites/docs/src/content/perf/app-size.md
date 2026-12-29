@@ -114,7 +114,7 @@ Starting in Flutter version 1.22 and DevTools version 0.9.1,
 a size analysis tool is included to help developers understand the breakdown
 of the release build of their application.
 
-:::warning
+:::note
 As stated in the [checking total size](#checking-the-total-size) section
 above, an upload package is not representative of your end users' download
 size. Be aware that redundant native library architectures and asset densities
@@ -149,7 +149,7 @@ Through the summary, you can get a quick idea of the size usage per category
 (such as asset, native code, Flutter libraries, etc). The compiled Dart
 native library is further broken down by package for quick analysis.
 
-:::warning
+:::note
 This tool on iOS creates a .app rather than an IPA. Use this tool to
 evaluate the relative size of the .app's content. To get
 a closer estimate of the download size, reference the

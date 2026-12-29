@@ -42,7 +42,7 @@ Before you move on, you need to add this logic to your app.
     import 'game.dart';
     ```
 
-:::note Game logic note
+:::note Sample word lists
 
 The `legalGuesses` and `legalWords` lists in `lib/game.dart` only contain a
 small sample of five-letter words (such as `aback`, `abase`, and `abate`) for

@@ -80,7 +80,7 @@ you don't need an extra import:
 import 'package:material_ui/material_ui.dart';
 ```
 
-:::warning
+:::caution
 Don't import `package:flutter_localizations/flutter_localizations.dart`
 alongside `package:material_ui/material_ui.dart` or
 `package:cupertino_ui/cupertino_ui.dart` without `show` or `hide`.
@@ -337,7 +337,7 @@ complete the following instructions:
    );
    ```
 
-   :::note
+   :::version-note
    In apps that use `material_ui` or `cupertino_ui`,
    `AppLocalizations.localizationsDelegates` requires Flutter 3.50.2
    or later. If you're using Flutter 3.50.0 or 3.50.1, check out

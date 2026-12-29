@@ -9,7 +9,7 @@ noindex: true
 showBreadcrumbs: true
 ---
 
-:::warning
+:::note
 This document is a work in progress.
 :::
 
@@ -24,7 +24,7 @@ except in the cases where the [Dash docs guidelines][] conflict with it.
 
 ### Dash docs styles
 
-:::warning
+:::note
 This section is a work in progress.
 It will be added to over time.
 :::

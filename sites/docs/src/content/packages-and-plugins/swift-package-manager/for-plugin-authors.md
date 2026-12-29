@@ -3,7 +3,7 @@ title: Swift Package Manager for plugin authors
 description: How to add Swift Package Manager compatibility to iOS and macOS plugins
 ---
 
-:::note
+:::version-note
 As of the 3.44 release, Flutter uses [Swift Package Manager][]
 to manage iOS and macOS native dependencies.
 Flutter continues to support CocoaPods in maintenance mode,

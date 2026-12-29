@@ -220,7 +220,7 @@ dart run excerpter [OPTIONS] <file_or_directory>
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------|
 | `--dry-run `        | If the updater should only report if excerpts need to be updated.                                                               |
 | `--fail-on-update`  | Report a non-zero exit code if an excerpt is or needs to be updated.                                                            |
-| `--exclude`         | Regular expressions of paths to exclude when processing a directory recursively. Dot files and directories are always excluded. |
+| `--exclude`         | Regular expressions of paths to exclude, relative to the processed directory. Dot files and directories are always excluded.    |
 | `--base-source`     | The path to the directory containing the source files that excerpt regions should be retrieved from.                            |
 | `--plaster-content` | The default plaster content, such as "..." or "···".                                                                            |
 | `--replace`         | A replacement to run on every excerpt. Refer to the [replacement syntax](#replacement-syntax) for more details.                 |

@@ -115,7 +115,7 @@ including `material_ui` or `cupertino_ui` when used.
 Don't flag:
 
 - Jaspr Content and site conventions.
-  We use YAML front matter, Liquid expressions, `:::note`-style alerts,
+  We use YAML front matter, Liquid expressions, `:::note`-style asides,
   definition lists, custom components, raw HTML,
   and a body without an H1, which the layout supplies.
 - Line wrapping.

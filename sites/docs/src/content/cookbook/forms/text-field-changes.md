@@ -93,7 +93,7 @@ class _MyCustomFormState extends State<MyCustomForm> {
 }
 ```
 
-:::note
+:::important
 Remember to dispose of the `TextEditingController` when it's no
 longer needed. This ensures that you discard any resources used
 by the object.

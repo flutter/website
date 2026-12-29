@@ -68,7 +68,7 @@ Then follow the [Persist data with Cloud Firestore][firestore-recipe]
 recipe to add, read, update, and delete documents, or start from the
 [Cloud Firestore quickstart][firestore-quickstart].
 
-:::note
+:::recommend
 Cloud Firestore is Firebase's recommended NoSQL database for new apps
 instead of [Firebase Realtime Database][realtime-db], unless your app
 only needs low-latency synchronization for small, frequent state
