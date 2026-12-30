@@ -93,9 +93,28 @@ dart run dash_site optimize-images <image paths...>
 # Download Material Symbols SVGs and update the generated Dart icon data:
 dart run dash_site update-icons
 
+# For visual regression testing, first capture baseline screenshots from main:
+dart run dash_site --site=docs visual-diff --from=main
+dart run dash_site --site=www visual-diff --from=main
+
+# Compare screenshots of your local changes with the baseline for that site:
+dart run dash_site --site=docs visual-diff
+dart run dash_site --site=www visual-diff
+
 # Learn what other commands are available:
 dart run dash_site --help
 ```
+
+### Visual regression testing
+
+To run visual regression testing, use `dart run dash_site visual-diff`.
+By default, `visual-diff` captures desktop and mobile screenshots in Chrome
+and opens a comparison report in your browser.
+To check a single page, pass its path to `--route`.
+For details about baselines, route sampling, and renderers,
+consult the [visual regression testing guide][].
+
+[visual regression testing guide]: packages/visual_diff/README.md
 
 ## Content guidelines
 

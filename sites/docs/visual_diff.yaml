@@ -1,0 +1,15 @@
+# Configuration for visual regression diffing on docs.flutter.dev.
+# Controls route sampling and exclusions to improve test performance.
+
+routes:
+  - pattern: "/cookbook/**"
+    limit: 10
+    sort: asc
+
+  - pattern: "/release/breaking-changes/**"
+    limit: 5
+    sort: desc
+
+  - pattern: "/reference/**"
+    limit: 10
+    sort: asc
