@@ -155,8 +155,9 @@ you can also replace the placeholder launch image:
 1. In the Xcode project navigator,
    select `Assets.xcassets` in the `Runner` folder.
    Update the placeholder launch image with your own launch image.
-1. Verify the new launch image by hot restarting your app.
-   (Don't use `hot reload`.)
+1. Verify the new launch image by stopping and rebuilding your app
+   using `flutter run`.
+   (Hot reload and hot restart don't update the launch image.)
 
 ## Create a build archive and upload to App Store Connect
 
@@ -227,7 +228,7 @@ Once the app bundle is created, upload it to
 <ol>
 <li>
 
-Install and open the [Apple Transport macOS app][apple_transport_app].
+Install and open the [Apple Transporter macOS app][apple_transport_app].
 Drag and drop the `build/ios/ipa/*.ipa` app bundle into the app.
 
 </li>
@@ -390,7 +391,7 @@ xcode-project use-profiles
 Install Flutter dependencies:
 
 ```bash
-flutter packages pub get
+flutter pub get
 ```
 
 </li>
@@ -405,7 +406,7 @@ find . -name "Podfile" -execdir pod install \;
 </li>
 <li>
 
-Build the Flutter the iOS project:
+Build the Flutter iOS project:
 
 ```bash
 flutter build ipa --release \
