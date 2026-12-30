@@ -25,7 +25,7 @@ You can use fastlane with the following tooling:
 
 * [GitHub Actions][]
   * Example: [GitHub Action in Flutter Project][]
-* [Cirrus][]
+  * [Depot][] (for managed macOS runners)
 * [Travis][]
 * [GitLab][]
 * [CircleCI][]
@@ -174,7 +174,7 @@ secrets in pull requests that you accept and merge.
       `Gemfile.lock` into source control.
     * When running locally, use `bundle exec fastlane` instead of `fastlane`.
 
-3. Create the CI test script such as `.travis.yml` or `.cirrus.yml` in your
+3. Create the CI test script such as `.travis.yml` or `.gitlab-ci.yml` in your
    repository root.
     * See [fastlane CI documentation][] for CI specific setup.
     * Shard your script to run on both Linux and macOS platforms.
@@ -308,8 +308,8 @@ information.
 [Appcircle]: https://appcircle.io/blog/guide-to-automated-mobile-ci-cd-for-flutter-projects-with-appcircle/
 [Apple Developer Account console]: {{site.apple-dev}}/account/ios/certificate/
 [Bitrise]: https://devcenter.bitrise.io/en/getting-started/quick-start-guides/getting-started-with-flutter-apps
-[Cirrus]: https://cirrus-ci.org
 [Codemagic]: https://blog.codemagic.io/getting-started-with-codemagic/
+[Depot]: https://depot.dev/docs/github-actions/runner-types#macos-runners
 [fastlane]: https://docs.fastlane.tools
 [fastlane Android beta deployment guide]: https://docs.fastlane.tools/getting-started/android/beta-deployment/
 [fastlane CI documentation]: https://docs.fastlane.tools/best-practices/continuous-integration
@@ -321,7 +321,7 @@ information.
 [Building and deploying Flutter apps with Fastlane]: https://circleci.com/blog/deploy-flutter-android
 [Match]: https://docs.fastlane.tools/actions/match/
 [Supply setup steps]: https://docs.fastlane.tools/getting-started/android/setup/#setting-up-supply
-[Travis]: https://travis-ci.org/
+[Travis]: https://www.travis-ci.com/
 [Apple Developer Program]: {{site.apple-dev}}/programs
 [Xcode Cloud]: {{site.apple-dev}}/xcode-cloud
 [Xcode Cloud workflow]: {{site.apple-dev}}/documentation/xcode/xcode-cloud-workflow-reference
