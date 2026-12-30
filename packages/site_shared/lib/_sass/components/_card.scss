@@ -240,6 +240,21 @@
     }
   }
 
+  .widget-catalog-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 11rem;
+    background-color: var(--site-raised-bgColor);
+    color: var(--site-base-fgColor-lighter);
+    font-family: var(--site-ui-fontFamily);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
   .card-image-holder-material-3 {
     position: relative;
     align-items: center;
