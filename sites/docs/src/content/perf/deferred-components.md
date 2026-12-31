@@ -41,21 +41,35 @@ Android app for deferred loading.
 
 ### Step 1: Dependencies and initial project setup
 
+{% comment %}
+  TODO(camsim99): Replace X.Y with the first stable release that includes
+  https://github.com/flutter/flutter/pull/195272 and link the
+  breaking change page for the Play Feature Delivery migration.
+{% endcomment %}
+
+**Flutter SDK compatibility:** Flutter X.Y and later require
+Play Feature Delivery for deferred components.
+If you use an earlier version of Flutter,
+use `com.google.android.play:core:1.8.0` instead.
+Using the wrong library for your Flutter version
+fails at runtime with a `NoSuchMethodError`.
+
 <ol>
 <li>
 
-Add Play Core to the Android app's
-build.gradle dependencies.
-In `android/app/build.gradle` add the following:
+Add Play Feature Delivery 2.1.0 to the Android app's
+dependencies. Play Core 1.x is incompatible with apps that target
+Android 14 (API 34) or later. In the app-level
+`build.gradle` or `build.gradle.kts` file, add the following:
 
-<Tabs key="android-play-core">
+<Tabs key="android-feature-delivery">
 <Tab name="Kotlin">
 
 ```kotlin title="android/app/build.gradle.kts"
 ...
 dependencies {
   ...
-  implementation("com.google.android.play:core:1.8.0")
+  implementation("com.google.android.play:feature-delivery:2.1.0")
   ...
 }
 ```
@@ -67,7 +81,7 @@ dependencies {
 ...
 dependencies {
   ...
-  implementation "com.google.android.play:core:1.8.0"
+  implementation "com.google.android.play:feature-delivery:2.1.0"
   ...
 }
 ```
@@ -96,7 +110,7 @@ the `android:name` property on the application in
 </manifest>
 ```
 
-`io.flutter.app.FlutterPlayStoreSplitApplication` handles
+`io.flutter.embedding.android.FlutterPlayStoreSplitApplication` handles
 both of these tasks for you. If you use
 `FlutterPlayStoreSplitApplication`,
 you can skip to step 1.3.
@@ -104,7 +118,7 @@ you can skip to step 1.3.
 If your Android application
 is large or complex, you might want to separately support
 `SplitCompat` and provide the
-`PlayStoreDynamicFeatureManager` manually.
+`PlayStoreDeferredComponentManager` manually.
 
 To support `SplitCompat`, there are three methods
 (as detailed in the [Android docs][]), any of which are valid:
@@ -162,7 +176,7 @@ the Flutter embedder by adding the following code
 to your app initialization:
 
 ```java
-import io.flutter.embedding.engine.dynamicfeatures.PlayStoreDeferredComponentManager;
+import io.flutter.embedding.engine.deferredcomponents.PlayStoreDeferredComponentManager;
 import io.flutter.FlutterInjector;
 ...
 PlayStoreDeferredComponentManager deferredComponentManager = new
@@ -419,7 +433,7 @@ to the name of a deferred component to install. For example:
 ...
 <application
     android:label="MyApp"
-    android:name="io.flutter.app.FlutterPlayStoreSplitApplication"
+    android:name="io.flutter.embedding.android.FlutterPlayStoreSplitApplication"
     android:icon="@mipmap/ic_launcher">
     ...
     <meta-data android:name="io.flutter.embedding.engine.deferredcomponents.DeferredComponentManager.loadingUnitMapping" android:value="2:boxComponent"/>
