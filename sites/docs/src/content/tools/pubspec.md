@@ -521,6 +521,7 @@ flutter:
   module:
     androidPackage: com.example.my_module # Optional
     iosBundleIdentifier: com.example.myModule # Optional
+    iosEphemeral: false # Optional
 ```
 
 Subfields of `module`:
@@ -529,10 +530,22 @@ Subfields of `module`:
 * `androidPackage`: Optional. The package name used for generated Android code.
 * `iosBundleIdentifier`: Optional. The bundle identifier used for
   generated iOS code.
+* `iosEphemeral`: Optional. Specifies whether the module uses
+  a legacy ephemeral `.ios/` directory.
+  When set to `false`,
+  the module uses a standard, non-ephemeral `ios/` directory
+  that supports Swift Package Manager.
+  Defaults to `true` when omitted.
+  Starting in Flutter 3.53,
+  `flutter create --template module` sets this field to `false`
+  in new modules.
+  To convert an existing ephemeral module,
+  refer to [Convert an ephemeral Flutter module][].
 
 To learn more, visit [Add Flutter to existing apps][].
 
 [Add Flutter to existing apps]: /add-to-app
+[Convert an ephemeral Flutter module]: /add-to-app/ios/project-setup#convert-ephemeral-module
 
 ### plugin field {: #plugin }
 
