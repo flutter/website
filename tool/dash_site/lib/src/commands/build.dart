@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:args/command_runner.dart';
 import 'package:path/path.dart' as path;
 
+import '../pagefind.dart';
 import '../sites.dart';
 import '../utils.dart';
 
@@ -37,6 +38,15 @@ final class BuildSiteCommand extends Command<int> {
 }
 
 Future<int> buildSite(Site site, {required bool productionRelease}) async {
+  // Remove any stale dev Pagefind bundle copied into `web/pagefind` by `serve`
+  // so old chunk hashes do not accumulate in the production output.
+  final staleDevBundle = Directory(
+    path.join(repositoryRoot, site.directory, 'web', 'pagefind'),
+  );
+  if (staleDevBundle.existsSync()) {
+    staleDevBundle.deleteSync(recursive: true);
+  }
+
   final process = await Process.start(
     Platform.resolvedExecutable,
     [
@@ -73,6 +83,18 @@ Future<int> buildSite(Site site, {required bool productionRelease}) async {
   }
 
   _move404File(buildOutputDirectoryPath);
+
+  final existingOutputBundle = Directory(
+    path.join(buildOutputDirectoryPath, 'pagefind'),
+  );
+  if (existingOutputBundle.existsSync()) {
+    existingOutputBundle.deleteSync(recursive: true);
+  }
+
+  if (await buildPagefindIndex(site, buildOutputDirectoryPath)
+      case final pagefindExitCode when pagefindExitCode != 0) {
+    return pagefindExitCode;
+  }
 
   return 0;
 }

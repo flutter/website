@@ -14,7 +14,6 @@ import 'package:universal_web/web.dart' as web;
 void setUpSite() {
   setUpCodeBlockCopyButtons();
   setUpHeadingLinkCopy();
-  setUpSearchKeybindings();
   setUpPlatformKeys();
   _setUpToc();
   setUpIdeExplorers();

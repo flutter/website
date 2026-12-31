@@ -40,6 +40,13 @@ build documentation websites using Dart, Jaspr, and Jaspr Content:
   Reusable logic for code syntax highlighting (`lib/src/highlight`),
   analytics integrations (`lib/src/analytics`),
   builders (`lib/src/builders`), and various helper utilities.
+- **Site search** (`lib/search.dart`, `lib/src/search/`, `lib/src/components/search/`):
+  Client-side [Pagefind][] search dialog (`SiteSearchDialog` /
+  `SiteSearchDialogView`) and index client (`PagefindClient`),
+  supporting single-site search by default and optional cross-site
+  merging across `docs.flutter.dev`, `flutter.dev`, and `dart.dev`.
+
+[Pagefind]: https://pagefind.app/
 
 ## Goals
 

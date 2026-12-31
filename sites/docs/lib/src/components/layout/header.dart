@@ -5,14 +5,34 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
-import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/layout/menu_toggle.dart';
 import 'package:site_shared/components/layout/site_switcher.dart';
 import 'package:site_shared/components/layout/theme_switcher.dart';
-import 'package:site_shared/material_symbols.dart';
+import 'package:site_shared/search.dart';
 import 'package:site_shared/util.dart';
 
 import '../../utils/active_nav.dart';
+
+const String _docsBaseUrl = String.fromEnvironment(
+  'DOCS_BASE_URL',
+  defaultValue: 'https://docs.flutter.dev',
+);
+const String _wwwBaseUrl = String.fromEnvironment(
+  'WWW_BASE_URL',
+  defaultValue: 'https://flutter.dev',
+);
+const String _wwwPagefindUrl = String.fromEnvironment(
+  'WWW_PAGEFIND_URL',
+  defaultValue: '$_wwwBaseUrl/pagefind/',
+);
+const String _dartBaseUrl = String.fromEnvironment(
+  'DART_BASE_URL',
+  defaultValue: 'https://dart.dev',
+);
+const String _dartPagefindUrl = String.fromEnvironment(
+  'DART_PAGEFIND_URL',
+  defaultValue: '$_dartBaseUrl/pagefind/',
+);
 
 /// The site-wide top navigation bar.
 class DashHeader extends StatelessComponent {
@@ -78,34 +98,31 @@ class DashHeader extends StatelessComponent {
         div(
           classes: 'navbar-contents',
           [
-            const form(
-              action: '/search/',
-              id: 'header-search',
-              [
-                Icon(MaterialSymbols.search),
-                input(
-                  classes: 'search-field',
-                  type: InputType.search,
-                  name: 'q',
-                  id: 'q',
-                  attributes: {
-                    'autocomplete': 'off',
-                    'placeholder': 'Search',
-                    'aria-label': 'Search',
-                  },
-                ),
-              ],
-            ),
-            const a(
-              id: 'fallback-search-button',
-              classes: 'icon-button',
-              href: '/search',
-              attributes: {
-                'aria-label': 'Navigate to the docs.flutter.dev search page.',
-                'title': 'Navigate to the docs.flutter.dev search page.',
-              },
-              [
-                Icon(MaterialSymbols.search),
+            SiteSearchDialog(
+              triggerLabel: 'Search',
+              triggerAriaLabel: 'Search Flutter docs',
+              placeholder: 'Search Flutter docs…',
+              primaryBaseUrl: _docsBaseUrl,
+              crossSiteToggleLabel: 'Search across sites',
+              crossSiteDescription:
+                  'Searches across Flutter Docs (docs.flutter.dev), '
+                  'Flutter (flutter.dev), and Dart (dart.dev).',
+              visibleFilterKeys: const ['section'],
+              crossSiteVisibleFilterKeys: const ['site'],
+              openFromQueryParam: true,
+              mergedIndexes: [
+                const SearchIndexSource(
+                  bundlePath: _wwwPagefindUrl,
+                  baseUrl: _wwwBaseUrl,
+                  label: 'flutter.dev',
+                  optional: true,
+                ).toMap(),
+                const SearchIndexSource(
+                  bundlePath: _dartPagefindUrl,
+                  baseUrl: _dartBaseUrl,
+                  label: 'Dart',
+                  optional: true,
+                ).toMap(),
               ],
             ),
             const ThemeSwitcher(),

@@ -56,6 +56,8 @@ import 'package:site_shared/components/dartpad/dartpad_injector.dart'
     deferred as _dartpad_injector;
 import 'package:site_shared/components/layout/theme_switcher.dart'
     deferred as _theme_switcher;
+import 'package:site_shared/src/components/search/site_search_dialog.dart'
+    deferred as _site_search_dialog;
 
 /// Default [ClientOptions] for use with your Jaspr project.
 ///
@@ -344,6 +346,40 @@ Map<String, ClientLoader> _$clients() => {
     loader: _theme_switcher.loadLibrary,
     libraryId: kDebugMode
         ? 'package:site_shared/components/layout/theme_switcher.dart'
+        : null,
+  ),
+  'site_shared:site_search_dialog': ClientLoader(
+    (p) => _site_search_dialog.SiteSearchDialog(
+      bundlePath: p.get<String>('bundlePath'),
+      primaryBaseUrl: p.get<String?>('primaryBaseUrl'),
+      primaryCrossSiteFilter: p
+          .get<Map<String, Object?>?>('primaryCrossSiteFilter')
+          ?.cast<String, String>(),
+      mergedIndexes: p
+          .get<List<Object?>>('mergedIndexes')
+          .cast<Map<String, Object?>>(),
+      triggerLabel: p.get<String>('triggerLabel'),
+      triggerAriaLabel: p.get<String>('triggerAriaLabel'),
+      placeholder: p.get<String>('placeholder'),
+      crossSiteToggleLabel: p.get<String?>('crossSiteToggleLabel'),
+      crossSiteDescription: p.get<String?>('crossSiteDescription'),
+      initialIncludeCrossSite: p.get<bool>('initialIncludeCrossSite'),
+      allSitesSearchUrl: p.get<String?>('allSitesSearchUrl'),
+      allSitesSearchLabel: p.get<String>('allSitesSearchLabel'),
+      devBuildCommand: p.get<String>('devBuildCommand'),
+      enableSlashShortcut: p.get<bool>('enableSlashShortcut'),
+      openFromQueryParam: p.get<bool>('openFromQueryParam'),
+      maxResults: p.get<int>('maxResults'),
+      visibleFilterKeys: p
+          .get<List<Object?>?>('visibleFilterKeys')
+          ?.cast<String>(),
+      crossSiteVisibleFilterKeys: p
+          .get<List<Object?>?>('crossSiteVisibleFilterKeys')
+          ?.cast<String>(),
+    ),
+    loader: _site_search_dialog.loadLibrary,
+    libraryId: kDebugMode
+        ? 'package:site_shared/src/components/search/site_search_dialog.dart'
         : null,
   ),
 };

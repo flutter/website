@@ -107,7 +107,11 @@ class BlogPostLayout extends _BlogLayout {
                   ],
                 ),
               ),
-              PostInfo(post: post, url: page.url),
+              div(
+                styles: const Styles(display: Display.contents),
+                attributes: const {'data-pagefind-ignore': 'all'},
+                [PostInfo(post: post, url: page.url)],
+              ),
               if (post.coverImage case final coverImage?
                   when coverImage.showInPost)
                 ContentImage(
@@ -118,9 +122,17 @@ class BlogPostLayout extends _BlogLayout {
                   figureClass: 'blog-cover-image',
                   isHighPriority: true,
                 ),
-              const BlogTableOfContents(),
+              const div(
+                styles: Styles(display: Display.contents),
+                attributes: {'data-pagefind-ignore': 'all'},
+                [BlogTableOfContents()],
+              ),
               child,
-              BlogNextPosts(currentPage: page, category: pageCategory),
+              div(
+                styles: const Styles(display: Display.contents),
+                attributes: const {'data-pagefind-ignore': 'all'},
+                [BlogNextPosts(currentPage: page, category: pageCategory)],
+              ),
             ],
           ),
         ]),

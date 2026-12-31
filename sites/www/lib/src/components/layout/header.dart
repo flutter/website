@@ -9,12 +9,34 @@ import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/layout/theme_switcher.dart';
 import 'package:site_shared/material_symbols.dart';
+import 'package:site_shared/search.dart';
 import 'package:site_shared/util.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../../data/nav_items.dart';
 import '../../models/layout/nav_content.dart';
 import '../../utils/scroll_spy.dart';
+
+const String _docsBaseUrl = String.fromEnvironment(
+  'DOCS_BASE_URL',
+  defaultValue: 'https://docs.flutter.dev',
+);
+const String _wwwBaseUrl = String.fromEnvironment(
+  'WWW_BASE_URL',
+  defaultValue: 'https://flutter.dev',
+);
+const String _docsPagefindUrl = String.fromEnvironment(
+  'DOCS_PAGEFIND_URL',
+  defaultValue: '$_docsBaseUrl/pagefind/',
+);
+const String _dartBaseUrl = String.fromEnvironment(
+  'DART_BASE_URL',
+  defaultValue: 'https://dart.dev',
+);
+const String _dartPagefindUrl = String.fromEnvironment(
+  'DART_PAGEFIND_URL',
+  defaultValue: '$_dartBaseUrl/pagefind/',
+);
 
 @client
 class Header extends StatefulComponent {
@@ -47,7 +69,6 @@ class _HeaderState extends State<Header> {
   //  and handled with CSS.
   bool _inHomeHero = false;
   bool _navOpen = false;
-  bool _searchActive = false;
   bool _isMobile = false;
   String? _expandedMenuKey;
   StreamSubscription<void>? _resizeSubscription;
@@ -56,25 +77,8 @@ class _HeaderState extends State<Header> {
     setState(() {
       _navOpen = !_navOpen;
 
-      // Close the search field when toggling nav.
-      _searchActive = false;
       if (kIsWeb) {
         web.document.body?.style.overflow = _navOpen ? 'hidden' : 'auto';
-      }
-    });
-  }
-
-  void _toggleSearch() {
-    setState(() {
-      _searchActive = !_searchActive;
-      if (_searchActive) {
-        // Focus search input after small delay
-        if (kIsWeb) {
-          Future<void>.delayed(const Duration(milliseconds: 100), () {
-            (web.document.getElementById('q') as web.HTMLInputElement?)
-                ?.focus();
-          });
-        }
       }
     });
   }
@@ -151,7 +155,6 @@ class _HeaderState extends State<Header> {
       if (!_navOpen && _inHomeHero) 'hide',
       if (_isMobile) 'mobile',
       if (_isMobile && _navOpen) 'mobile-nav-open',
-      if (_searchActive) 'searching',
       'site-header',
     ].toClasses;
 
@@ -222,36 +225,32 @@ class _HeaderState extends State<Header> {
                 ]),
               ],
             ),
-            div(
-              classes: [
-                'icon-btn',
-                'search',
-                if (_navOpen || _searchActive) 'active',
-              ].toClasses,
-              [
-                span(
-                  events: {'click': (_) => _toggleSearch()},
-                  const [
-                    Icon(MaterialSymbols.search),
-                  ],
+            const SiteSearchDialogView(
+              triggerLabel: 'Search',
+              triggerAriaLabel: 'Search flutter.dev',
+              placeholder: 'Search flutter.dev…',
+              primaryBaseUrl: _wwwBaseUrl,
+              crossSiteToggleLabel: 'Search across sites',
+              crossSiteDescription:
+                  'Searches across Flutter Docs (docs.flutter.dev), '
+                  'Flutter (flutter.dev), and Dart (dart.dev).',
+              visibleFilterKeys: ['section'],
+              crossSiteVisibleFilterKeys: ['site'],
+              devBuildCommand: 'dart run dash_site --site=www build',
+              openFromQueryParam: true,
+              mergedIndexes: [
+                SearchIndexSource(
+                  bundlePath: _docsPagefindUrl,
+                  baseUrl: _docsBaseUrl,
+                  label: 'Flutter Docs',
+                  optional: true,
                 ),
-                const form(action: 'https://docs.flutter.dev/search', [
-                  input(
-                    type: InputType.text,
-                    attributes: {
-                      'placeholder': 'Search...',
-                      'aria-label': 'Search',
-                      'name': 'q',
-                      'id': 'q',
-                      'autocomplete': 'off',
-                    },
-                  ),
-                ]),
-                if (_searchActive)
-                  span(
-                    events: {'click': (_) => _toggleSearch()},
-                    const [Icon(MaterialSymbols.close)],
-                  ),
+                SearchIndexSource(
+                  bundlePath: _dartPagefindUrl,
+                  baseUrl: _dartBaseUrl,
+                  label: 'Dart',
+                  optional: true,
+                ),
               ],
             ),
             if (component.supportsDarkMode) const NestedThemeSwitcher(),
