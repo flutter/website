@@ -13,4 +13,4 @@ dart    text eol=lf
 flutter text eol=lf
 
 # Mark generated Material Symbols data as generated.
-packages/site_shared/lib/src/material_symbols_data.dart linguist-generated=true
+packages/site_shared/lib/src/icon/material_symbols_data.dart linguist-generated=true

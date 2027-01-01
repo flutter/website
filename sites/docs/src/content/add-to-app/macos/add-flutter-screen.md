@@ -21,7 +21,7 @@ and to display frames rendered by the `FlutterEngine`.
 The `FlutterEngine` might have the same lifespan
 as your `FlutterViewController` or outlive your `FlutterViewController`.
 
-:::tip
+:::recommend
 It's generally recommended to pre-warm a long-lived
 `FlutterEngine` for your application because:
 

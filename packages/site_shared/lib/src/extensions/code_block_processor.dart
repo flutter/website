@@ -9,10 +9,12 @@ import 'package:jaspr/dom.dart' as dom;
 import 'package:jaspr/jaspr.dart' as jaspr;
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:meta/meta.dart';
+import 'package:number_ranges/number_ranges.dart';
 import 'package:opal/opal.dart' as opal;
 
 import '../../components/common/wrapped_code_block.dart';
 import '../../components/dartpad/dartpad_injector.dart';
+import '../dartpad/project.dart';
 import '../highlight/theme/dark.dart';
 import '../highlight/theme/light.dart';
 import '../highlight/token_renderer.dart' as highlighter;
@@ -27,14 +29,16 @@ final class CodeBlockProcessor implements PageExtension {
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async {
-    return _processNodes(nodes);
+    return _processNodes(nodes, DartPadProjects(page.path));
   }
 
-  List<Node> _processNodes(List<Node> nodes) {
-    return [for (final node in nodes) _processNode(node)];
+  /// Processes [nodes] in document order.
+  List<Node> _processNodes(List<Node> nodes, DartPadProjects projects) {
+    return [for (final node in nodes) _processNode(node, projects)];
   }
 
-  Node _processNode(Node node) {
+  /// Replaces a `pre` containing `code` or visits the children of [node].
+  Node _processNode(Node node, DartPadProjects projects) {
     if (node is! ElementNode) return node;
 
     if (node.tag.toLowerCase() == 'pre') {
@@ -42,7 +46,6 @@ final class CodeBlockProcessor implements PageExtension {
       if (children != null && children.isNotEmpty) {
         final firstChild = children.first;
         if (firstChild is ElementNode && firstChild.tag == 'code') {
-          final lines = _extractContent(firstChild);
           final language = _extractLanguage(
             firstChild.attributes['class'] ?? '',
           );
@@ -54,20 +57,28 @@ final class CodeBlockProcessor implements PageExtension {
           final title = metadata['title'];
 
           if (language == 'dartpad') {
+            final height = _parseDartPadHeight(metadata);
+            final theme = _parseDartPadTheme(metadata);
+            final source = firstChild.innerText;
+            final (:archive, :file) = projects.build(
+              source,
+              dependencies: metadata['dependencies'],
+            );
             return ComponentNode(
-              DartPadWrapper(
-                content: lines.join('\n'),
+              DartPadInjector(
+                archive: archive,
+                file: file,
+                source: dom.code([.text(source)]),
                 title: title ?? defaultTitle,
-                theme: metadata['theme'],
-                height: _parseDartPadHeight(metadata),
-                runAutomatically: metadata['run'] == 'true',
+                height: height,
+                theme: theme,
               ),
             );
           }
 
+          final lines = _extractContent(firstChild);
           final tag = metadata['tag'];
 
-          final rawHighlightLines = metadata['highlightLines'];
           final skipHighlighting = metadata.containsKey('noHighlight');
 
           var showLineNumbers = false;
@@ -99,8 +110,12 @@ final class CodeBlockProcessor implements PageExtension {
           final isFolding = metadata.containsKey('foldable');
 
           final diffResult = isDiff
-              ? _processDiffLines(lines)
-              : (lines: lines, addedLines: <int>{}, removedLines: <int>{});
+              ? _processDiffLines(lines, isFolding: isFolding)
+              : (
+                  lines: lines,
+                  addedLines: const NumberRanges.empty(),
+                  removedLines: const NumberRanges.empty(),
+                );
           final foldingResult = isFolding
               ? _processFoldingLines(diffResult.lines)
               : (lines: diffResult.lines, foldingRanges: <FoldingRange>[]);
@@ -108,6 +123,10 @@ final class CodeBlockProcessor implements PageExtension {
           final codeLines = _removeHighlights(
             foldingResult.lines,
             skipHighlighting,
+          );
+          final highlightLines = _parseHighlightLines(
+            metadata,
+            codeLines.length,
           );
           final processedContent = highlightCode(
             codeLines,
@@ -127,7 +146,7 @@ final class CodeBlockProcessor implements PageExtension {
                 'diff',
               },
               title: title,
-              highlightLines: _parseNumbersAndRanges(rawHighlightLines),
+              highlightLines: highlightLines,
               addedLines: diffResult.addedLines,
               removedLines: diffResult.removedLines,
               foldingRanges: foldingResult.foldingRanges,
@@ -145,7 +164,7 @@ final class CodeBlockProcessor implements PageExtension {
     return ElementNode(
       node.tag,
       node.attributes,
-      nodeChildren != null ? _processNodes(nodeChildren) : null,
+      nodeChildren != null ? _processNodes(nodeChildren, projects) : null,
     );
   }
 
@@ -464,36 +483,47 @@ final class CodeBlockProcessor implements PageExtension {
   /// Lines starting with '+' are marked as added lines.
   /// Lines starting with '-' are marked as removed lines.
   /// The first two characters (marker and space) are removed from each line.
+  ///
+  /// If [isFolding] is true, folding markers aren't counted as lines,
+  /// since [_processFoldingLines] later removes them.
   ({
     List<String> lines,
-    Set<int> addedLines,
-    Set<int> removedLines,
+    NumberRanges addedLines,
+    NumberRanges removedLines,
   })
-  _processDiffLines(List<String> lines) {
-    final addedLines = <int>{};
-    final removedLines = <int>{};
+  _processDiffLines(List<String> lines, {required bool isFolding}) {
+    final addedLines = <int>[];
+    final removedLines = <int>[];
     final processedLines = <String>[];
+    var lineNumber = 0;
 
-    for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-      final line = lines[lineIndex];
+    for (final line in lines) {
+      // Remove the first 2 characters (marker and space).
+      final processedLine = line.length >= 2 ? line.substring(2) : '';
+      processedLines.add(processedLine);
 
-      switch (line.isNotEmpty ? line[0] : '') {
-        case '+':
-          addedLines.add(lineIndex + 1);
-        case '-':
-          removedLines.add(lineIndex + 1);
+      if (isFolding && _foldingMarkers.contains(processedLine.trim())) {
+        continue;
       }
 
-      // Remove the first 2 characters (marker and space).
-      processedLines.add(line.length >= 2 ? line.substring(2) : '');
+      lineNumber += 1;
+      switch (line.isNotEmpty ? line[0] : '') {
+        case '+':
+          addedLines.add(lineNumber);
+        case '-':
+          removedLines.add(lineNumber);
+      }
     }
 
     return (
       lines: processedLines,
-      addedLines: addedLines,
-      removedLines: removedLines,
+      addedLines: .fromValues(addedLines),
+      removedLines: .fromValues(removedLines),
     );
   }
+
+  /// The lines that start or end a folding range, ignoring outer whitespace.
+  static const Set<String> _foldingMarkers = {'[*', '[* -', '*]'};
 
   /// Processes lines for folding mode, extracting folding range line markers.
   ///
@@ -512,40 +542,31 @@ final class CodeBlockProcessor implements PageExtension {
 
     for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       final line = lines[lineIndex];
+      final trimmedLine = line.trim();
+
+      if (!_foldingMarkers.contains(trimmedLine)) {
+        processedLines.add(line);
+        continue;
+      }
 
       // To account for removal of the folding marker lines.
       final lineIndexCorrection =
           (foldingRanges.length * 2) + foldingStack.length;
 
-      if (line.trim() == '[*') {
+      if (trimmedLine != '*]') {
         foldingStack.add((
           start: lineIndex + 1 - lineIndexCorrection,
-          open: true,
+          open: trimmedLine == '[*',
         ));
-        // Skip adding this line to processed lines.
-        continue;
-      } else if (line.trim() == '[* -') {
-        foldingStack.add((
-          start: lineIndex + 1 - lineIndexCorrection,
-          open: false,
+      } else if (foldingStack.isNotEmpty) {
+        final (:start, :open) = foldingStack.removeLast();
+        foldingRanges.add((
+          start: start,
+          end: lineIndex - lineIndexCorrection,
+          level: foldingStack.length,
+          open: open,
         ));
-        // Skip adding this line to processed lines.
-        continue;
-      } else if (line.trim() == '*]') {
-        if (foldingStack.isNotEmpty) {
-          final (:start, :open) = foldingStack.removeLast();
-          foldingRanges.add((
-            start: start,
-            end: lineIndex - lineIndexCorrection,
-            level: foldingStack.length,
-            open: open,
-          ));
-        }
-        // Skip adding this line to processed lines.
-        continue;
       }
-
-      processedLines.add(line);
     }
 
     return (
@@ -563,41 +584,50 @@ final class CodeLine {
   const CodeLine({required this.content, required this.highlights});
 }
 
-/// Parses a comma-separated list of numbers and ranges into a set of numbers.
+/// Returns the lines to highlight,
+/// or an empty selection if [metadata] omits `highlightLines`.
 ///
-/// Returns all unique numbers specified in the input.
-Set<int> _parseNumbersAndRanges(String? input) {
-  if (input == null) return const {};
-  final elements = input.trim().split(',');
-  if (elements.isEmpty) return const {};
+/// Throws a [FormatException] for malformed selections and
+/// an [ArgumentError] for an empty value or
+/// a line number below 1 or above [lineCount].
+NumberRanges _parseHighlightLines(
+  Map<String, String?> metadata,
+  int lineCount,
+) {
+  if (!metadata.containsKey('highlightLines')) return const .empty();
 
-  final combinedNumbers = <int>{};
-
-  for (final element in elements) {
-    final rangeParts = element.split('-');
-
-    // If it includes a dash, it is (hopefully) a range between two numbers.
-    if (rangeParts.length > 1) {
-      // Split by the dash, and turn each string into a number.
-      // Assume the user only included one dash.
-      final start = int.tryParse(rangeParts[0].trim());
-      final end = int.tryParse(rangeParts[1].trim());
-
-      if (start != null && end != null) {
-        for (var i = start; i <= end; i++) {
-          combinedNumbers.add(i);
-        }
-      }
-    } else {
-      // It's (hopefully) just a single number.
-      final number = int.tryParse(element.trim());
-      if (number != null) {
-        combinedNumbers.add(number);
-      }
-    }
+  final input = metadata['highlightLines'];
+  if (input == null || input.trim().isEmpty) {
+    throw ArgumentError.value(
+      input,
+      'highlightLines',
+      'Specify at least one line number or range.',
+    );
   }
 
-  return combinedNumbers;
+  final NumberRanges lines;
+  try {
+    lines = NumberRanges.parse(input);
+  } on FormatException catch (e) {
+    throw FormatException(
+      'Invalid highlightLines value: ${e.message}',
+      e.source,
+      e.offset,
+    );
+  }
+
+  // If clipping changes the selection, at least one line is out of bounds.
+  if (lines != lines.clip(1, lineCount)) {
+    throw ArgumentError.value(
+      input,
+      'highlightLines',
+      lineCount == 0
+          ? 'Cannot highlight lines in an empty code block.'
+          : 'Highlighted lines must be between 1 and $lineCount.',
+    );
+  }
+
+  return lines;
 }
 
 final RegExp _dartPadHeightPattern = RegExp(r'^([1-9]\d*)(?:px)?$');
@@ -623,6 +653,24 @@ int _parseDartPadHeight(Map<String, String?> metadata) {
   }
 
   return pixels;
+}
+
+/// Returns the DartPad theme, or `null` if [metadata] omits `theme`.
+///
+/// Accepts `light`, `dark`, or `auto`.
+/// Throws an [ArgumentError] for any other value.
+String? _parseDartPadTheme(Map<String, String?> metadata) {
+  if (!metadata.containsKey('theme')) return null;
+
+  final rawTheme = metadata['theme'];
+  if (const {'light', 'dark', 'auto'}.contains(rawTheme)) {
+    return rawTheme;
+  }
+  throw ArgumentError.value(
+    rawTheme,
+    'theme',
+    'DartPad themes must be "light", "dark", or "auto"',
+  );
 }
 
 /// Matches a key-value attribute pair, similar to HTML elements.

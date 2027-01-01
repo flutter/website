@@ -10,7 +10,6 @@ import 'package:path/path.dart' as path;
 import 'package:site_shared/components/common/card.dart';
 import 'package:site_shared/components/common/fragment_target.dart';
 import 'package:site_shared/components/common/ide_explorer/markdown_component.dart';
-import 'package:site_shared/components/common/material_icon.dart';
 import 'package:site_shared/components/common/tabs.dart';
 import 'package:site_shared/components/common/youtube_embed.dart';
 import 'package:site_shared/components/tutorial/downloadable_snippet.dart';
@@ -22,6 +21,7 @@ import 'package:site_shared/components/tutorial/tutorial_outline.dart';
 import 'package:site_shared/components/utils/define_component.dart';
 import 'package:site_shared/markdown.dart';
 import 'package:site_shared/seo.dart';
+import 'package:site_shared/templating.dart';
 
 import 'main.server.options.dart'; // Generated. Do not remove or edit.
 import 'src/components/common/client/download_latest_button.dart';
@@ -41,8 +41,6 @@ import 'src/layouts/doc_layout.dart';
 import 'src/layouts/toc_layout.dart';
 import 'src/layouts/tutorial_layout.dart';
 import 'src/pages/custom_pages.dart';
-import 'src/pages/markdown.dart';
-import 'src/templating/dash_template_engine.dart';
 
 void main() {
   // Initializes the server environment with the generated default options.
@@ -85,7 +83,7 @@ Component get _docsFlutterDevSite => ContentApp.custom(
     theme: const ContentTheme.none(),
     secondaryOutputs: [
       const RobotsTxtOutput(),
-      canonicalMarkdownOutput,
+      CanonicalMarkdownOutput(),
     ],
   ),
 );
@@ -116,7 +114,7 @@ List<CustomComponent> get _embeddableComponents => [
   const PlatformsGrid(),
   const PlatformCard(),
   const FragmentTargetMarkdownComponent(),
-  defineComponentWithAttrs('Icon', MaterialIcon.fromAttributes),
+  const IconMarkdownComponent(),
   defineComponent('OSSelector', const OsSelector()),
   defineComponentWithChild('Card', Card.fromAttributes),
   defineComponent('LearningResourceIndex', const LearningResourceIndex()),

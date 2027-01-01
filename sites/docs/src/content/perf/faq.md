@@ -101,7 +101,7 @@ about evaluating and debugging Flutter's performance.
 
 * How can I take a screenshot of an app that is running and export it
   as a SKP file?
-  * Run `flutter screenshot --type=skia --observatory-uri=...`
+  * Run `flutter screenshot --type=skia --vm-service-url=...`
   * Note a known issue viewing screenshots:
     * [Issue 21237][]: Doesn't record images in real devices.
   * To analyze and visualize the SKP file,

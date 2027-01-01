@@ -6,7 +6,8 @@ import 'dart:async';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/web.dart' as web;
 
 @client
@@ -201,7 +202,8 @@ class _CarouselState extends State<CarouselBase> {
               },
             },
             [
-              component.prevBtn ?? const MaterialIcon('arrow_circle_left'),
+              component.prevBtn ??
+                  const Icon(MaterialSymbols.arrow_circle_left),
             ],
           ),
           a(
@@ -216,7 +218,8 @@ class _CarouselState extends State<CarouselBase> {
               },
             },
             [
-              component.nextBtn ?? const MaterialIcon('arrow_circle_right'),
+              component.nextBtn ??
+                  const Icon(MaterialSymbols.arrow_circle_right),
             ],
           ),
         ]),

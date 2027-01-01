@@ -8,9 +8,10 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../../material_symbols.dart';
 import '../common/button.dart';
 import '../common/dropdown.dart';
-import '../common/material_icon.dart';
+import '../common/icon.dart';
 
 @client
 final class ThemeSwitcher extends StatefulComponent {
@@ -32,15 +33,19 @@ final class NestedThemeSwitcher extends StatefulComponent {
 }
 
 enum _Theme {
-  light('Light', 'Switch to the light theme.', 'light_mode'),
-  dark('Dark', 'Switch to the dark theme.', 'dark_mode'),
-  auto('Automatic', 'Match theme to device theme.', 'night_sight_auto');
+  light('Light', 'Switch to the light theme.', MaterialSymbols.light_mode),
+  dark('Dark', 'Switch to the dark theme.', MaterialSymbols.dark_mode),
+  auto(
+    'Automatic',
+    'Match theme to device theme.',
+    MaterialSymbols.night_sight_auto,
+  );
 
   final String label;
   final String description;
-  final String iconId;
+  final IconData icon;
 
-  const _Theme(this.label, this.description, this.iconId);
+  const _Theme(this.label, this.description, this.icon);
 
   String get id => '$name-mode';
 }
@@ -174,7 +179,10 @@ final class _ThemeSwitcherState extends State<StatefulComponent> {
   Component build(BuildContext _) {
     return Dropdown(
       id: 'theme-switcher',
-      toggle: const Button(icon: 'routine', title: 'Select a theme.'),
+      toggle: const Button(
+        icon: MaterialSymbols.routine,
+        title: 'Select a theme.',
+      ),
       content: div(classes: 'dropdown-menu', [
         ul(
           attributes: {'role': 'listbox'},
@@ -217,7 +225,7 @@ final class _ThemeButtonEntry extends StatelessComponent {
         'aria-selected': selected.toString(),
       },
       [
-        MaterialIcon(mode.iconId),
+        Icon(mode.icon),
         span([.text(mode.label)]),
       ],
     ),

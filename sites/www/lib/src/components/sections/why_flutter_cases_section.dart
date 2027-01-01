@@ -4,7 +4,8 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/web.dart' as web;
 
 import '../common/link_arrow_icon.dart';
@@ -121,12 +122,12 @@ class _WhyFlutterCasesSectionState extends State<WhyFlutterCasesSection> {
       ]),
       div(classes: 'why-flutter-case-arrows', [
         _ArrowButton(
-          symbol: 'arrow_back',
+          symbol: MaterialSymbols.arrow_back,
           label: 'Previous success case',
           onPressed: () => _step(-1),
         ),
         _ArrowButton(
-          symbol: 'arrow_forward',
+          symbol: MaterialSymbols.arrow_forward,
           label: 'Next success case',
           onPressed: () => _step(1),
         ),
@@ -218,7 +219,7 @@ class _ArrowButton extends StatelessComponent {
     required this.onPressed,
   });
 
-  final String symbol;
+  final IconData symbol;
   final String label;
   final void Function() onPressed;
 
@@ -228,7 +229,7 @@ class _ArrowButton extends StatelessComponent {
       classes: 'why-flutter-arrow',
       attributes: {'aria-label': label},
       onClick: onPressed,
-      [MaterialIcon(symbol)],
+      [Icon(symbol)],
     );
   }
 }

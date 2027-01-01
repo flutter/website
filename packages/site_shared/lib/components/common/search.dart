@@ -5,7 +5,8 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import 'material_icon.dart';
+import '../../material_symbols.dart';
+import 'icon.dart';
 
 /// A search bar component, such as used on the glossary page.
 class SearchBar extends StatelessComponent {
@@ -32,7 +33,7 @@ class SearchBar extends StatelessComponent {
   @override
   Component build(BuildContext context) => div(classes: 'search-row', [
     div(classes: 'search-wrapper', id: id, [
-      const MaterialIcon('search', classes: ['leading-icon']),
+      const Icon(MaterialSymbols.search, classes: ['leading-icon']),
       input(
         type: InputType.search,
         value: value,

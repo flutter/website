@@ -19,7 +19,7 @@ Before jumping into the results of the first three special topics, we’d like t
 
 <DashImage figure src="images/0jYeqpOHh1OgqKmqW.webp" alt="Figure 1. Satisfaction with Flutter over time" caption="Figure 1. Satisfaction with Flutter over time" />
 
-As shown in **Figure 2**, our respondents love the core framework, Android support, and Material widgets. Our biggest opportunity lies with Cupertino widgets and web support. We continue to study what’s needed to improve developer experience in these areas and further invest to advance it. If you want to participate in future user studies, you can sign up at [flutter.dev/research-signup](https://flutter.dev/research-signup).
+As shown in **Figure 2**, our respondents love the core framework, Android support, and Material widgets. Our biggest opportunity lies with Cupertino widgets and web support. We continue to study what’s needed to improve developer experience in these areas and further invest to advance it.
 
 <DashImage figure src="images/0XaZXV1SPtqbuZhFc.webp" alt="Figure 2. Satisfaction with subsystems" caption="Figure 2. Satisfaction with subsystems" />
 

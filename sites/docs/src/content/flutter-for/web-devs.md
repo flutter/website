@@ -355,7 +355,7 @@ using radians (degrees × π / 180).
 }
 ```
 
-```dart highlightLines=7-10,
+```dart highlightLines=7-10
 final container = Container(
   // grey box
   width: 320,
@@ -854,7 +854,7 @@ In the following example, "Lorem" is in a `TextSpan`
 with the default (inherited) text styling,
 and "ipsum" is in a separate `TextSpan` with custom styling.
 
-```css highlightLines=3,11,21-4
+```css highlightLines=3,11,21-24
 <div class="grey-box">
   <div class="red-box">
     Lorem <em>ipsum</em>

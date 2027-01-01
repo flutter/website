@@ -11,7 +11,7 @@ the Flutter team provides the [`video_player`][] plugin.
 You can use the `video_player` plugin to play videos
 stored on the file system, as an asset, or from the internet.
 
-:::warning
+:::note
 At this time,
 the `video_player` plugin doesn't work on Linux and Windows.
 To learn more, check out the [`video_player`][] package.
@@ -77,7 +77,7 @@ For iOS, add the following to the `Info.plist` file found at
 </dict>
 ```
 
-:::warning
+:::note
 The `video_player` plugin can only play asset videos in iOS simulators.
 You must test network-hosted videos on physical iOS devices.
 :::
@@ -246,14 +246,10 @@ FloatingActionButton(
 ## Complete example
 
 <?code-excerpt "lib/main.dart"?>
-```dartpad title="Flutter video player hands-on example in DartPad" run="true"
+```dart
 import 'dart:async';
 
-// DartPad doesn't support `material_ui` yet,
-// so this example imports Material from the Flutter SDK.
-// To run locally, depend on `material_ui` and use this import instead:
-// import 'package:material_ui/material_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 void main() => runApp(const VideoPlayerApp());

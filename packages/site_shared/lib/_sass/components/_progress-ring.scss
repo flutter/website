@@ -1,14 +1,16 @@
-.progress-ring {
-  circle {
-    fill: none;
-    stroke-linecap: round;
-  }
+@layer components {
+  .progress-ring {
+    circle {
+      fill: none;
+      stroke-linecap: round;
+    }
 
-  .ring-inactive {
-    stroke: var(--site-inset-borderColor);
-  }
+    .ring-inactive {
+      stroke: var(--site-inset-borderColor);
+    }
 
-  .ring-active {
-    stroke: var(--site-primary-color);
+    .ring-active {
+      stroke: var(--site-primary-color);
+    }
   }
 }

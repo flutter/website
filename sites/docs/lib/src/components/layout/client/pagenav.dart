@@ -5,7 +5,8 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:site_shared/components/common/dropdown.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
@@ -66,14 +67,14 @@ class _PageNavState extends State<PageNav> {
           'aria-label': 'Toggle the table of contents dropdown',
         },
         [
-          const MaterialIcon('list'),
+          const Icon(MaterialSymbols.list),
           if (component.breadcrumbs.isEmpty)
             const span(classes: 'toc-breadcrumb', [
               span(
                 attributes: {'aria-label': 'On this page'},
                 [.text('On this page')],
               ),
-              MaterialIcon('chevron_right'),
+              Icon(MaterialSymbols.chevron_right),
             ])
           else ...[
             for (final (index, crumb) in component.breadcrumbs.indexed) ...[
@@ -94,7 +95,7 @@ class _PageNavState extends State<PageNav> {
                   span([
                     _simpleInlineMarkdown(crumb),
                   ]),
-                  const MaterialIcon('chevron_right'),
+                  const Icon(MaterialSymbols.chevron_right),
                 ],
               ),
             ],

@@ -130,8 +130,8 @@ follow these instructions:
     );
     ```
 
-[Create a new Firebase project]: https://support.google.com/appsheet/answer/10104995
-[Enable the Gemini API]: https://firebase.google.com/docs/gemini-in-firebase/set-up-gemini
+[Create a new Firebase project]: https://console.firebase.google.com/
+[Enable the Gemini API]: https://firebase.google.com/docs/ai-logic/get-started?platform=flutter
 [Firebase's Flutter setup guide]: https://firebase.google.com/docs/flutter/setup
 [`firebase_ai_logic`]: {{site.pub-pkg}}/firebase_ai_logic
 
@@ -388,10 +388,12 @@ To use `genui` with another agent provider,
 follow that provider's SDK documentation to implement a connection,
 and stream its results into an `A2uiTransportAdapter`.
 
-:::warning
-`PromptBuilder.chat()` generates a system prompt that might be
-**3,000–5,000+ tokens** long, which can
-exceed the context window of on-device or small models.
+:::caution
+Even with the basic catalog, the system prompt that `PromptBuilder.chat()`
+generates can exceed the context window of a small or on-device model.
+The prompt length depends on the widget catalog and the system prompt
+fragments you provide. Use your target model's tokenizer to count the
+tokens, then compare that count with the model's context window.
 If you are targeting an on-device LLM, consider:
 
 - Writing a compact custom system prompt that covers only the
@@ -824,9 +826,9 @@ In Xcode,
 [set the Runner target's minimum deployment version][deployment-target]
 to that version.
 
-[Create a new Firebase project]: https://support.google.com/appsheet/answer/10104995
+[Create a new Firebase project]: https://console.firebase.google.com/
 [create an issue]: {{site.repo.organization}}/genui/issues/new/choose
-[Enable the Gemini API]: https://firebase.google.com/docs/gemini-in-firebase/set-up-gemini
+[Enable the Gemini API]: https://firebase.google.com/docs/ai-logic/get-started?platform=flutter
 [examples]: {{site.repo.organization}}/genui/blob/main/examples
 [Firebase's Flutter setup guide]: https://firebase.google.com/docs/flutter/setup
 [`genui`]: {{site.pub-pkg}}/genui

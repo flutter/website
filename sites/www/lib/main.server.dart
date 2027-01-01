@@ -10,6 +10,7 @@ import 'package:markdown/markdown.dart' as md;
 import 'package:site_shared/blog.dart';
 import 'package:site_shared/components/blog/blog_index.dart';
 import 'package:site_shared/components/common/fragment_target.dart';
+import 'package:site_shared/components/common/ide_explorer/markdown_component.dart';
 import 'package:site_shared/components/common/youtube_embed.dart';
 import 'package:site_shared/components/utils/define_component.dart';
 import 'package:site_shared/markdown.dart';
@@ -19,10 +20,15 @@ import 'package:site_shared/seo.dart';
 import 'main.server.options.dart';
 import 'src/components/common/dash_image.dart';
 import 'src/components/common/image.dart';
-import 'src/extensions/same_page_link_extension.dart';
+import 'src/components/flutterbench/dataset_table.dart';
+import 'src/components/flutterbench/methodology_cards.dart';
+import 'src/components/flutterbench/metric_legend.dart';
+import 'src/components/flutterbench/story_chapter.dart';
+import 'src/components/flutterbench/task_spectrum.dart';
 import 'src/layouts/blog_layout.dart';
 import 'src/layouts/consultants_tos_layout.dart';
 import 'src/layouts/default_layout.dart';
+import 'src/layouts/flutterbench_layout.dart';
 import 'src/layouts/showcase_story_layout.dart';
 import 'src/loaders/blog_data_processor.dart';
 import 'src/pages/ai_page.dart';
@@ -37,6 +43,7 @@ import 'src/pages/embedded_page.dart';
 import 'src/pages/events_page.dart';
 import 'src/pages/flip_page.dart';
 import 'src/pages/flutter_create_page.dart';
+import 'src/pages/flutterbench_page.dart';
 import 'src/pages/games_page.dart';
 import 'src/pages/google_integrations_page.dart';
 import 'src/pages/home_page.dart';
@@ -105,11 +112,12 @@ void main() {
           ShowcaseStoryExtension(),
           const HeaderIdDeduplicationExtension(),
           const TableOfContentsExtension(),
+          // Only the blog has styles for heading links in Markdown content.
+          const HeaderWrapperExtension(pathPrefix: 'blog/'),
           const TableWrapperExtension(),
           const MermaidProcessor(),
           const CodeBlockProcessor(defaultTitle: 'Runnable Flutter example'),
           assetManager.pageExtension,
-          const SamePageLinkExtension(),
         ],
         components: [
           defineComponent('HomePage', const HomePage()),
@@ -137,20 +145,43 @@ void main() {
           defineComponent('FlutterCreatePage', const FlutterCreatePage()),
           defineComponent('NewsPage', const NewsPage()),
           defineComponent('WhyFlutterPage', const WhyFlutterPage()),
+          defineComponentWithChild(
+            'FlutterBenchPage',
+            FlutterBenchPage.fromAttrs,
+          ),
+          defineComponentWithChild('StoryChapter', StoryChapter.fromAttrs),
+          defineComponentWithAttrs('DatasetTable', DatasetTable.fromAttrs),
+          defineComponent('TaskSpectrum', const TaskSpectrum()),
+          defineComponentWithChild(
+            'ScoreDimensions',
+            ScoreDimensions.fromAttrs,
+          ),
+          defineComponentWithChild('DimensionCard', DimensionCard.fromAttrs),
+          defineComponentWithChild('AuditGrid', AuditGrid.fromAttrs),
+          defineComponentWithChild('AuditOutcome', AuditOutcome.fromAttrs),
+          defineComponentWithChild('ResultScale', ResultScale.fromAttrs),
+          defineComponentWithChild('ScaleBand', ScaleBand.fromAttrs),
+          defineComponentWithChild('MetricLegend', MetricLegend.fromAttrs),
+          defineComponentWithChild(
+            'MetricDefinition',
+            MetricDefinition.fromAttrs,
+          ),
           defineComponent('BlogIndex', const BlogIndex()),
           defineComponentWithAttrs('Image', Image.fromAttrs),
 
           const DashImage(),
           const YoutubeEmbed(),
           const FileTree(),
+          const IdeExplorerMarkdownComponent(),
           const FragmentTargetMarkdownComponent(),
         ],
         layouts: [
-          DefaultLayout(),
+          const DefaultLayout(),
           ConsultantsTosLayout(),
           ShowcaseStoryLayout(),
           BlogIndexLayout(),
           BlogPostLayout(),
+          FlutterBenchLayout(),
         ],
         theme: const ContentTheme.none(),
         secondaryOutputs: const [BlogAtomFeedOutput(), RobotsTxtOutput()],
@@ -164,12 +195,12 @@ void main() {
 /// On top of the parser's default block syntaxes, also adds:
 ///
 /// - [MermaidBlockSyntax] so `MermaidProcessor` has diagrams to transform.
-/// - [AlertBlockSyntax] for `:::note`-style alerts.
+/// - [AsideBlockSyntax] for `:::note`-style asides.
 md.Document _buildMarkdownDocument(Page page) => md.Document(
   blockSyntaxes: [
     ...MarkdownParser.defaultBlockSyntaxes,
     const MermaidBlockSyntax(),
-    const AlertBlockSyntax(),
+    const AsideBlockSyntax(),
   ],
   extensionSet: md.ExtensionSet.gitHubWeb,
 );

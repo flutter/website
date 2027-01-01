@@ -5,103 +5,84 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import '../../markdown.dart';
+
 /// The information to display in the site banner,
-/// as configured in `src/data/banner.yml`.
+/// as configured in `banner.yml` / `banner.yaml`.
+///
+/// The [text] is rendered as inline Markdown in [DashBanner], so it can
+/// include links (such as `[label](url)`) and inline attributes
+/// (such as `{:target="_blank"}` to open a link in a new tab).
+///
+/// Sites with a dedicated link-bar banner can also supply [mobileText] and
+/// a banner-wide [link].
 @immutable
 final class BannerContent {
-  /// The ordered content parts to render in the banner.
-  final List<BannerPart> parts;
-
-  /// Creates banner content from the specified [parts].
-  const BannerContent({required this.parts});
-
-  /// Creates banner content from the parsed [bannerData].
-  ///
-  /// The [bannerData] list is expected to contain
-  /// `text`, `link`, or `newLine` entries from `src/data/banner.yml`.
-  ///
-  /// Throws if any entry has an unsupported structure.
-  factory BannerContent.fromList(List<Object?> bannerData) => BannerContent(
-    parts: [
-      for (final item in bannerData)
-        switch (item) {
-          {'text': final String text} => .text(text),
-          {'link': final Map<Object?, Object?> link} => .link(
-            text: link['text'] as String,
-            url: link['url'] as String,
-            newTab: link['newTab'] as bool? ?? false,
-          ),
-          {'newLine': _} => const .newLine(),
-          _ => throw FormatException('Invalid banner item: $item'),
-        },
-    ],
-  );
-}
-
-/// A single renderable piece of banner content.
-@immutable
-sealed class BannerPart {
-  /// Creates a banner content part.
-  const BannerPart();
-
-  /// Creates a text part with the specified [text].
-  const factory BannerPart.text(String text) = _BannerText;
-
-  /// Creates a link part with the specified [text] and [url].
-  ///
-  /// Unless [newTab] is `true`, the link opens in the same tab.
-  const factory BannerPart.link({
-    required String text,
-    required String url,
-    bool newTab,
-  }) = _BannerLink;
-
-  /// Creates a new line part that renders a line break.
-  const factory BannerPart.newLine() = _BannerNewLine;
-}
-
-/// Plain text within a site banner.
-final class _BannerText extends BannerPart {
-  /// Creates a text banner part with the specified [text].
-  const _BannerText(this.text);
-
-  /// The text to render in the banner.
-  final String text;
-}
-
-/// A link within a site banner.
-final class _BannerLink extends BannerPart {
-  /// Creates a link banner part with the specified [text] and [url].
-  ///
-  /// Unless [newTab] is `true`, the link opens in the same tab.
-  const _BannerLink({
+  /// Creates banner content with the specified [text] and optional
+  /// [mobileText] and [link].
+  const BannerContent({
     required this.text,
-    required this.url,
-    this.newTab = false,
+    this.mobileText,
+    this.link,
   });
 
-  /// The link label to render in the banner.
+  /// Creates banner content from parsed YAML/JSON [bannerData].
+  ///
+  /// Throws a [FormatException] if `text` is missing or blank, or if
+  /// `mobileText` / `link` are provided with non-string or blank values.
+  factory BannerContent.fromMap(Map<Object?, Object?> bannerData) {
+    final text = bannerData['text'];
+    if (text is! String || text.trim().isEmpty) {
+      throw FormatException('Invalid banner "text": $text');
+    }
+
+    final mobileText = bannerData['mobileText'];
+    if (mobileText != null &&
+        (mobileText is! String || mobileText.trim().isEmpty)) {
+      throw FormatException('Invalid banner "mobileText": $mobileText');
+    }
+
+    final link = bannerData['link'];
+    if (link != null && (link is! String || !_isValidLink(link))) {
+      throw FormatException('Invalid banner "link": $link');
+    }
+
+    return BannerContent(
+      text: text,
+      mobileText: mobileText as String?,
+      link: link as String?,
+    );
+  }
+
+  static bool _isValidLink(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return false;
+    if (trimmed.startsWith('/')) {
+      return !trimmed.startsWith('//');
+    }
+    final uri = Uri.tryParse(trimmed);
+    return uri != null &&
+        uri.isAbsolute &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+  }
+
+  /// The banner copy, rendered as inline Markdown by [DashBanner].
   final String text;
 
-  /// The destination URL for this link.
-  final String url;
+  /// Optional concise banner copy for narrow viewports.
+  final String? mobileText;
 
-  /// Whether this link opens in a new browser tab.
-  final bool newTab;
+  /// Optional destination URL/path for banners that link as a whole.
+  final String? link;
 }
 
-/// A line break within a site banner.
-final class _BannerNewLine extends BannerPart {
-  /// Creates a line break banner part.
-  const _BannerNewLine();
-}
-
-/// A site-wide banner rendered from structured content.
+/// A site-wide banner rendered from inline-Markdown [BannerContent].
 class DashBanner extends StatelessComponent {
   /// Creates a site banner that displays the specified [content].
   const DashBanner(this.content, {super.key});
 
-  /// The structured content to render in this banner.
+  /// The content to render in this banner.
   final BannerContent content;
 
   @override
@@ -109,19 +90,7 @@ class DashBanner extends StatelessComponent {
     id: 'site-banner',
     attributes: {'role': 'alert'},
     [
-      p([
-        for (final part in content.parts)
-          switch (part) {
-            _BannerText(:final text) => .text(text),
-            _BannerLink(:final text, :final url, :final newTab) => a(
-              href: url,
-              target: newTab ? Target.blank : null,
-              attributes: newTab ? const {'rel': 'noopener'} : null,
-              [.text(text)],
-            ),
-            _BannerNewLine() => const br(),
-          },
-      ]),
+      p([DashMarkdown(content: content.text, inline: true)]),
     ],
   );
 }

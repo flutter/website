@@ -142,7 +142,8 @@ class Game {
   ///
   /// UIs can call this method before [guess] to
   /// show players a message when they enter an invalid word.
-  bool isLegalGuess(String guess) => Word.fromString(guess).isLegalGuess;
+  bool isLegalGuess(String guess) =>
+      guess.length == 5 && Word.fromString(guess).isLegalGuess;
 
   /// Evaluates [guess] against the hidden word without advancing the game.
   Word matchGuessOnly(String guess) =>
@@ -244,8 +245,6 @@ extension WordUtils on Word {
   /// but where each [Letter] has new a [HitType] of
   /// [HitType.hit], [HitType.partial], or [HitType.miss].
   Word evaluateGuess(Word hiddenWord) {
-    assert(isLegalGuess);
-
     final result = List<Letter>.filled(length, (char: '', type: HitType.none));
     // Counts hidden-word letters that can still be claimed as partial matches.
     final unmatchedHiddenLetterCounts = <String, int>{};

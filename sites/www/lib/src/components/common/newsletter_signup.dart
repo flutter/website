@@ -7,7 +7,8 @@ import 'dart:convert';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
@@ -219,7 +220,7 @@ class _NewsletterSignupState extends State<NewsletterSignup> {
       div(classes: 'newsletter-swap-done newsletter-signup-success', [
         const div(classes: 'newsletter-success-header', [
           span(classes: 'newsletter-success-icon', [
-            MaterialIcon('celebration'),
+            Icon(MaterialSymbols.celebration),
           ]),
           h3([.text("You're in!")]),
         ]),

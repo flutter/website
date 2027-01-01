@@ -11,11 +11,18 @@ import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/js_interop.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../../../material_symbols.dart';
 import '../button.dart';
 import '../dropdown.dart';
 
+/// A dropdown menu of actions for the current page.
+///
+/// The menu offers native sharing when available and link copying otherwise.
 @client
 final class PageHeaderOptions extends StatefulComponent {
+  /// Creates a menu for the page with the given [title].
+  ///
+  /// A `null` URL hides the corresponding actions.
   const PageHeaderOptions({
     required this.title,
     this.markdownUrl,
@@ -24,22 +31,38 @@ final class PageHeaderOptions extends StatefulComponent {
     super.key,
   });
 
+  /// The title to include when sharing the page.
   final String title;
+
+  /// The URL for copying or viewing the page as Markdown.
   final String? markdownUrl;
+
+  /// The URL of the page's source file on GitHub.
   final String? sourceUrl;
+
+  /// The URL for reporting an issue with this page.
   final String? issueUrl;
 
   @override
   State<PageHeaderOptions> createState() => _PageHeaderOptionsState();
 }
 
+/// The sharing options and clipboard feedback for [PageHeaderOptions].
 final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
+  /// The HTML ID that the dropdown uses to track clicks and focus.
   static const String _optionsId = 'page-header-options';
+
+  /// The ID of the live region that describes the Markdown copy button.
   static const String _copyStatusId = '$_optionsId-copy-status';
 
+  /// Whether the browser can share this page through its native share UI.
   bool _isShareSupported = false;
-  _MarkdownCopyState _markdownCopyState = _MarkdownCopyState.idle;
-  Timer? _markdownCopyResetTimer;
+
+  /// The feedback and reset timer for the link copy button.
+  final _linkCopy = _CopyAction();
+
+  /// The feedback and reset timer for the Markdown copy button.
+  final _markdownCopy = _CopyAction();
 
   @override
   void initState() {
@@ -47,10 +70,12 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
     _checkShareSupport();
   }
 
+  /// Checks whether the browser can share [_shareData].
+  ///
+  /// Falls back to link copying if the Web Share API is unavailable.
   void _checkShareSupport() {
     if (kIsWeb) {
       try {
-        // Check if the share API is available.
         _isShareSupported = web.window.navigator.canShare(_shareData);
       } catch (_) {
         _isShareSupported = false;
@@ -59,17 +84,60 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
     }
   }
 
+  /// The current page URL without the query string or fragment.
   String get _currentBaseUrl =>
       web.window.location.origin + web.window.location.pathname;
 
+  /// The URL and title to pass to the browser's share dialog.
   web.ShareData get _shareData => web.ShareData(
     url: _currentBaseUrl,
     title: component.title,
   );
 
-  /// Loads the Markdown at [markdownUrl].
+  /// Runs [write] and displays the result for two seconds.
   ///
-  /// Throws if the request doesn't return a successful status code.
+  /// Ignores repeat clicks while [action] is busy.
+  Future<void> _copy(_CopyAction action, Future<void> Function() write) async {
+    if (!kIsWeb || action.isBusy) return;
+
+    action.resetTimer?.cancel();
+    setState(() => action.state = _CopyState.copying);
+
+    var result = _CopyState.copied;
+    try {
+      await write();
+    } on Object {
+      result = _CopyState.failed;
+    }
+
+    if (!mounted) return;
+    setState(() => action.state = result);
+    action.resetTimer = Timer(const Duration(seconds: 2), () {
+      setState(() => action.state = _CopyState.idle);
+    });
+  }
+
+  /// Copies [_currentBaseUrl] to the clipboard as plain text.
+  Future<void> _copyLink() => _copy(
+    _linkCopy,
+    () => web.window.navigator.clipboard.writeText(_currentBaseUrl).toDart,
+  );
+
+  /// Copies the Markdown from [markdownUrl] to the clipboard as plain text.
+  Future<void> _copyMarkdown(String markdownUrl) => _copy(_markdownCopy, () {
+    // Hand the clipboard the still-pending Markdown so the write starts
+    // synchronously during the click and keeps user activation.
+    final markdown = {
+      'text/plain': _loadMarkdown(markdownUrl).then((md) => md.toJS).toJS,
+    }.jsify();
+    return web.window.navigator.clipboard
+        .write([web.ClipboardItem(markdown! as JSObject)].toJS)
+        .toDart;
+  });
+
+  /// Loads the Markdown at [markdownUrl] and decodes it as UTF-8.
+  ///
+  /// Throws a [StateError] if the HTTP status code is outside the 2xx range.
   Future<String> _loadMarkdown(String markdownUrl) async {
     final response = await http.get(Uri.parse(markdownUrl));
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -81,66 +149,20 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
     return utf8.decode(response.bodyBytes);
   }
 
-  /// Copies the page's Markdown at [markdownUrl] and
-  /// updates the copy button's progress state.
-  void _copyMarkdown(String markdownUrl) {
-    if (!kIsWeb || _markdownCopyState.isBusy) return;
-
-    _markdownCopyResetTimer?.cancel();
-    final Future<JSAny?> copyOperation;
-    try {
-      // Hand the clipboard the still-pending Markdown instead of awaiting it
-      // first, so the write is issued synchronously and keeps user activation.
-      final markdown = {
-        'text/plain': _loadMarkdown(markdownUrl).then((md) => md.toJS).toJS,
-      }.jsify();
-      copyOperation = web.window.navigator.clipboard
-          .write([web.ClipboardItem(markdown! as JSObject)].toJS)
-          .toDart;
-    } catch (_) {
-      setState(() => _markdownCopyState = _MarkdownCopyState.failed);
-      _scheduleMarkdownCopyReset();
-      return;
-    }
-
-    setState(() => _markdownCopyState = _MarkdownCopyState.copying);
-    unawaited(_completeMarkdownCopy(copyOperation));
-  }
-
-  Future<void> _completeMarkdownCopy(Future<JSAny?> copyOperation) async {
-    late final _MarkdownCopyState result;
-    try {
-      await copyOperation;
-      result = _MarkdownCopyState.copied;
-    } catch (_) {
-      result = _MarkdownCopyState.failed;
-    }
-
-    if (!mounted) return;
-    setState(() => _markdownCopyState = result);
-    _scheduleMarkdownCopyReset();
-  }
-
-  void _scheduleMarkdownCopyReset() {
-    _markdownCopyResetTimer?.cancel();
-    _markdownCopyResetTimer = Timer(const Duration(seconds: 2), () {
-      if (!mounted) {
-        return;
-      }
-      setState(() => _markdownCopyState = _MarkdownCopyState.idle);
-    });
-  }
-
   @override
   void dispose() {
-    _markdownCopyResetTimer?.cancel();
+    _linkCopy.resetTimer?.cancel();
+    _markdownCopy.resetTimer?.cancel();
     super.dispose();
   }
 
   @override
   Component build(BuildContext _) => Dropdown(
     id: _optionsId,
-    toggle: const Button(icon: 'more_vert', title: 'View page options.'),
+    toggle: const Button(
+      icon: MaterialSymbols.more_vert,
+      title: 'View page options.',
+    ),
     content: nav(
       classes: 'dropdown-menu',
       attributes: const {
@@ -153,7 +175,7 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
               [
                 if (_isShareSupported)
                   Button(
-                    icon: 'share',
+                    icon: MaterialSymbols.share,
                     content: 'Share page',
                     onClick: () {
                       web.window.navigator.share(_shareData).toDart.ignore();
@@ -161,14 +183,14 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
                   )
                 else
                   Button(
-                    icon: 'link',
-                    content: 'Copy link',
-                    onClick: () {
-                      web.window.navigator.clipboard
-                          .writeText(_currentBaseUrl)
-                          .toDart
-                          .ignore();
+                    icon: _linkCopy.state.icon ?? MaterialSymbols.link,
+                    content: _linkCopy.state.linkLabel,
+                    attributes: {
+                      'aria-live': 'polite',
+                      'aria-atomic': 'true',
+                      ..._linkCopy.busyAttributes,
                     },
+                    onClick: _copyLink,
                   ),
               ],
             ),
@@ -176,16 +198,14 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
               li(
                 [
                   Button(
-                    icon: _markdownCopyState.icon,
+                    icon:
+                        _markdownCopy.state.icon ??
+                        MaterialSymbols.content_copy,
                     content: 'Copy as Markdown',
                     title: 'Copy this page as Markdown to your clipboard.',
                     attributes: {
                       'aria-describedby': _copyStatusId,
-                      // Native `disabled` drops focus and closes the dropdown.
-                      if (_markdownCopyState.isBusy) ...{
-                        'aria-busy': 'true',
-                        'aria-disabled': 'true',
-                      },
+                      ..._markdownCopy.busyAttributes,
                     },
                     onClick: () => _copyMarkdown(markdownUrl),
                   ),
@@ -197,14 +217,14 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
                       'aria-live': 'polite',
                       'aria-atomic': 'true',
                     },
-                    [.text(_markdownCopyState.announcement)],
+                    [.text(_markdownCopy.state.markdownAnnouncement)],
                   ),
                 ],
               ),
               li(
                 [
                   Button(
-                    icon: 'markdown',
+                    icon: MaterialSymbols.markdown,
                     content: 'View as Markdown',
                     href: markdownUrl,
                     attributes: const {
@@ -220,7 +240,7 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
               li(
                 [
                   Button(
-                    icon: 'docs',
+                    icon: MaterialSymbols.docs,
                     content: 'Open on GitHub',
                     href: sourceUrl,
                     attributes: const {
@@ -234,7 +254,7 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
               li(
                 [
                   Button(
-                    icon: 'bug_report',
+                    icon: MaterialSymbols.bug_report,
                     content: 'Report an issue',
                     href: issueUrl,
                     attributes: const {
@@ -251,28 +271,55 @@ final class _PageHeaderOptionsState extends State<PageHeaderOptions> {
   );
 }
 
-/// The current UI state of the "Copy as Markdown" action.
-enum _MarkdownCopyState {
-  /// The action is ready to copy Markdown.
-  idle('content_copy', ''),
+/// The state and reset timer for a single copy button.
+final class _CopyAction {
+  /// The feedback to display for the latest copy attempt.
+  _CopyState state = _CopyState.idle;
 
-  /// The Markdown is being loaded and copied.
-  copying('progress_activity', 'Copying Markdown.'),
+  /// The timer that restores the button to [_CopyState.idle].
+  Timer? resetTimer;
 
-  /// The Markdown was copied successfully.
-  copied('check', 'Markdown copied.'),
+  /// Whether the clipboard write is still pending.
+  bool get isBusy => state == _CopyState.copying;
 
-  /// Loading or copying the Markdown failed.
-  failed('error', "Couldn't copy Markdown.");
+  /// The ARIA attributes that mark a busy button as unavailable.
+  ///
+  /// A native `disabled` attribute would drop focus and close the dropdown.
+  Map<String, String> get busyAttributes =>
+      isBusy ? const {'aria-busy': 'true', 'aria-disabled': 'true'} : const {};
+}
 
-  const _MarkdownCopyState(this.icon, this.announcement);
+/// The icon and text for each stage of a clipboard write.
+enum _CopyState {
+  /// The button shows its default icon and label.
+  idle(null, 'Copy link', ''),
 
-  /// The button icon to display for this state.
-  final String icon;
+  /// The content is being loaded or written to the clipboard.
+  copying(
+    MaterialSymbols.progress_activity,
+    'Copying link…',
+    'Copying Markdown.',
+  ),
 
-  /// The status to announce to assistive technologies for this state.
-  final String announcement;
+  /// The browser confirmed that the clipboard write succeeded.
+  copied(MaterialSymbols.check, 'Link copied!', 'Markdown copied.'),
 
-  /// Whether the action is waiting for the copy to finish.
-  bool get isBusy => this == copying;
+  /// Loading the content or writing it to the clipboard failed.
+  failed(
+    MaterialSymbols.error,
+    "Couldn't copy link",
+    "Couldn't copy Markdown.",
+  );
+
+  /// Pairs a shared status icon with feedback for each copy action.
+  const _CopyState(this.icon, this.linkLabel, this.markdownAnnouncement);
+
+  /// The status icon, or `null` to use the button's default icon.
+  final IconData? icon;
+
+  /// The visible label for the link copy button.
+  final String linkLabel;
+
+  /// The text to announce while the Markdown button's label stays fixed.
+  final String markdownAnnouncement;
 }

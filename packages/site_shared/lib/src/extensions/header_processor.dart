@@ -5,15 +5,20 @@
 import 'package:jaspr_content/jaspr_content.dart';
 
 /// An extension that wraps `h2` through `h5` headings and
-/// adds permalink anchors.
+/// adds permalink anchors on pages under [pathPrefix].
 ///
 /// Heading IDs must already be unique.
 final class HeaderWrapperExtension implements PageExtension {
-  const HeaderWrapperExtension();
+  const HeaderWrapperExtension({this.pathPrefix = ''});
+
+  /// The path prefix identifying pages to add permalink anchors to.
+  ///
+  /// Defaults to an empty string, which matches every page.
+  final String pathPrefix;
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async =>
-      _processNodes(nodes);
+      page.path.startsWith(pathPrefix) ? _processNodes(nodes) : nodes;
 
   List<Node> _processNodes(List<Node> nodes) => [
     for (final node in nodes) _processNode(node),

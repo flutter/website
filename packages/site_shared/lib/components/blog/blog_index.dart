@@ -8,7 +8,8 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
 import '../../blog.dart';
-import '../common/material_icon.dart';
+import '../../material_symbols.dart';
+import '../common/icon.dart';
 import 'blog_card.dart';
 import 'client/blog_categories.dart';
 
@@ -31,7 +32,7 @@ class BlogIndex extends StatelessComponent {
             'title': context.page.blogAtomSubscribeTitle,
           },
           const [
-            MaterialIcon('rss_feed'),
+            Icon(MaterialSymbols.rss_feed),
             span(classes: 'blog-feed-link-label', [.text('Subscribe')]),
           ],
         ),

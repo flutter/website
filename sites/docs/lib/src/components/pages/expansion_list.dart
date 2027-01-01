@@ -8,8 +8,9 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:path/path.dart' as path;
 import 'package:site_shared/components/common/client/expandable.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 
 class ExpansionListItem {
@@ -161,8 +162,8 @@ class _ExpansionListState extends State<ExpansionList> {
                       ]),
                     ]),
                   ]),
-                  const MaterialIcon(
-                    'keyboard_arrow_down',
+                  const Icon(
+                    MaterialSymbols.keyboard_arrow_down,
                     classes: ['expander'],
                   ),
                 ],

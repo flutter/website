@@ -4,11 +4,12 @@
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:site_shared/components/common/material_icon.dart';
+import 'package:site_shared/components/common/icon.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:universal_web/web.dart' as web;
 
 /// Describes a single "Every pixel, on brand" feature card.
-typedef _Feature = ({String symbol, String tint, String title, String body});
+typedef _Feature = ({IconData symbol, String tint, String title, String body});
 
 /// The "Every pixel, on brand" section.
 ///
@@ -20,7 +21,7 @@ class WhyFlutterFeaturesSection extends StatefulComponent {
 
   static const List<_Feature> _features = [
     (
-      symbol: 'design_services',
+      symbol: MaterialSymbols.design_services,
       tint: 'pixel',
       title: 'Pixel-Perfect Design',
       body:
@@ -28,7 +29,7 @@ class WhyFlutterFeaturesSection extends StatefulComponent {
           'freedom without being limited by native UI components.',
     ),
     (
-      symbol: 'speed',
+      symbol: MaterialSymbols.speed,
       tint: 'performance',
       title: 'Consistent Performance',
       body:
@@ -36,7 +37,7 @@ class WhyFlutterFeaturesSection extends StatefulComponent {
           '120 FPS across phones, tablets, desktops, and embedded devices.',
     ),
     (
-      symbol: 'animation',
+      symbol: MaterialSymbols.animation,
       tint: 'smooth',
       title: 'Smooth experiences',
       body:
@@ -44,7 +45,7 @@ class WhyFlutterFeaturesSection extends StatefulComponent {
           'animations and interactions on every platform.',
     ),
     (
-      symbol: 'hub',
+      symbol: MaterialSymbols.hub,
       tint: 'system',
       title: 'Tools included',
       body:
@@ -160,9 +161,7 @@ class _FeatureCard extends StatelessComponent {
   Component build(BuildContext context) {
     return div(classes: 'why-flutter-feature-card tint-${feature.tint}', [
       const div(classes: 'why-flutter-blob why-flutter-blob-top', []),
-      div(classes: 'why-flutter-feature-icon', [
-        MaterialIcon(feature.symbol),
-      ]),
+      div(classes: 'why-flutter-feature-icon', [Icon(feature.symbol)]),
       div(classes: 'why-flutter-feature-body', [
         h3([.text(feature.title)]),
         p([.text(feature.body)]),

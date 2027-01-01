@@ -6,7 +6,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 
-import '../common/material_icon.dart';
+import '../../material_symbols.dart';
+import '../common/icon.dart';
 
 /// The minimum number of top-level entries an article needs to have
 /// before a table of contents is worth showing.
@@ -41,7 +42,7 @@ final class BlogTableOfContents extends StatelessComponent {
           [
             const summary(
               [
-                MaterialIcon('chevron_right'),
+                Icon(MaterialSymbols.chevron_right),
                 .text('In this article'),
               ],
             ),

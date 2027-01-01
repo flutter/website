@@ -1,20 +1,25 @@
-body:not(.dark-mode) .dark-mode-visible {
-  display: none !important;
+@layer components {
+  #theme-switcher {
+    position: relative;
+
+    >.dropdown-content {
+      right: -0.5rem;
+      --icon-size: 20px;
+    }
+
+    button[aria-selected="true"] {
+      background-color: var(--site-primary-color-highlight);
+    }
+  }
 }
 
-body.dark-mode .light-mode-visible {
-  display: none !important;
-}
-
-#theme-switcher {
-  position: relative;
-
-  >.dropdown-content {
-    right: -0.5rem;
-    --icon-size: 20px;
+@layer overrides {
+  body:not(.dark-mode) .dark-mode-visible:not(.always-dark-mode, .always-dark-mode *) {
+    display: none !important;
   }
 
-  button[aria-selected="true"] {
-    background-color: var(--site-primary-color-highlight);
+  body.dark-mode .light-mode-visible,
+  .always-dark-mode .light-mode-visible {
+    display: none !important;
   }
 }

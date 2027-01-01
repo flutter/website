@@ -6,7 +6,9 @@ import 'package:collection/collection.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_content/jaspr_content.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/markdown.dart';
+import 'package:site_shared/material_symbols.dart';
 import 'package:site_shared/util.dart';
 
 import '../../models/widget_catalog_model.dart';
@@ -141,12 +143,13 @@ class WidgetCatalogCard extends StatelessComponent {
         ? {'style': '--bg-color: ${subcategory?.color}'}
         : <String, String>{};
 
-    const placeholderImage = img(
-      alt:
-          'Placeholder Flutter logo in place of '
-          'missing widget image or visualization.',
-      src: '/assets/images/docs/catalog-widget-placeholder.png',
+    const placeholder = div(
+      classes: 'widget-catalog-placeholder',
       attributes: {'aria-hidden': 'true'},
+      [
+        Icon(MaterialSymbols.widgets, size: '2rem'),
+        span([.text('No preview available')]),
+      ],
     );
 
     return div(
@@ -158,7 +161,7 @@ class WidgetCatalogCard extends StatelessComponent {
           if (widget.imageSrc case final imageSrc? when imageSrc.isNotEmpty)
             img(alt: imageAlt, src: imageSrc)
           else
-            placeholderImage,
+            placeholder,
           if (widget.hoverBackgroundSrc case final hoverBackgroundSrc?
               when hoverBackgroundSrc.isNotEmpty)
             div(classes: 'card-image-material-3-hover', [
@@ -178,7 +181,7 @@ class WidgetCatalogCard extends StatelessComponent {
               when imageSrc.isNotEmpty)
             img(alt: imageAlt, src: imageSrc)
           else
-            placeholderImage,
+            placeholder,
         ],
       ],
     );

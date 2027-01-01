@@ -15,9 +15,9 @@ Flutter DevTools for an Android app with ports
 that will work:
 
 ```console
-$ flutter pub global run devtools --port 8000
+$ dart devtools --port 8000
 $ cd path/to/your/app
-$ flutter run --observatory-port=8080
+$ flutter run --host-vmservice-port=8080
 ```
 
 Then, navigate to http://127.0.0.1:8000/#
@@ -46,7 +46,6 @@ file in your project folder to include these options.
 you can update it)
 
 ```yaml
-include: package:flutter/analysis_options_user.yaml
 analyzer:
  optional-checks:
    chrome-os-manifest-checks

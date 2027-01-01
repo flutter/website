@@ -10,7 +10,9 @@ import 'package:jaspr_content/jaspr_content.dart';
 import 'package:site_shared/components/common/button.dart';
 import 'package:site_shared/components/common/card.dart';
 import 'package:site_shared/components/common/client/trigger.dart';
+import 'package:site_shared/components/common/icon.dart';
 import 'package:site_shared/components/common/tags.dart';
+import 'package:site_shared/material_symbols.dart';
 
 import '../../../models/cuj_model.dart';
 import 'cuj_filters.dart';
@@ -35,7 +37,9 @@ final class CujIndex extends StatelessComponent {
           for (final cuj in cujs) _CujCard(cuj),
         ]),
       ]),
-      const CujFiltersSidebar(),
+      CujFiltersSidebar(
+        showCoverageFilter: cujs.any((cuj) => cuj.evaluatedTaskCount > 0),
+      ),
     ]);
   }
 }
@@ -66,17 +70,30 @@ final class _CujCard extends StatelessComponent {
       },
       header: [
         div(classes: 'cuj-card-heading', [
-          Tag(
-            cuj.persona.label,
-            color: cuj.persona.tagColor,
-            size: TagSize.small,
-          ),
+          div(classes: 'cuj-card-tags', [
+            Tag(
+              cuj.persona.label,
+              color: cuj.persona.tagColor,
+              size: TagSize.small,
+            ),
+            if (cuj.evaluatedTaskCount case final evaluated when evaluated > 0)
+              Tag(
+                'Flutter Bench · $evaluated/$taskCount',
+                icon: _evaluatedIcon,
+                color: TagColor.green,
+                size: TagSize.small,
+                title:
+                    '$evaluated of $taskCount '
+                    '${taskCount == 1 ? 'task is' : 'tasks are'} '
+                    'evaluated by Flutter Bench',
+              ),
+          ]),
           h2(classes: 'card-title', [.text(cuj.goal)]),
         ]),
         div(classes: 'card-header-buttons', [
           Button(
             href: '#$cardId',
-            icon: 'tag',
+            icon: MaterialSymbols.tag,
             classes: const ['share-button'],
             title: 'Link to journey',
             attributes: {
@@ -85,7 +102,7 @@ final class _CujCard extends StatelessComponent {
           ),
           Trigger(
             child: Button(
-              icon: 'keyboard_arrow_up',
+              icon: MaterialSymbols.keyboard_arrow_up,
               classes: const ['expand-button'],
               title: 'Expand or collapse tasks',
               attributes: {
@@ -103,9 +120,22 @@ final class _CujCard extends StatelessComponent {
       ],
       expandedContent: [
         ul(classes: 'cuj-task-list', [
-          for (final task in cuj.tasks) li([.text(task.task)]),
+          for (final task in cuj.tasks)
+            li(classes: task.isEvaluated ? 'evaluated' : null, [
+              .text(task.task),
+              if (task.isEvaluated)
+                Icon(
+                  _evaluatedIcon,
+                  title:
+                      'Evaluated by Flutter Bench: '
+                      '${task.flutterbench.join(', ')}',
+                ),
+            ]),
         ]),
       ],
     );
   }
 }
+
+/// The Material Symbols icon that marks Flutter Bench coverage.
+const IconData _evaluatedIcon = MaterialSymbols.check_circle;

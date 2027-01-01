@@ -58,32 +58,20 @@ to make sure that the flavors work as expected.
     * In the `flavors_example` project, navigate to the
       `android/app/` directory and open `build.gradle.kts`.
 
-    * Add the `flavorDimensions` property and the
-      `productFlavors` properties inside the
-      `android {}` block. The default template explicitly defines
-      the `release` build type, while the `debug` build type is implicit:
+    * Inside the existing `android { ... }` block, add the following
+      snippet after `defaultConfig { ... }`, at the same level as
+      `buildTypes { ... }`. Keep the configuration already in the file.
 
       ```kotlin title="build.gradle.kts"
-      android {
-          ...
-          buildTypes {
-              release {
-                  // TODO: Add your own signing config for the release build.
-                  // Signing with the debug keys for now, so `flutter run --release` works.
-                  signingConfig = signingConfigs.getByName("debug")
-              }
+      flavorDimensions += "default"
+      productFlavors {
+          create("staging") {
+              dimension = "default"
+              applicationIdSuffix = ".staging"
           }
-          ...
-          flavorDimensions += "default"
-          productFlavors {
-              create("staging") {
-                  dimension = "default"
-                  applicationIdSuffix = ".staging"
-              }
-              create("production") {
-                  dimension = "default"
-                  applicationIdSuffix = ".production"
-              }
+          create("production") {
+              dimension = "default"
+              applicationIdSuffix = ".production"
           }
       }
       ```
@@ -332,8 +320,19 @@ project called `flavors_example`.
     has changed for each. To launch a product flavor, see
     the steps in [Launch a flavor][].
 
+:::note
+If an existing app still shows its default icon, check the icon
+references in the merged manifest for the selected build variant.
+If your app specifies `android:roundIcon`, check that resource too.
+If the app uses [adaptive icons][], override the adaptive icon XML
+or its foreground and background resources in each flavor's
+`res` directory. Replacing the PNG files alone leaves the adaptive
+icon in place on Android 8.0 and later.
+:::
+
 [Launch a flavor]: #launching-your-app-flavors
 [App Icon Generator]: https://www.appicon.co/
+[adaptive icons]: {{site.android-dev}}/develop/ui/compose/system/icon_design_adaptive
 
 ### Bundle assets
 

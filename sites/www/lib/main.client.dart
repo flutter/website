@@ -13,6 +13,7 @@ void main() {
   Jaspr.initializeApp(options: defaultClientOptions);
 
   setUpCodeBlockCopyButtons();
+  setUpIdeExplorers();
   ScrollNotifier.init();
   setUpBlogToc();
 

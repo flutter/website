@@ -6,9 +6,10 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:universal_web/web.dart' as web;
 
+import '../../../material_symbols.dart';
 import '../../../util.dart';
 import '../../common/button.dart';
-import '../../common/material_icon.dart';
+import '../../common/icon.dart';
 
 /// An interactive stepper component that displays a sequence of steps with
 /// expand/collapse transitions and step navigation.
@@ -145,7 +146,7 @@ class _InteractiveStepperState extends State<InteractiveStepper> {
               div(key: _titleKeys[index], classes: 'step-title', [
                 step.title,
               ]),
-              const MaterialIcon('keyboard_arrow_up'),
+              const Icon(MaterialSymbols.keyboard_arrow_up),
             ]),
             div(classes: 'step-content', [step.content]),
             if (component.showActions &&

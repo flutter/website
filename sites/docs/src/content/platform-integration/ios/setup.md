@@ -79,6 +79,10 @@ an iOS physical device or on the iOS Simulator.
     To support [Flutter plugins][] that use native iOS or macOS code,
     install the latest version of [CocoaPods][].
 
+    CocoaPods recommends installing a newer version of Ruby separately
+    from the Ruby that comes with macOS.
+    Older Ruby versions can cause dependency installation errors.
+
     Install CocoaPods by following the
     [CocoaPods installation guide][].
 
@@ -176,7 +180,7 @@ Set up each iOS device on which you want to test.
     If you're just _testing_ your app on an iOS device,
     a personal Apple Developer account is free and works.
 
-    :::note Apple Developer program
+    :::note Apple Developer Program
     When you want to _deploy_ your app to the App Store,
     you must upgrade your personal Apple Developer account to
     a professional account.

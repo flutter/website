@@ -1,19 +1,21 @@
-.icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--icon-size, 24px);
-  height: var(--icon-size, 24px);
-  box-sizing: content-box;
-  user-select: none;
-  flex-shrink: 0;
-  vertical-align: middle;
+@layer components {
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-size, 24px);
+    height: var(--icon-size, 24px);
+    box-sizing: content-box;
+    user-select: none;
+    flex-shrink: 0;
+    vertical-align: middle;
 
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    fill: currentColor;
-    pointer-events: none;
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+      pointer-events: none;
+    }
   }
 }
